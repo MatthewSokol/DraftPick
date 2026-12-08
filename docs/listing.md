@@ -15,6 +15,7 @@ Forever
 
 ## CurseForge
 main: Quests & Leveling
+project-id: 1862177
 
 ## GitHub topics
 wow-addon, quests-leveling, lfg, group-finder
