@@ -33,6 +33,7 @@ if ($start.Success) {
     if ($tag) {
         $ErrorActionPreference = "Continue"
         $prev = git -C $PSScriptRoot describe --tags --abbrev=0 --match "v[0-9]*.[0-9]*.[0-9]*" --exclude "*-*" "$tag^" 2>$null
+        $global:LASTEXITCODE = 0 # the first release has no previous tag (128); don't let it fail the CI step
         $ErrorActionPreference = "Stop"
     }
     $next = if ($tag -and $prev) { "(?m)^## \[" + [regex]::Escape(($prev -replace '^v', '')) + "\]" } elseif ($tag) { "(?!)" } else { "(?m)(?<!\A)^## \[" }
