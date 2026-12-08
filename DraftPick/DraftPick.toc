@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Draft Pick
+## Notes: Ranks solo players in the Group Finder by zone, class preference, gear competition and level.
+## Author: MatthewSokol
+## Version: @project-version@
+## SavedVariables: DraftPickDB
+## IconTexture: Interface\Icons\INV_Misc_Note_02
+## X-Website: https://github.com/MatthewSokol/DraftPick
+## X-License: MIT
+
+Core.lua
+Settings.lua

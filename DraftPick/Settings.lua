@@ -1,0 +1,77 @@
+-- Draft Pick: settings panel in Blizzard's Options window. Chat logging is a dropdown (ui.md 1, 2, 5).
+local _, ns = ...
+
+local panel, category, logDropDown
+
+-- A dropdown of choices() = { { value, text, tip }, ... }, ticked at cur(); picking calls set(value).
+local function ChoiceDropDown(name, parent, width, choices, cur, set, refresh)
+    local dd = CreateFrame("Frame", name, parent, "UIDropDownMenuTemplate")
+    UIDropDownMenu_SetWidth(dd, width)
+    UIDropDownMenu_Initialize(dd, function(_, level)
+        for _, c in ipairs(choices()) do
+            local info = UIDropDownMenu_CreateInfo()
+            info.text, info.arg1, info.checked = c.text, c.value, cur() == c.value
+            info.tooltipTitle, info.tooltipText, info.tooltipOnButton = c.text, c.tip, true
+            info.func = function(_, v) set(v); CloseDropDownMenus(); if refresh then refresh() end end
+            UIDropDownMenu_AddButton(info, level)
+        end
+    end)
+    return dd
+end
+
+local LOG_CHOICES = {
+    { value = "off", text = "Off", tip = "Only results, warnings and replies to your commands." },
+    { value = "basic", text = "Basic", tip = "Also routine lines: what Draft Pick just did." },
+    { value = "verbose", text = "Verbose", tip = "Also detail for chasing problems (developer builds)." },
+}
+
+local function LogChoices()
+    local list = {}
+    for _, c in ipairs(LOG_CHOICES) do
+        if c.value ~= "verbose" or ns.VerboseOffered() then list[#list + 1] = c end
+    end
+    return list
+end
+
+function ns.RefreshSettings()
+    if not logDropDown then return end
+    for _, c in ipairs(LOG_CHOICES) do
+        if c.value == ns.ChatLevel() then UIDropDownMenu_SetText(logDropDown, c.text) end
+    end
+end
+
+function ns.CreateSettings()
+    panel = CreateFrame("Frame")
+    panel.name = "Draft Pick"
+
+    local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    title:SetPoint("TOPLEFT", 16, -16)
+    title:SetText("Draft Pick")
+
+    local label = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    label:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -24)
+    label:SetText("Chat logging")
+
+    logDropDown = ChoiceDropDown("DraftPickLogDropDown", panel, 140, LogChoices,
+        ns.ChatLevel, ns.SetChatLevel, ns.RefreshSettings)
+    logDropDown:SetPoint("TOPLEFT", label, "BOTTOMLEFT", -16, -4)
+    panel:SetScript("OnShow", ns.RefreshSettings)
+
+    if Settings and Settings.RegisterCanvasLayoutCategory then
+        category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
+        Settings.RegisterAddOnCategory(category)
+    elseif InterfaceOptions_AddCategory then
+        InterfaceOptions_AddCategory(panel)
+    end
+end
+
+function ns.OpenSettings()
+    if category and Settings and Settings.OpenToCategory then
+        Settings.OpenToCategory(category:GetID())
+    elseif InterfaceOptionsFrame_OpenToCategory then
+        InterfaceOptionsFrame_OpenToCategory(panel)
+        InterfaceOptionsFrame_OpenToCategory(panel) -- twice: the first call can land on the wrong page
+    else
+        ns.Print("chat logging is " .. ns.ChatLevel() .. "; change it with /draft log off, basic or verbose.")
+    end
+end
