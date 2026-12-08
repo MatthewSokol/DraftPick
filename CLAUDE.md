@@ -10,3 +10,4 @@ Follow the `wow-mod-dev` skill after every edit. Pipeline: `.devroutine/pipeline
 - Versions come from the tag (the `.toc` says `@project-version@`); changes go under `## [Unreleased]` in `CHANGELOG.md`.
 - Information only: Draft Pick sorts, hides and highlights. It never invites, whispers or applies for the player.
 - Group Finder player info (`C_LFGList.GetSearchResultPlayerInfo`) can hold secret values: check fields with `issecretvalue` where it exists.
+- Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill. Release checklist: `TESTING.md`.
