@@ -1,0 +1,64 @@
+# Draft Pick: design
+
+Draft Pick ranks the solo players in WoW Forever's Group Finder so a leveling
+group can fill its last seats fast. It extends Blizzard's Group Finder window:
+it never replaces it, and it never invites, whispers or clicks for the player.
+
+## 1 Sort order
+
+Each rule only breaks ties left by the rule above it.
+
+- 1.1 Same zone as you first (`LfgSearchResultPlayerInfo.areaName`, subzones
+  folded into their zone).
+- 1.2 Unmet dungeon needs from the active profile (section 5).
+- 1.3 Utility toggles that are on (section 3).
+- 1.4 This character's explicit class list, A > B > C, if set.
+- 1.5 Least gear competition (section 2).
+- 1.6 Highest level first.
+- 1.7 Hidden: players too high to get kill XP from the dungeon's mobs (the
+  mobs would be gray to them).
+
+## 2 Least competition: you, then friends, then guildmates
+
+- 2.1 Each class gets an overlap score against each party member, from armor
+  type, main stat and weapon types.
+- 2.2 Weights: you x3, friends x2, guildmates x1, everyone else x0. The lowest
+  total ranks highest.
+
+## 3 Utility toggles (on or off per character)
+
+- 3.1 Water: mages who can conjure water.
+- 3.2 Portals: mages level 40 or higher.
+- 3.3 Summons: warlocks who have Ritual of Summoning (level 20 in Classic rules).
+- 3.4 A player who meets an active toggle moves up, ahead of competition.
+
+## 4 Settings that follow your group
+
+- 4.1 Changes made while grouped are saved under that group's roster: the
+  friends and guildmates in it, pugs ignored.
+- 4.2 When the same characters group again, those settings load by themselves.
+- 4.3 Solo or in a new group, the character's own settings apply.
+- 4.4 Saved locally only; no syncing between players in the first version.
+
+## 5 Profiles
+
+- 5.1 A profile has needs (a class, optional minimum level), boosts (classes to
+  move up) and a loot weighting.
+- 5.2 Built-in loot profiles: least competition (default), no duplicate armor
+  type, ignore loot.
+- 5.3 Built-in dungeon profiles switch on when you search for that dungeon,
+  for example Dire Maul needs a rogue for the locked doors. Door and key rules
+  are checked against game data before a profile ships.
+- 5.4 A need already met by someone in the party doesn't boost anyone.
+- 5.5 Custom profiles: copy a built-in one or start fresh; pick one per
+  character or per group roster.
+- 5.6 The Group Finder doesn't show profession skill, so a rogue need only
+  checks class and level.
+
+## 6 Rules
+
+- 6.1 Information only: sorting, hiding, highlighting. Inviting stays
+  Blizzard's own button, one press per invite.
+- 6.2 Event strings may be secret values on Forever: check each with
+  `issecretvalue` before reading it.
+- 6.3 Chat logging is a dropdown (off, basic, verbose) that defaults to off.
