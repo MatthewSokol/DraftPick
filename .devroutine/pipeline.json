@@ -26,10 +26,16 @@
       "node \"{skills}/wow-mod-dev/scripts/check-brackets.js\" DraftPick",
       "node tools/check-toc.js DraftPick"
     ],
-    "package": [],
-    "verifyPackage": []
+    "package": [
+      "powershell -ExecutionPolicy Bypass -File package.ps1 -Version {version}"
+    ],
+    "verifyPackage": [
+      "node tools/check-zip.js dist/DraftPick-{version}.zip"
+    ]
   },
-  "artifacts": [],
+  "artifacts": [
+    "dist/DraftPick-*.zip"
+  ],
   "deploy": [
     {
       "title": "Push the release tag",
