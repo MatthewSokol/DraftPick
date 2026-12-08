@@ -21,7 +21,7 @@ project-id: 1862177
 wow-addon, quests-leveling, lfg, group-finder
 
 ## Logo
-docs/logo.webp
+docs/logo.png
 
 ## Description
 README.md
