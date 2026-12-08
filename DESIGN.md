@@ -8,8 +8,10 @@ it never replaces it, and it never invites, whispers or clicks for the player.
 
 Each rule only breaks ties left by the rule above it.
 
-- 1.1 Same zone as you first (`LfgSearchResultPlayerInfo.areaName`, subzones
-  folded into their zone).
+- 1.1 Closest first, measured from the meeting point (section 6):
+  same zone, then within X minutes' travel, then same continent, then
+  anywhere. Zone from `LfgSearchResultPlayerInfo.areaName`, subzones folded
+  into their zone.
 - 1.2 Unmet dungeon needs from the active profile (section 5).
 - 1.3 Utility toggles that are on (section 3).
 - 1.4 This character's explicit class list, A > B > C, if set.
@@ -55,10 +57,23 @@ Each rule only breaks ties left by the rule above it.
 - 5.6 The Group Finder doesn't show profession skill, so a rogue need only
   checks class and level.
 
-## 6 Rules
+## 6 Location preference
 
-- 6.1 Information only: sorting, hiding, highlighting. Inviting stays
+- 6.1 Meeting point (dropdown): where you are now (default), or the dungeon's
+  entrance.
+- 6.2 Prefer (dropdown): same zone, within X minutes, same continent, or
+  anywhere. Each tier sorts ahead of the next.
+- 6.3 X minutes is a slider. Travel time comes from a built-in table of zone
+  to zone times (on foot or mount, flight paths, boats and zeppelins), so it's
+  an estimate.
+- 6.4 Optional: hide players past the chosen tier instead of sorting them last.
+- 6.5 A summon (section 3.3) makes distance matter less: when the group has a
+  warlock plus two clickers, the distance rule can relax by one tier.
+
+## 7 Rules
+
+- 7.1 Information only: sorting, hiding, highlighting. Inviting stays
   Blizzard's own button, one press per invite.
-- 6.2 Event strings may be secret values on Forever: check each with
+- 7.2 Event strings may be secret values on Forever: check each with
   `issecretvalue` before reading it.
-- 6.3 Chat logging is a dropdown (off, basic, verbose) that defaults to off.
+- 7.3 Chat logging is a dropdown (off, basic, verbose) that defaults to off.
