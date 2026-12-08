@@ -1,9 +1,10 @@
 ## Interface: 16001
-## Title: Draft Pick
-## Notes: Ranks solo players in the Group Finder by zone, class preference, gear competition and level.
+## Title: Draft Pick (Group Finder Sorter)
+## Notes: Sorts solo players in the Group Finder by distance, class preference and level, so your leveling party fills fast.
 ## Author: MatthewSokol
 ## Version: @project-version@
 ## SavedVariables: DraftPickDB
+## Category: Dungeons & Raids
 ## IconTexture: Interface\Icons\INV_Misc_Note_02
 ## X-Website: https://github.com/MatthewSokol/DraftPick
 ## X-License: MIT

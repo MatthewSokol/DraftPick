@@ -1,19 +1,40 @@
-# Draft Pick
+# Draft Pick (Group Finder Sorter)
 
-Fill your leveling group's last seats fast. Draft Pick ranks the solo players
-in WoW Forever's Group Finder by what your group wants:
+Draft Pick sorts the solo players in WoW Forever's Group Finder so your
+leveling group fills its last seats fast: players near you first, the classes
+your group wants next, then the highest level that still gets kill XP from the
+dungeon.
 
-- players in your zone first, so nobody waits for a long run;
-- your character's preferred classes, or by default the classes that compete
-  least with you, your friends and your guildmates for gear;
-- mages for water and portals, warlocks for summons, when you turn those on;
-- the highest level first, while hiding players too high to get kill XP from
-  the dungeon.
+> Draft Pick is in early development. The features below are the plan; the
+> current build adds the settings page and the `/draft` command.
 
-Settings you change while grouped with friends come back the next time the
-same characters group together.
+## What makes Draft Pick different
 
-Draft Pick only sorts and highlights. Inviting is still Blizzard's own button.
+- **Distance tiers for solo players:** same zone first, then within a travel
+  time you choose, then same continent, measured from you or the dungeon
+  entrance.
+- **No gray-mob recruits:** hides players so high that the dungeon's mobs
+  would give them no kill XP.
+- **Class priority per character:** set A > B > C, or let the default rank
+  classes by how little they compete for your gear, your friends' and your
+  guildmates'.
+- **Utility on demand:** switches that move mages (water, portals at 40+) and
+  warlocks (summons) up the list.
+- **Remembers your group:** settings changed while grouped come back the next
+  time the same characters group together.
+- **Dungeon profiles:** for example a rogue for Dire Maul's locked doors.
+
+## Features
+
+- Sorts Blizzard's own Group Finder list; it doesn't replace the window.
+- Shows each solo player's zone so you can see who's close.
+- Per-character settings, plus built-in loot and dungeon profiles.
+- Information only: inviting stays Blizzard's own button, one click per invite.
+
+## How to use it
+
+Open the Group Finder and search for your dungeon as usual; Draft Pick orders
+the solo players. `/draft` opens the settings.
 
 ## Commands
 
@@ -21,6 +42,14 @@ Draft Pick only sorts and highlights. Inviting is still Blizzard's own button.
 - `/draft log off|basic|verbose` sets how much Draft Pick says in chat.
 - `/draft help` lists the commands.
 
-## Status
+## Game versions
 
-Early development; see `BACKLOG.md` and `DESIGN.md`.
+WoW Forever.
+
+## Support
+
+Report bugs and ideas in the CurseForge comments.
+
+## License
+
+MIT. See `LICENSE`.
