@@ -39,6 +39,12 @@ The board has three tabs: **Form** (fill your group with solo players),
 group whose members fill your open seats). `/draft form`, `/draft join` and
 `/draft merge` switch too.
 
+**Distance** is measured from the dungeon you searched for (its entrance
+zone): in that zone counts as close, a neighbouring zone partly, the same
+continent a little. With no dungeon selected it's measured from you. With a
+warlock in your group, tick **Summons: ignore distance** and everyone counts
+as close.
+
 ## Forming a group (you lead)
 
 1. Open the Group Finder's Browse tab and search for your dungeon as usual.

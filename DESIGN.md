@@ -196,3 +196,15 @@ Each rule only breaks ties left by the rule above it.
   dismisses. Replies follow the Msg mode (send, or open the whisper box).
 - 13.5 Optional chat filter: whispers judged not a fit stay out of the chat
   window while listed (panel only). Nothing is sent.
+
+## 14 Distance
+
+- 14.1 From the searched dungeon's entrance zone (the first searched dungeon
+  Draft Pick knows), else from your zone. Closeness: 1 same zone or inside
+  the dungeon, 0.6 a neighbouring zone, 0.25 same continent or an unknown
+  zone, 0 the other continent. English zone names.
+- 14.2 Used by the desirability distance factor, "close" (Zone column colour,
+  footer counts, Blizzard row zone colour), group rows (members' average),
+  and whispers ("far" under 0.6; the reply names the dungeon and its zone).
+- 14.3 Summons: with a warlock in your group (you included), a per-character
+  checkbox makes everyone count as close.

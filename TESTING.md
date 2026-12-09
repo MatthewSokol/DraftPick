@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release: 10 groups (2.1 to 2.10).
+Waiting since the last release: 11 groups (2.1 to 2.11).
 
 ## 1 Standing rows
 
@@ -96,3 +96,9 @@ Waiting since the last release: 10 groups (2.1 to 2.10).
 - [ ] 2.10.3 [beta] Reply whispers the tailored line once and the button goes; Inv on a fit invites once; x removes the row.
 - [ ] 2.10.4 [beta] With the group full, rows show Full, which whispers "we just filled up" once each.
 - [ ] 2.10.5 [beta] Setting "Only in the whisper panel": a non-fit's whisper doesn't show in chat but is in the panel; a friend's whisper still shows.
+
+### 2.11 Distance from the dungeon
+
+- [ ] 2.11.1 [beta] Search a dungeon away from you: players in its entrance zone are green and rank higher; the footer says "near <dungeon>".
+- [ ] 2.11.2 [beta] Clear the dungeon selection: the footer says "in your zone" and your own zone is green again.
+- [ ] 2.11.3 [beta] With a warlock in your group (or on a warlock), "Summons: ignore distance" appears; ticking it makes every zone close and the footer says distance is ignored. Without a warlock it's hidden.
