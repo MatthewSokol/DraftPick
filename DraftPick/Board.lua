@@ -224,10 +224,15 @@ local function ShowRow(row, kind, s, slotRole)
         if tc then row.classes[k]:SetTexCoord(tc[1], tc[2], tc[3], tc[4]) end
         row.classes[k]:SetShown(tc ~= nil and tc ~= false)
     end
-    row.msgAll:SetShown(kind == "header"); row.invAll:SetShown(kind == "header")
+    local groups = ns.BoardView() ~= "form"
+    row.msgAll:SetShown(kind == "header"); row.invAll:SetShown(kind == "header" and not groups)
+    row.msgAll:SetText(groups and "Msg" or "Msg next")
     row.label:SetShown(not player); row.line:SetShown(not player)
     if kind == "header" then
-        row.label:SetText(("Proposed: your top pick for each open slot (%d)"):format(#proposed))
+        local view = ns.BoardView()
+        if view == "join" then row.label:SetText("Best group to join")
+        elseif view == "merge" then row.label:SetText("Best group to merge with")
+        else row.label:SetText(("Proposed: your top pick for each open slot (%d)"):format(#proposed)) end
     elseif kind == "divider" then
         row.label:SetText("Everyone else")
     elseif player then
@@ -299,12 +304,16 @@ function ns.RefreshBoard()
     if not board then return end
     local view = ns.BoardView()
     for _, t in ipairs(board.tabs or {}) do
-        t:SetEnabled(t.view ~= view and (t.view == "form" or (t.view == "join") ~= IsInGroup()))
+        local usable = t.view == "form" or (t.view == "join") ~= IsInGroup()
+        if t.view == view and PanelTemplates_SelectTab then PanelTemplates_SelectTab(t)
+        elseif not usable and PanelTemplates_DisableTab then PanelTemplates_DisableTab(t)
+        elseif PanelTemplates_DeselectTab then PanelTemplates_DeselectTab(t)
+        else t:SetEnabled(t.view ~= view and usable) end
     end
     if view ~= "form" then
         if view == "join" then list, hidden = ns.RankGroups(ns.ReadAllGroups())
         else list, hidden = ns.RankMerge(ns.ReadAllGroups(), ns.BuildComp()) end
-        proposed = {}
+        proposed = list[1] and { { solo = list[1] } } or {} -- the one best group, above the line
         SortRest()
         if controls.Refresh then controls.Refresh() end
         ns.ShowCompStrip(false)
@@ -400,10 +409,12 @@ function ns.SetupBoard()
         join = "Rank groups you could join (while you're not in a group).",
         merge = "Rank groups whose members would fill your group's open seats (while you're in a group)." }
     for i, t in ipairs(TABS) do
-        local b = CreateFrame("Button", nil, board, "UIPanelButtonTemplate")
-        b:SetSize(64, 20)
-        b:SetPoint("BOTTOMLEFT", board, "TOPLEFT", 8 + (i - 1) * 66, -2)
+        -- Blizzard's top-edge tab (as on the Friends and Guild windows), else its bottom tab.
+        local ok, b = pcall(CreateFrame, "Button", "DraftPickBoardTab" .. i, board, "TabButtonTemplate")
+        if not ok or not b then b = CreateFrame("Button", "DraftPickBoardTab" .. i, board, "PanelTabButtonTemplate") end
+        b:SetPoint("BOTTOMLEFT", board, "TOPLEFT", 6 + (i - 1) * 70, -4)
         b:SetText(t[2])
+        if PanelTemplates_TabResize then PanelTemplates_TabResize(b, 4) end
         b.view = t[1]
         b:SetScript("OnClick", function() ns.SetView(t[1]) end)
         b:SetScript("OnEnter", function(self)
