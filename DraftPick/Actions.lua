@@ -72,3 +72,22 @@ function ns.Message(s)
     SendChatMessage(text, "WHISPER", nil, name)
 end
 
+
+-- One whisper to a player by name (the whisper panel's Reply), as the Msg mode says.
+function ns.Whisper(name, text)
+    if ns.MsgMode() == "edit" then
+        local tell = (ChatFrameUtil and ChatFrameUtil.SendTell) or ChatFrame_SendTell
+        tell(name)
+        local box = ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
+        if box then box:Insert(text) end
+        return
+    end
+    SendChatMessage(text, "WHISPER", nil, name)
+end
+
+-- One invite to a player by name (the whisper panel's Inv).
+function ns.InviteName(name)
+    local invite = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
+    invite(name)
+    ns.Log("basic", "invited " .. name .. ".")
+end
