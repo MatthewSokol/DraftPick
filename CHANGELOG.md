@@ -5,7 +5,8 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ## [Unreleased]
 
 ### Added
-- **Zones in the Group Finder:** each solo player's zone shows on their row, green when they're in your zone.
+- **Zones in the Group Finder:** each solo player's zone shows in the corner of their row, green when they're in your zone.
+- **The Draft Pick board:** a compact list of every solo player in your Group Finder search, docked beside it: name, level, zone, roles and why they stand out (same zone, water, portals, summons), players in your zone first, then highest level. Hover a row for the listing details; click it to select that player for Group Invite. `/draft board` or the settings checkbox turns it off.
 - **`/draft scan`:** counts the solo players in the current search and how many are in your zone.
 
 ## [0.1.0] - 2026-12-08

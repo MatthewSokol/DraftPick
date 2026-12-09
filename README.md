@@ -39,6 +39,7 @@ the solo players. `/draft` opens the settings.
 ## Commands
 
 - `/draft` opens the settings (`/draft settings` and `/draft options` too).
+- `/draft board` shows or hides the board beside the Group Finder.
 - `/draft scan` counts the solo players in the current search.
 - `/draft log off|basic|verbose` sets how much Draft Pick says in chat.
 - `/draft help` lists the commands.

@@ -33,7 +33,10 @@ local function LogChoices()
     return list
 end
 
+local boardCheck
+
 function ns.RefreshSettings()
+    if boardCheck then boardCheck:SetChecked(ns.BoardEnabled()) end
     if not logDropDown then return end
     for _, c in ipairs(LOG_CHOICES) do
         if c.value == ns.ChatLevel() then UIDropDownMenu_SetText(logDropDown, c.text) end
@@ -55,6 +58,15 @@ function ns.CreateSettings()
     logDropDown = ChoiceDropDown("DraftPickLogDropDown", panel, 140, LogChoices,
         ns.ChatLevel, ns.SetChatLevel, ns.RefreshSettings)
     logDropDown:SetPoint("TOPLEFT", label, "BOTTOMLEFT", -16, -4)
+    boardCheck = CreateFrame("CheckButton", "DraftPickBoardCheck", panel, "UICheckButtonTemplate")
+    boardCheck:SetPoint("TOPLEFT", logDropDown, "BOTTOMLEFT", 16, -16)
+    local boardLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    boardLabel:SetPoint("LEFT", boardCheck, "RIGHT", 4, 0)
+    boardLabel:SetText("Show the Draft Pick board beside the Group Finder")
+    boardCheck:SetScript("OnClick", function(self)
+        DraftPickDB.board = self:GetChecked() and true or false
+        if ns.UpdateBoardShown then ns.UpdateBoardShown() end
+    end)
     panel:SetScript("OnShow", ns.RefreshSettings)
 
     if Settings and Settings.RegisterCanvasLayoutCategory then
