@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release: 7 groups (2.1 to 2.7).
+Waiting since the last release: 8 groups (2.1 to 2.8).
 
 ## 1 Standing rows
 
@@ -72,3 +72,11 @@ Waiting since the last release: 7 groups (2.1 to 2.7).
 - [ ] 2.7.3 [beta] Least competition: players tagged "wants your gear" sort below those tagged "wants a friend's gear" or "no gear overlap"; a second of your own class sorts near the bottom ("same class").
 - [ ] 2.7.4 [beta] Gear for (beside the mode in Least competition): pick a group member; it reads "Gear: <name> first" and players who want their gear drop; back to "you first" when they leave the group.
 - [ ] 2.7.5 [beta] The strip's open damage slots show different classes unless nothing else fits.
+
+### 2.8 Desirability, radar weights, Proposed section
+
+- [ ] 2.8.1 [beta] The board's first column shows a % per player; the list below "Everyone else" is sorted by it, highest first.
+- [ ] 2.8.2 [beta] Solo: the Proposed section at the top shows four players, one per open slot (tank, healer, two damage... as the strip needs); in a group of three, two.
+- [ ] 2.8.3 [beta] Inv all invites exactly the proposed players, once each; Msg all whispers each of them the template once; both grey out briefly.
+- [ ] 2.8.4 [beta] Weights opens the radar beside the board: dragging a handle along its axis (or scrolling over it) changes its % (0 to 100), and the order changes when you let go; Defaults resets it; the weights survive `/reload`.
+- [ ] 2.8.5 [beta] Clicking %, Name, Lvl or Zone sorts the list below (clicking again reverses it); the Proposed rows stay pinned.

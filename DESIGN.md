@@ -88,9 +88,11 @@ Each rule only breaks ties left by the rule above it.
 
 ## 7 Rules
 
-- 7.1 One click, one action: each board row's Inv button invites that player
-  (Blizzard's own invite action) and its Msg button whispers the template or
-  opens the whisper box with it. Nothing repeats, queues or runs on its own.
+- 7.1 Clicks act only on players shown: a row's Inv invites that player
+  (Blizzard's own invite action), its Msg whispers the template or opens the
+  whisper box with it. The Proposed section's Msg all and Inv all act on
+  exactly the proposed players shown (at most four), once per click; Msg all
+  always sends. Nothing repeats, retries or runs on its own.
 - 7.2 Event strings may be secret values on Forever: check each with
   `issecretvalue` before reading it.
 - 7.3 Chat logging is a dropdown (off, basic, verbose) that defaults to off.
@@ -133,3 +135,21 @@ Each rule only breaks ties left by the rule above it.
 
 - 10.1 Click a row to select it (blue), again to clear. The same listing is
   selected in Blizzard's list, and a selection made there shows on the board.
+
+## 11 Desirability and the Proposed section
+
+- 11.1 Each player gets a desirability, 0 to 100%: a weighted average of
+  level (among the players shown), distance (in your zone), utility (what
+  they bring that your group lacks: dungeon needs, water and portals,
+  summons, help against its creatures, its damage preference) and group
+  comp (how they rank in your mode, plus up to 20 points for also ranking
+  well in the other mode). Players who don't offer a needed role count half.
+- 11.2 Weights: a radar chart (board, Weights), one axis per factor, each 0
+  to 100%; drag a handle along its axis or scroll over it. Defaults: level
+  60, distance 80, utility 40, group comp 100.
+- 11.3 Proposed, pinned at the top: your top choice for each open slot of
+  the target group (solo: four; a group of three: two). The most desirable
+  player offering that role, each once; tank and healer slots pick first.
+  Msg all and Inv all act on them (7.1).
+- 11.4 Everyone else below a line, sorted by a column header: %, Name, Lvl,
+  Zone (click again to reverse). Default: % (desirability).

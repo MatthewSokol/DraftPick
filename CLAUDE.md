@@ -8,6 +8,6 @@ Follow the `wow-mod-dev` skill after every edit. Pipeline: `.devroutine/pipeline
 
 - Repo checks: `node tools/check-toc.js DraftPick` (every `.lua` file is listed in the TOC and exists).
 - Versions come from the tag (the `.toc` says `@project-version@`); changes go under `## [Unreleased]` in `CHANGELOG.md`.
-- One click, one action: the board's Inv and Msg buttons invite or whisper one player per click. Nothing invites, whispers or applies on its own (no loops, timers or batches).
+- Clicks act only on players shown: a row's Inv and Msg buttons invite or whisper that player; the Proposed section's Msg all and Inv all act on exactly the proposed players shown (one per open slot, at most four), once per click. Nothing invites, whispers or applies on its own (no timers, retries or repeats).
 - Group Finder player info (`C_LFGList.GetSearchResultPlayerInfo`) can hold secret values: check fields with `issecretvalue` where it exists.
 - Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill. Release checklist: `TESTING.md`.
