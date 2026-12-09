@@ -11,7 +11,7 @@ local _, ns = ...
 local ROWS, ROW_H, WIDTH, TOP = 20, 18, 560, 78
 local GAP = 44 -- clear of other addons' side buttons docked on the Group Finder's right edge
 -- { header, x, width, sort key }
-local COLS = { { "%", 8, 30, "desire" }, { "Name", 40, 100, "name" }, { "Lvl", 142, 24, "level" }, { "Zone", 168, 90, "zone" },
+local COLS = { { "%", 8, 30, "desire" }, { "Name", 40, 92, "name" }, { "Lvl", 134, 34, "level" }, { "Zone", 170, 88, "zone" },
     { "Roles", 260, 46 }, { "Why", 308, 152 } }
 local ROLE_TEXT = { TANK = "Tank", HEALER = "Healer", DAMAGER = "Damage" }
 local ROLE_ATLAS = { tank = "groupfinder-icon-role-large-tank", healer = "groupfinder-icon-role-large-heal", dps = "groupfinder-icon-role-large-dps" }
@@ -36,7 +36,7 @@ ns.ROLE_ATLAS = ROLE_ATLAS
 local board, rows, list, offset, hidden = nil, {}, {}, 0, 0
 local proposed, rest, heads = {}, {}, {}
 local done = { msg = {}, inv = {} }
-local CLASS_ICONS = "Interface\TargetingFrame\UI-Classes-Circles"
+local CLASS_ICONS = "Interface\\TargetingFrame\\UI-Classes-Circles"
 
 -- "form", "join" (only while you're not in a group) or "merge" (only while you are).
 function ns.BoardView()
@@ -205,8 +205,12 @@ local function MakeRow(i)
             LFGBrowseSearchEntryTooltip:ClearAllPoints()
             LFGBrowseSearchEntryTooltip:SetPoint("TOPLEFT", self, "TOPRIGHT", 12, 0)
         end
+        if self.solo and self.solo.group then ns.GroupTooltip(self, self.solo) end
     end)
-    row:SetScript("OnLeave", function() if LFGBrowseSearchEntryTooltip then LFGBrowseSearchEntryTooltip:Hide() end end)
+    row:SetScript("OnLeave", function()
+        if LFGBrowseSearchEntryTooltip then LFGBrowseSearchEntryTooltip:Hide() end
+        GameTooltip:Hide()
+    end)
     row:Hide() -- shown only once Draw fills it (never empty rows with live buttons)
     return row
 end
@@ -226,8 +230,8 @@ local function ShowRow(row, kind, s, slotRole)
         row.classes[k]:SetShown(tc ~= nil and tc ~= false)
     end
     local groups = ns.BoardView() ~= "form"
-    row.msgAll:SetShown(kind == "header"); row.invAll:SetShown(kind == "header" and not groups)
-    row.msgAll:SetText(groups and "Msg" or "Msg next")
+    -- Groups: the best group's own row has Msg, so the header has no buttons.
+    row.msgAll:SetShown(kind == "header" and not groups); row.invAll:SetShown(kind == "header" and not groups)
     row.label:SetShown(not player); row.line:SetShown(not player)
     if kind == "header" then
         local view = ns.BoardView()
@@ -308,11 +312,13 @@ function ns.RefreshBoard()
         local usable = t.view == "form" or (t.view == "join") ~= IsInGroup()
         -- Blizzard's tab look; it's only cosmetic, so it may never stop the board drawing.
         pcall(function()
-            if t.view == view then PanelTemplates_SelectTab(t)
-            elseif not usable then PanelTemplates_DisableTab(t)
-            else PanelTemplates_DeselectTab(t) end
+            if t.view == view then PanelTemplates_SelectTab(t) else PanelTemplates_DeselectTab(t) end
+            if not usable and PanelTemplates_SetDisabledTabState then PanelTemplates_SetDisabledTabState(t) end
         end)
-        t:SetEnabled(t.view ~= view and usable)
+        -- An unusable tab stays clickable: the click says why (SetView), the tooltip too.
+        t:SetEnabled(t.view ~= view)
+        local text = t.Text or t:GetFontString()
+        if text and not usable then text:SetTextColor(0.5, 0.5, 0.5) end
     end
     if view ~= "form" then
         if view == "join" then list, hidden = ns.RankGroups(ns.ReadAllGroups())
@@ -410,13 +416,23 @@ function ns.SetupBoard()
     -- The tabs, on the board's top edge (also /draft form, /draft join, /draft merge).
     board.tabs = {}
     local TIPS = { form = "Rank solo players to fill your group's open seats.",
-        join = "Rank groups you could join (while you're not in a group).",
-        merge = "Rank groups whose members would fill your group's open seats (while you're in a group)." }
+        join = "Rank groups you could join. Only while you're not in a group.",
+        merge = "Rank groups whose members would fill your group's open seats. Only while you're in a group: greyed while you're solo." }
     for i, t in ipairs(TABS) do
-        -- Blizzard's top-edge tab (as on the Friends and Guild windows), else its bottom tab.
-        local ok, b = pcall(CreateFrame, "Button", "DraftPickBoardTab" .. i, board, "TabButtonTemplate")
-        if not ok or not b then b = CreateFrame("Button", "DraftPickBoardTab" .. i, board, "PanelTabButtonTemplate") end
-        b:SetPoint("BOTTOMLEFT", board, "TOPLEFT", 6 + (i - 1) * 70, -4)
+        -- Blizzard's top-edge tab where the client has one; else its bottom tab, on the
+        -- board's bottom edge (where that tab belongs).
+        local b
+        for _, tpl in ipairs({ "PanelTopTabButtonTemplate", "TabButtonTemplate" }) do
+            local ok, made = pcall(CreateFrame, "Button", "DraftPickBoardTab" .. i, board, tpl)
+            if ok and made then b = made; break end
+        end
+        if b then
+            board.tabsOnTop = true
+            b:SetPoint("BOTTOMLEFT", board, "TOPLEFT", 6 + (i - 1) * 70, -2)
+        else
+            b = CreateFrame("Button", "DraftPickBoardTab" .. i, board, "PanelTabButtonTemplate")
+            b:SetPoint("TOPLEFT", board, "BOTTOMLEFT", 6 + (i - 1) * 70, 2)
+        end
         b:SetText(t[2])
         if not pcall(PanelTemplates_TabResize, b, 4) then b:SetSize(64, 24) end
         b.view = t[1]
