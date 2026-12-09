@@ -84,6 +84,55 @@ end
 
 local ROLE_TEXT = { TANK = "tank", HEALER = "healer", DAMAGER = "damage dealer" }
 
+-- Fill (DESIGN 12.6): how fast a group fills its remaining seats, from how scarce solo
+-- players are for each seat's role in your search (level-appropriate ones). A seat whose
+-- role nobody is looking for costs a full 1; one of ten looking, 1/11. fill = e^(-2 x
+-- the sum): a group that only lacks damage fills fast; one that needs a healer while no
+-- healer is looking hardly fills at all. Desirability is scaled by 0.25 + 0.75 x fill.
+local SOLO_KEY = { TANK = "tank", HEALER = "healer", DAMAGER = "dps" }
+function ns.RoleSupply()
+    local dungeons = ns.SearchedDungeons and ns.SearchedDungeons() or {}
+    local d, me = dungeons[1], UnitName and UnitName("player")
+    local n = { TANK = 0, HEALER = 0, DAMAGER = 0 }
+    for _, s in ipairs(ns.ReadAllSolo()) do
+        local ok = not ns.TooHigh(s.level, dungeons)
+            and not (d and type(d.min) == "number" and d.min > 0 and s.level < d.min - 2)
+            and (s.name or ""):match("^[^-]+") ~= me
+        if ok then for r, k in pairs(SOLO_KEY) do if s[k] then n[r] = n[r] + 1 end end end
+    end
+    return n
+end
+
+-- seats: { role = count } still to fill; weight: how sure we are they're open (0.5 when
+-- nobody's role is known). Returns fill (0 to 1) and the scarcest role needed.
+local function Fill(seats, supply, weight)
+    local wait, worst, worstCost = 0, nil, 0
+    for r, k in pairs(seats) do
+        for i = 1, k do
+            local cost = (weight[r] or 1) / (math.max(0, supply[r] - (i - 1)) + 1)
+            wait = wait + cost
+            if cost > worstCost then worst, worstCost = r, cost end
+        end
+    end
+    return math.exp(-2 * wait), worst
+end
+
+local function ApplyFill(g, seats, supply, weight)
+    local fill, worst = Fill(seats, supply, weight)
+    g.fill = fill
+    if fill >= 0.6 then g.fillTag = "fills fast"
+    elseif worst then g.fillTag = ("still needs a %s (%d looking)"):format(ROLE_TEXT[worst], supply[worst]) end
+end
+
+local function ScaleByFill(list)
+    for _, g in ipairs(list) do
+        if g.fill then
+            g.desire = math.floor((g.desire or 0) * (0.25 + 0.75 * g.fill) + 0.5)
+            if g.fillTag then g.tags = g.fillTag .. ", " .. (g.tags or "") end
+        end
+    end
+end
+
 -- Your score with group g in a mode (lower is better), and the role you'd take.
 local function ScoreFor(g, me, least, ctx, open)
     local best, bestRole, bestX
@@ -121,7 +170,7 @@ function ns.RankGroups(list)
             g.levelFit = math.max(0, 1 - math.abs(g.level - me.level) / 8)
             g.utility = ns.Utility(me, { fixed = g.members, ctx = ctx })
             local tags = {}
-            tags[#tags + 1] = g.fits and ("needs a " .. ROLE_TEXT[g.role]) or "no seat for your roles"
+            tags[#tags + 1] = g.fits and ("your seat: " .. ROLE_TEXT[g.role]) or "no seat for your roles"
             local worst, same = 0, false
             for _, m in ipairs(g.members) do
                 worst = math.max(worst, ns.Competition(g.x, m))
@@ -135,6 +184,19 @@ function ns.RankGroups(list)
         end
     end
     ns.Desire(shown, { fixed = {}, ctx = ctx })
+    local supply = ns.RoleSupply()
+    for _, g in ipairs(shown) do
+        local seats, weight = { TANK = 0, HEALER = 0, DAMAGER = 0 }, {}
+        local c, left = g.counts, 5 - g.size - 1
+        if not g.rolesKnown then weight.TANK, weight.HEALER = 0.5, 0.5 end
+        local tank = (not g.rolesKnown or c.TANK == 0) and g.role ~= "TANK"
+        local healer = (not g.rolesKnown or c.HEALER == 0) and g.role ~= "HEALER"
+        if tank and left > 0 then seats.TANK, left = 1, left - 1 end
+        if healer and left > 0 then seats.HEALER, left = 1, left - 1 end
+        seats.DAMAGER = math.max(0, left)
+        ApplyFill(g, seats, supply, weight)
+    end
+    ScaleByFill(shown)
     table.sort(shown, ns.SORTS.desire)
     return shown, hidden
 end
@@ -170,7 +232,7 @@ local function Seat(g, open)
         Take(best)
         out[#out + 1] = { member = m, role = best }
     end
-    return out
+    return out, free
 end
 
 local function MergeScore(seats, comp, least)
@@ -194,7 +256,7 @@ function ns.RankMerge(list, comp)
     local ours = n > 0 and total / n or (UnitLevel("player") or 1)
     local shown, hidden = {}, 0
     for _, g in ipairs(list) do
-        local seats = Seat(g, open)
+        local seats, free = Seat(g, open)
         if not seats then
             hidden = hidden + 1
         else
@@ -202,6 +264,8 @@ function ns.RankMerge(list, comp)
             g.score, group = MergeScore(seats, comp, comp.least)
             g.otherScore = MergeScore(seats, comp, not comp.least)
             g.fits = true
+            g.freeSeats = { TANK = 0, HEALER = 0, DAMAGER = 0 }
+            for _, r in ipairs(free) do g.freeSeats[r] = g.freeSeats[r] + 1 end
             g.levelFit = math.max(0, 1 - math.abs(g.level - ours) / 8)
             local u = 0
             for _, s in ipairs(seats) do u = u + ns.Utility(s.member, { fixed = comp.fixed, ctx = comp.ctx }) end
@@ -226,6 +290,9 @@ function ns.RankMerge(list, comp)
         end
     end
     ns.Desire(shown, comp)
+    local supply = ns.RoleSupply()
+    for _, g in ipairs(shown) do ApplyFill(g, g.freeSeats, supply, {}) end
+    ScaleByFill(shown)
     table.sort(shown, ns.SORTS.desire)
     return shown, hidden
 end
