@@ -35,6 +35,7 @@ local function PrintHelp()
     ns.Print("commands:")
     print("  /draft settings - open the settings (also /draft options)")
     print("  /draft board - show or hide the board beside the Group Finder")
+    print("  /draft template [text||reset] - show or change the Msg button's message")
     print("  /draft scan - count the solo players in the current Group Finder search")
     print("  /draft log off||basic||verbose - how much Draft Pick says in chat")
     print("  /draft help - this list")
@@ -47,6 +48,10 @@ function ns.HandleSlash(msg)
     if cmd == "help" or cmd == "?" then return PrintHelp() end
     if cmd == "scan" then return ns.PrintScan() end
     if cmd == "board" then return ns.ToggleBoard() end
+    if cmd == "template" then
+        if rest == "" then return ns.Print("Msg template: " .. ns.Template() .. " (/draft template <text> changes it, /draft template reset restores it)") end
+        return ns.SetTemplate(rest:lower() == "reset" and "" or rest)
+    end
     if cmd == "log" then
         rest = rest:lower()
         if rest == "" then return ns.Print("chat logging is " .. ns.ChatLevel() .. ".") end

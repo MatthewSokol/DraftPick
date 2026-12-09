@@ -33,10 +33,29 @@ local function LogChoices()
     return list
 end
 
-local boardCheck
+local boardCheck, templateBox, msgDropDown
+
+local MSG_CHOICES = {
+    { value = "send", text = "Sends the template", tip = "One click whispers the filled-in template to that player." },
+    { value = "edit", text = "Opens the whisper box", tip = "One click opens a whisper to that player with the template in it, for you to edit and send." },
+}
+
+-- /draft template <text> and the settings box. An empty text restores the default.
+function ns.SetTemplate(text)
+    text = (text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    DraftPickDB.template = (text ~= "" and text ~= ns.DEFAULT_TEMPLATE) and text or nil
+    ns.RefreshSettings()
+    ns.Print("Msg template: " .. ns.Template())
+end
 
 function ns.RefreshSettings()
     if boardCheck then boardCheck:SetChecked(ns.BoardEnabled()) end
+    if templateBox and not templateBox:HasFocus() then templateBox:SetText(ns.Template()) end
+    if msgDropDown then
+        for _, c in ipairs(MSG_CHOICES) do
+            if c.value == ns.MsgMode() then UIDropDownMenu_SetText(msgDropDown, c.text) end
+        end
+    end
     if not logDropDown then return end
     for _, c in ipairs(LOG_CHOICES) do
         if c.value == ns.ChatLevel() then UIDropDownMenu_SetText(logDropDown, c.text) end
@@ -67,6 +86,27 @@ function ns.CreateSettings()
         DraftPickDB.board = self:GetChecked() and true or false
         if ns.UpdateBoardShown then ns.UpdateBoardShown() end
     end)
+    -- The Msg button's message, and whether it sends at once or opens the whisper box.
+    local tLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    tLabel:SetPoint("TOPLEFT", boardCheck, "BOTTOMLEFT", 0, -16)
+    tLabel:SetText("Msg button template: {name}, {class}, {level} and {dungeon} are filled in. Enter saves it.")
+    templateBox = CreateFrame("EditBox", "DraftPickTemplateBox", panel, "InputBoxTemplate")
+    templateBox:SetSize(520, 20)
+    templateBox:SetPoint("TOPLEFT", tLabel, "BOTTOMLEFT", 6, -6)
+    templateBox:SetAutoFocus(false)
+    templateBox:SetMaxLetters(255)
+    templateBox:SetScript("OnEnterPressed", function(self)
+        ns.SetTemplate(self:GetText())
+        self:ClearFocus()
+    end)
+    templateBox:SetScript("OnEscapePressed", function(self) self:ClearFocus(); ns.RefreshSettings() end)
+
+    local mLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    mLabel:SetPoint("TOPLEFT", templateBox, "BOTTOMLEFT", -6, -16)
+    mLabel:SetText("Msg button")
+    msgDropDown = ChoiceDropDown("DraftPickMsgDropDown", panel, 220, function() return MSG_CHOICES end,
+        ns.MsgMode, function(v) DraftPickDB.msgMode = v end, ns.RefreshSettings)
+    msgDropDown:SetPoint("TOPLEFT", mLabel, "BOTTOMLEFT", -16, -4)
     panel:SetScript("OnShow", ns.RefreshSettings)
 
     if Settings and Settings.RegisterCanvasLayoutCategory then

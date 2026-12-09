@@ -29,7 +29,7 @@ dungeon.
 - Sorts Blizzard's own Group Finder list; it doesn't replace the window.
 - Shows each solo player's zone so you can see who's close.
 - Per-character settings, plus built-in loot and dungeon profiles.
-- Information only: inviting stays Blizzard's own button, one click per invite.
+- One-click Msg and Inv buttons on every row: whisper your template or invite, one player per click.
 
 ## How to use it
 
@@ -40,6 +40,7 @@ the solo players. `/draft` opens the settings.
 
 - `/draft` opens the settings (`/draft settings` and `/draft options` too).
 - `/draft board` shows or hides the board beside the Group Finder.
+- `/draft template <text>` sets the Msg button's message; `{name}`, `{class}`, `{level}` and `{dungeon}` are filled in.
 - `/draft scan` counts the solo players in the current search.
 - `/draft log off|basic|verbose` sets how much Draft Pick says in chat.
 - `/draft help` lists the commands.

@@ -8,6 +8,6 @@ Follow the `wow-mod-dev` skill after every edit. Pipeline: `.devroutine/pipeline
 
 - Repo checks: `node tools/check-toc.js DraftPick` (every `.lua` file is listed in the TOC and exists).
 - Versions come from the tag (the `.toc` says `@project-version@`); changes go under `## [Unreleased]` in `CHANGELOG.md`.
-- Information only: Draft Pick sorts, hides and highlights. It never invites, whispers or applies for the player.
+- One click, one action: the board's Inv and Msg buttons invite or whisper one player per click. Nothing invites, whispers or applies on its own (no loops, timers or batches).
 - Group Finder player info (`C_LFGList.GetSearchResultPlayerInfo`) can hold secret values: check fields with `issecretvalue` where it exists.
 - Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill. Release checklist: `TESTING.md`.

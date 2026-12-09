@@ -2,7 +2,7 @@
 
 Draft Pick ranks the solo players in WoW Forever's Group Finder so a leveling
 group can fill its last seats fast. It extends Blizzard's Group Finder window:
-it never replaces it, and it never invites, whispers or clicks for the player.
+it never replaces it. Its Msg and Inv buttons act only on the player's click, one action each.
 
 ## 1 Sort order
 
@@ -72,8 +72,9 @@ Each rule only breaks ties left by the rule above it.
 
 ## 7 Rules
 
-- 7.1 Information only: sorting, hiding, highlighting. Inviting stays
-  Blizzard's own button, one press per invite.
+- 7.1 One click, one action: each board row's Inv button invites that player
+  (Blizzard's own invite action) and its Msg button whispers the template or
+  opens the whisper box with it. Nothing repeats, queues or runs on its own.
 - 7.2 Event strings may be secret values on Forever: check each with
   `issecretvalue` before reading it.
 - 7.3 Chat logging is a dropdown (off, basic, verbose) that defaults to off.

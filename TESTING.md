@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release: 3 groups (2.1, 2.2, 2.3).
+Waiting since the last release: 4 groups (2.1 to 2.4).
 
 ## 1 Standing rows
 
@@ -38,3 +38,11 @@ Waiting since the last release: 3 groups (2.1, 2.2, 2.3).
 - [ ] 2.3.4 [beta] Clicking a board row selects that player in Blizzard's list; Group Invite then invites them, with no "blocked" or "interface action failed" message.
 - [ ] 2.3.5 [beta] `/draft board` and the settings checkbox both turn the board off and on, and the choice survives `/reload`.
 - [ ] 2.3.6 [beta] The board closes with the Group Finder and hides on its Listing tab.
+
+### 2.4 Msg and Inv buttons, message template
+
+- [ ] 2.4.1 [beta] Hover a board row's Msg button: the tooltip shows the filled-in template ({name}, {class}, {level}, {dungeon} replaced).
+- [ ] 2.4.2 [beta] Click Msg once: exactly one whisper goes to that player, with the filled-in template; the button greys out briefly.
+- [ ] 2.4.3 [beta] Switch the settings' Msg button dropdown to "Opens the whisper box": Msg now opens a whisper to that player with the template in it, unsent.
+- [ ] 2.4.4 [beta] Click Inv once: that player gets one group invite. Not leader: a "can't invite" line instead, no error.
+- [ ] 2.4.5 [beta] Change the template in the settings (Enter saves) and with `/draft template <text>`; `/draft template reset` restores the default; the change survives `/reload`.
