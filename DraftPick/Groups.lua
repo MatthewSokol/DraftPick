@@ -32,7 +32,8 @@ function ns.ReadGroup(id)
         if class and level then
             local role = ROLE_OF[Field(p, "assignedRole", "string") or ""]
             if role then g.counts[role], assigned = g.counts[role] + 1, true end
-            local m = { class = class, level = level, role = role, relation = "party", zone = Field(p, "areaName", "string") }
+            local m = { class = class, level = level, role = role, relation = "party", zone = Field(p, "areaName", "string"),
+                name = Field(p, "name", "string") }
             m.kinds = ns.Kinds(class, role)
             g.members[#g.members + 1] = m
             total = total + level
@@ -124,6 +125,17 @@ local function ApplyFill(g, seats, supply, weight)
     elseif worst then g.fillTag = ("still needs a %s (%d looking)"):format(ROLE_TEXT[worst], supply[worst]) end
 end
 
+-- Each member's match with you (0 to 100, the group tooltip): gear (half; none of the
+-- same gear is best), level (a quarter; within 8 levels) and closeness (a quarter).
+local function MatchMembers(g, x)
+    if not x then return end
+    for _, m in ipairs(g.members) do
+        local gear = 1 - ns.Competition(x, m) / 4
+        local level = math.max(0, 1 - math.abs(m.level - x.level) / 8)
+        m.match = math.floor(100 * (0.5 * gear + 0.25 * level + 0.25 * ns.Closeness(m.zone)) + 0.5)
+    end
+end
+
 local function ScaleByFill(list)
     for _, g in ipairs(list) do
         if g.fill then
@@ -166,6 +178,7 @@ function ns.RankGroups(list)
         else
             local open = OpenRoles(g)
             g.score, g.role, g.x, g.fits = ScoreFor(g, me, least, ctx, open)
+            MatchMembers(g, g.x)
             g.otherScore = ScoreFor(g, me, not least, ctx, open)
             g.levelFit = math.max(0, 1 - math.abs(g.level - me.level) / 8)
             g.utility = ns.Utility(me, { fixed = g.members, ctx = ctx })
@@ -264,6 +277,9 @@ function ns.RankMerge(list, comp)
             g.score, group = MergeScore(seats, comp, comp.least)
             g.otherScore = MergeScore(seats, comp, not comp.least)
             g.fits = true
+            for _, m in ipairs(comp.fixed) do
+                if m.relation == "self" then MatchMembers(g, { class = m.class, level = m.level or 1, kinds = m.kinds or ns.Kinds(m.class, m.role) }) end
+            end
             g.freeSeats = { TANK = 0, HEALER = 0, DAMAGER = 0 }
             for _, r in ipairs(free) do g.freeSeats[r] = g.freeSeats[r] + 1 end
             g.levelFit = math.max(0, 1 - math.abs(g.level - ours) / 8)
@@ -295,4 +311,27 @@ function ns.RankMerge(list, comp)
     ScaleByFill(shown)
     table.sort(shown, ns.SORTS.desire)
     return shown, hidden
+end
+
+-- The group rows' Draft Pick tooltip, under Blizzard's listing tooltip: each member's match
+-- with you, the seat you'd take, and how fast the group fills.
+local ROLE_SHORT = { TANK = "tank", HEALER = "healer", DAMAGER = "dps" }
+function ns.GroupTooltip(row, g)
+    local above = LFGBrowseSearchEntryTooltip
+    GameTooltip:SetOwner(row, "ANCHOR_NONE")
+    GameTooltip:ClearAllPoints()
+    if above and above:IsShown() then GameTooltip:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -2)
+    else GameTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", 12, 0) end
+    GameTooltip:SetText(("Draft Pick: %d%%"):format(g.desire or 0), 1, 0.82, 0)
+    for _, m in ipairs(g.members) do
+        local col = RAID_CLASS_COLORS and RAID_CLASS_COLORS[m.class]
+        local class = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[m.class]) or m.class
+        GameTooltip:AddDoubleLine(("%s %d %s%s"):format(class, m.level, m.role and ROLE_SHORT[m.role] or "", m.zone and (", " .. m.zone) or ""),
+            m.match and (m.match .. "% match") or "", col and col.r or 1, col and col.g or 1, col and col.b or 1, 1, 1, 1)
+    end
+    if g.fits and g.role then GameTooltip:AddLine("Your seat: " .. ROLE_TEXT[g.role], 0.8, 0.8, 0.8) end
+    if g.fill then GameTooltip:AddLine(("Fill: %d%%%s"):format(math.floor(g.fill * 100 + 0.5), g.fillTag and (" (" .. g.fillTag .. ")") or ""), 0.8, 0.8, 0.8) end
+    if g.tags then GameTooltip:AddLine(g.tags, 0.6, 0.8, 1, true) end
+    GameTooltip:AddLine("Match: gear overlap with you (half), level and closeness.", 0.5, 0.5, 0.5, true)
+    GameTooltip:Show()
 end
