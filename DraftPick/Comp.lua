@@ -162,8 +162,10 @@ end
 
 -- comp: { least, ctx, slots, fixed (members, roles settled), needs }.
 -- slot: { role, ideal (Best group), member or pick, pickX, count }.
-function ns.BuildComp()
-    local least, party, ctx = ns.Mode() == "least", ns.ReadParty(), ns.RankContext()
+-- mode: "least" or "best" (default: the board's). Only the board's own comp is kept as
+-- ns.lastComp (the Need boxes read it).
+function ns.BuildComp(mode)
+    local least, party, ctx = (mode or ns.Mode()) == "least", ns.ReadParty(), ns.RankContext()
     local level = UnitLevel("player") or 1
     local manual = ns.ManualNeeds()
     local slots = {}
@@ -202,8 +204,9 @@ function ns.BuildComp()
         needs = {}
         for _, sl in ipairs(open) do needs[LIST_ROLE[sl.role]] = true end
     end
-    ns.lastComp = { least = least, ctx = ctx, slots = slots, fixed = party, needs = needs }
-    return ns.lastComp
+    local comp = { least = least, ctx = ctx, slots = slots, fixed = party, needs = needs }
+    if not mode then ns.lastComp = comp end
+    return comp
 end
 
 -- The group a player would join in a role: your members plus the target's other open

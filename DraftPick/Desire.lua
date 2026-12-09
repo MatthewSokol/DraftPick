@@ -1,0 +1,119 @@
+-- Draft Pick: desirability, 0 to 100%: how much you'd want each player (DESIGN 11). Each
+-- factor is 0 to 1; the radar (BoardRadar.lua) weighs them, each weight 0 to 100%.
+-- Players who don't offer a role you need count half. Also the board's column sorts and
+-- the Proposed section: your top choice for each open slot.
+local _, ns = ...
+
+ns.FACTORS = {
+    { key = "level", text = "Level", tip = "Higher level, among the players shown (too high for kill XP is already hidden)." },
+    { key = "distance", text = "Distance", tip = "In your zone." },
+    { key = "utility", text = "Utility", tip = "What they bring that your group lacks: the dungeon's needs, water and portals, summons, help against its creatures, its damage preference." },
+    { key = "comp", text = "Group comp", tip = "How well they fit the target group in your mode, plus up to 20 points if they also fit the other mode." },
+}
+ns.DEFAULT_WEIGHTS = { level = 60, distance = 80, utility = 40, comp = 100 }
+
+function ns.Weights()
+    DraftPickDB.weights = DraftPickDB.weights or {}
+    local w = DraftPickDB.weights
+    for k, v in pairs(ns.DEFAULT_WEIGHTS) do if type(w[k]) ~= "number" then w[k] = v end end
+    return w
+end
+function ns.SetWeight(key, v) ns.Weights()[key] = math.max(0, math.min(100, math.floor(v + 0.5))) end
+function ns.ResetWeights() DraftPickDB.weights = nil end
+
+local function Has(group, class)
+    for _, m in ipairs(group) do if m.class == class then return true end end
+    return false
+end
+
+-- What they bring that your group (its members now) lacks, 0 to 1.
+function ns.Utility(s, comp)
+    local ctx, group = comp.ctx, comp.fixed
+    local t, u = ctx.traits or {}, 0
+    if t.needs and t.needs[s.class] and not Has(group, s.class) then u = u + 1 end
+    if s.class == "MAGE" and not Has(group, "MAGE") then u = u + (s.level >= 40 and 0.7 or 0.5) end
+    if s.class == "WARLOCK" and s.level >= 20 and not Has(group, "WARLOCK") then u = u + 0.4 end
+    if t.undead and (s.class == "PRIEST" or s.class == "PALADIN") and not (Has(group, "PRIEST") or Has(group, "PALADIN")) then u = u + 0.4 end
+    if t.humanoid and (s.class == "MAGE" or s.class == "ROGUE") then u = u + 0.2 end
+    if ctx.pref == "physical" and ns.PHYSICAL[s.class] then u = u + 0.3 * ns.PHYSICAL[s.class] end
+    if ctx.pref == "caster" and ns.CASTER[s.class] then u = u + 0.3 * ns.CASTER[s.class] end
+    return math.min(u, 1)
+end
+
+-- 1 for the best (lowest) value of field in list, 0 for the worst; ties share.
+local function Percentiles(list, field)
+    local out, n = {}, #list
+    for i, a in ipairs(list) do
+        local better = 0
+        for _, b in ipairs(list) do if b[field] < a[field] then better = better + 1 end end
+        out[i] = n > 1 and 1 - better / (n - 1) or 1
+    end
+    return out
+end
+
+-- Fills s.factors and s.desire (0 to 100) for each player in list.
+function ns.Desire(list, comp)
+    local w = ns.Weights()
+    local total = w.level + w.distance + w.utility + w.comp
+    local lo, hi
+    for _, s in ipairs(list) do
+        lo, hi = math.min(lo or s.level, s.level), math.max(hi or s.level, s.level)
+    end
+    local mine, other = Percentiles(list, "score"), Percentiles(list, "otherScore")
+    for i, s in ipairs(list) do
+        local f = {
+            level = (hi and hi > lo) and (s.level - lo) / (hi - lo) or 1,
+            distance = s.here and 1 or 0,
+            utility = ns.Utility(s, comp),
+            comp = math.min(1, mine[i] + 0.2 * other[i]),
+        }
+        local d = 0
+        if total > 0 then
+            for k, v in pairs(f) do d = d + v * w[k] end
+            d = d / total
+        end
+        if not s.fits then d = d * 0.5 end
+        s.factors, s.desire = f, math.floor(d * 100 + 0.5)
+    end
+end
+
+local function Tie(a, b)
+    if a.fits ~= b.fits then return a.fits end
+    if a.here ~= b.here then return a.here end
+    if a.score ~= b.score then return a.score < b.score end
+    if a.level ~= b.level then return a.level > b.level end
+    return (a.name or "") < (b.name or "")
+end
+-- The board's column sorts (each a "comes first" order; clicking a header again reverses it).
+ns.SORTS = {
+    desire = function(a, b) if a.desire ~= b.desire then return a.desire > b.desire end return Tie(a, b) end,
+    name = function(a, b) if (a.name or "") ~= (b.name or "") then return (a.name or "") < (b.name or "") end return Tie(a, b) end,
+    level = function(a, b) if a.level ~= b.level then return a.level > b.level end return Tie(a, b) end,
+    zone = function(a, b)
+        if a.here ~= b.here then return a.here end
+        if (a.zone or "") ~= (b.zone or "") then return (a.zone or "") < (b.zone or "") end
+        return Tie(a, b)
+    end,
+}
+
+local KEY = { TANK = "tank", HEALER = "healer", DAMAGER = "dps" }
+-- Your top choice for each open slot of the target group: the most desirable player who
+-- offers that role (and whose class can play it), each player once. Tank and healer slots
+-- pick first, since fewer players offer them. list: sorted most desirable first.
+function ns.Proposed(list, comp)
+    local out, used = {}, {}
+    for _, role in ipairs({ "TANK", "HEALER", "DAMAGER" }) do
+        for _, sl in ipairs(comp.slots) do
+            if not sl.member and sl.role == role then
+                for _, s in ipairs(list) do
+                    if not used[s] and s[KEY[role]] and ns.ROLE_FIT[role][s.class] then
+                        used[s] = true
+                        out[#out + 1] = { role = role, solo = s }
+                        break
+                    end
+                end
+            end
+        end
+    end
+    return out
+end

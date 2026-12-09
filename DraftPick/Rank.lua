@@ -115,9 +115,36 @@ local function LeastTags(x, fixed)
     return tags
 end
 
--- Ranks the board's list against the target group comp (ns.BuildComp). Returns the shown
--- list and how many were hidden.
-function ns.Rank(list, comp)
+-- A player's score in comp, as if they joined it: in each role they'd take (a needed one if
+-- they offer it; one their class can play), the best. No such role: as damage.
+-- Returns score, role, the scored player { class, level, role, kinds } and whether they fit.
+function ns.ScoreIn(s, comp)
+    local needs = comp.needs
+    local anyNeed = needs.tank or needs.healer or needs.dps
+    local fits = not anyNeed
+    for _, r in ipairs(ROLES) do if anyNeed and s[r[2]] and needs[r[2]] then fits = true end end
+    local try = {}
+    for _, r in ipairs(ROLES) do
+        local offered = s[r[2]] or not (s.tank or s.healer or s.dps)
+        if offered and ns.ROLE_FIT[r[1]][s.class] and (not anyNeed or not fits or needs[r[2]]) then
+            try[#try + 1] = r[1]
+        end
+    end
+    if #try == 0 then try[1] = "DAMAGER" end
+    local best, role, bx
+    for _, r in ipairs(try) do
+        local x = { class = s.class, level = s.level, role = r, kinds = ns.Kinds(s.class, r, s.tank) }
+        local score = ns.SlotCost(comp.least, x, ns.GroupWith(comp, r, s.class), comp.ctx)
+        if not best or score < best then best, role, bx = score, r, x end
+    end
+    return best, role, bx, fits
+end
+
+-- Ranks the board's list against the target group comp (ns.BuildComp), and the same group
+-- in the other mode (for desirability's "fits both" bonus). Fills each player's score,
+-- tags and desirability (Desire.lua); sorted most desirable first. Returns the shown list
+-- and how many were hidden.
+function ns.Rank(list, comp, other)
     local least, ctx, needs = comp.least, comp.ctx, comp.needs
     local anyNeed = needs.tank or needs.healer or needs.dps
     local shown, hidden = {}, 0
@@ -126,24 +153,8 @@ function ns.Rank(list, comp)
             hidden = hidden + 1
         else
             s.here = ns.IsHere(s.zone)
-            s.fits = not anyNeed
-            for _, r in ipairs(ROLES) do if anyNeed and s[r[2]] and needs[r[2]] then s.fits = true end end
-            -- Score them in each role they'd take (a needed one if they offer it; one their
-            -- class can play), keep the best. No such role: as damage.
-            local try = {}
-            for _, r in ipairs(ROLES) do
-                local offered = s[r[2]] or not (s.tank or s.healer or s.dps)
-                if offered and ns.ROLE_FIT[r[1]][s.class] and (not anyNeed or not s.fits or needs[r[2]]) then
-                    try[#try + 1] = r[1]
-                end
-            end
-            if #try == 0 then try[1] = "DAMAGER" end
-            s.score, s.role = nil, nil
-            for _, role in ipairs(try) do
-                local x = { class = s.class, level = s.level, role = role, kinds = ns.Kinds(s.class, role, s.tank) }
-                local score = ns.SlotCost(least, x, ns.GroupWith(comp, role, s.class), ctx)
-                if not s.score or score < s.score then s.score, s.role, s.x = score, role, x end
-            end
+            s.score, s.role, s.x, s.fits = ns.ScoreIn(s, comp)
+            s.otherScore = other and ns.ScoreIn(s, other) or s.score
             local tags = {}
             if s.fits and anyNeed then tags[#tags + 1] = "needed role" end
             if least then
@@ -159,12 +170,7 @@ function ns.Rank(list, comp)
             shown[#shown + 1] = s
         end
     end
-    table.sort(shown, function(a, b)
-        if a.fits ~= b.fits then return a.fits end
-        if a.here ~= b.here then return a.here end
-        if a.score ~= b.score then return a.score < b.score end
-        if a.level ~= b.level then return a.level > b.level end
-        return (a.name or "") < (b.name or "")
-    end)
+    ns.Desire(shown, comp)
+    table.sort(shown, ns.SORTS.desire)
     return shown, hidden
 end
