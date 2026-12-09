@@ -101,3 +101,30 @@ function ns.ReadParty()
     end
     return list
 end
+
+-- You, for joining a group: { class, level, kind (talents), roles = roles you'd take }.
+-- Roles: those ticked in your Group Finder listing, else what your talents suggest, else
+-- every role your class can play.
+function ns.Me()
+    local _, class = UnitClass("player")
+    local me = { class = class, level = UnitLevel("player") or 1, roles = {} }
+    local talentRoles, kind = SelfSpec(class)
+    me.kind = kind
+    local ok, listed = pcall(function() return C_LFGListRoles and C_LFGListRoles.GetRoles() end)
+    local want = {}
+    if ok and type(listed) == "table" then
+        if listed.tank then want[#want + 1] = "TANK" end
+        if listed.healer then want[#want + 1] = "HEALER" end
+        if listed.dps then want[#want + 1] = "DAMAGER" end
+    end
+    if #want == 0 then want = talentRoles or {} end
+    for _, r in ipairs(want) do
+        if ns.ROLE_FIT[r] and ns.ROLE_FIT[r][class] then me.roles[#me.roles + 1] = r end
+    end
+    if #me.roles == 0 then
+        for _, r in ipairs({ "TANK", "HEALER", "DAMAGER" }) do
+            if ns.ROLE_FIT[r][class] then me.roles[#me.roles + 1] = r end
+        end
+    end
+    return me
+end

@@ -51,7 +51,9 @@ local function Percentiles(list, field)
     return out
 end
 
--- Fills s.factors and s.desire (0 to 100) for each player in list.
+-- Fills s.factors and s.desire (0 to 100) for each player (or group, Groups.lua) in list.
+-- An entry may bring its own levelFit and utility (groups: closeness to your level, what
+-- you'd add to them).
 function ns.Desire(list, comp)
     local w = ns.Weights()
     local total = w.level + w.distance + w.utility + w.comp
@@ -62,9 +64,9 @@ function ns.Desire(list, comp)
     local mine, other = Percentiles(list, "score"), Percentiles(list, "otherScore")
     for i, s in ipairs(list) do
         local f = {
-            level = (hi and hi > lo) and (s.level - lo) / (hi - lo) or 1,
-            distance = s.here and 1 or 0,
-            utility = ns.Utility(s, comp),
+            level = s.levelFit or ((hi and hi > lo) and (s.level - lo) / (hi - lo) or 1),
+            distance = s.distanceFit or (s.here and 1 or 0),
+            utility = s.utility or ns.Utility(s, comp),
             comp = math.min(1, mine[i] + 0.2 * other[i]),
         }
         local d = 0

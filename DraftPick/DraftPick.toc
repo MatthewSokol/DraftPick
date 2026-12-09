@@ -19,6 +19,7 @@ Party.lua
 Rank.lua
 Comp.lua
 Desire.lua
+Groups.lua
 Actions.lua
 Board.lua
 BoardControls.lua
