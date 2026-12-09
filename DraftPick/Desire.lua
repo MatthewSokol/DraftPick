@@ -65,7 +65,7 @@ function ns.Desire(list, comp)
     for i, s in ipairs(list) do
         local f = {
             level = s.levelFit or ((hi and hi > lo) and (s.level - lo) / (hi - lo) or 1),
-            distance = s.distanceFit or (s.here and 1 or 0),
+            distance = s.distanceFit or s.closeness or (s.here and 1 or 0),
             utility = s.utility or ns.Utility(s, comp),
             comp = math.min(1, mine[i] + 0.2 * other[i]),
         }

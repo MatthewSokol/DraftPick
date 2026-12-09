@@ -268,11 +268,11 @@ local function Draw()
     end
     local view = ns.BoardView()
     if view ~= "form" then
-        board.footer:SetText(("%s: %d groups, %d with someone in your zone, %d hidden (%s). Msg whispers the leader.")
-            :format(view == "join" and "Join" or "Merge", #list, here, hidden, view == "join" and "no kill XP for you" or "too many, or no seats for their roles"))
+        board.footer:SetText(("%s: %d groups, %d with someone %s, %d hidden (%s). Msg whispers the leader.")
+            :format(view == "join" and "Join" or "Merge", #list, here, ns.DistanceLabel(), hidden, view == "join" and "no kill XP for you" or "too many, or no seats for their roles"))
     else
-        board.footer:SetText(("%d solo players, %d in your zone, %d hidden (too high for kill XP). Click a header to sort.")
-            :format(#list, here, hidden))
+        board.footer:SetText(("%d solo players, %d %s, %d hidden (too high for kill XP). Click a header to sort.")
+            :format(#list, here, ns.DistanceLabel(), hidden))
     end
 end
 

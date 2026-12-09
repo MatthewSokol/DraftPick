@@ -148,11 +148,13 @@ function ns.Rank(list, comp, other)
     local least, ctx, needs = comp.least, comp.ctx, comp.needs
     local anyNeed = needs.tank or needs.healer or needs.dps
     local shown, hidden = {}, 0
+    local origin = ns.DistanceOrigin()
     for _, s in ipairs(list) do
         if TooHigh(s.level, ctx.dungeons) then
             hidden = hidden + 1
         else
-            s.here = ns.IsHere(s.zone)
+            s.closeness = ns.Closeness(s.zone, origin)
+            s.here = s.closeness >= 1
             s.score, s.role, s.x, s.fits = ns.ScoreIn(s, comp)
             s.otherScore = other and ns.ScoreIn(s, other) or s.score
             local tags = {}

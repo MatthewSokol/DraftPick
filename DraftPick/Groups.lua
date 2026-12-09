@@ -1,5 +1,5 @@
 -- Draft Pick: joining and merging (DESIGN 12). Group rows sum up their members: level is
--- the average (shown as min-max), distance the share of members in your zone. Merge (in a
+-- the average (shown as min-max), distance the members' average closeness (Distance.lua). Merge (in a
 -- group) ranks groups whose members would fill your open seats: see ns.RankMerge.
 -- When you're solo, the board's Join view ranks the group
 -- listings in your search by how well you'd fit them: they have an open seat for a role
@@ -43,14 +43,17 @@ function ns.ReadGroup(id)
     end
     if #g.members == 0 then return nil end
     g.level = math.floor(total / #g.members + 0.5)
-    local lo, hi, here = 99, 0, 0
+    local lo, hi, here, near = 99, 0, 0, 0
+    local origin = ns.DistanceOrigin()
     for _, m in ipairs(g.members) do
         lo, hi = math.min(lo, m.level), math.max(hi, m.level)
-        if ns.IsHere(m.zone) then here = here + 1 end
+        local c = ns.Closeness(m.zone, origin)
+        near = near + c
+        if c >= 1 then here = here + 1 end
     end
     g.levelText = lo == hi and tostring(lo) or (lo .. "-" .. hi)
-    g.here, g.distanceFit = here > 0, here / #g.members
-    if here > 0 then g.zone = ("%d/%d in your zone"):format(here, #g.members) end
+    g.here, g.distanceFit = here > 0, near / #g.members
+    if here > 0 then g.zone = ("%d/%d %s"):format(here, #g.members, origin.mine and "in your zone" or "near") end
     g.rolesKnown = assigned
     local ids = Field(info, "activityIDs", "table")
     local act = ids and ns.Readable(ids) and ids[1]

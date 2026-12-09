@@ -63,11 +63,11 @@ function ns.JudgeWhisper(w, comp)
         if s and p.solo and Short(p.solo.name) == Short(s.name) then j.ideal, j.role = true, p.role end
     end
     if j.ideal then
-        if s and not ns.IsHere(s.zone) and s.zone then j.far, j.reason = s.zone, "far" end -- a fit, but you may prefer to reply
+        if s and s.zone and ns.Closeness(s.zone) < 0.6 then j.far, j.reason = s.zone, "far" end -- a fit, but you may prefer to reply
         return j
     end
     if not seat then j.reason, j.want = "role", Or(roles); return j end
-    if s and s.zone and not ns.IsHere(s.zone) and #picks == 0 then j.reason = "far"; return j end
+    if s and s.zone and ns.Closeness(s.zone) < 0.6 and #picks == 0 then j.reason = "far"; return j end
     j.reason, j.want = "class", Or(#picks > 0 and picks or roles)
     return j
 end
@@ -79,7 +79,7 @@ local LINES = {
     low = "Thanks {name}! We're aiming for level {min}+ for {dungeon}." .. LATER,
     role = "Thanks {name}! We're looking for a {want} right now." .. LATER,
     class = "Thanks {name}! We're hoping for a {want} right now." .. LATER,
-    far = "Thanks {name}! We're gathering in {zone}, a bit far from you." .. LATER,
+    far = "Thanks {name}! We're meeting {zone}, a bit far from you." .. LATER,
 }
 local SHORT = { full = "group full", high = "too high for kill XP", low = "level too low",
     role = "no seat for their roles", class = "not the class you want", far = "far away" }
@@ -98,7 +98,11 @@ function ns.WhisperReply(w, j)
         if k == "level" then return tostring(j.level or "") end
         if k == "min" then return tostring(j.min or "") end
         if k == "want" then return j.want or "different class" end
-        if k == "zone" then return GetRealZoneText() or "our zone" end
+        if k == "zone" then
+            local o = ns.DistanceOrigin()
+            if o.dungeon then return "at " .. o.dungeon .. " (" .. o.zones[1] .. ")" end
+            return "in " .. (GetRealZoneText() or "our zone")
+        end
     end))
 end
 

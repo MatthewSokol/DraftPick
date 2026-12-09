@@ -63,13 +63,13 @@ function ns.PrintScan()
         return ns.Print("open the Group Finder and search for a dungeon first.")
     end
     local list, skipped = ns.ReadAllSolo()
-    local here, zoned = 0, 0
+    local here, zoned, origin = 0, 0, ns.DistanceOrigin()
     for _, s in ipairs(list) do
         if s.zone then zoned = zoned + 1 end
-        if ns.IsHere(s.zone) then here = here + 1 end
+        if ns.IsClose(s.zone, origin) then here = here + 1 end
     end
-    ns.Print(("%d solo players (%d show a zone, %d in your zone); %d groups or unreadable listings skipped.")
-        :format(#list, zoned, here, skipped))
+    ns.Print(("%d solo players (%d show a zone, %d %s); %d groups or unreadable listings skipped.")
+        :format(#list, zoned, here, origin.label, skipped))
     for _, s in ipairs(list) do
         ns.Log("verbose", ("  %s %d, %s"):format(s.class, s.level, s.zone or "no zone"))
     end

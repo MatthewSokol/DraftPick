@@ -24,7 +24,7 @@ local function UpdateRow(row)
         if row.DraftPickZone then row.DraftPickZone:SetText("") end
         return
     end
-    local fs, c = ZoneText(row), ns.IsHere(solo.zone) and HERE or AWAY
+    local fs, c = ZoneText(row), ns.IsClose(solo.zone) and HERE or AWAY
     fs:SetText(solo.zone)
     fs:SetTextColor(c[1], c[2], c[3])
 end
