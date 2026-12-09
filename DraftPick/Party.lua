@@ -1,49 +1,103 @@
 -- Draft Pick: who's in your group, for ranking. Each member's class, level, assigned role
--- and how close they are to you: yourself, a friend, a guildmate or someone else.
+-- and how close they are to you: yourself, a friend, a guildmate or someone already in the
+-- group. For you also the roles you lean to (your Group Finder roles, your talents) and how
+-- you play (talents), which sharpen your own gear competition, the one that counts most.
 local _, ns = ...
 
-ns.WEIGHT = { self = 3, friend = 2, guild = 1, other = 0 } -- least competition (DESIGN 2.2)
-
-local function Relation(unit)
+local function Relation(unit, guid)
     if UnitIsUnit(unit, "player") then return "self" end
-    local guid = UnitGUID(unit)
-    if guid and C_FriendList and C_FriendList.IsFriend and C_FriendList.IsFriend(guid) then return "friend" end
+    if ns.Readable(guid) and guid then
+        if C_FriendList and C_FriendList.IsFriend and C_FriendList.IsFriend(guid) then return "friend" end
+        local ok, bnet = pcall(function()
+            return C_BattleNet and C_BattleNet.GetGameAccountInfoByGUID and C_BattleNet.GetGameAccountInfoByGUID(guid)
+        end)
+        if ok and bnet then return "friend" end -- a Battle.net friend's character
+    end
     if UnitIsInMyGuild and UnitIsInMyGuild(unit) then return "guild" end
-    return "other"
+    return "party"
 end
 
-local function Role(unit)
+local function AssignedRole(unit)
     local r = UnitGroupRolesAssigned and UnitGroupRolesAssigned(unit)
     return (r == "TANK" or r == "HEALER" or r == "DAMAGER") and r or nil
 end
 
--- { { class, level, role, relation }, ... }, you first.
+-- The one role ticked in your Group Finder listing, if exactly one.
+local function ListedRole()
+    local ok, roles = pcall(function() return C_LFGListRoles and C_LFGListRoles.GetRoles() end)
+    if not ok or type(roles) ~= "table" then return nil end
+    local role, n = nil, 0
+    if roles.tank then role, n = "TANK", n + 1 end
+    if roles.healer then role, n = "HEALER", n + 1 end
+    if roles.dps then role, n = "DAMAGER", n + 1 end
+    return n == 1 and role or nil
+end
+
+-- Points in one of your talent trees (clients differ in how they report it).
+local function TreePoints(i)
+    local ok, p = pcall(function()
+        if C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo then
+            local v = select(7, C_SpecializationInfo.GetSpecializationInfo(i))
+            if type(v) == "number" then return v end
+        end
+        if GetTalentTabInfo then
+            local a, _, c, _, e = GetTalentTabInfo(i)
+            if type(a) == "string" and type(c) == "number" then return c end -- name, icon, points
+            if type(e) == "number" then return e end -- id, name, description, icon, points
+        end
+    end)
+    return ok and type(p) == "number" and p or 0
+end
+
+-- Talent tree (in each class's tree order) -> the roles you'd likely take, and how you play.
+local SPEC = {
+    DRUID = { { { "DAMAGER" }, "caster" }, { { "TANK", "DAMAGER" }, "melee" }, { { "HEALER" }, "caster" } },
+    SHAMAN = { { { "DAMAGER" }, "caster" }, { { "DAMAGER" }, "melee" }, { { "HEALER" }, "caster" } },
+    PALADIN = { { { "HEALER" }, "caster" }, { { "TANK", "DAMAGER" }, "melee" }, { { "DAMAGER" }, "melee" } },
+    PRIEST = { { { "HEALER" }, "caster" }, { { "HEALER" }, "caster" }, { { "DAMAGER", "HEALER" }, "caster" } },
+    WARRIOR = { { { "DAMAGER" }, "melee" }, { { "DAMAGER" }, "melee" }, { { "TANK" }, "melee" } },
+}
+
+local function SelfSpec(class)
+    local s = SPEC[class]
+    if not s then return nil end
+    local best, bestPoints, tie = nil, 0, false
+    for i = 1, 3 do
+        local p = TreePoints(i)
+        if p > bestPoints then best, bestPoints, tie = i, p, false
+        elseif p == bestPoints and p > 0 then tie = true end
+    end
+    if best and not tie then return s[best][1], s[best][2] end
+end
+
+-- { { class, level, role, relation, guid, name, prefer, kind, focus }, ... }, you first.
+-- role is the assigned one (nil if none). focus: the member whose gear comes first.
 function ns.ReadParty()
     local units = { "player" }
     if not IsInRaid() then
         for i = 1, GetNumSubgroupMembers() do units[#units + 1] = "party" .. i end
     end
+    local focus = ns.GearFocus()
     local list = {}
     for _, unit in ipairs(units) do
         local _, class = UnitClass(unit)
         if class then
-            list[#list + 1] = { class = class, level = UnitLevel(unit), role = Role(unit), relation = Relation(unit) }
+            local guid = UnitGUID(unit)
+            local m = { class = class, level = UnitLevel(unit), role = AssignedRole(unit), relation = Relation(unit, guid) }
+            if ns.Readable(guid) then m.guid = guid end
+            local name = UnitName(unit)
+            if ns.Readable(name) then m.name = name end
+            if m.relation == "self" then
+                local roles, kind = SelfSpec(class)
+                m.prefer = {}
+                local listed = ListedRole()
+                if listed then m.prefer[1] = listed end
+                for _, r in ipairs(roles or {}) do m.prefer[#m.prefer + 1] = r end
+                m.kind = kind
+            end
+            m.focus = focus ~= nil and m.guid == focus and m.relation ~= "self"
+            list[#list + 1] = m
         end
     end
     return list
-end
-
--- Roles the group still needs, worked out from assigned roles (1 tank, 1 healer, the rest
--- damage). Nil when nobody has a role assigned: then the board's Need toggles decide.
-function ns.AutoNeeds(party)
-    local have, assigned = { TANK = 0, HEALER = 0, DAMAGER = 0 }, false
-    for _, m in ipairs(party) do
-        if m.role then have[m.role] = have[m.role] + 1; assigned = true end
-    end
-    if not assigned then return nil end
-    local open = 5 - #party
-    return {
-        tank = have.TANK == 0, healer = have.HEALER == 0,
-        dps = open > (have.TANK == 0 and 1 or 0) + (have.HEALER == 0 and 1 or 0),
-    }
 end
