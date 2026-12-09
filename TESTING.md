@@ -4,25 +4,37 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release: 2 groups (2.1, 2.2).
+Waiting since the last release: 3 groups (2.1, 2.2, 2.3).
 
 ## 1 Standing rows
 
-- 1.1 [beta] Clean install loads with no Lua errors (`/console scriptErrors 1`).
-- 1.2 [beta] Bare command and help: `/draft` opens the settings; `/draft help` lists the commands; `/draft xyz` says "Unknown command".
-- 1.3 [beta] `/draft settings` and `/draft options` both open the settings.
-- 1.4 [beta] Chat logging: the dropdown shows Off by default on a fresh install; `/draft log basic` changes it and the dropdown follows; the choice survives `/reload`.
+- [ ] 1.1 [beta] Clean install loads with no Lua errors (`/console scriptErrors 1`).
+- [ ] 1.2 [beta] Bare command and help: `/draft` opens the settings; `/draft help` lists the commands; `/draft xyz` says "Unknown command".
+- [ ] 1.3 [beta] `/draft settings` and `/draft options` both open the settings.
+- [ ] 1.4 [beta] Chat logging: the dropdown shows Off by default on a fresh install; `/draft log basic` changes it and the dropdown follows; the choice survives `/reload`.
 
 ## 2 Units of work
 
 ### 2.1 Skeleton (TOC, settings panel, /draft)
 
-- 2.1.1 [beta] Esc > Options > AddOns lists Draft Pick with a Chat logging dropdown.
-- 2.1.2 [beta] Rows 1.1 to 1.4 pass on this build.
+- [ ] 2.1.1 [beta] Esc > Options > AddOns lists Draft Pick with a Chat logging dropdown.
+- [ ] 2.1.2 [beta] Rows 1.1 to 1.4 pass on this build.
 
 ### 2.2 Solo players' zones in the Group Finder
 
-- 2.2.1 [beta] Open the Group Finder and search for a dungeon: solo players' rows show their zone at the right, green for players in your zone.
-- 2.2.2 [beta] The zone text doesn't cover the row's name, level or role icons.
-- 2.2.3 [beta] `/draft scan` prints how many solo players there are and how many are in your zone, matching the list.
-- 2.2.4 [beta] Blizzard's own buttons on the Group Finder (select, invite, apply) still work, with no "blocked" or "interface action failed" message.
+- [x] 2.2.1 [beta] Open the Group Finder and search for a dungeon: solo players' rows show their zone at the right, green for players in your zone.
+- [ ] 2.2.2 [beta] The zone text doesn't cover the row's name, level or role icons.
+  - Problem: "Hillsbrad Foothills" runs into the role icon (screenshot, 2026-12-09).
+  - [ ] 2.2.2.a Fix: zone text moved to the bottom-right corner of the row. `auto executed`
+  - [ ] 2.2.2.b Re-test: long zone names stay clear of the role icons.
+- [ ] 2.2.3 [beta] `/draft scan` prints how many solo players there are and how many are in your zone, matching the list.
+- [ ] 2.2.4 [beta] Blizzard's own buttons on the Group Finder (select, invite, apply) still work, with no "blocked" or "interface action failed" message.
+
+### 2.3 The Draft Pick board
+
+- [ ] 2.3.1 [beta] Search in the Group Finder: the Draft Pick board shows beside it, listing every solo player with name (class colour), level, zone, roles and why they stand out; your zone's players first, then highest level.
+- [ ] 2.3.2 [beta] The mouse wheel scrolls the board; the footer counts match the list.
+- [ ] 2.3.3 [beta] Hovering a board row shows Blizzard's listing tooltip beside it.
+- [ ] 2.3.4 [beta] Clicking a board row selects that player in Blizzard's list; Group Invite then invites them, with no "blocked" or "interface action failed" message.
+- [ ] 2.3.5 [beta] `/draft board` and the settings checkbox both turn the board off and on, and the choice survives `/reload`.
+- [ ] 2.3.6 [beta] The board closes with the Group Finder and hides on its Listing tab.

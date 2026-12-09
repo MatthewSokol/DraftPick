@@ -19,7 +19,8 @@ local function Field(t, key, kind)
 end
 
 -- One solo listing, or nil when the result is a group, delisted or unreadable.
--- { id, class (e.g. "MAGE"), level, zone (may be a subzone), tank, healer, dps }
+-- { id, name, class (e.g. "MAGE"), level, zone (may be a subzone), tank, healer, dps }
+-- The name is for the Group Finder board only: never logged.
 function ns.ReadSolo(id)
     if not Readable(id) then return nil end
     local info = C_LFGList.GetSearchResultInfo(id)
@@ -31,7 +32,7 @@ function ns.ReadSolo(id)
     local function Role(key) return type(roles) == "table" and Readable(roles) and Readable(roles[key]) and roles[key] == true end
     local zone = Field(p, "areaName", "string")
     return {
-        id = id, class = class, level = level, zone = (zone ~= "" and zone) or nil,
+        id = id, name = Field(p, "name", "string"), class = class, level = level, zone = (zone ~= "" and zone) or nil,
         tank = Role("tank"), healer = Role("healer"), dps = Role("dps"),
     }
 end

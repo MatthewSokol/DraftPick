@@ -9,7 +9,8 @@ local function ZoneText(row)
     local fs = row.DraftPickZone
     if not fs then
         fs = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        fs:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+        -- Bottom-right corner: the middle of the row holds the role icons (TESTING.md 2.2.2).
+        fs:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -10, 8)
         fs:SetJustifyH("RIGHT")
         row.DraftPickZone = fs
     end
@@ -45,6 +46,7 @@ local function HookBrowser()
     if type(LFGBrowseFrame.UpdateResults) == "function" then
         hooksecurefunc(LFGBrowseFrame, "UpdateResults", UpdateVisibleRows)
     end
+    if ns.SetupBoard then ns.SetupBoard() end
     ns.Log("basic", "showing solo players' zones in the Group Finder.")
 end
 
