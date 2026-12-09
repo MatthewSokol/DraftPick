@@ -1,0 +1,64 @@
+-- Draft Pick: one-click invite and message for a solo player on the board.
+-- Each click does exactly one thing for the player who clicked: one invite (Blizzard's own
+-- invite action for that listing) or one whisper. Nothing repeats, queues or runs on its own.
+local _, ns = ...
+
+ns.DEFAULT_TEMPLATE = "Hi {name}! We're heading to {dungeon} and could use a {class}. Want an invite?"
+
+local function Leader(id)
+    local info = ns.Readable(id) and C_LFGList.GetSearchResultInfo(id)
+    if type(info) ~= "table" or not ns.Readable(info) then return nil end
+    local name = info.leaderName
+    if not ns.Readable(name) or type(name) ~= "string" or name == "" then return nil end
+    return name, info
+end
+
+local function Dungeon(info)
+    local ids = ns.Readable(info) and info.activityIDs
+    local first = type(ids) == "table" and ns.Readable(ids) and ids[1]
+    if not first or not ns.Readable(first) then return "a dungeon" end
+    local name = C_LFGList.GetActivityFullName and C_LFGList.GetActivityFullName(first)
+    return (ns.Readable(name) and type(name) == "string" and name ~= "") and name or "a dungeon"
+end
+
+function ns.Template() return (DraftPickDB and DraftPickDB.template) or ns.DEFAULT_TEMPLATE end
+
+-- Fill {name}, {class}, {level} and {dungeon} for one solo listing.
+function ns.FillTemplate(s, info)
+    local short = (s.name or ""):match("^[^-]+") or "there"
+    local class = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[s.class]) or s.class:lower()
+    local out = ns.Template():gsub("{(%a+)}", function(k)
+        if k == "name" then return short end
+        if k == "class" then return class end
+        if k == "level" then return tostring(s.level) end
+        if k == "dungeon" then return Dungeon(info) end
+    end)
+    return out
+end
+
+-- How the Msg button works (a dropdown in the settings): "send" whispers the filled
+-- template at once; "edit" opens the whisper box with it, for you to change and send.
+function ns.MsgMode() return (DraftPickDB and DraftPickDB.msgMode) or "send" end
+
+function ns.Invite(s)
+    local _, invite = LFGBrowseUtil_GetInviteActionForResult(s.id)
+    if not invite then
+        return ns.Print("can't invite: the listing is gone, or you aren't the group's leader or assistant.")
+    end
+    invite()
+    ns.Log("basic", "invited a " .. s.class:lower() .. ".")
+end
+
+function ns.Message(s)
+    local name, info = Leader(s.id)
+    if not name then return ns.Print("can't message: the listing is gone.") end
+    local text = ns.FillTemplate(s, info)
+    if ns.MsgMode() == "edit" then
+        local tell = (ChatFrameUtil and ChatFrameUtil.SendTell) or ChatFrame_SendTell
+        tell(name)
+        local box = ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
+        if box then box:Insert(text) end
+        return
+    end
+    SendChatMessage(text, "WHISPER", nil, name)
+end

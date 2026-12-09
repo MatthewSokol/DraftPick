@@ -13,5 +13,6 @@
 Core.lua
 Settings.lua
 Players.lua
+Actions.lua
 Board.lua
 Rows.lua

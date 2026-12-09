@@ -1,10 +1,10 @@
 -- Draft Pick: the board. A compact, sorted list of the solo players in the current Group
 -- Browser search, docked beside the Group Finder. Hover a row for Blizzard's own listing
--- tooltip; click it to select that listing in Blizzard's list, so Blizzard's Send Message
--- and Group Invite buttons act on it. Draft Pick never invites or messages anyone itself.
+-- tooltip; click it to select that listing in Blizzard's list. Each row's Msg and Inv
+-- buttons whisper the template or invite: one click, one action (Actions.lua).
 local _, ns = ...
 
-local ROWS, ROW_H, WIDTH = 22, 18, 440
+local ROWS, ROW_H, WIDTH = 22, 18, 524
 local COLS = { { "Name", 8, 118 }, { "Lvl", 130, 26 }, { "Zone", 160, 118 }, { "Roles", 282, 40 }, { "Why", 326, 108 } }
 local board, rows, list, offset = nil, {}, {}, 0
 
@@ -61,6 +61,32 @@ local function MakeRow(i)
     row.cells = {}
     for c, col in ipairs(COLS) do row.cells[c] = Cell(row, col) end
     row:SetScript("OnClick", function(self) if self.solo then SelectInBrowser(self.solo.id) end end)
+    -- One click, one action: Msg whispers the template, Inv invites. A short lockout stops a double click.
+    local function Act(label, x, fn, tip)
+        local b = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+        b:SetSize(38, ROW_H - 2)
+        b:SetPoint("LEFT", row, "LEFT", x, 0)
+        b:SetText(label)
+        b:SetNormalFontObject("GameFontHighlightSmall")
+        b:SetScript("OnClick", function(self)
+            if not row.solo then return end
+            fn(row.solo)
+            self:Disable()
+            C_Timer.After(1.5, function() self:Enable() end)
+        end)
+        b:SetScript("OnEnter", function(self)
+            if not row.solo then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(tip(row.solo), 1, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end
+    Act("Msg", 436, ns.Message, function(s)
+        local text = ns.FillTemplate(s, C_LFGList.GetSearchResultInfo(s.id))
+        return (ns.MsgMode() == "edit" and "Open a whisper with: " or "Whisper: ") .. text
+    end)
+    Act("Inv", 476, ns.Invite, function() return "Invite this player to your group." end)
     row:SetScript("OnEnter", function(self)
         if self.solo and LFGBrowseSearchEntryTooltip and LFGBrowseSearchEntryTooltip_UpdateAndShow then
             LFGBrowseSearchEntryTooltip_UpdateAndShow(LFGBrowseSearchEntryTooltip, self.solo.id)
@@ -93,7 +119,7 @@ local function Draw()
             row:Hide()
         end
     end
-    board.footer:SetText(("%d solo players, %d in your zone. Scroll to see more; click to select, then use Group Invite.")
+    board.footer:SetText(("%d solo players, %d in your zone. Scroll for more. Msg whispers your template, Inv invites.")
         :format(#list, here))
 end
 
