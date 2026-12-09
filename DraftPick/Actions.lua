@@ -22,12 +22,21 @@ local function Dungeon(info)
 end
 
 function ns.Template() return (DraftPickDB and DraftPickDB.template) or ns.DEFAULT_TEMPLATE end
+-- Joining: the whisper to a group's leader. {role} is the seat you'd take.
+ns.DEFAULT_JOIN_TEMPLATE = "Hi {name}! {mylevel} {myclass} here, I can {role} for {dungeon}. Room for me?"
+function ns.JoinTemplate() return (DraftPickDB and DraftPickDB.joinTemplate) or ns.DEFAULT_JOIN_TEMPLATE end
+local ROLE_WORD = { TANK = "tank", HEALER = "heal", DAMAGER = "DPS" }
 
--- Fill {name}, {class}, {level} and {dungeon} for one solo listing.
+-- Fill {name}, {class}, {level} and {dungeon} for one listing (a group: its leader), and
+-- for the join template also {myclass}, {mylevel} and {role} (the seat you would take).
 function ns.FillTemplate(s, info)
     local short = (s.name or ""):match("^[^-]+") or "there"
     local class = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[s.class]) or s.class:lower()
-    local out = ns.Template():gsub("{(%a+)}", function(k)
+    local _, myClass = UnitClass("player")
+    local out = (s.group and ns.JoinTemplate() or ns.Template()):gsub("{(%a+)}", function(k)
+        if k == "myclass" then return (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[myClass]) or tostring(myClass) end
+        if k == "mylevel" then return tostring(UnitLevel("player")) end
+        if k == "role" then return ROLE_WORD[s.role or ""] or "join" end
         if k == "name" then return short end
         if k == "class" then return class end
         if k == "level" then return tostring(s.level) end

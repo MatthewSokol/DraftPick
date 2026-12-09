@@ -37,6 +37,8 @@ local function PrintHelp()
     print("  /draft board - show or hide the board beside the Group Finder")
     print("  /draft board reset - put the board back beside the Group Finder (drag its edge to move it)")
     print("  /draft template [text||reset] - show or change the Msg button's message")
+    print("  /draft form||join||merge - the board's tab: form a group, join one (solo), merge with one (grouped)")
+    print("  /draft jointemplate [text||reset] - the whisper to a group's leader ({myclass}, {mylevel}, {role}, {dungeon})")
     print("  /draft scan - count the solo players in the current Group Finder search")
     print("  /draft log off||basic||verbose - how much Draft Pick says in chat")
     print("  /draft help - this list")
@@ -49,6 +51,12 @@ function ns.HandleSlash(msg)
     if cmd == "help" or cmd == "?" then return PrintHelp() end
     if cmd == "scan" then return ns.PrintScan() end
     if cmd == "board" then return ns.ToggleBoard(rest:lower()) end
+    if cmd == "form" or cmd == "join" or cmd == "merge" then return ns.SetView(cmd) end
+    if cmd == "jointemplate" then
+        if rest == "" then return ns.Print("Join template: " .. ns.JoinTemplate() .. " (/draft jointemplate <text> changes it, reset restores it)") end
+        DraftPickDB.joinTemplate = (rest:lower() ~= "reset" and rest ~= ns.DEFAULT_JOIN_TEMPLATE) and rest or nil
+        return ns.Print("Join template: " .. ns.JoinTemplate())
+    end
     if cmd == "template" then
         if rest == "" then return ns.Print("Msg template: " .. ns.Template() .. " (/draft template <text> changes it, /draft template reset restores it)") end
         return ns.SetTemplate(rest:lower() == "reset" and "" or rest)
