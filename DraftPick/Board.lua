@@ -27,6 +27,7 @@ local function SetRoleIcons(row, s)
 end
 ns.ROLE_ATLAS = ROLE_ATLAS
 local board, rows, list, offset, hidden = nil, {}, {}, 0, 0
+local selectedID -- the selected listing; kept in step with Blizzard's own list
 local controls = {}
 
 local function ClassColor(class)
@@ -47,6 +48,27 @@ local function SelectInBrowser(id)
     end
     local frame = box.FindFrameByPredicate and box:FindFrameByPredicate(function(f, d) return d and d.resultID == id end)
     if frame and not frame.isDelisted and sel.Select then sel:Select(frame) end
+end
+
+-- Click a row to select it (and the same listing in Blizzard's list); click it again to clear.
+local function ToggleSelected(id)
+    if selectedID == id then
+        selectedID = nil
+        local sel = LFGBrowseFrame and LFGBrowseFrame.selectionBehavior
+        if sel and sel.ClearSelections then sel:ClearSelections() end
+    else
+        selectedID = id
+        SelectInBrowser(id)
+    end
+    for _, row in ipairs(rows) do row.sel:SetShown(row.solo ~= nil and row.solo.id == selectedID) end
+end
+
+-- Blizzard's selection changed (a click there, a new search): follow it.
+local function FollowBrowser()
+    local sel = LFGBrowseFrame and LFGBrowseFrame.selectionBehavior
+    local data = sel and sel.HasSelection and sel:HasSelection() and sel:GetSelectedElementData()
+    selectedID = type(data) == "table" and data[1] and data[1].resultID or nil
+    for _, row in ipairs(rows) do row.sel:SetShown(row.solo ~= nil and row.solo.id == selectedID) end
 end
 
 local function Cell(row, col, template)
@@ -75,7 +97,11 @@ local function MakeRow(i)
         end -- no atlas: the letters in the Roles cell stay
         row.roles[k] = tex
     end
-    row:SetScript("OnClick", function(self) if self.solo then SelectInBrowser(self.solo.id) end end)
+    row.sel = row:CreateTexture(nil, "BACKGROUND")
+    row.sel:SetAllPoints()
+    row.sel:SetColorTexture(0.25, 0.55, 1, 0.3)
+    row.sel:Hide()
+    row:SetScript("OnClick", function(self) if self.solo then ToggleSelected(self.solo.id) end end)
     -- One click, one action: Msg whispers the template, Inv invites. A short lockout stops a double click.
     local function Act(label, x, fn, tip)
         local b = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
@@ -121,6 +147,7 @@ local function Draw()
     for i = 1, ROWS do
         local row, s = rows[i], list[offset + i]
         row.solo = s
+        row.sel:SetShown(s ~= nil and s.id == selectedID)
         if s then
             local c = row.cells
             c[1]:SetText(s.name or "?"); c[1]:SetTextColor(ClassColor(s.class))
@@ -142,9 +169,11 @@ end
 function ns.RefreshBoard()
     if not board then return end
     local all = ns.ReadAllSolo()
-    list, hidden = ns.Rank(all)
+    local comp = ns.BuildComp()
+    list, hidden = ns.Rank(all, comp)
+    ns.CountPicks(comp, list)
     if controls.Refresh then controls.Refresh() end
-    ns.RefreshCompStrip(list)
+    ns.RefreshCompStrip(comp)
     Draw()
 end
 
@@ -205,6 +234,9 @@ function ns.SetupBoard()
     LFGBrowseFrame:HookScript("OnHide", ShowIfWanted)
     if type(LFGBrowseFrame.UpdateResults) == "function" then
         hooksecurefunc(LFGBrowseFrame, "UpdateResults", function() if board:IsShown() then ns.RefreshBoard() end end)
+    end
+    if type(LFGBrowseFrame.UpdateButtonState) == "function" then
+        hooksecurefunc(LFGBrowseFrame, "UpdateButtonState", FollowBrowser)
     end
     ShowIfWanted()
 end
