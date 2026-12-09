@@ -85,7 +85,29 @@ function ns.CreateBoardControls(board, controls)
     needParts[#needParts + 1], needParts[#needParts + 2] = auto, state
     state:SetPoint("LEFT", auto, "RIGHT", 6, 0)
 
+    -- Summons: with a warlock in your group, distance can be ignored (every tab).
+    local summon = CreateFrame("CheckButton", nil, board, "UICheckButtonTemplate")
+    summon:SetSize(20, 20)
+    summon:SetPoint("TOPRIGHT", board, "TOPRIGHT", -150, -36)
+    local summonLabel = board:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    summonLabel:SetPoint("LEFT", summon, "RIGHT", 0, 0)
+    summonLabel:SetText("Summons: ignore distance")
+    summon:SetScript("OnClick", function(self)
+        DraftPickCharDB = DraftPickCharDB or {}
+        DraftPickCharDB.ignoreDistance = self:GetChecked() and true or nil
+        ns.RefreshBoard()
+    end)
+    summon:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("A warlock in your group can summon, so everyone counts as close and distance stops mattering. Distance is measured from the searched dungeon's entrance (or from you when no dungeon is selected).", 1, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    summon:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
     function controls.Refresh()
+        local lock = ns.HasWarlock()
+        summon:SetShown(lock); summonLabel:SetShown(lock)
+        summon:SetChecked(ns.IgnoreDistance())
         local form = not ns.BoardView or ns.BoardView() == "form"
         for _, p in ipairs(needParts) do p:SetShown(form) end
         UIDropDownMenu_SetText(mode, TextOf(ns.MODES, ns.Mode()))
