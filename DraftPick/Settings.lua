@@ -1,7 +1,11 @@
 -- Draft Pick: settings panel in Blizzard's Options window. Chat logging is a dropdown (ui.md 1, 2, 5).
 local _, ns = ...
 
-local panel, category, logDropDown
+local panel, category, logDropDown, hideDropDown
+local HIDE_CHOICES = {
+    { value = "show", text = "Show in chat", tip = "They show in chat as usual, and in the board's whisper panel." },
+    { value = "hide", text = "Only in the whisper panel", tip = "Hidden from your chat window (nothing is sent to them); they still show in the board's whisper panel, where you can reply or dismiss. Friends, guildmates and your group always show." },
+}
 
 -- A dropdown of choices() = { { value, text, tip }, ... }, ticked at cur(); picking calls set(value).
 function ns.ChoiceDropDown(name, parent, width, choices, cur, set, refresh)
@@ -51,6 +55,7 @@ end
 function ns.RefreshSettings()
     if boardCheck then boardCheck:SetChecked(ns.BoardEnabled()) end
     if templateBox and not templateBox:HasFocus() then templateBox:SetText(ns.Template()) end
+    if hideDropDown then UIDropDownMenu_SetText(hideDropDown, HIDE_CHOICES[ns.HideOthers() and 2 or 1].text) end
     if xpDropDown then
         for _, c in ipairs(ns.XP_FILTERS) do
             if c.value == ns.XPFilter() then UIDropDownMenu_SetText(xpDropDown, c.text) end
@@ -119,6 +124,14 @@ function ns.CreateSettings()
     xpDropDown = ns.ChoiceDropDown("DraftPickXPDropDown", panel, 160, function() return ns.XP_FILTERS end,
         ns.XPFilter, function(v) DraftPickDB.xpFilter = v; if ns.RefreshBoard then ns.RefreshBoard() end end, ns.RefreshSettings)
     xpDropDown:SetPoint("TOPLEFT", xLabel, "BOTTOMLEFT", -16, -4)
+
+    local hLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    hLabel:SetPoint("TOPLEFT", xpDropDown, "BOTTOMLEFT", 16, -16)
+    hLabel:SetText("While listed, whispers from players who don't fit your group")
+    hideDropDown = ns.ChoiceDropDown("DraftPickHideDropDown", panel, 220, function() return HIDE_CHOICES end,
+        function() return ns.HideOthers() and "hide" or "show" end,
+        function(v) DraftPickDB.hideWhispers = (v == "hide") or nil end, ns.RefreshSettings)
+    hideDropDown:SetPoint("TOPLEFT", hLabel, "BOTTOMLEFT", -16, -4)
     panel:SetScript("OnShow", ns.RefreshSettings)
 
     if Settings and Settings.RegisterCanvasLayoutCategory then

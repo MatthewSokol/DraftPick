@@ -320,6 +320,7 @@ function ns.RefreshBoard()
     if controls.Refresh then controls.Refresh() end
     ns.RefreshCompStrip(comp)
     Draw()
+    ns.RefreshWhispers()
 end
 
 function ns.SetView(view)
@@ -330,6 +331,9 @@ function ns.SetView(view)
     offset = 0
     ns.RefreshBoard()
 end
+
+-- The Proposed picks shown on the Form tab (the whisper panel checks whisperers against them).
+function ns.BoardProposed() return proposed end
 
 function ns.BoardEnabled() return not DraftPickDB or DraftPickDB.board ~= false end
 
@@ -389,6 +393,7 @@ function ns.SetupBoard()
         end
     end
     ns.CreateRadar(board)
+    ns.CreateWhisperPanel(board)
     -- The tabs, on the board's top edge (also /draft form, /draft join, /draft merge).
     board.tabs = {}
     local TIPS = { form = "Rank solo players to fill your group's open seats.",

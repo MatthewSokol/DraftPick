@@ -20,9 +20,12 @@ Rank.lua
 Comp.lua
 Desire.lua
 Groups.lua
+ListingHelp.lua
+Whispers.lua
 Actions.lua
 Board.lua
 BoardControls.lua
 BoardComp.lua
 BoardRadar.lua
+BoardWhispers.lua
 Rows.lua
