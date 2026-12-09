@@ -144,6 +144,7 @@ function ns.RefreshBoard()
     local all = ns.ReadAllSolo()
     list, hidden = ns.Rank(all)
     if controls.Refresh then controls.Refresh() end
+    ns.RefreshCompStrip(list)
     Draw()
 end
 
@@ -160,7 +161,7 @@ function ns.SetupBoard()
     if board or not LFGBrowseFrame then return end
     local parent = LFGParentFrame or LFGBrowseFrame
     board = CreateFrame("Frame", "DraftPickBoard", parent, "BackdropTemplate")
-    board:SetSize(WIDTH, TOP + ROWS * ROW_H + 28)
+    board:SetSize(WIDTH, TOP + ROWS * ROW_H + ns.COMP_HEIGHT + 28)
     local pos = DraftPickDB.boardPos
     board:SetPoint("TOPLEFT", parent, "TOPRIGHT", pos and pos[1] or GAP, pos and pos[2] or 0)
     board:SetFrameLevel(parent:GetFrameLevel() + 40) -- above anything else docked beside the Group Finder
@@ -187,6 +188,7 @@ function ns.SetupBoard()
     head:SetSize(WIDTH - 16, ROW_H)
     head:SetPoint("TOPLEFT", 8, -TOP + ROW_H)
     ns.CreateBoardControls(board, controls)
+    ns.CreateCompStrip(board, -(TOP + ROWS * ROW_H + 6))
     for _, col in ipairs(COLS) do Cell(head, col, "GameFontNormalSmall"):SetText(col[1]) end
     for i = 1, ROWS do rows[i] = MakeRow(i) end
     board.footer = board:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

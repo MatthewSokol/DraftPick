@@ -95,3 +95,17 @@ Each rule only breaks ties left by the rule above it.
   dungeons rely on the per-dungeon damage preference.
 - 8.6 Kill XP filter (settings): gray trash (the dungeon's suggested minimum
   level), gray bosses (its suggested maximum) or off.
+
+## 9 Target group (strip under the board)
+
+- 9.1 Five slots: tank, healer, three damage. Each shows a tick when your group
+  fills it, the role icon, the class, and how many on the board offer it.
+- 9.2 Fixed points: your group's members keep their assigned role (no role:
+  the free role their class plays best). They are never swapped out.
+- 9.3 Best group: each slot also has the ideal class for the dungeon (picked as
+  if the group were empty). A member who isn't it keeps the slot; the ideal
+  shows faded with a red X beside them.
+- 9.4 Open slots: the best class around the group you have (Best group: the
+  dungeon's needs, damage, creature types, utility the group lacks, how well
+  the class plays the role; Least competition: the least gear overlap). A
+  class already in the group counts less (variety).

@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release: 5 groups (2.1 to 2.5).
+Waiting since the last release: 6 groups (2.1 to 2.6).
 
 ## 1 Standing rows
 
@@ -38,6 +38,7 @@ Waiting since the last release: 5 groups (2.1 to 2.5).
 - [ ] 2.3.4 [beta] Clicking a board row selects that player in Blizzard's list; Group Invite then invites them, with no "blocked" or "interface action failed" message.
 - [ ] 2.3.5 [beta] `/draft board` and the settings checkbox both turn the board off and on, and the choice survives `/reload`.
 - [ ] 2.3.6 [beta] The board closes with the Group Finder and hides on its Listing tab.
+- [ ] 2.3.7 [beta] No other addon's buttons cover the board's left edge; role icons show instead of T/H/D; dragging the top edge moves the board and `/draft board reset` puts it back.
 
 ### 2.4 Msg and Inv buttons, message template
 
@@ -56,3 +57,10 @@ Waiting since the last release: 5 groups (2.1 to 2.5).
 - [ ] 2.5.5 [beta] Best group in an undead dungeon (Stratholme, Scholomance, Razorfen Downs): priests and paladins show "vs undead"; in Dire Maul a rogue shows "for the locked doors" unless your group has one.
 - [ ] 2.5.6 [beta] Kill XP filter: players far above the dungeon disappear and the footer counts them as hidden; the settings dropdown (gray trash, gray bosses, off) changes how many.
 - [ ] 2.5.7 [beta] Someone joining or leaving your group re-ranks the board.
+
+### 2.6 Target group strip
+
+- [ ] 2.6.1 [beta] Under the board's list, five slots (tank, healer, three damage) show role icons, class icons and "N here"; the label says which mode and how many are filled.
+- [ ] 2.6.2 [beta] In a group with assigned roles, each member's slot is ticked with their class and "(you)", "(friend)", "(guild)" or "(group)".
+- [ ] 2.6.3 [beta] Best group: a member who isn't the dungeon's ideal class for their slot keeps it, with the ideal class faded and a red X beside them; hovering explains it.
+- [ ] 2.6.4 [beta] Open slots change with the mode and with the group (e.g. no second mage once one joins); hovering one says what to look for and how many on the board offer it.

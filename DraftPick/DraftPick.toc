@@ -17,7 +17,9 @@ Players.lua
 Data.lua
 Party.lua
 Rank.lua
+Comp.lua
 Actions.lua
 Board.lua
 BoardControls.lua
+BoardComp.lua
 Rows.lua

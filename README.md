@@ -29,6 +29,7 @@ dungeon.
 - Sorts Blizzard's own Group Finder list; it doesn't replace the window.
 - Shows each solo player's zone so you can see who's close.
 - Two modes: least gear competition, or the best group for the dungeon (its damage type, creature types and needs).
+- A target group under the list: which class to look for in each open slot, worked out around the players you already have.
 - Per-character settings, plus built-in loot and dungeon profiles.
 - One-click Msg and Inv buttons on every row: whisper your template or invite, one player per click.
 
