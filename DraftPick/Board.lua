@@ -3,6 +3,9 @@
 -- next and Inv next (each click acts on one proposed player). Below, everyone else,
 -- sorted by a column header (desirability by default). Hover a row for Blizzard's own
 -- listing tooltip; click it to select it. Each row's Msg and Inv act on that player.
+-- Three tabs: Form (solo players for your group), Join (solo only: groups you could join)
+-- and Merge (in a group: groups whose members would fill your open seats). Join and Merge
+-- rank group listings (Groups.lua); Msg whispers the leader; no Proposed section or Inv.
 local _, ns = ...
 
 local ROWS, ROW_H, WIDTH, TOP = 20, 18, 560, 78
@@ -32,7 +35,17 @@ end
 ns.ROLE_ATLAS = ROLE_ATLAS
 local board, rows, list, offset, hidden = nil, {}, {}, 0, 0
 local proposed, rest, heads = {}, {}, {}
-local done = { msg = {}, inv = {} } -- proposed players already whispered or invited, by listing
+local done = { msg = {}, inv = {} }
+local CLASS_ICONS = "Interface\TargetingFrame\UI-Classes-Circles"
+
+-- "form", "join" (only while you're not in a group) or "merge" (only while you are).
+function ns.BoardView()
+    local v = DraftPickCharDB and DraftPickCharDB.view
+    if v == "join" and not IsInGroup() then return "join" end
+    if v == "merge" and IsInGroup() then return "merge" end
+    return "form"
+end
+local TABS = { { "form", "Form" }, { "join", "Join" }, { "merge", "Merge" } } -- proposed players already whispered or invited, by listing
 local selectedID -- the selected listing; kept in step with Blizzard's own list
 local controls = {}
 
@@ -107,6 +120,15 @@ local function MakeRow(i)
     row.sel:SetAllPoints()
     row.sel:SetColorTexture(0.25, 0.55, 1, 0.3)
     row.sel:Hide()
+    row.classes = {} -- a group's members, as class icons in the Roles column
+    for k = 1, 4 do
+        local tex = row:CreateTexture(nil, "OVERLAY")
+        tex:SetSize(13, 13)
+        tex:SetPoint("LEFT", row, "LEFT", COLS[5][2] + (k - 1) * 13, 0)
+        tex:SetTexture(CLASS_ICONS)
+        tex:Hide()
+        row.classes[k] = tex
+    end
     row:SetScript("OnClick", function(self) if self.solo then ToggleSelected(self.solo.id) end end)
     -- One click, one action: Msg whispers the template, Inv invites. A short lockout stops a double click.
     local function Act(label, x, fn, tip)
@@ -195,7 +217,13 @@ local function ShowRow(row, kind, s, slotRole)
     local player = kind == "player"
     for _, cell in ipairs(row.cells) do cell:SetShown(player) end
     for _, tex in pairs(row.roles) do if not player then tex:Hide() end end
-    row.msg:SetShown(player); row.inv:SetShown(player)
+    row.msg:SetShown(player); row.inv:SetShown(player and not s.group)
+    for k = 1, 4 do
+        local m = player and s.group and s.members[k]
+        local tc = m and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[m.class]
+        if tc then row.classes[k]:SetTexCoord(tc[1], tc[2], tc[3], tc[4]) end
+        row.classes[k]:SetShown(tc ~= nil and tc ~= false)
+    end
     row.msgAll:SetShown(kind == "header"); row.invAll:SetShown(kind == "header")
     row.label:SetShown(not player); row.line:SetShown(not player)
     if kind == "header" then
@@ -205,12 +233,17 @@ local function ShowRow(row, kind, s, slotRole)
     elseif player then
         local c = row.cells
         c[1]:SetText((s.desire or 0) .. "%")
-        c[2]:SetText(s.name or "?"); c[2]:SetTextColor(ClassColor(s.class))
-        c[3]:SetText(s.level)
+        c[2]:SetText((s.name or "?") .. (s.group and (" +" .. (s.size - 1)) or "")); c[2]:SetTextColor(ClassColor(s.class))
+        c[3]:SetText(s.levelText or s.level)
         c[4]:SetText(s.zone or "-")
         if s.here then c[4]:SetTextColor(0.4, 1, 0.4) else c[4]:SetTextColor(0.7, 0.7, 0.7) end
-        c[5]:SetText(row.iconRoles and "" or Roles(s))
-        SetRoleIcons(row, s)
+        if s.group then
+            c[5]:SetText("")
+            for _, tex in pairs(row.roles) do tex:Hide() end
+        else
+            c[5]:SetText(row.iconRoles and "" or Roles(s))
+            SetRoleIcons(row, s)
+        end
         c[6]:SetText((slotRole and (ROLE_TEXT[slotRole] .. " pick: ") or "") .. (s.tags or ""))
     end
     row:SetShown(kind ~= nil)
@@ -233,8 +266,14 @@ local function Draw()
             ShowRow(row, s and "player" or nil, s)
         end
     end
-    board.footer:SetText(("%d solo players, %d in your zone, %d hidden (too high for kill XP). Click a header to sort.")
-        :format(#list, here, hidden))
+    local view = ns.BoardView()
+    if view ~= "form" then
+        board.footer:SetText(("%s: %d groups, %d with someone in your zone, %d hidden (%s). Msg whispers the leader.")
+            :format(view == "join" and "Join" or "Merge", #list, here, hidden, view == "join" and "no kill XP for you" or "too many, or no seats for their roles"))
+    else
+        board.footer:SetText(("%d solo players, %d in your zone, %d hidden (too high for kill XP). Click a header to sort.")
+            :format(#list, here, hidden))
+    end
 end
 
 -- The list below Proposed, in the chosen column's order (clicking it again reverses it).
@@ -258,6 +297,20 @@ end
 
 function ns.RefreshBoard()
     if not board then return end
+    local view = ns.BoardView()
+    for _, t in ipairs(board.tabs or {}) do
+        t:SetEnabled(t.view ~= view and (t.view == "form" or (t.view == "join") ~= IsInGroup()))
+    end
+    if view ~= "form" then
+        if view == "join" then list, hidden = ns.RankGroups(ns.ReadAllGroups())
+        else list, hidden = ns.RankMerge(ns.ReadAllGroups(), ns.BuildComp()) end
+        proposed = {}
+        SortRest()
+        if controls.Refresh then controls.Refresh() end
+        ns.ShowCompStrip(false)
+        return Draw()
+    end
+    ns.ShowCompStrip(true)
     local all = ns.ReadAllSolo()
     local comp = ns.BuildComp()
     list, hidden = ns.Rank(all, comp, ns.BuildComp(comp.least and "best" or "least"))
@@ -267,6 +320,15 @@ function ns.RefreshBoard()
     if controls.Refresh then controls.Refresh() end
     ns.RefreshCompStrip(comp)
     Draw()
+end
+
+function ns.SetView(view)
+    if view == "join" and IsInGroup() then return ns.Print("you're in a group: Join is for finding a group while you're solo (try Merge).") end
+    if view == "merge" and not IsInGroup() then return ns.Print("you're solo: Merge is for groups (try Join).") end
+    DraftPickCharDB = DraftPickCharDB or {}
+    DraftPickCharDB.view = view
+    offset = 0
+    ns.RefreshBoard()
 end
 
 function ns.BoardEnabled() return not DraftPickDB or DraftPickDB.board ~= false end
@@ -327,6 +389,26 @@ function ns.SetupBoard()
         end
     end
     ns.CreateRadar(board)
+    -- The tabs, on the board's top edge (also /draft form, /draft join, /draft merge).
+    board.tabs = {}
+    local TIPS = { form = "Rank solo players to fill your group's open seats.",
+        join = "Rank groups you could join (while you're not in a group).",
+        merge = "Rank groups whose members would fill your group's open seats (while you're in a group)." }
+    for i, t in ipairs(TABS) do
+        local b = CreateFrame("Button", nil, board, "UIPanelButtonTemplate")
+        b:SetSize(64, 20)
+        b:SetPoint("BOTTOMLEFT", board, "TOPLEFT", 8 + (i - 1) * 66, -2)
+        b:SetText(t[2])
+        b.view = t[1]
+        b:SetScript("OnClick", function() ns.SetView(t[1]) end)
+        b:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:SetText(TIPS[t[1]], 1, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        board.tabs[i] = b
+    end
     for i = 1, ROWS do rows[i] = MakeRow(i) end
     board.footer = board:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     board.footer:SetPoint("BOTTOMLEFT", 12, 10)

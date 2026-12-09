@@ -45,7 +45,9 @@ function ns.CreateBoardControls(board, controls)
         function() return ns.GearFocus() or "" end, ns.SetGearFocus, ns.RefreshBoard)
     gear:SetPoint("LEFT", mode, "RIGHT", -16, 0)
 
+    local needParts = {} -- the Need row: only on the Form tab
     local needLabel = board:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    needParts[#needParts + 1] = needLabel
     needLabel:SetPoint("TOPLEFT", board, "TOPLEFT", 14, -40)
     needLabel:SetText("Need:")
     local checks, x = {}, 50
@@ -56,6 +58,7 @@ function ns.CreateBoardControls(board, controls)
         local label = board:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         label:SetPoint("LEFT", cb, "RIGHT", 0, 0)
         label:SetText(r[2])
+        needParts[#needParts + 1], needParts[#needParts + 2] = cb, label
         cb:SetScript("OnClick", function(self)
             local n = {}
             for k, v in pairs(ns.CurrentNeeds()) do n[k] = v end
@@ -79,9 +82,12 @@ function ns.CreateBoardControls(board, controls)
     end)
     auto:SetScript("OnLeave", function() GameTooltip:Hide() end)
     local state = board:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    needParts[#needParts + 1], needParts[#needParts + 2] = auto, state
     state:SetPoint("LEFT", auto, "RIGHT", 6, 0)
 
     function controls.Refresh()
+        local form = not ns.BoardView or ns.BoardView() == "form"
+        for _, p in ipairs(needParts) do p:SetShown(form) end
         UIDropDownMenu_SetText(mode, TextOf(ns.MODES, ns.Mode()))
         UIDropDownMenu_SetText(pref, TextOf(PREFS, ns.DungeonPref(ns.SearchedDungeon()) or "none"))
         local least = ns.Mode() == "least"

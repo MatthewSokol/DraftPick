@@ -104,3 +104,8 @@ function ns.RefreshCompStrip(comp)
     end
     strip.label:SetText(("Target group (%s): %d of 5"):format(least and "least competition" or "best for this dungeon", filled))
 end
+
+-- Hidden on the Join and Merge tabs, which rank groups instead.
+function ns.ShowCompStrip(show)
+    if strip then strip:SetShown(show) end
+end
