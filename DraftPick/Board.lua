@@ -1,18 +1,22 @@
--- Draft Pick: the board. A compact, sorted list of the solo players in the current Group
--- Browser search, docked beside the Group Finder. Hover a row for Blizzard's own listing
--- tooltip; click it to select that listing in Blizzard's list. Each row's Msg and Inv
--- buttons whisper the template or invite: one click, one action (Actions.lua).
+-- Draft Pick: the board. The solo players in the current Group Browser search, docked
+-- beside the Group Finder. On top, Proposed: your top choice for each open slot, with Msg
+-- all and Inv all (one click acts on exactly those players, once). Below, everyone else,
+-- sorted by a column header (desirability by default). Hover a row for Blizzard's own
+-- listing tooltip; click it to select it. Each row's Msg and Inv act on that player.
 local _, ns = ...
 
 local ROWS, ROW_H, WIDTH, TOP = 20, 18, 560, 78
 local GAP = 44 -- clear of other addons' side buttons docked on the Group Finder's right edge
-local COLS = { { "Name", 8, 112 }, { "Lvl", 122, 24 }, { "Zone", 148, 104 }, { "Roles", 254, 50 }, { "Why", 306, 154 } }
+-- { header, x, width, sort key }
+local COLS = { { "%", 8, 30, "desire" }, { "Name", 40, 100, "name" }, { "Lvl", 142, 24, "level" }, { "Zone", 168, 90, "zone" },
+    { "Roles", 260, 46 }, { "Why", 308, 152 } }
+local ROLE_TEXT = { TANK = "Tank", HEALER = "Healer", DAMAGER = "Damage" }
 local ROLE_ATLAS = { tank = "groupfinder-icon-role-large-tank", healer = "groupfinder-icon-role-large-heal", dps = "groupfinder-icon-role-large-dps" }
 local ROLE_KEYS = { "tank", "healer", "dps" }
 
 -- Blizzard's own role icons (letters if an atlas is missing).
 local function SetRoleIcons(row, s)
-    local x = COLS[4][2]
+    local x = COLS[5][2]
     for _, k in ipairs(ROLE_KEYS) do
         local tex = row.roles[k]
         if s[k] then
@@ -27,6 +31,7 @@ local function SetRoleIcons(row, s)
 end
 ns.ROLE_ATLAS = ROLE_ATLAS
 local board, rows, list, offset, hidden = nil, {}, {}, 0, 0
+local proposed, rest, heads = {}, {}, {}
 local selectedID -- the selected listing; kept in step with Blizzard's own list
 local controls = {}
 
@@ -122,12 +127,51 @@ local function MakeRow(i)
             GameTooltip:Show()
         end)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        return b
     end
-    Act("Msg", 464, ns.Message, function(s)
+    row.msg = Act("Msg", 464, ns.Message, function(s)
         local text = ns.FillTemplate(s, C_LFGList.GetSearchResultInfo(s.id))
         return (ns.MsgMode() == "edit" and "Open a whisper with: " or "Whisper: ") .. text
     end)
-    Act("Inv", 504, ns.Invite, function() return "Invite this player to your group." end)
+    row.inv = Act("Inv", 504, ns.Invite, function() return "Invite this player to your group." end)
+    -- The Proposed header's buttons: one click acts on exactly the proposed players shown.
+    local function All(label, x, w, fn, tip)
+        local b = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+        b:SetSize(w, ROW_H - 2)
+        b:SetPoint("LEFT", row, "LEFT", x, 0)
+        b:SetText(label)
+        b:SetNormalFontObject("GameFontHighlightSmall")
+        b:SetScript("OnClick", function(self)
+            local who = {}
+            for _, p in ipairs(proposed) do who[#who + 1] = p.solo end
+            fn(who)
+            self:Disable()
+            C_Timer.After(3, function() self:Enable() end)
+        end)
+        b:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(tip(), 1, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        b:Hide()
+        return b
+    end
+    row.msgAll = All("Msg all", 436, 54, ns.MessageAll, function()
+        return ("Whisper your template to the %d proposed players, one whisper each, once."):format(#proposed)
+    end)
+    row.invAll = All("Inv all", 492, 50, ns.InviteAll, function()
+        return ("Invite the %d proposed players, once each."):format(#proposed)
+    end)
+    row.label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    row.label:SetPoint("LEFT", row, "LEFT", 4, 0)
+    row.label:SetWidth(420)
+    row.label:SetJustifyH("LEFT")
+    row.line = row:CreateTexture(nil, "ARTWORK")
+    row.line:SetColorTexture(1, 0.82, 0, 0.35)
+    row.line:SetHeight(1)
+    row.line:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 1)
+    row.line:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 1)
     row:SetScript("OnEnter", function(self)
         if self.solo and LFGBrowseSearchEntryTooltip and LFGBrowseSearchEntryTooltip_UpdateAndShow then
             LFGBrowseSearchEntryTooltip_UpdateAndShow(LFGBrowseSearchEntryTooltip, self.solo.id)
@@ -139,39 +183,82 @@ local function MakeRow(i)
     return row
 end
 
+-- A row shows a player, the Proposed header or the line above everyone else.
+local function ShowRow(row, kind, s, slotRole)
+    row.solo = kind == "player" and s or nil
+    row.sel:SetShown(row.solo ~= nil and s.id == selectedID)
+    local player = kind == "player"
+    for _, cell in ipairs(row.cells) do cell:SetShown(player) end
+    for _, tex in pairs(row.roles) do if not player then tex:Hide() end end
+    row.msg:SetShown(player); row.inv:SetShown(player)
+    row.msgAll:SetShown(kind == "header"); row.invAll:SetShown(kind == "header")
+    row.label:SetShown(not player); row.line:SetShown(not player)
+    if kind == "header" then
+        row.label:SetText(("Proposed: your top pick for each open slot (%d)"):format(#proposed))
+    elseif kind == "divider" then
+        row.label:SetText("Everyone else")
+    elseif player then
+        local c = row.cells
+        c[1]:SetText((s.desire or 0) .. "%")
+        c[2]:SetText(s.name or "?"); c[2]:SetTextColor(ClassColor(s.class))
+        c[3]:SetText(s.level)
+        c[4]:SetText(s.zone or "-")
+        if s.here then c[4]:SetTextColor(0.4, 1, 0.4) else c[4]:SetTextColor(0.7, 0.7, 0.7) end
+        c[5]:SetText(row.iconRoles and "" or Roles(s))
+        SetRoleIcons(row, s)
+        c[6]:SetText((slotRole and (ROLE_TEXT[slotRole] .. " pick: ") or "") .. (s.tags or ""))
+    end
+    row:SetShown(kind ~= nil)
+end
+
 local function Draw()
     if not board or not board:IsShown() then return end
     local here = 0
     for _, s in ipairs(list) do if s.here then here = here + 1 end end
-    offset = math.max(0, math.min(offset, #list - ROWS))
+    local pinned = #proposed > 0 and #proposed + 2 or 0
+    local room = ROWS - pinned
+    offset = math.max(0, math.min(offset, #rest - room))
     for i = 1, ROWS do
-        local row, s = rows[i], list[offset + i]
-        row.solo = s
-        row.sel:SetShown(s ~= nil and s.id == selectedID)
-        if s then
-            local c = row.cells
-            c[1]:SetText(s.name or "?"); c[1]:SetTextColor(ClassColor(s.class))
-            c[2]:SetText(s.level)
-            c[3]:SetText(s.zone or "-")
-            if s.here then c[3]:SetTextColor(0.4, 1, 0.4) else c[3]:SetTextColor(0.7, 0.7, 0.7) end
-            c[4]:SetText(row.iconRoles and "" or Roles(s))
-            SetRoleIcons(row, s)
-            c[5]:SetText(s.tags or "")
-            row:Show()
+        local row = rows[i]
+        if i == 1 and pinned > 0 then ShowRow(row, "header")
+        elseif i <= #proposed + 1 and pinned > 0 then ShowRow(row, "player", proposed[i - 1].solo, proposed[i - 1].role)
+        elseif i == pinned then ShowRow(row, "divider")
         else
-            row:Hide()
+            local s = rest[offset + i - pinned]
+            ShowRow(row, s and "player" or nil, s)
         end
     end
-    board.footer:SetText(("%d solo players, %d in your zone, %d hidden (too high for kill XP). Msg whispers, Inv invites.")
+    board.footer:SetText(("%d solo players, %d in your zone, %d hidden (too high for kill XP). Click a header to sort.")
         :format(#list, here, hidden))
+end
+
+-- The list below Proposed, in the chosen column's order (clicking it again reverses it).
+local function SortRest()
+    local sort = DraftPickDB.sort or { key = "desire" }
+    local fn = ns.SORTS[sort.key] or ns.SORTS.desire
+    local taken = {}
+    for _, p in ipairs(proposed) do taken[p.solo] = true end
+    rest = {}
+    for _, s in ipairs(list) do if not taken[s] then rest[#rest + 1] = s end end
+    table.sort(rest, sort.reverse and function(a, b) return fn(b, a) end or fn)
+    for _, col in ipairs(COLS) do
+        local h = heads[col[4] or ""]
+        if h then
+            local on = col[4] == sort.key
+            h.text:SetText(col[1] .. (on and (sort.reverse and " ^" or " v") or ""))
+            if on then h.text:SetTextColor(1, 1, 1) else h.text:SetTextColor(1, 0.82, 0) end
+        end
+    end
 end
 
 function ns.RefreshBoard()
     if not board then return end
     local all = ns.ReadAllSolo()
     local comp = ns.BuildComp()
-    list, hidden = ns.Rank(all, comp)
+    list, hidden = ns.Rank(all, comp, ns.BuildComp(comp.least and "best" or "least"))
     ns.CountPicks(comp, list)
+    proposed = ns.Proposed(list, comp)
+    SortRest()
     if controls.Refresh then controls.Refresh() end
     ns.RefreshCompStrip(comp)
     Draw()
@@ -218,7 +305,23 @@ function ns.SetupBoard()
     head:SetPoint("TOPLEFT", 8, -TOP + ROW_H)
     ns.CreateBoardControls(board, controls)
     ns.CreateCompStrip(board, -(TOP + ROWS * ROW_H + 6))
-    for _, col in ipairs(COLS) do Cell(head, col, "GameFontNormalSmall"):SetText(col[1]) end
+    for _, col in ipairs(COLS) do
+        local text = Cell(head, col, "GameFontNormalSmall")
+        text:SetText(col[1])
+        if col[4] then -- click to sort by this column; again to reverse
+            local h = CreateFrame("Button", nil, head)
+            h:SetPoint("LEFT", head, "LEFT", col[2], 0)
+            h:SetSize(col[3], ROW_H)
+            h.text = text
+            h:SetScript("OnClick", function()
+                local sort = DraftPickDB.sort or { key = "desire" }
+                DraftPickDB.sort = { key = col[4], reverse = sort.key == col[4] and not sort.reverse or false }
+                SortRest(); Draw()
+            end)
+            heads[col[4]] = h
+        end
+    end
+    ns.CreateRadar(board)
     for i = 1, ROWS do rows[i] = MakeRow(i) end
     board.footer = board:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     board.footer:SetPoint("BOTTOMLEFT", 12, 10)
