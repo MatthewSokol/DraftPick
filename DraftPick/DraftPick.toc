@@ -4,6 +4,7 @@
 ## Author: MatthewSokol
 ## Version: @project-version@
 ## SavedVariables: DraftPickDB
+## SavedVariablesPerCharacter: DraftPickCharDB
 ## Category: Dungeons & Raids
 ## IconTexture: Interface\Icons\INV_Misc_Note_02
 ## X-Curse-Project-ID: 1862177
@@ -13,6 +14,10 @@
 Core.lua
 Settings.lua
 Players.lua
+Data.lua
+Party.lua
+Rank.lua
 Actions.lua
 Board.lua
+BoardControls.lua
 Rows.lua

@@ -4,7 +4,7 @@ local _, ns = ...
 local panel, category, logDropDown
 
 -- A dropdown of choices() = { { value, text, tip }, ... }, ticked at cur(); picking calls set(value).
-local function ChoiceDropDown(name, parent, width, choices, cur, set, refresh)
+function ns.ChoiceDropDown(name, parent, width, choices, cur, set, refresh)
     local dd = CreateFrame("Frame", name, parent, "UIDropDownMenuTemplate")
     UIDropDownMenu_SetWidth(dd, width)
     UIDropDownMenu_Initialize(dd, function(_, level)
@@ -33,7 +33,7 @@ local function LogChoices()
     return list
 end
 
-local boardCheck, templateBox, msgDropDown
+local boardCheck, templateBox, msgDropDown, xpDropDown
 
 local MSG_CHOICES = {
     { value = "send", text = "Sends the template", tip = "One click whispers the filled-in template to that player." },
@@ -51,6 +51,11 @@ end
 function ns.RefreshSettings()
     if boardCheck then boardCheck:SetChecked(ns.BoardEnabled()) end
     if templateBox and not templateBox:HasFocus() then templateBox:SetText(ns.Template()) end
+    if xpDropDown then
+        for _, c in ipairs(ns.XP_FILTERS) do
+            if c.value == ns.XPFilter() then UIDropDownMenu_SetText(xpDropDown, c.text) end
+        end
+    end
     if msgDropDown then
         for _, c in ipairs(MSG_CHOICES) do
             if c.value == ns.MsgMode() then UIDropDownMenu_SetText(msgDropDown, c.text) end
@@ -74,7 +79,7 @@ function ns.CreateSettings()
     label:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -24)
     label:SetText("Chat logging")
 
-    logDropDown = ChoiceDropDown("DraftPickLogDropDown", panel, 140, LogChoices,
+    logDropDown = ns.ChoiceDropDown("DraftPickLogDropDown", panel, 140, LogChoices,
         ns.ChatLevel, ns.SetChatLevel, ns.RefreshSettings)
     logDropDown:SetPoint("TOPLEFT", label, "BOTTOMLEFT", -16, -4)
     boardCheck = CreateFrame("CheckButton", "DraftPickBoardCheck", panel, "UICheckButtonTemplate")
@@ -104,9 +109,16 @@ function ns.CreateSettings()
     local mLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     mLabel:SetPoint("TOPLEFT", templateBox, "BOTTOMLEFT", -6, -16)
     mLabel:SetText("Msg button")
-    msgDropDown = ChoiceDropDown("DraftPickMsgDropDown", panel, 220, function() return MSG_CHOICES end,
+    msgDropDown = ns.ChoiceDropDown("DraftPickMsgDropDown", panel, 220, function() return MSG_CHOICES end,
         ns.MsgMode, function(v) DraftPickDB.msgMode = v end, ns.RefreshSettings)
     msgDropDown:SetPoint("TOPLEFT", mLabel, "BOTTOMLEFT", -16, -4)
+
+    local xLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    xLabel:SetPoint("TOPLEFT", msgDropDown, "BOTTOMLEFT", 16, -16)
+    xLabel:SetText("Hide players too high for kill XP (uses the dungeon's suggested levels)")
+    xpDropDown = ns.ChoiceDropDown("DraftPickXPDropDown", panel, 160, function() return ns.XP_FILTERS end,
+        ns.XPFilter, function(v) DraftPickDB.xpFilter = v; if ns.RefreshBoard then ns.RefreshBoard() end end, ns.RefreshSettings)
+    xpDropDown:SetPoint("TOPLEFT", xLabel, "BOTTOMLEFT", -16, -4)
     panel:SetScript("OnShow", ns.RefreshSettings)
 
     if Settings and Settings.RegisterCanvasLayoutCategory then

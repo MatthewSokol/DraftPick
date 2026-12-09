@@ -4,25 +4,10 @@
 -- buttons whisper the template or invite: one click, one action (Actions.lua).
 local _, ns = ...
 
-local ROWS, ROW_H, WIDTH = 22, 18, 524
+local ROWS, ROW_H, WIDTH, TOP = 20, 18, 524, 78
 local COLS = { { "Name", 8, 118 }, { "Lvl", 130, 26 }, { "Zone", 160, 118 }, { "Roles", 282, 40 }, { "Why", 326, 108 } }
-local board, rows, list, offset = nil, {}, {}, 0
-
--- Short reasons a player ranks where they do (the sort's tie-breaks come in later units).
-function ns.Tags(s)
-    local t = {}
-    if ns.IsHere(s.zone) then t[#t + 1] = "same zone" end
-    if s.class == "MAGE" then t[#t + 1] = s.level >= 40 and "water, portals" or "water" end
-    if s.class == "WARLOCK" and s.level >= 20 then t[#t + 1] = "summons" end
-    return table.concat(t, ", ")
-end
-
-local function Sort(a, b)
-    local ha, hb = ns.IsHere(a.zone), ns.IsHere(b.zone)
-    if ha ~= hb then return ha end
-    if a.level ~= b.level then return a.level > b.level end
-    return (a.name or "") < (b.name or "")
-end
+local board, rows, list, offset, hidden = nil, {}, {}, 0, 0
+local controls = {}
 
 local function ClassColor(class)
     local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
@@ -56,7 +41,7 @@ end
 local function MakeRow(i)
     local row = CreateFrame("Button", nil, board)
     row:SetSize(WIDTH - 16, ROW_H)
-    row:SetPoint("TOPLEFT", board, "TOPLEFT", 8, -46 - (i - 1) * ROW_H)
+    row:SetPoint("TOPLEFT", board, "TOPLEFT", 8, -TOP - (i - 1) * ROW_H)
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     row.cells = {}
     for c, col in ipairs(COLS) do row.cells[c] = Cell(row, col) end
@@ -101,7 +86,7 @@ end
 local function Draw()
     if not board or not board:IsShown() then return end
     local here = 0
-    for _, s in ipairs(list) do if ns.IsHere(s.zone) then here = here + 1 end end
+    for _, s in ipairs(list) do if s.here then here = here + 1 end end
     offset = math.max(0, math.min(offset, #list - ROWS))
     for i = 1, ROWS do
         local row, s = rows[i], list[offset + i]
@@ -111,22 +96,23 @@ local function Draw()
             c[1]:SetText(s.name or "?"); c[1]:SetTextColor(ClassColor(s.class))
             c[2]:SetText(s.level)
             c[3]:SetText(s.zone or "-")
-            if ns.IsHere(s.zone) then c[3]:SetTextColor(0.4, 1, 0.4) else c[3]:SetTextColor(0.7, 0.7, 0.7) end
+            if s.here then c[3]:SetTextColor(0.4, 1, 0.4) else c[3]:SetTextColor(0.7, 0.7, 0.7) end
             c[4]:SetText(Roles(s))
-            c[5]:SetText(ns.Tags(s))
+            c[5]:SetText(s.tags or "")
             row:Show()
         else
             row:Hide()
         end
     end
-    board.footer:SetText(("%d solo players, %d in your zone. Scroll for more. Msg whispers your template, Inv invites.")
-        :format(#list, here))
+    board.footer:SetText(("%d solo players, %d in your zone, %d hidden (too high for kill XP). Msg whispers, Inv invites.")
+        :format(#list, here, hidden))
 end
 
 function ns.RefreshBoard()
     if not board then return end
-    list = ns.ReadAllSolo()
-    table.sort(list, Sort)
+    local all = ns.ReadAllSolo()
+    list, hidden = ns.Rank(all)
+    if controls.Refresh then controls.Refresh() end
     Draw()
 end
 
@@ -143,7 +129,7 @@ function ns.SetupBoard()
     if board or not LFGBrowseFrame then return end
     local parent = LFGParentFrame or LFGBrowseFrame
     board = CreateFrame("Frame", "DraftPickBoard", parent, "BackdropTemplate")
-    board:SetSize(WIDTH, 46 + ROWS * ROW_H + 28)
+    board:SetSize(WIDTH, TOP + ROWS * ROW_H + 28)
     board:SetPoint("TOPLEFT", parent, "TOPRIGHT", 4, 0)
     board:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
@@ -153,7 +139,8 @@ function ns.SetupBoard()
     title:SetText("Draft Pick")
     local head = CreateFrame("Frame", nil, board)
     head:SetSize(WIDTH - 16, ROW_H)
-    head:SetPoint("TOPLEFT", 8, -26)
+    head:SetPoint("TOPLEFT", 8, -TOP + ROW_H)
+    ns.CreateBoardControls(board, controls)
     for _, col in ipairs(COLS) do Cell(head, col, "GameFontNormalSmall"):SetText(col[1]) end
     for i = 1, ROWS do rows[i] = MakeRow(i) end
     board.footer = board:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -163,6 +150,7 @@ function ns.SetupBoard()
     board:EnableMouseWheel(true)
     board:SetScript("OnMouseWheel", function(_, delta) offset = offset - delta * 3; Draw() end)
     board:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+    board:RegisterEvent("GROUP_ROSTER_UPDATE") -- someone joined or left: re-rank
     board:SetScript("OnEvent", function() ns.RefreshBoard() end)
     board:SetScript("OnShow", function() ns.RefreshBoard() end)
     LFGBrowseFrame:HookScript("OnShow", ShowIfWanted)

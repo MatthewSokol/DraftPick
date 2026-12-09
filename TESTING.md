@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release: 4 groups (2.1 to 2.4).
+Waiting since the last release: 5 groups (2.1 to 2.5).
 
 ## 1 Standing rows
 
@@ -46,3 +46,13 @@ Waiting since the last release: 4 groups (2.1 to 2.4).
 - [ ] 2.4.3 [beta] Switch the settings' Msg button dropdown to "Opens the whisper box": Msg now opens a whisper to that player with the template in it, unsent.
 - [ ] 2.4.4 [beta] Click Inv once: that player gets one group invite. Not leader: a "can't invite" line instead, no error.
 - [ ] 2.4.5 [beta] Change the template in the settings (Enter saves) and with `/draft template <text>`; `/draft template reset` restores the default; the change survives `/reload`.
+
+### 2.5 Modes: least competition and best group
+
+- [ ] 2.5.1 [beta] The board's mode dropdown switches between Least competition and Best group; the order and the Why column change; the choice is per character and survives `/reload`.
+- [ ] 2.5.2 [beta] Least competition: classes sharing your armor type and main stat rank lower, with "wants your gear"; cloth casters for a leather wearer show "no gear overlap".
+- [ ] 2.5.3 [beta] Need: with group roles assigned, the Tank/Healer/Damage boxes tick themselves ("automatic"); ticking one yourself says "set by you" and moves that role's players to the top; Auto goes back.
+- [ ] 2.5.4 [beta] Best group: set the dungeon's damage preference to Physical: warriors, rogues and hunters move up ("physical"); Caster moves mages and warlocks up; the choice is remembered for that dungeon.
+- [ ] 2.5.5 [beta] Best group in an undead dungeon (Stratholme, Scholomance, Razorfen Downs): priests and paladins show "vs undead"; in Dire Maul a rogue shows "for the locked doors" unless your group has one.
+- [ ] 2.5.6 [beta] Kill XP filter: players far above the dungeon disappear and the footer counts them as hidden; the settings dropdown (gray trash, gray bosses, off) changes how many.
+- [ ] 2.5.7 [beta] Someone joining or leaving your group re-ranks the board.

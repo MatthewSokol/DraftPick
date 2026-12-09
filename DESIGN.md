@@ -78,3 +78,20 @@ Each rule only breaks ties left by the rule above it.
 - 7.2 Event strings may be secret values on Forever: check each with
   `issecretvalue` before reading it.
 - 7.3 Chat logging is a dropdown (off, basic, verbose) that defaults to off.
+
+## 8 Modes (per character, on the board)
+
+- 8.1 Order in both modes: players offering a role you need, then your zone,
+  then the mode's score, then highest level. Too high for kill XP: hidden.
+- 8.2 Needed roles: worked out from assigned roles (1 tank, 1 healer, the rest
+  damage), or ticked by hand on the board ("Auto" goes back).
+- 8.3 Least competition: gear overlap (armor type 2, main stat 1, weapons 1)
+  with each member, weighted you x3, friends x2, guildmates x1.
+- 8.4 Best group (loot ignored): the dungeon's needs (Dire Maul: a rogue),
+  its damage preference (physical or caster, set per dungeon on the board and
+  saved; hybrids count half), its creature types (undead: priests, paladins;
+  humanoid: mages, rogues for crowd control), then water, portals, summons.
+- 8.5 Built-in traits cover well-known Classic dungeons only; Forever's own
+  dungeons rely on the per-dungeon damage preference.
+- 8.6 Kill XP filter (settings): gray trash (the dungeon's suggested minimum
+  level), gray bosses (its suggested maximum) or off.
