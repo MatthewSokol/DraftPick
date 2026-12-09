@@ -34,6 +34,7 @@ local SETTINGS_WORDS = { settings = true, options = true, config = true }
 local function PrintHelp()
     ns.Print("commands:")
     print("  /draft settings - open the settings (also /draft options)")
+    print("  /draft scan - count the solo players in the current Group Finder search")
     print("  /draft log off||basic||verbose - how much Draft Pick says in chat")
     print("  /draft help - this list")
 end
@@ -43,6 +44,7 @@ function ns.HandleSlash(msg)
     cmd = cmd:lower()
     if cmd == "" or SETTINGS_WORDS[cmd] then return ns.OpenSettings() end
     if cmd == "help" or cmd == "?" then return PrintHelp() end
+    if cmd == "scan" then return ns.PrintScan() end
     if cmd == "log" then
         rest = rest:lower()
         if rest == "" then return ns.Print("chat logging is " .. ns.ChatLevel() .. ".") end
