@@ -207,6 +207,7 @@ local function MakeRow(i)
         end
     end)
     row:SetScript("OnLeave", function() if LFGBrowseSearchEntryTooltip then LFGBrowseSearchEntryTooltip:Hide() end end)
+    row:Hide() -- shown only once Draw fills it (never empty rows with live buttons)
     return row
 end
 
@@ -305,10 +306,13 @@ function ns.RefreshBoard()
     local view = ns.BoardView()
     for _, t in ipairs(board.tabs or {}) do
         local usable = t.view == "form" or (t.view == "join") ~= IsInGroup()
-        if t.view == view and PanelTemplates_SelectTab then PanelTemplates_SelectTab(t)
-        elseif not usable and PanelTemplates_DisableTab then PanelTemplates_DisableTab(t)
-        elseif PanelTemplates_DeselectTab then PanelTemplates_DeselectTab(t)
-        else t:SetEnabled(t.view ~= view and usable) end
+        -- Blizzard's tab look; it's only cosmetic, so it may never stop the board drawing.
+        pcall(function()
+            if t.view == view then PanelTemplates_SelectTab(t)
+            elseif not usable then PanelTemplates_DisableTab(t)
+            else PanelTemplates_DeselectTab(t) end
+        end)
+        t:SetEnabled(t.view ~= view and usable)
     end
     if view ~= "form" then
         if view == "join" then list, hidden = ns.RankGroups(ns.ReadAllGroups())
@@ -414,7 +418,7 @@ function ns.SetupBoard()
         if not ok or not b then b = CreateFrame("Button", "DraftPickBoardTab" .. i, board, "PanelTabButtonTemplate") end
         b:SetPoint("BOTTOMLEFT", board, "TOPLEFT", 6 + (i - 1) * 70, -4)
         b:SetText(t[2])
-        if PanelTemplates_TabResize then PanelTemplates_TabResize(b, 4) end
+        if not pcall(PanelTemplates_TabResize, b, 4) then b:SetSize(64, 24) end
         b.view = t[1]
         b:SetScript("OnClick", function() ns.SetView(t[1]) end)
         b:SetScript("OnEnter", function(self)
