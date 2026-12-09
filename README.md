@@ -5,9 +5,8 @@ leveling group fills its last seats fast: players near you first, the classes
 your group wants next, then the highest level that still gets kill XP from the
 dungeon.
 
-> Draft Pick is in early development. Forming a group works today (the board,
-> both modes, the Proposed section); joining a group and the items marked
-> *planned* are coming.
+> Draft Pick is in early development. Forming, joining and merging groups
+> work today; the items marked *planned* are coming.
 
 ## What makes Draft Pick different
 
@@ -35,10 +34,15 @@ dungeon.
 - Per-character settings, plus built-in loot and dungeon profiles.
 - One-click Msg and Inv buttons on every row: whisper your template or invite, one player per click.
 
+The board has three tabs: **Form** (fill your group with solo players),
+**Join** (you're solo: find a group) and **Merge** (you're in a group: find a
+group whose members fill your open seats). `/draft form`, `/draft join` and
+`/draft merge` switch too.
+
 ## Forming a group (you lead)
 
 1. Open the Group Finder's Browse tab and search for your dungeon as usual.
-   The Draft Pick board opens beside it.
+   The Draft Pick board opens beside it, on the Form tab.
 2. **Proposed**, at the top: your best pick for each open seat (four when
    you're solo, two in a group of three). **Inv next** and **Msg next** work
    through them, one player per click; hover to see who's next.
@@ -61,16 +65,34 @@ click ("LF2M: mage, warlock"), and whispers from players looking for a group
 shown on the board with their %, so you answer the best first. You still
 reply yourself, one at a time: Draft Pick never answers for you.
 
-## Joining a group (you're solo) *(planned)*
+## Joining a group (you're solo)
 
-Today Draft Pick ranks solo players, so it helps you form groups. Planned:
-when you're solo, the board also ranks the group listings by how well you
-fit them: they need your role, their members want different gear from you,
-your level gets kill XP there, they're close, and it's the dungeon you want.
-**Msg** whispers the leader your template (class, role, level); groups can't
-be invited into or applied to, only whispered. Listing yourself as solo with
-your roles lets leaders, and Draft Pick users forming groups, find and invite
-you.
+1. Search for your dungeon, then pick the board's **Join** tab.
+2. The group listings are ranked by desirability: they have a seat for a
+   role you play (your Group Finder roles, else your talents), their members
+   want different gear from you (Least competition) or you round them out
+   for the dungeon (Best group), their level is close to yours, and their
+   members are near you. Groups whose dungeon gives you no kill XP are hidden.
+3. A group row sums up its members: the leader's name and how many others,
+   level as the members' range (sorted and weighed by the average), class
+   icons, and how many of them are in your zone (weighed by that share).
+4. **Msg** whispers the leader your join template ("Hi! Level 30 mage here,
+   I can DPS for Wailing Caverns. Room for me?"); `/draft jointemplate`
+   changes it. Groups can't be invited into or applied to, only whispered.
+
+Listing yourself as solo with your roles lets leaders, and Draft Pick users
+forming groups, find and invite you.
+
+## Merging groups (you're in a group)
+
+1. With seats still open (say you're a tank, a healer and a damage dealer),
+   search, then pick the **Merge** tab.
+2. Group listings whose members would fill your open seats are ranked: their
+   roles must fit your open seats (a second tank may take a damage seat, and
+   the row says so); too many members, or no seats for their roles, and
+   they're hidden. Then the same desirability: your mode's fit for the whole
+   group, level, how many are near you, and what they add.
+3. **Msg** whispers their leader; agree between you who invites whom.
 
 `/draft` opens the settings.
 

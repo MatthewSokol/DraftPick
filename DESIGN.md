@@ -154,3 +154,24 @@ Each rule only breaks ties left by the rule above it.
   Msg next and Inv next work through them, one per click (7.1).
 - 11.4 Everyone else below a line, sorted by a column header: %, Name, Lvl,
   Zone (click again to reverse). Default: % (desirability).
+
+## 12 Form, Join and Merge tabs
+
+- 12.1 Form: solo players for your group (sections 8 to 11). Join: only while
+  you're solo. Merge: only while you're in a group. Also /draft form, join,
+  merge.
+- 12.2 Group rows sum up their members: level is the average (shown as the
+  range), distance the share of members in your zone, the leader's zone or
+  "2/3 in your zone". Sorting by Lvl uses the average.
+- 12.3 Join: your roles (Group Finder roles, else talents, else what your
+  class plays). Open seats: a tank and a healer if they have none, damage
+  while there's a seat beyond those; nobody's role assigned: any. Least
+  competition: what their members want of your gear, plus 1.5 per member of
+  your class. Best group: what you add to them for the dungeon. Hidden: no
+  kill XP for you in their dungeon (the kill XP setting).
+- 12.4 Merge: their members must seat in your open slots (assigned roles in
+  that role, a spare tank or healer in a damage seat if their class deals
+  damage, others where their class fits best); otherwise hidden. Scored as
+  your mode's cost of adding them all to your group.
+- 12.5 Msg whispers the leader: the join template (Join) or your template.
+  No Inv on group rows, no Proposed section, no target strip.

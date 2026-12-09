@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release: 8 groups (2.1 to 2.8).
+Waiting since the last release: 9 groups (2.1 to 2.9).
 
 ## 1 Standing rows
 
@@ -80,3 +80,11 @@ Waiting since the last release: 8 groups (2.1 to 2.8).
 - [ ] 2.8.3 [beta] Inv next invites one proposed player per click, in order (the tooltip names who's next); Msg next whispers one per click; neither ever acts on two players from one click.
 - [ ] 2.8.4 [beta] Weights opens the radar beside the board: dragging a handle along its axis (or scrolling over it) changes its % (0 to 100), and the order changes when you let go; Defaults resets it; the weights survive `/reload`.
 - [ ] 2.8.5 [beta] Clicking %, Name, Lvl or Zone sorts the list below (clicking again reverses it); the Proposed rows stay pinned.
+
+### 2.9 Form, Join and Merge tabs
+
+- [ ] 2.9.1 [beta] Three tabs sit on the board's top edge; Join is greyed while you're in a group, Merge while you're solo; /draft join, merge and form switch too.
+- [ ] 2.9.2 [beta] Join (solo): group listings show the leader "+N", the members' level range, class icons and "N/M in your zone"; tags say which seat they'd give you.
+- [ ] 2.9.3 [beta] Join: Msg whispers the leader your join template with your class, level and role; there's no Inv on group rows.
+- [ ] 2.9.4 [beta] Merge (in a group with open seats): only groups that fit your open seats show; a spare tank or healer is tagged "would deal damage"; too-big groups are counted as hidden.
+- [ ] 2.9.5 [beta] On Join and Merge, the Need row and the target strip are hidden; back on Form they return.

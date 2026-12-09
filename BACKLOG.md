@@ -32,9 +32,8 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
 - 16 Gear model: class-only items (tier sets, class quest rewards) between two
   of a class in different specs; spell versus melee daggers and maces in
   detail; weights per expansion.
-- 17 Joining: when solo, rank group listings by fit (they need your role,
-  their gear competition with you, kill XP level, distance, dungeon); Msg
-  whispers the leader your template.
+- 17 Joining and merging: done (Join and Merge tabs). Next: a merge template
+  of its own, friends and guildmates in a listed group.
 - 18 Listing comment from the target group ("LF2M: mage, warlock"), filled in
   with one click, for you to post.
 - 19 Whisper triage: whispers from players looking for a group shown on the
