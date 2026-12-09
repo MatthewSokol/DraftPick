@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release: 6 groups (2.1 to 2.6).
+Waiting since the last release: 7 groups (2.1 to 2.7).
 
 ## 1 Standing rows
 
@@ -64,3 +64,11 @@ Waiting since the last release: 6 groups (2.1 to 2.6).
 - [ ] 2.6.2 [beta] In a group with assigned roles, each member's slot is ticked with their class and "(you)", "(friend)", "(guild)" or "(group)".
 - [ ] 2.6.3 [beta] Best group: a member who isn't the dungeon's ideal class for their slot keeps it, with the ideal class faded and a red X beside them; hovering explains it.
 - [ ] 2.6.4 [beta] Open slots change with the mode and with the group (e.g. no second mage once one joins); hovering one says what to look for and how many on the board offer it.
+
+### 2.7 Selectable rows, least competition order, Gear for
+
+- [ ] 2.7.1 [beta] Click a board row: it turns blue (and is selected in Blizzard's list); click it again: cleared. Selecting a solo player in Blizzard's list turns their board row blue.
+- [ ] 2.7.2 [beta] In your group with no roles assigned (bear druid, shaman, you): the strip puts the druid at tank and the shaman at healer, and Need ticks Damage by itself ("automatic").
+- [ ] 2.7.3 [beta] Least competition: players tagged "wants your gear" sort below those tagged "wants a friend's gear" or "no gear overlap"; a second of your own class sorts near the bottom ("same class").
+- [ ] 2.7.4 [beta] Gear for (beside the mode in Least competition): pick a group member; it reads "Gear: <name> first" and players who want their gear drop; back to "you first" when they leave the group.
+- [ ] 2.7.5 [beta] The strip's open damage slots show different classes unless nothing else fits.

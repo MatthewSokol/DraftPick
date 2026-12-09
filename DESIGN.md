@@ -20,12 +20,28 @@ Each rule only breaks ties left by the rule above it.
 - 1.7 Hidden: players too high to get kill XP from the dungeon's mobs (the
   mobs would be gray to them).
 
-## 2 Least competition: you, then friends, then guildmates
+## 2 Least competition: you, then friends, guild, group, players to come
 
-- 2.1 Each class gets an overlap score against each party member, from armor
-  type, main stat and weapon types.
-- 2.2 Weights: you x3, friends x2, guildmates x1, everyone else x0. The lowest
-  total ranks highest.
+- 2.1 Gear is judged by how a class plays its role: melee (strength and
+  agility), ranged (hunters) or caster (intellect, damage or healing). Tanks
+  are melee, healers casters. Druid and shaman damage could be either (half
+  each) unless a druid also offers to tank (feral). Your own comes from your
+  talents when they're clear.
+- 2.2 Two characters compete only when they want the same stats: rings,
+  necks, cloaks and trinkets 1, the same armor type 2, the same weapon types 1
+  (0 to 4). A resto and a feral druid want different leather: 0. A feral tank
+  and a feral damage druid want the same: 4.
+- 2.3 Whose gear counts, a near-strict order (each tier 25 times the next):
+  you, friends (character or Battle.net), guildmates, others already in the
+  group, then the players still to come. The last is hardly weighed against
+  yours.
+- 2.4 "Gear for" (board, per character): put one group member first when
+  you're helping them; then yours and the rest as usual. Kept while they're
+  in the group.
+- 2.5 A second of a class costs like 1.5 points of the top person's gear
+  competition (yours, or the "Gear for" member's); half that in a different
+  role (a druid tank and a druid healer). So it's taken only when there's no
+  choice or every other class is clearly worse for them.
 
 ## 3 Utility toggles (on or off per character)
 
@@ -83,10 +99,11 @@ Each rule only breaks ties left by the rule above it.
 
 - 8.1 Order in both modes: players offering a role you need, then your zone,
   then the mode's score, then highest level. Too high for kill XP: hidden.
-- 8.2 Needed roles: worked out from assigned roles (1 tank, 1 healer, the rest
-  damage), or ticked by hand on the board ("Auto" goes back).
-- 8.3 Least competition: gear overlap (armor type 2, main stat 1, weapons 1)
-  with each member, weighted you x3, friends x2, guildmates x1.
+- 8.2 Needed roles: the target group's open slots (section 9), or ticked by
+  hand on the board ("Auto" goes back).
+- 8.3 Least competition: section 2. Each player is scored as if they joined
+  the target group in the role they'd fill, so the players still to come are
+  the target's other open slots.
 - 8.4 Best group (loot ignored): the dungeon's needs (Dire Maul: a rogue),
   its damage preference (physical or caster, set per dungeon on the board and
   saved; hybrids count half), its creature types (undead: priests, paladins;
@@ -100,12 +117,19 @@ Each rule only breaks ties left by the rule above it.
 
 - 9.1 Five slots: tank, healer, three damage. Each shows a tick when your group
   fills it, the role icon, the class, and how many on the board offer it.
-- 9.2 Fixed points: your group's members keep their assigned role (no role:
-  the free role their class plays best). They are never swapped out.
+- 9.2 Fixed points: your group's members keep their assigned role. Members
+  without one get the free slots that fit them best together (a bear druid
+  tanks and the shaman heals), away from roles you ticked as needed, and for
+  you toward your Group Finder roles and talents. Never swapped out.
 - 9.3 Best group: each slot also has the ideal class for the dungeon (picked as
   if the group were empty). A member who isn't it keeps the slot; the ideal
   shows faded with a red X beside them.
-- 9.4 Open slots: the best class around the group you have (Best group: the
-  dungeon's needs, damage, creature types, utility the group lacks, how well
-  the class plays the role; Least competition: the least gear overlap). A
-  class already in the group counts less (variety).
+- 9.4 Open slots: every combination of classes is tried together for the
+  best set around the group you have (Best group: the dungeon's needs, damage,
+  creature types, utility the group lacks, how well the class plays the role,
+  a second of a class 1.5 less; Least competition: section 2).
+
+## 10 Board rows
+
+- 10.1 Click a row to select it (blue), again to clear. The same listing is
+  selected in Blizzard's list, and a selection made there shows on the board.
