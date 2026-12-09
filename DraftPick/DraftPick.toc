@@ -18,8 +18,10 @@ Data.lua
 Party.lua
 Rank.lua
 Comp.lua
+Desire.lua
 Actions.lua
 Board.lua
 BoardControls.lua
 BoardComp.lua
+BoardRadar.lua
 Rows.lua
