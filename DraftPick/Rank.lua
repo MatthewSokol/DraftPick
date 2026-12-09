@@ -59,45 +59,54 @@ local function Needs(party)
 end
 ns.CurrentNeeds = function() return Needs(ns.ReadParty()) end
 
-local function HasClass(party, class)
-    for _, m in ipairs(party) do if m.class == class then return true end end
-    return false
+local function Count(party, class)
+    local n = 0
+    for _, m in ipairs(party) do if m.class == class then n = n + 1 end end
+    return n
+end
+ns.CountClass = Count
+
+-- Least competition score for a class at a level against the group (lower is better).
+function ns.LeastScore(class, level, party)
+    local comp, mine = 0, 0
+    for _, m in ipairs(party) do
+        local c = ns.Competition(class, level, m.class, m.level)
+        comp = comp + c * (ns.WEIGHT[m.relation] or 0)
+        if m.relation == "self" then mine = c end
+    end
+    return comp, comp == 0 and "no gear overlap" or (mine >= 2 and "wants your gear") or ""
 end
 
--- Lower is better. Fills s.score and s.tags.
-local function Score(s, party, ctx)
-    local tags = {}
-    if ns.Mode() == "least" then
-        local comp, mine = 0, 0
-        for _, m in ipairs(party) do
-            local c = ns.Competition(s.class, s.level, m.class, m.level)
-            comp = comp + c * ns.WEIGHT[m.relation]
-            if m.relation == "self" then mine = c end
-        end
-        if comp == 0 then tags[#tags + 1] = "no gear overlap" elseif mine >= 2 then tags[#tags + 1] = "wants your gear" end
-        s.score = comp
-    else
-        local score, t = 0, ctx.traits or {}
-        local why = t.needs and t.needs[s.class]
-        if why and not HasClass(party, s.class) then score = score - 10; tags[#tags + 1] = "for " .. why end
-        local pref = ctx.pref
-        if pref == "physical" and ns.PHYSICAL[s.class] then score = score - 2 * ns.PHYSICAL[s.class]; tags[#tags + 1] = "physical" end
-        if pref == "caster" and ns.CASTER[s.class] then score = score - 2 * ns.CASTER[s.class]; tags[#tags + 1] = "caster" end
-        if t.undead and (s.class == "PRIEST" or s.class == "PALADIN") then score = score - 2; tags[#tags + 1] = "vs undead" end
-        if t.humanoid and (s.class == "MAGE" or s.class == "ROGUE") then score = score - 1; tags[#tags + 1] = "crowd control" end
-        if s.class == "MAGE" then score = score - (s.level >= 40 and 1.5 or 1); tags[#tags + 1] = s.level >= 40 and "water, portals" or "water" end
-        if s.class == "WARLOCK" and s.level >= 20 then score = score - 1; tags[#tags + 1] = "summons" end
-        s.score = score
+-- Best group score for a class around the group you already have (lower is better):
+-- what the group already brings counts less (a second mage adds no water).
+function ns.BestScore(class, level, party, ctx)
+    local score, tags, t = 0, {}, ctx.traits or {}
+    local why = t.needs and t.needs[class]
+    if why and Count(party, class) == 0 then score = score - 10; tags[#tags + 1] = "for " .. why end
+    if ctx.pref == "physical" and ns.PHYSICAL[class] then score = score - 2 * ns.PHYSICAL[class]; tags[#tags + 1] = "physical" end
+    if ctx.pref == "caster" and ns.CASTER[class] then score = score - 2 * ns.CASTER[class]; tags[#tags + 1] = "caster" end
+    if t.undead and (class == "PRIEST" or class == "PALADIN") then
+        score = score - ((Count(party, "PRIEST") + Count(party, "PALADIN")) == 0 and 2 or 0.5); tags[#tags + 1] = "vs undead"
     end
-    s.tags = table.concat(tags, ", ")
+    if t.humanoid and (class == "MAGE" or class == "ROGUE") then score = score - 1; tags[#tags + 1] = "crowd control" end
+    if class == "MAGE" and Count(party, "MAGE") == 0 then
+        score = score - (level >= 40 and 1.5 or 1); tags[#tags + 1] = level >= 40 and "water, portals" or "water"
+    end
+    if class == "WARLOCK" and level >= 20 and Count(party, "WARLOCK") == 0 then score = score - 1; tags[#tags + 1] = "summons" end
+    return score, table.concat(tags, ", ")
+end
+
+-- The searched dungeon and what's known about it.
+function ns.RankContext()
+    local dungeons = Searched()
+    local name = dungeons[1] and dungeons[1].name
+    return { dungeons = dungeons, name = name, traits = ns.DungeonTraits(name), pref = ns.DungeonPref(name) }
 end
 
 -- Ranks the board's list in place. Returns the shown list and how many were hidden.
 function ns.Rank(list)
-    local party, dungeons = ns.ReadParty(), Searched()
-    local needs = Needs(party)
-    local name = dungeons[1] and dungeons[1].name
-    local ctx = { traits = ns.DungeonTraits(name), pref = ns.DungeonPref(name) }
+    local party, ctx = ns.ReadParty(), ns.RankContext()
+    local needs, dungeons, least = Needs(party), ctx.dungeons, ns.Mode() == "least"
     local shown, hidden = {}, 0
     for _, s in ipairs(list) do
         if TooHigh(s.level, dungeons) then
@@ -106,7 +115,8 @@ function ns.Rank(list)
             s.here = ns.IsHere(s.zone)
             s.fits = not (needs.tank or needs.healer or needs.dps)
                 or (needs.tank and s.tank) or (needs.healer and s.healer) or (needs.dps and s.dps) or false
-            Score(s, party, ctx)
+            if least then s.score, s.tags = ns.LeastScore(s.class, s.level, party)
+            else s.score, s.tags = ns.BestScore(s.class, s.level, party, ctx) end
             local lead = {}
             if s.fits and (needs.tank or needs.healer or needs.dps) then lead[#lead + 1] = "needed role" end
             if #lead > 0 then s.tags = table.concat(lead, ", ") .. (s.tags ~= "" and ", " .. s.tags or "") end
