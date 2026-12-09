@@ -77,6 +77,6 @@ Waiting since the last release: 8 groups (2.1 to 2.8).
 
 - [ ] 2.8.1 [beta] The board's first column shows a % per player; the list below "Everyone else" is sorted by it, highest first.
 - [ ] 2.8.2 [beta] Solo: the Proposed section at the top shows four players, one per open slot (tank, healer, two damage... as the strip needs); in a group of three, two.
-- [ ] 2.8.3 [beta] Inv all invites exactly the proposed players, once each; Msg all whispers each of them the template once; both grey out briefly.
+- [ ] 2.8.3 [beta] Inv next invites one proposed player per click, in order (the tooltip names who's next); Msg next whispers one per click; neither ever acts on two players from one click.
 - [ ] 2.8.4 [beta] Weights opens the radar beside the board: dragging a handle along its axis (or scrolling over it) changes its % (0 to 100), and the order changes when you let go; Defaults resets it; the weights survive `/reload`.
 - [ ] 2.8.5 [beta] Clicking %, Name, Lvl or Zone sorts the list below (clicking again reverses it); the Proposed rows stay pinned.

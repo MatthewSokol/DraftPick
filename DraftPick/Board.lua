@@ -1,6 +1,6 @@
 -- Draft Pick: the board. The solo players in the current Group Browser search, docked
 -- beside the Group Finder. On top, Proposed: your top choice for each open slot, with Msg
--- all and Inv all (one click acts on exactly those players, once). Below, everyone else,
+-- next and Inv next (each click acts on one proposed player). Below, everyone else,
 -- sorted by a column header (desirability by default). Hover a row for Blizzard's own
 -- listing tooltip; click it to select it. Each row's Msg and Inv act on that player.
 local _, ns = ...
@@ -32,6 +32,7 @@ end
 ns.ROLE_ATLAS = ROLE_ATLAS
 local board, rows, list, offset, hidden = nil, {}, {}, 0, 0
 local proposed, rest, heads = {}, {}, {}
+local done = { msg = {}, inv = {} } -- proposed players already whispered or invited, by listing
 local selectedID -- the selected listing; kept in step with Blizzard's own list
 local controls = {}
 
@@ -117,6 +118,7 @@ local function MakeRow(i)
         b:SetScript("OnClick", function(self)
             if not row.solo then return end
             fn(row.solo)
+            done[label == "Msg" and "msg" or "inv"][row.solo.id] = true
             self:Disable()
             C_Timer.After(1.5, function() self:Enable() end)
         end)
@@ -134,35 +136,38 @@ local function MakeRow(i)
         return (ns.MsgMode() == "edit" and "Open a whisper with: " or "Whisper: ") .. text
     end)
     row.inv = Act("Inv", 504, ns.Invite, function() return "Invite this player to your group." end)
-    -- The Proposed header's buttons: one click acts on exactly the proposed players shown.
-    local function All(label, x, w, fn, tip)
+    -- The Proposed header's buttons: each click acts on ONE proposed player, the next one
+    -- not yet whispered (or invited). One click, one action: never several from one press.
+    local function Next(label, x, w, kind, fn, verb)
         local b = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
         b:SetSize(w, ROW_H - 2)
         b:SetPoint("LEFT", row, "LEFT", x, 0)
         b:SetText(label)
         b:SetNormalFontObject("GameFontHighlightSmall")
+        local function Target()
+            for _, p in ipairs(proposed) do if not done[kind][p.solo.id] then return p.solo end end
+        end
         b:SetScript("OnClick", function(self)
-            local who = {}
-            for _, p in ipairs(proposed) do who[#who + 1] = p.solo end
-            fn(who)
+            local s = Target()
+            if not s then return end
+            fn(s)
+            done[kind][s.id] = true
             self:Disable()
-            C_Timer.After(3, function() self:Enable() end)
+            C_Timer.After(1.5, function() self:Enable() end)
         end)
         b:SetScript("OnEnter", function(self)
+            local s = Target()
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(tip(), 1, 1, 1, 1, true)
+            GameTooltip:SetText(s and (verb .. " " .. (s.name or "the next proposed player") .. ". One player per click.")
+                or "Every proposed player has had one.", 1, 1, 1, 1, true)
             GameTooltip:Show()
         end)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
         b:Hide()
         return b
     end
-    row.msgAll = All("Msg all", 436, 54, ns.MessageAll, function()
-        return ("Whisper your template to the %d proposed players, one whisper each, once."):format(#proposed)
-    end)
-    row.invAll = All("Inv all", 492, 50, ns.InviteAll, function()
-        return ("Invite the %d proposed players, once each."):format(#proposed)
-    end)
+    row.msgAll = Next("Msg next", 430, 60, "msg", ns.Message, "Whisper your template to")
+    row.invAll = Next("Inv next", 492, 50, "inv", ns.Invite, "Invite")
     row.label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     row.label:SetPoint("LEFT", row, "LEFT", 4, 0)
     row.label:SetWidth(420)

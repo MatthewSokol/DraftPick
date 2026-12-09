@@ -88,11 +88,12 @@ Each rule only breaks ties left by the rule above it.
 
 ## 7 Rules
 
-- 7.1 Clicks act only on players shown: a row's Inv invites that player
-  (Blizzard's own invite action), its Msg whispers the template or opens the
-  whisper box with it. The Proposed section's Msg all and Inv all act on
-  exactly the proposed players shown (at most four), once per click; Msg all
-  always sends. Nothing repeats, retries or runs on its own.
+- 7.1 One click, one action: a row's Inv invites that player (Blizzard's own
+  invite action), its Msg whispers the template or opens the whisper box with
+  it. The Proposed section's Inv next and Msg next act on one proposed player
+  per click (the next one not yet invited or whispered). Never several from
+  one press (whispering several strangers at once is near the spam rules);
+  nothing repeats, retries or runs on its own.
 - 7.2 Event strings may be secret values on Forever: check each with
   `issecretvalue` before reading it.
 - 7.3 Chat logging is a dropdown (off, basic, verbose) that defaults to off.
@@ -150,6 +151,6 @@ Each rule only breaks ties left by the rule above it.
 - 11.3 Proposed, pinned at the top: your top choice for each open slot of
   the target group (solo: four; a group of three: two). The most desirable
   player offering that role, each once; tank and healer slots pick first.
-  Msg all and Inv all act on them (7.1).
+  Msg next and Inv next work through them, one per click (7.1).
 - 11.4 Everyone else below a line, sorted by a column header: %, Name, Lvl,
   Zone (click again to reverse). Default: % (desirability).

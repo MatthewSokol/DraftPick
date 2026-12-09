@@ -63,21 +63,3 @@ function ns.Message(s)
     SendChatMessage(text, "WHISPER", nil, name)
 end
 
--- The Proposed section's buttons: one click acts on exactly the players passed (the
--- proposed ones shown, at most four), once each. Nothing repeats or runs later.
-function ns.InviteAll(players)
-    for _, s in ipairs(players) do ns.Invite(s) end
-end
-
--- Msg all always sends (a whisper box can only hold one player at a time).
-function ns.MessageAll(players)
-    local sent = 0
-    for _, s in ipairs(players) do
-        local name, info = Leader(s.id)
-        if name then
-            SendChatMessage(ns.FillTemplate(s, info), "WHISPER", nil, name)
-            sent = sent + 1
-        end
-    end
-    ns.Log("basic", ("whispered %d proposed players."):format(sent))
-end
