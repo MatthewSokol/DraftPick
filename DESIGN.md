@@ -173,6 +173,14 @@ Each rule only breaks ties left by the rule above it.
   that role, a spare tank or healer in a damage seat if their class deals
   damage, others where their class fits best); otherwise hidden. Scored as
   your mode's cost of adding them all to your group.
+- 12.6 Fill: seats still open after yours (Join) or after theirs (Merge).
+  Each costs 1/(solo players offering that role + 1), counting the level-
+  appropriate solo players in your search (the k-th seat of a role counts
+  one fewer). fill = e^(-2 x sum); desirability x (0.25 + 0.75 x fill). Tags:
+  "fills fast" (fill 0.6+), else "still needs a <scarcest role> (n looking)".
+  Unknown roles count tank and healer as half open.
+- 12.7 Above the line: the one best group (Join: to join; Merge: to merge
+  with), with one Msg button. The tabs are Blizzard's tabs, on the top edge.
 - 12.5 Msg whispers the leader: the join template (Join) or your template.
   No Inv on group rows, no Proposed section, no target strip.
 

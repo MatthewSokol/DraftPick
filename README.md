@@ -96,7 +96,12 @@ invites count as botting under Blizzard's terms.
 ## Joining a group (you're solo)
 
 1. Search for your dungeon, then pick the board's **Join** tab.
-2. The group listings are ranked by desirability: they have a seat for a
+2. **Best group to join**, above the line: the one group to whisper first.
+   Below it, the rest. They're ranked by how fast each group will fill and
+   by desirability. A group with a tank and a healer fills fast; one still
+   needing a healer while no healer is looking hardly fills at all, so it
+   sinks. Scarcity comes from the solo players in your search for each
+   seat still open after yours. Desirability: they have a seat for a
    role you play (your Group Finder roles, else your talents), their members
    want different gear from you (Least competition) or you round them out
    for the dungeon (Best group), their level is close to yours, and their
@@ -115,7 +120,9 @@ forming groups, find and invite you.
 
 1. With seats still open (say you're a tank, a healer and a damage dealer),
    search, then pick the **Merge** tab.
-2. Group listings whose members would fill your open seats are ranked: their
+2. Group listings whose members would fill your open seats are ranked (the
+   best one above the line, and how fast the seats still open would fill
+   counts as in Join): their
    roles must fit your open seats (a second tank may take a damage seat, and
    the row says so); too many members, or no seats for their roles, and
    they're hidden. Then the same desirability: your mode's fit for the whole

@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- **Join and Merge:** the one best group sits above the line, and groups are ranked by how fast they'll fill: a seat nobody in your search can fill (no healer looking, say) sinks a group, while a group with a tank and a healer rises. Form, Join and Merge are real tabs now.
+
 ## [0.2.0] - 2026-12-09
 
 ### Added

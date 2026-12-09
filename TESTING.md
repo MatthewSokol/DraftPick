@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release: 11 groups (2.1 to 2.11).
+Waiting since the last release: 12 groups (2.1 to 2.12).
 
 ## 1 Standing rows
 
@@ -102,3 +102,9 @@ Waiting since the last release: 11 groups (2.1 to 2.11).
 - [ ] 2.11.1 [beta] Search a dungeon away from you: players in its entrance zone are green and rank higher; the footer says "near <dungeon>".
 - [ ] 2.11.2 [beta] Clear the dungeon selection: the footer says "in your zone" and your own zone is green again.
 - [ ] 2.11.3 [beta] With a warlock in your group (or on a warlock), "Summons: ignore distance" appears; ticking it makes every zone close and the footer says distance is ignored. Without a warlock it's hidden.
+
+### 2.12 Real tabs, best group, fill
+
+- [ ] 2.12.1 [beta] Form, Join and Merge look like Blizzard tabs on the board's top edge: the current one raised, the unusable one greyed.
+- [ ] 2.12.2 [beta] Join (solo): one group above the line ("Best group to join") with a Msg button; the rest below.
+- [ ] 2.12.3 [beta] Join: a group still needing a role nobody is looking for is tagged "still needs a <role> (0 looking)" and ranks low; a tank+healer group says "fills fast".
