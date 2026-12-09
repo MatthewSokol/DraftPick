@@ -1,6 +1,7 @@
 -- Draft Pick: the board's control row. Mode (least competition or best group), the roles
--- your group needs (automatic from assigned roles, or set by hand), and the searched
--- dungeon's damage preference (saved per dungeon, used by Best group).
+-- your group needs (automatic from the target group's open slots, or set by hand), and
+-- beside the mode: Best group's damage preference for the searched dungeon (saved per
+-- dungeon), or Least competition's "Gear for" (whose gear comes first; per character).
 local _, ns = ...
 
 local PREFS = {
@@ -28,6 +29,21 @@ function ns.CreateBoardControls(board, controls)
             ns.SetDungeonPref(d, v)
         end, ns.RefreshBoard)
     pref:SetPoint("LEFT", mode, "RIGHT", -16, 0)
+
+    -- Whose gear comes first: you (then friends, guild, group), or one member you're helping.
+    local function GearChoices()
+        local list = { { value = "", text = "Gear: you first", tip = "Your gear first, then friends', guildmates', the rest of the group's, then the players still to come." } }
+        for _, m in ipairs(ns.ReadParty()) do
+            if m.relation ~= "self" and m.guid and m.name then
+                list[#list + 1] = { value = m.guid, text = "Gear: " .. m.name .. " first",
+                    tip = "Helping " .. m.name .. ": their gear comes first, then yours and the rest as usual. Kept while they're in your group." }
+            end
+        end
+        return list
+    end
+    local gear = ns.ChoiceDropDown("DraftPickGearDropDown", board, 120, GearChoices,
+        function() return ns.GearFocus() or "" end, ns.SetGearFocus, ns.RefreshBoard)
+    gear:SetPoint("LEFT", mode, "RIGHT", -16, 0)
 
     local needLabel = board:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     needLabel:SetPoint("TOPLEFT", board, "TOPLEFT", 14, -40)
@@ -58,7 +74,7 @@ function ns.CreateBoardControls(board, controls)
     auto:SetScript("OnClick", function() ns.SetManualNeeds(nil); ns.RefreshBoard() end)
     auto:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Work out the needed roles from your group's assigned roles. Ticking a role yourself overrides it.", 1, 1, 1, 1, true)
+        GameTooltip:SetText("Work out the needed roles from the target group's open slots (your group's assigned roles, or the best guess for who plays what). Ticking a role yourself overrides it.", 1, 1, 1, 1, true)
         GameTooltip:Show()
     end)
     auto:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -68,6 +84,16 @@ function ns.CreateBoardControls(board, controls)
     function controls.Refresh()
         UIDropDownMenu_SetText(mode, TextOf(ns.MODES, ns.Mode()))
         UIDropDownMenu_SetText(pref, TextOf(PREFS, ns.DungeonPref(ns.SearchedDungeon()) or "none"))
+        local least = ns.Mode() == "least"
+        pref:SetShown(not least)
+        gear:SetShown(least)
+        if least then
+            local text = "Gear: you first"
+            for _, m in ipairs(ns.lastComp and ns.lastComp.fixed or {}) do
+                if m.focus and m.name then text = "Gear: " .. m.name .. " first" end
+            end
+            UIDropDownMenu_SetText(gear, text)
+        end
         local needs = ns.CurrentNeeds()
         for k, cb in pairs(checks) do cb:SetChecked(needs[k] and true or false) end
         state:SetText(ns.ManualNeeds() and "set by you" or "automatic")

@@ -1,9 +1,12 @@
 -- Draft Pick: ranks the solo players for the board, in one of two modes (per character):
---   least: least gear competition with you (x3), your friends (x2) and guildmates (x1).
---   best:  the best group for the dungeon: its needs, its damage type, its creature types
---          and utility (water, portals, summons). Loot is ignored.
--- Both: players for a role you need first, then your zone, then the mode, then highest
--- level. Players too high to get kill XP from the dungeon are hidden.
+--   least: least gear competition, in a near-strict order of whose gear counts: the "Gear
+--          for" member if set, you, friends, guildmates, others in the group, then (after
+--          avoiding a second of a class) the players still to come.
+--   best:  the best group for the dungeon: its needs, its damage type, its creature types,
+--          utility the group lacks and how well the class plays the role. Loot is ignored.
+-- Each player is scored as if they joined the target group (Comp.lua) in the role they'd
+-- fill. Both: players for a role you need first, then your zone, then the mode, then
+-- highest level. Players too high to get kill XP from the dungeon are hidden.
 local _, ns = ...
 
 ns.MODES = {
@@ -20,7 +23,10 @@ local function CharDB() DraftPickCharDB = DraftPickCharDB or {}; return DraftPic
 function ns.Mode() return CharDB().mode or "least" end
 function ns.SetMode(v) CharDB().mode = v end
 function ns.XPFilter() return (DraftPickDB and DraftPickDB.xpFilter) or "trash" end
-function ns.ManualNeeds() return CharDB().need end -- nil: automatic from assigned roles
+function ns.ManualNeeds() return CharDB().need end -- nil: automatic, from the target group's open slots
+-- Least competition's "Gear for": a group member's GUID whose gear comes first (nil: yours).
+function ns.GearFocus() return CharDB().gearFor end
+function ns.SetGearFocus(guid) CharDB().gearFor = (guid ~= "" and guid) or nil end
 function ns.SetManualNeeds(t) CharDB().need = t end
 function ns.DungeonPref(name) return name and DraftPickDB.dungeonPref and DraftPickDB.dungeonPref[name] end
 function ns.SetDungeonPref(name, v)
@@ -54,10 +60,7 @@ local function TooHigh(level, dungeons)
     return true
 end
 
-local function Needs(party)
-    return ns.ManualNeeds() or ns.AutoNeeds(party) or {}
-end
-ns.CurrentNeeds = function() return Needs(ns.ReadParty()) end
+function ns.CurrentNeeds() return ns.ManualNeeds() or (ns.lastComp and ns.lastComp.needs) or {} end
 
 local function Count(party, class)
     local n = 0
@@ -65,17 +68,6 @@ local function Count(party, class)
     return n
 end
 ns.CountClass = Count
-
--- Least competition score for a class at a level against the group (lower is better).
-function ns.LeastScore(class, level, party)
-    local comp, mine = 0, 0
-    for _, m in ipairs(party) do
-        local c = ns.Competition(class, level, m.class, m.level)
-        comp = comp + c * (ns.WEIGHT[m.relation] or 0)
-        if m.relation == "self" then mine = c end
-    end
-    return comp, comp == 0 and "no gear overlap" or (mine >= 2 and "wants your gear") or ""
-end
 
 -- Best group score for a class around the group you already have (lower is better):
 -- what the group already brings counts less (a second mage adds no water).
@@ -103,23 +95,67 @@ function ns.RankContext()
     return { dungeons = dungeons, name = name, traits = ns.DungeonTraits(name), pref = ns.DungeonPref(name) }
 end
 
--- Ranks the board's list in place. Returns the shown list and how many were hidden.
-function ns.Rank(list)
-    local party, ctx = ns.ReadParty(), ns.RankContext()
-    local needs, dungeons, least = Needs(party), ctx.dungeons, ns.Mode() == "least"
+local ROLES = { { "TANK", "tank" }, { "HEALER", "healer" }, { "DAMAGER", "dps" } }
+local WHOSE = { self = "your", friend = "a friend's", guild = "a guildmate's" }
+
+-- Short reasons for a Least competition score: whose gear they want, a second of a class.
+local function LeastTags(x, fixed)
+    local tags, total, worst = {}, 0, nil
+    for _, m in ipairs(fixed) do
+        local comp = ns.Competition(x, m)
+        total = total + comp
+        if comp >= 2 then
+            local tier = m.focus and "focus" or m.relation
+            if not worst or ns.TIER[tier] > ns.TIER[worst.tier] then worst = { tier = tier, m = m } end
+        end
+    end
+    if total == 0 then tags[#tags + 1] = "no gear overlap"
+    elseif worst and worst.tier == "focus" then tags[#tags + 1] = "wants " .. (worst.m.name or "their") .. "'s gear"
+    elseif worst and WHOSE[worst.tier] then tags[#tags + 1] = "wants " .. WHOSE[worst.tier] .. " gear" end
+    return tags
+end
+
+-- Ranks the board's list against the target group comp (ns.BuildComp). Returns the shown
+-- list and how many were hidden.
+function ns.Rank(list, comp)
+    local least, ctx, needs = comp.least, comp.ctx, comp.needs
+    local anyNeed = needs.tank or needs.healer or needs.dps
     local shown, hidden = {}, 0
     for _, s in ipairs(list) do
-        if TooHigh(s.level, dungeons) then
+        if TooHigh(s.level, ctx.dungeons) then
             hidden = hidden + 1
         else
             s.here = ns.IsHere(s.zone)
-            s.fits = not (needs.tank or needs.healer or needs.dps)
-                or (needs.tank and s.tank) or (needs.healer and s.healer) or (needs.dps and s.dps) or false
-            if least then s.score, s.tags = ns.LeastScore(s.class, s.level, party)
-            else s.score, s.tags = ns.BestScore(s.class, s.level, party, ctx) end
-            local lead = {}
-            if s.fits and (needs.tank or needs.healer or needs.dps) then lead[#lead + 1] = "needed role" end
-            if #lead > 0 then s.tags = table.concat(lead, ", ") .. (s.tags ~= "" and ", " .. s.tags or "") end
+            s.fits = not anyNeed
+            for _, r in ipairs(ROLES) do if anyNeed and s[r[2]] and needs[r[2]] then s.fits = true end end
+            -- Score them in each role they'd take (a needed one if they offer it; one their
+            -- class can play), keep the best. No such role: as damage.
+            local try = {}
+            for _, r in ipairs(ROLES) do
+                local offered = s[r[2]] or not (s.tank or s.healer or s.dps)
+                if offered and ns.ROLE_FIT[r[1]][s.class] and (not anyNeed or not s.fits or needs[r[2]]) then
+                    try[#try + 1] = r[1]
+                end
+            end
+            if #try == 0 then try[1] = "DAMAGER" end
+            s.score, s.role = nil, nil
+            for _, role in ipairs(try) do
+                local x = { class = s.class, level = s.level, role = role, kinds = ns.Kinds(s.class, role, s.tank) }
+                local score = ns.SlotCost(least, x, ns.GroupWith(comp, role, s.class), ctx)
+                if not s.score or score < s.score then s.score, s.role, s.x = score, role, x end
+            end
+            local tags = {}
+            if s.fits and anyNeed then tags[#tags + 1] = "needed role" end
+            if least then
+                for _, t in ipairs(LeastTags(s.x, comp.fixed)) do tags[#tags + 1] = t end
+            else
+                local _, why = ns.BestScore(s.class, s.level, ns.GroupWith(comp, s.role, s.class), ctx)
+                if why ~= "" then tags[#tags + 1] = why end
+            end
+            for _, m in ipairs(comp.fixed) do
+                if m.class == s.class then tags[#tags + 1] = "same class"; break end
+            end
+            s.tags = table.concat(tags, ", ")
             shown[#shown + 1] = s
         end
     end

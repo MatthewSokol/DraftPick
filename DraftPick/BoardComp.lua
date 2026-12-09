@@ -7,7 +7,7 @@ ns.COMP_HEIGHT = 54
 local SLOT_W = 108
 local ROLE = { TANK = "tank", HEALER = "healer", DAMAGER = "dps" }
 local ROLE_NAME = { TANK = "Tank", HEALER = "Healer", DAMAGER = "Damage" }
-local RELATION = { self = "you", friend = "friend", guild = "guild", other = "group" }
+local RELATION = { self = "you", friend = "friend", guild = "guild", party = "group" }
 local strip, slots = nil, {}
 
 local function ClassName(class) return (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[class]) or class end
@@ -36,7 +36,7 @@ local function Tip(sl)
         end
         return who .. (sl.ideal and "\nThe best class for this slot here." or "")
     end
-    local why = ns.Mode() == "least" and "the least competition for your group's gear" or "the best fit around the group you have"
+    local why = ns.Mode() == "least" and "the least gear competition (you first, then friends, guild and group)" or "the best fit around the group you have"
     return ("%s: look for a %s, %s.\n%d on the board offer this role."):format(role, ClassName(sl.pick), why, sl.count or 0)
 end
 
@@ -78,11 +78,11 @@ function ns.CreateCompStrip(board, y)
     end
 end
 
-function ns.RefreshCompStrip(list)
+function ns.RefreshCompStrip(comp)
     if not strip then return end
-    local least = ns.Mode() == "least"
+    local least = comp.least
     local filled = 0
-    for i, sl in ipairs(ns.TargetComp(list)) do
+    for i, sl in ipairs(comp.slots) do
         local f = slots[i]
         f.slot = sl
         local atlas = ns.ROLE_ATLAS[ROLE[sl.role]]
