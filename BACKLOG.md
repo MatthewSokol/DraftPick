@@ -19,6 +19,28 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
   player, and the dungeons you ran with them (recorded locally, never logged).
 - 11 No-fly list: mark players you won't group with; the mark shows on their
   row without selecting it (Blizzard's ignore list counts too).
+  - 11.1 Block a character, a whole guild, or (ideally) the player behind them
+    (their Battle.net account, so their alts too).
+  - 11.2 Feasibility notes (from Blizzard's UI code and API, not yet tried
+    in game):
+    - 11.2.a Characters: feasible. Store name-realm and GUID; match search
+      results, whisperers and party members. Blizzard's ignore list
+      (`C_FriendList.IsIgnored`) can count too.
+    - 11.2.b Guilds: partly. Group Finder results don't give a player's guild;
+      `GetGuildInfo(unit)` needs a unit (target, mouseover, party member). So
+      Draft Pick can learn a character's guild when you meet them that way
+      and keep GUID-to-guild in its saved data; an unseen character of a
+      blocked guild isn't caught until then. Guild block: add the guild name
+      from a seen member, or type it.
+    - 11.2.c The player behind a character (Real ID / BattleTag): not
+      feasible for strangers. The game only tells addons a character's
+      Battle.net account for your own Battle.net friends
+      (`C_BattleNet.GetGameAccountInfoByGUID` returns nothing otherwise), so
+      alts can't be linked to one player. Workaround: block alts by hand and
+      note them as one entry ("same player as ..."), or block a Battle.net
+      friend's account in Blizzard's own friends list.
+    - 11.2.d Never shared: block lists stay in your saved variables; Draft
+      Pick doesn't send them to anyone.
 - 12 Hybrid damage dealers' spec: read the listing comment (feral, cat,
   boomkin, enhancement, elemental, shadow) or inspect when nearby, instead of
   half melee and half caster; same for friends' talents.
@@ -34,7 +56,6 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
   detail; weights per expansion.
 - 17 Joining and merging: done (Join and Merge tabs). Next: a merge template
   of its own, friends and guildmates in a listed group.
-- 18 Listing comment from the target group ("LF2M: mage, warlock"), filled in
-  with one click, for you to post.
-- 19 Whisper triage: whispers from players looking for a group shown on the
-  board with their %; you answer one at a time (never automatic replies).
+- 18 Listing comment: done as a copy box (addons can't write the comment).
+- 19 Whisper triage: done (whisper panel). Next: Inv for a whisperer who fits
+  but isn't listed relies on their class alone; maybe ask their level.
