@@ -1,99 +1,236 @@
--- Draft Pick: the target group for the current mode. Five slots (tank, healer, three
--- damage). Your group's members are fixed points: each takes a slot of their role. In Best
--- group, each slot also has the ideal class for the dungeon; a member who isn't it keeps the
--- slot and the ideal shows faded and crossed out. Open slots get the best class around the
--- group you have (DESIGN 9).
+-- Draft Pick: the target group for the current mode (DESIGN 9). Five slots: tank, healer,
+-- three damage. Your group's members are fixed points: each takes a slot of their role
+-- (no role assigned: the slots that fit the group best together). The open slots are
+-- searched together, every combination of classes, for the best set around who you have.
+-- In Best group each slot also has the ideal class for the dungeon, for the strip's X.
 local _, ns = ...
 
 local SLOTS = { "TANK", "HEALER", "DAMAGER", "DAMAGER", "DAMAGER" }
+local LIST_ROLE = { TANK = "tank", HEALER = "healer", DAMAGER = "dps" }
 -- How well each class fills a role in Classic (0 best). Only these classes can take it.
 ns.ROLE_FIT = {
     TANK = { WARRIOR = 0, DRUID = 0.5, PALADIN = 1.5 },
     HEALER = { PRIEST = 0, DRUID = 0.5, SHAMAN = 0.5, PALADIN = 0.5 },
     DAMAGER = { WARRIOR = 0, ROGUE = 0, HUNTER = 0, MAGE = 0, WARLOCK = 0, PALADIN = 1, SHAMAN = 1, DRUID = 1, PRIEST = 1.5 },
 }
-local ORDER = { "WARRIOR", "PRIEST", "ROGUE", "MAGE", "HUNTER", "WARLOCK", "DRUID", "SHAMAN", "PALADIN" }
-
-local function SlotScore(least, class, role, level, party, ctx)
-    local s
-    if least then s = ns.LeastScore(class, level, party)
-    else s = ns.BestScore(class, level, party, ctx) + 2 * ns.ROLE_FIT[role][class] end
-    return s + 1.5 * ns.CountClass(party, class) -- variety: a second of a class adds less
+local CLASSES = { "WARRIOR", "PRIEST", "ROGUE", "MAGE", "HUNTER", "WARLOCK", "DRUID", "SHAMAN", "PALADIN" }
+local CAN = {}
+for role, fits in pairs(ns.ROLE_FIT) do
+    CAN[role] = {}
+    for _, class in ipairs(CLASSES) do if fits[class] then CAN[role][#CAN[role] + 1] = class end end
 end
 
-local function Pick(least, role, level, party, ctx)
-    local best, bestScore
-    for _, class in ipairs(ORDER) do
-        if ns.ROLE_FIT[role][class] then
-            local s = SlotScore(least, class, role, level, party, ctx)
-            if not bestScore or s < bestScore then best, bestScore = class, s end
+-- Least competition: whose gear counts, a near-strict order (each tier 25 times the next,
+-- more than a tier can add up to): the "Gear for" member, you, friends, guildmates, others
+-- already in the group, then gear among the players still to come.
+local B = 25
+ns.TIER = { focus = B ^ 5, self = B ^ 4, friend = B ^ 3, guild = B ^ 2, party = B, future = 1 }
+-- A second of a class costs like 1.5 points of the top person's gear competition (yours, or
+-- the "Gear for" member's): taken only when every other class is clearly worse for them.
+local DUP = 1.5
+
+local function Fit(x) return ns.ROLE_FIT[x.role] and ns.ROLE_FIT[x.role][x.class] or 0 end
+
+-- What adding x { class, level, role, kinds } to group costs (lower is better).
+function ns.SlotCost(least, x, group, ctx)
+    local cost = 0
+    if least then
+        local top = ns.TIER.self
+        for _, m in ipairs(group) do if m.focus then top = ns.TIER.focus end end
+        for _, m in ipairs(group) do
+            cost = cost + ns.Competition(x, m) * ns.TIER[m.focus and "focus" or m.relation]
+                + ns.Duplicate(x, m) * DUP * top
+        end
+        return cost + 0.01 * Fit(x) -- how well the class plays the role: only to break ties
+    end
+    cost = ns.BestScore(x.class, x.level, group, ctx) + 2 * Fit(x)
+    for _, m in ipairs(group) do cost = cost + 1.5 * ns.Duplicate(x, m) end
+    return cost
+end
+
+local function Future(class, role, level)
+    return { class = class, role = role, level = level, relation = "future", kinds = ns.Kinds(class, role) }
+end
+
+-- The cheapest classes for roles (in SLOTS order) around group. Damage slots are searched
+-- as combinations, so even a solo player's search is a few hundred sets.
+local function Search(least, roles, group, level, ctx)
+    local best, bestCost, chosen = nil, nil, {}
+    local base = #group
+    local function Walk(i, cost, from)
+        if i > #roles then
+            if not bestCost or cost < bestCost then
+                bestCost, best = cost, {}
+                for k = 1, #roles do best[k] = chosen[k] end
+            end
+            return
+        end
+        local list = CAN[roles[i]]
+        for j = (roles[i] == roles[i - 1]) and from or 1, #list do
+            local x = Future(list[j], roles[i], level)
+            local c = ns.SlotCost(least, x, group, ctx)
+            chosen[i], group[base + i] = list[j], x
+            Walk(i + 1, cost + c, j)
+            group[base + i] = nil
         end
     end
-    return best
+    Walk(1, 0, 1)
+    return best or {}
 end
 
--- The role a member without an assigned role most likely plays: the free one their class fills best.
-local function GuessRole(class, free)
-    local best, fit
-    for _, role in ipairs({ "DAMAGER", "HEALER", "TANK" }) do
-        local f = ns.ROLE_FIT[role][class]
-        if free[role] and f and (not fit or f < fit) then best, fit = role, f end
+-- Members without an assigned role: the assignment of the free slots that fits them best
+-- together (a bear druid tanks, the shaman heals), steering clear of the roles you ticked
+-- as still needed and toward your own Group Finder roles and talents.
+local function PlaceLoose(loose, free, needs)
+    local bestCost, bestPlan, used, plan = nil, nil, {}, {}
+    local function Cost(m, role)
+        local c = ns.ROLE_FIT[role][m.class] or 9
+        if needs and needs[LIST_ROLE[role]] then c = c + 3 end
+        for k, r in ipairs(m.prefer or {}) do if r == role then c = c - 0.4 / k; break end end
+        return c
     end
-    return best
+    local function Walk(i, cost)
+        if i > #loose then
+            if not bestCost or cost < bestCost then
+                bestCost, bestPlan = cost, {}
+                for k = 1, #loose do bestPlan[k] = plan[k] end
+            end
+            return
+        end
+        for j = 1, #free do
+            if not used[j] then
+                used[j], plan[i] = true, j
+                Walk(i + 1, cost + Cost(loose[i], free[j].role))
+                used[j] = false
+            end
+        end
+    end
+    Walk(1, 0)
+    for i, m in ipairs(loose) do
+        local sl = bestPlan and free[bestPlan[i]]
+        if sl then sl.member, m.role = m, sl.role end
+    end
 end
 
-local LIST_ROLE = { TANK = "tank", HEALER = "healer", DAMAGER = "dps" }
+local function Place(party, slots, manual)
+    local function Free(role)
+        for _, sl in ipairs(slots) do if not sl.member and (not role or sl.role == role) then return sl end end
+    end
+    local loose = {}
+    for _, m in ipairs(party) do
+        if m.role then -- a second tank or healer plays damage if there's room
+            local sl = Free(m.role) or Free("DAMAGER") or Free()
+            if sl then sl.member = m end
+        else
+            loose[#loose + 1] = m
+        end
+    end
+    local free = {}
+    for _, sl in ipairs(slots) do if not sl.member then free[#free + 1] = sl end end
+    PlaceLoose(loose, free, manual)
+    for _, m in ipairs(party) do
+        if not m.kinds then m.kinds = m.kind and { [m.kind] = 1 } or ns.Kinds(m.class, m.role) end
+    end
+    -- Best group: within a role, a member goes to the slot whose ideal is their class.
+    for _, role in ipairs({ "TANK", "HEALER", "DAMAGER" }) do
+        local same, members = {}, {}
+        for _, sl in ipairs(slots) do
+            if sl.role == role then same[#same + 1] = sl; if sl.member then members[#members + 1] = sl.member end end
+        end
+        for _, sl in ipairs(same) do sl.member = nil end
+        local rest = {}
+        for _, m in ipairs(members) do
+            local done
+            for _, sl in ipairs(same) do
+                if not sl.member and sl.ideal == m.class then sl.member, done = m, true; break end
+            end
+            if not done then rest[#rest + 1] = m end
+        end
+        for _, m in ipairs(rest) do
+            for _, sl in ipairs(same) do if not sl.member then sl.member = m; break end end
+        end
+    end
+end
 
--- slots: { role, ideal (Best group only), member (a fixed point) or pick, count (players on the board) }
-function ns.TargetComp(list)
+local idealCache, openCache, cached = {}, {}, 0
+
+local function Key(...)
+    local t = {}
+    for i = 1, select("#", ...) do t[i] = tostring((select(i, ...))) end
+    return table.concat(t, "|")
+end
+
+-- comp: { least, ctx, slots, fixed (members, roles settled), needs }.
+-- slot: { role, ideal (Best group), member or pick, pickX, count }.
+function ns.BuildComp()
     local least, party, ctx = ns.Mode() == "least", ns.ReadParty(), ns.RankContext()
     local level = UnitLevel("player") or 1
+    local manual = ns.ManualNeeds()
     local slots = {}
     for i, role in ipairs(SLOTS) do slots[i] = { role = role } end
 
-    if not least then -- the ideal group for the dungeon, ignoring who you have
-        local virtual = {}
-        for _, sl in ipairs(slots) do
-            sl.ideal = Pick(false, sl.role, level, virtual, ctx)
-            virtual[#virtual + 1] = { class = sl.ideal, level = level, relation = "other" }
-        end
+    if not least then -- the ideal group for the dungeon, as if the group were empty
+        local key = Key(ctx.name, ctx.pref, level >= 40, level >= 20)
+        idealCache[key] = idealCache[key] or Search(false, SLOTS, {}, level, ctx)
+        for i, sl in ipairs(slots) do sl.ideal = idealCache[key][i] end
     end
 
-    local function Free(role)
-        for _, sl in ipairs(slots) do
-            if not sl.member and sl.role == role then return sl end
-        end
-    end
-    local function Place(m, role)
-        local target
-        for _, sl in ipairs(slots) do -- a slot whose ideal is this class first
-            if not sl.member and sl.role == role and sl.ideal == m.class then target = sl; break end
-        end
-        target = target or Free(role)
-        if not target then -- more of a role than the group has slots for: any free slot
-            for _, sl in ipairs(slots) do if not sl.member then target = sl; break end end
-        end
-        if target then target.member = m end
-    end
-    for _, m in ipairs(party) do if m.role then Place(m, m.role) end end
+    Place(party, slots, manual)
+
+    local roles, open, keyParts = {}, {}, { Key(least, ctx.name, ctx.pref, level) }
     for _, m in ipairs(party) do
-        if not m.role then
-            local free = {}
-            for _, sl in ipairs(slots) do if not sl.member then free[sl.role] = true end end
-            Place(m, GuessRole(m.class, free) or "DAMAGER")
-        end
+        keyParts[#keyParts + 1] = Key(m.class, m.role, m.level, m.relation, m.focus, m.kinds.melee, m.kinds.caster, m.kinds.ranged)
+    end
+    for _, sl in ipairs(slots) do
+        if not sl.member then roles[#roles + 1], open[#open + 1] = sl.role, sl end
+    end
+    local key = table.concat(keyParts, ";") .. ";" .. table.concat(roles, ",")
+    if not openCache[key] then
+        cached = cached + 1
+        if cached > 200 then openCache, cached = {}, 1 end -- a long session's groups: start over
+        local group = {}
+        for i, m in ipairs(party) do group[i] = m end
+        openCache[key] = Search(least, roles, group, level, ctx)
+    end
+    for i, sl in ipairs(open) do
+        sl.pick = openCache[key][i]
+        sl.pickX = sl.pick and Future(sl.pick, sl.role, level)
     end
 
-    local virtual = {}
-    for _, m in ipairs(party) do virtual[#virtual + 1] = m end
-    for _, sl in ipairs(slots) do
-        if not sl.member then
-            sl.pick = Pick(least, sl.role, level, virtual, ctx)
-            virtual[#virtual + 1] = { class = sl.pick, level = level, relation = "other" }
+    local needs = manual
+    if not needs then
+        needs = {}
+        for _, sl in ipairs(open) do needs[LIST_ROLE[sl.role]] = true end
+    end
+    ns.lastComp = { least = least, ctx = ctx, slots = slots, fixed = party, needs = needs }
+    return ns.lastComp
+end
+
+-- The group a player would join in a role: your members plus the target's other open
+-- slots (the one they'd fill left out, preferably the slot meant for their class).
+function ns.GroupWith(comp, role, class)
+    local skip
+    for i, sl in ipairs(comp.slots) do
+        if not sl.member and sl.role == role and sl.pick == class then skip = i; break end
+    end
+    if not skip then
+        for i, sl in ipairs(comp.slots) do if not sl.member and sl.role == role then skip = i; break end end
+    end
+    local group = {}
+    for _, m in ipairs(comp.fixed) do group[#group + 1] = m end
+    for i, sl in ipairs(comp.slots) do
+        if i ~= skip and sl.pickX then group[#group + 1] = sl.pickX end
+    end
+    return group
+end
+
+-- How many players on the board could fill each open slot (that class, offering that role).
+function ns.CountPicks(comp, list)
+    for _, sl in ipairs(comp.slots) do
+        if sl.pick then
             local n, key = 0, LIST_ROLE[sl.role]
-            for _, s in ipairs(list or {}) do if s.class == sl.pick and s[key] then n = n + 1 end end
+            for _, s in ipairs(list) do if s.class == sl.pick and s[key] then n = n + 1 end end
             sl.count = n
         end
     end
-    return slots
 end
