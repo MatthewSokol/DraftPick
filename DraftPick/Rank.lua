@@ -174,3 +174,7 @@ function ns.Rank(list, comp, other)
     table.sort(shown, ns.SORTS.desire)
     return shown, hidden
 end
+
+-- For whispers (Whispers.lua): the searched dungeons and the kill XP test.
+ns.SearchedDungeons = Searched
+ns.TooHigh = TooHigh
