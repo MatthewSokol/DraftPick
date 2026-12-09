@@ -4,8 +4,28 @@
 -- buttons whisper the template or invite: one click, one action (Actions.lua).
 local _, ns = ...
 
-local ROWS, ROW_H, WIDTH, TOP = 20, 18, 524, 78
-local COLS = { { "Name", 8, 118 }, { "Lvl", 130, 26 }, { "Zone", 160, 118 }, { "Roles", 282, 40 }, { "Why", 326, 108 } }
+local ROWS, ROW_H, WIDTH, TOP = 20, 18, 560, 78
+local GAP = 44 -- clear of other addons' side buttons docked on the Group Finder's right edge
+local COLS = { { "Name", 8, 112 }, { "Lvl", 122, 24 }, { "Zone", 148, 104 }, { "Roles", 254, 50 }, { "Why", 306, 154 } }
+local ROLE_ATLAS = { tank = "groupfinder-icon-role-large-tank", healer = "groupfinder-icon-role-large-heal", dps = "groupfinder-icon-role-large-dps" }
+local ROLE_KEYS = { "tank", "healer", "dps" }
+
+-- Blizzard's own role icons (letters if an atlas is missing).
+local function SetRoleIcons(row, s)
+    local x = COLS[4][2]
+    for _, k in ipairs(ROLE_KEYS) do
+        local tex = row.roles[k]
+        if s[k] then
+            tex:ClearAllPoints()
+            tex:SetPoint("LEFT", row, "LEFT", x, 0)
+            tex:Show()
+            x = x + 16
+        else
+            tex:Hide()
+        end
+    end
+end
+ns.ROLE_ATLAS = ROLE_ATLAS
 local board, rows, list, offset, hidden = nil, {}, {}, 0, 0
 local controls = {}
 
@@ -45,6 +65,16 @@ local function MakeRow(i)
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     row.cells = {}
     for c, col in ipairs(COLS) do row.cells[c] = Cell(row, col) end
+    row.roles = {}
+    for _, k in ipairs(ROLE_KEYS) do
+        local tex = row:CreateTexture(nil, "OVERLAY")
+        tex:SetSize(14, 14)
+        if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(ROLE_ATLAS[k]) then
+            tex:SetAtlas(ROLE_ATLAS[k])
+            row.iconRoles = true
+        end -- no atlas: the letters in the Roles cell stay
+        row.roles[k] = tex
+    end
     row:SetScript("OnClick", function(self) if self.solo then SelectInBrowser(self.solo.id) end end)
     -- One click, one action: Msg whispers the template, Inv invites. A short lockout stops a double click.
     local function Act(label, x, fn, tip)
@@ -67,11 +97,11 @@ local function MakeRow(i)
         end)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     end
-    Act("Msg", 436, ns.Message, function(s)
+    Act("Msg", 464, ns.Message, function(s)
         local text = ns.FillTemplate(s, C_LFGList.GetSearchResultInfo(s.id))
         return (ns.MsgMode() == "edit" and "Open a whisper with: " or "Whisper: ") .. text
     end)
-    Act("Inv", 476, ns.Invite, function() return "Invite this player to your group." end)
+    Act("Inv", 504, ns.Invite, function() return "Invite this player to your group." end)
     row:SetScript("OnEnter", function(self)
         if self.solo and LFGBrowseSearchEntryTooltip and LFGBrowseSearchEntryTooltip_UpdateAndShow then
             LFGBrowseSearchEntryTooltip_UpdateAndShow(LFGBrowseSearchEntryTooltip, self.solo.id)
@@ -97,7 +127,8 @@ local function Draw()
             c[2]:SetText(s.level)
             c[3]:SetText(s.zone or "-")
             if s.here then c[3]:SetTextColor(0.4, 1, 0.4) else c[3]:SetTextColor(0.7, 0.7, 0.7) end
-            c[4]:SetText(Roles(s))
+            c[4]:SetText(row.iconRoles and "" or Roles(s))
+            SetRoleIcons(row, s)
             c[5]:SetText(s.tags or "")
             row:Show()
         else
@@ -130,7 +161,22 @@ function ns.SetupBoard()
     local parent = LFGParentFrame or LFGBrowseFrame
     board = CreateFrame("Frame", "DraftPickBoard", parent, "BackdropTemplate")
     board:SetSize(WIDTH, TOP + ROWS * ROW_H + 28)
-    board:SetPoint("TOPLEFT", parent, "TOPRIGHT", 4, 0)
+    local pos = DraftPickDB.boardPos
+    board:SetPoint("TOPLEFT", parent, "TOPRIGHT", pos and pos[1] or GAP, pos and pos[2] or 0)
+    board:SetFrameLevel(parent:GetFrameLevel() + 40) -- above anything else docked beside the Group Finder
+    board:SetToplevel(true)
+    -- Drag the board by its top edge; the spot is saved (relative to the Group Finder).
+    board:SetMovable(true)
+    board:EnableMouse(true)
+    board:RegisterForDrag("LeftButton")
+    board:SetScript("OnDragStart", board.StartMoving)
+    board:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        local x, y = self:GetLeft() - parent:GetRight(), self:GetTop() - parent:GetTop()
+        DraftPickDB.boardPos = { x, y }
+        self:ClearAllPoints()
+        self:SetPoint("TOPLEFT", parent, "TOPRIGHT", x, y)
+    end)
     board:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
     board:SetBackdropColor(0, 0, 0, 0.9)
@@ -162,7 +208,15 @@ function ns.SetupBoard()
 end
 
 -- /draft board: show or hide the board (also a checkbox in the settings).
-function ns.ToggleBoard()
+function ns.ToggleBoard(arg)
+    if arg == "reset" then
+        DraftPickDB.boardPos = nil
+        if board then
+            board:ClearAllPoints()
+            board:SetPoint("TOPLEFT", LFGParentFrame or LFGBrowseFrame, "TOPRIGHT", GAP, 0)
+        end
+        return ns.Print("the board is back beside the Group Finder.")
+    end
     DraftPickDB.board = not ns.BoardEnabled()
     ShowIfWanted()
     if ns.RefreshSettings then ns.RefreshSettings() end

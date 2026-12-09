@@ -108,7 +108,6 @@ function ns.Rank(list)
                 or (needs.tank and s.tank) or (needs.healer and s.healer) or (needs.dps and s.dps) or false
             Score(s, party, ctx)
             local lead = {}
-            if s.here then lead[#lead + 1] = "same zone" end
             if s.fits and (needs.tank or needs.healer or needs.dps) then lead[#lead + 1] = "needed role" end
             if #lead > 0 then s.tags = table.concat(lead, ", ") .. (s.tags ~= "" and ", " .. s.tags or "") end
             shown[#shown + 1] = s
