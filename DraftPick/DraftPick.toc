@@ -15,6 +15,7 @@ Core.lua
 Settings.lua
 Players.lua
 Data.lua
+Distance.lua
 Party.lua
 Rank.lua
 Comp.lua
