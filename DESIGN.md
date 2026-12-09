@@ -179,8 +179,11 @@ Each rule only breaks ties left by the rule above it.
   one fewer). fill = e^(-2 x sum); desirability x (0.25 + 0.75 x fill). Tags:
   "fills fast" (fill 0.6+), else "still needs a <scarcest role> (n looking)".
   Unknown roles count tank and healer as half open.
+- 12.8 Group tooltip, under Blizzard's listing tooltip: each member's class,
+  level, role, zone and match with you (half gear overlap, a quarter level
+  within 8, a quarter closeness), your seat, the fill.
 - 12.7 Above the line: the one best group (Join: to join; Merge: to merge
-  with), with one Msg button. The tabs are Blizzard's tabs, on the top edge.
+  with), with one Msg button. The tabs are Blizzard's top tabs where the client has them, else its bottom tabs on the board's bottom edge; an unusable tab is greyed but clickable (it says why).
 - 12.5 Msg whispers the leader: the join template (Join) or your template.
   No Inv on group rows, no Proposed section, no target strip.
 

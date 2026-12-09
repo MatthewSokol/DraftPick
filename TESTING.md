@@ -108,3 +108,5 @@ Waiting since the last release: 12 groups (2.1 to 2.12).
 - [ ] 2.12.1 [beta] Form, Join and Merge look like Blizzard tabs on the board's top edge: the current one raised, the unusable one greyed.
 - [ ] 2.12.2 [beta] Join (solo): one group above the line ("Best group to join") with a Msg button; the rest below.
 - [ ] 2.12.3 [beta] Join: a group still needing a role nobody is looking for is tagged "still needs a <role> (0 looking)" and ranks low; a tank+healer group says "fills fast".
+- [ ] 2.12.4 [beta] Join and Merge group rows show class icons and the full level range (e.g. 31-34); hovering a group adds a Draft Pick tooltip under Blizzard's, with each member's match %, your seat and the fill.
+- [ ] 2.12.5 [beta] Solo, the Merge tab is greyed; clicking it says Merge is for groups. No Lua error when switching tabs.

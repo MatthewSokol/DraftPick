@@ -95,6 +95,10 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
       quests known not to drop for everyone.
     - 20.2.g Why: at 60 you rerun the same dungeons with narrower goals each
       time, so fewer players compete and more can join.
+  - 20.4 Showing goals (user, later note): where a group's members share
+    their goals, show them in the group tooltip (the party preview, beside
+    each member's match %) and during the instance (a small list of who
+    still wants what).
   - 20.3 Open questions: how goals pass between Draft Pick users (an addon
     message in the group, opt-in, never shared outside it); where dungeon
     loot and quest lists come from (bundled data per expansion, or another
