@@ -55,15 +55,37 @@ group whose members fill your open seats). `/draft form`, `/draft join` and
    boxes, and **Weights**, a radar chart for how much level, distance,
    utility and group comp count.
 
-**Listing your group** is up to you; Draft Pick doesn't change Blizzard's
-listing, and the board works from your search whether or not you're listed.
-A listing brings players to you: they can only whisper you (the Group Finder
-has no "apply" for groups), so damage dealers may still whisper when you need
-a healer. Draft Pick can't stop that. Say what you need in the listing's
-comment. *Planned:* that comment filled in from your target group with one
-click ("LF2M: mage, warlock"), and whispers from players looking for a group
-shown on the board with their %, so you answer the best first. You still
-reply yourself, one at a time: Draft Pick never answers for you.
+**Listing your group** is up to you; the board works from your search
+whether or not you're listed. A listing brings players to you, and they can
+only whisper you (the Group Finder has no "apply" for groups).
+
+1. **Draft Pick comment**, above the listing's comment box, suggests one from
+   your target group ("LF2M Wailing Caverns: mage, warlock") in a copy box:
+   Ctrl+C, Ctrl+V into the comment, then list with Blizzard's button. (Addons
+   can't write the listing's comment themselves.)
+2. While you're listed, everyone outside your group, friends and guild who
+   whispers you shows in the **whisper panel** beside the board, with why
+   they fit or don't. Hover a row for their whisper and the reply.
+3. A fit gets **Inv**. Anyone else gets **Reply**, a line tailored to the
+   reason, ending "I'll let you know if things change":
+   - not the class you want: "We're hoping for a mage or warlock right now."
+   - no seat for their roles: "We're looking for a damage dealer right now."
+   - too low: "We're aiming for level 17+ for Wailing Caverns."
+   - too high: "Wailing Caverns would be gray for you at 40, so no kill XP."
+   - far away (a fit, so you choose Inv or Reply): "We're gathering in the
+     Barrens, a bit far from you."
+
+   Or **x** to dismiss without a reply. Someone you replied to who fits later
+   (a seat opened) shows "now fits!".
+4. When your group fills, each player not yet told gets a **Full** button:
+   "Sorry, we just filled up. Thanks for the whisper, I'll let you know if a
+   spot opens."
+5. Optional (settings): keep whispers from players who don't fit out of your
+   chat window, in the panel only. Friends, guild and your group always show.
+
+Every button is one invite or one whisper to one player, when you click it:
+Draft Pick never invites or replies on its own, since automatic replies and
+invites count as botting under Blizzard's terms.
 
 ## Joining a group (you're solo)
 

@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release: 9 groups (2.1 to 2.9).
+Waiting since the last release: 10 groups (2.1 to 2.10).
 
 ## 1 Standing rows
 
@@ -88,3 +88,11 @@ Waiting since the last release: 9 groups (2.1 to 2.9).
 - [ ] 2.9.3 [beta] Join: Msg whispers the leader your join template with your class, level and role; there's no Inv on group rows.
 - [ ] 2.9.4 [beta] Merge (in a group with open seats): only groups that fit your open seats show; a spare tank or healer is tagged "would deal damage"; too-big groups are counted as hidden.
 - [ ] 2.9.5 [beta] On Join and Merge, the Need row and the target strip are hidden; back on Form they return.
+
+### 2.10 Listing comment and whisper panel
+
+- [ ] 2.10.1 [beta] Group Finder's listing tab: "Draft Pick comment" above the comment box opens a copy box with "LF<n>M <dungeon>: ..."; Ctrl+C, Ctrl+V into the comment and listing works with no error.
+- [ ] 2.10.2 [beta] While listed, a whisper from a non-friend (a second character or a helper) shows in the panel beside the board with a reason; hover shows their whisper and the reply.
+- [ ] 2.10.3 [beta] Reply whispers the tailored line once and the button goes; Inv on a fit invites once; x removes the row.
+- [ ] 2.10.4 [beta] With the group full, rows show Full, which whispers "we just filled up" once each.
+- [ ] 2.10.5 [beta] Setting "Only in the whisper panel": a non-fit's whisper doesn't show in chat but is in the panel; a friend's whisper still shows.

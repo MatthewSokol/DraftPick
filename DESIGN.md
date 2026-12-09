@@ -175,3 +175,24 @@ Each rule only breaks ties left by the rule above it.
   your mode's cost of adding them all to your group.
 - 12.5 Msg whispers the leader: the join template (Join) or your template.
   No Inv on group rows, no Proposed section, no target strip.
+
+## 13 Listing and whispers
+
+- 13.1 Listing comment: Blizzard's listing reads its comment box itself, and
+  addons may not write it, so "Draft Pick comment" opens a copy box with
+  "LF<n>M <dungeon>: <pick per open slot>" (class, plus the role for tank and
+  healer picks; the role alone without a pick).
+- 13.2 Whispers are kept while you have a listing, from anyone not in your
+  group, a friend or a guildmate (GM whispers never); 30 minutes, until
+  dismissed, or until they join.
+- 13.3 Judgement, first match: group full; too high for kill XP (their solo
+  listing's level); more than 2 levels under the dungeon's suggested minimum;
+  no open seat for their roles (listing roles, else any role their class
+  plays); fits (an open slot of a role they offer whose pick is their class,
+  or no pick; or they're in Proposed), tagged far when their zone isn't
+  yours; otherwise not the class you want.
+- 13.4 Buttons (one action each): Inv for a fit; Reply for a non-fit or a
+  far fit, not yet answered; Full once full, for anyone not yet told; x
+  dismisses. Replies follow the Msg mode (send, or open the whisper box).
+- 13.5 Optional chat filter: whispers judged not a fit stay out of the chat
+  window while listed (panel only). Nothing is sent.
