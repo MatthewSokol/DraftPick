@@ -12,3 +12,5 @@
 
 Core.lua
 Settings.lua
+Players.lua
+Rows.lua
