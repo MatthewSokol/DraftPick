@@ -59,3 +59,43 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
 - 18 Listing comment: done as a copy box (addons can't write the comment).
 - 19 Whisper triage: done (whisper panel). Next: Inv for a whisperer who fits
   but isn't listed relies on their class alone; maybe ask their level.
+- 20 Instance goals, per character (not started; the user's notes, verbatim,
+  then an interpretation).
+  - 20.1 The user's words:
+
+    > For the backlog, instance goals, per character. This warrants it's own settings section or tab in the UI. By default every dungeon is: "XP, Quests, and Loot". Once the dungeon is entirely green or gray, that dungeon automatically drops XP. Once the quests are all done there (optional dungeon quest integration?), drop Quests. And for loot, it should be checkboxes of every unique green/blue/purple/recipe item tied to the dungeon (not world drops). The default value for all the checkboxes is every item any of the bis calculators you have installed suggest as good (not necessarily bis) for any spec of your class + any class specific items + equipable novelty items (e.g. the axe that lets you skin a humanoid or the snake-druid set in WC) + any recipes matching your professions...UNLESS the item is/has been observed in your inventory (so you have it) or the recipe is already in your professions list. Additionally if you are observed passing on it, it should auto uncheck. Users can edit the list at any time and can make edits that persist only for the session or permanently (So a save and save for this session only).
+    >
+    > NOTE for default bis(ish) item selection. It doesn't need to be a perfect flawless starting list or worry if you're over/under that particular item. it just needs to be reasonable
+    >
+    > Still on that same backlog item...why do we care about goals? well it can help to be more flexible about "no competition". For example, I only want a class restricted item, and am a Mage. Normally, I would count a warlock as competition, but not now; now i should be even more strict about not doubling up on my own class. We can take this 1 step further and "OR" together the whole parties goal list to make a "party goals" collection, if they are also using draft pick. Additionally, we can check our goals against potential party members goals (if they use draftpick and if they set the option to on) for level of competition. Along the sense of "goals" as well we can gently consider competition from drop/loot quests. Gently because most dungeons give enough drops for all 5 characters to complete the drop. If possible that should only be considered for dungeons/quests known NOT to behave this way.
+    >
+    > That's a really long way of saying "especially at 60, we will run the same dungeon multiple times. and we will have differing and diminishing goals. for the sake of optimizing group structure, it's great if we can open the party up to more people by considering the narrowed competition field"
+
+  - 20.2 Interpretation:
+    - 20.2.a Each character has goals per dungeon: XP, Quests, Loot (all on by
+      default), edited in a Goals tab or settings section.
+    - 20.2.b XP drops itself when every mob there is green or gray for you
+      (the gray-level rule Draft Pick already uses, plus the green one).
+      Quests drop when the dungeon's quests are done (a quest list per
+      dungeon; maybe a quest addon's data).
+    - 20.2.c Loot is a checklist of the dungeon's own drops (green, blue,
+      purple, recipes; no world drops). Ticked by default: items a BiS or
+      gear-scoring addon you have installed rates well for any spec of your
+      class ("reasonable", not perfect), class-only items, usable novelty
+      items, and recipes for your professions. Unticked: items seen in your
+      bags (ever), recipes you know, and items you've been seen passing on.
+      Edits can be saved, or kept for this session only.
+    - 20.2.d Goals narrow competition: competition counts only for the
+      items you still want. A mage after one mage-only item doesn't compete
+      with a warlock, but a second mage counts double.
+    - 20.2.e The group's goals are the union of every member's that runs
+      Draft Pick. A candidate who runs Draft Pick and opts in to share goals
+      is scored against them directly.
+    - 20.2.f Quest drops count as competition only gently, and only for
+      quests known not to drop for everyone.
+    - 20.2.g Why: at 60 you rerun the same dungeons with narrower goals each
+      time, so fewer players compete and more can join.
+  - 20.3 Open questions: how goals pass between Draft Pick users (an addon
+    message in the group, opt-in, never shared outside it); where dungeon
+    loot and quest lists come from (bundled data per expansion, or another
+    addon's); which BiS or gear-scoring addons to read.
