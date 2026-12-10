@@ -113,8 +113,10 @@ Each rule only breaks ties left by the rule above it.
   humanoid: mages, rogues for crowd control), then water, portals, summons.
 - 8.5 Built-in traits cover well-known Classic dungeons only; Forever's own
   dungeons rely on the per-dungeon damage preference.
-- 8.6 Kill XP filter (settings): gray trash (the dungeon's suggested minimum
-  level), gray bosses (its suggested maximum) or off.
+- 8.6 Kill XP filter (settings): gray trash (the middle of the dungeon's
+  suggested level range: most of its mobs gray), gray bosses (its suggested
+  maximum) or off. Players and groups use the same test (groups: their own
+  dungeon's range); the Join footer counts hidden groups by reason.
 
 ## 9 Target group (strip under the board)
 

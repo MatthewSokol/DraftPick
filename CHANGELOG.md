@@ -7,6 +7,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ### Added
 - **Dungeon selector:** pick one dungeon on the board and only players and groups listed for it are shown and ranked for it (kill XP, levels, distance). Optionally leave out anyone also listed for other dungeons. Whispers from players listed only for other dungeons get a reply naming your dungeon.
 
+### Fixed
+- **Kill XP:** "gray trash" now hides a dungeon only once most of its mobs are gray (the middle of its level range), not its lowest: a level 24 no longer loses every Wailing Caverns group. Groups also follow the "gray bosses" setting, and the Join footer says how many groups were hidden for kill XP and how many for no seat.
+
 ## [0.3.1] - 2026-12-10
 
 ### Fixed

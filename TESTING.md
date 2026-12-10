@@ -118,3 +118,4 @@ Waiting since the last release: 12 groups (2.1 to 2.12).
 - [ ] 2.13.2 [beta] With a dungeon picked, tick "Only listed for just this one": players also listed for other dungeons drop out. Untick: they're back.
 - [ ] 2.13.3 [beta] Picked dungeon: kill XP, distance ("near <dungeon>") and the Msg template's dungeon follow the pick. All dungeons: back to the search.
 - [ ] 2.13.4 [beta] Join and Merge tabs follow the pick too; no Lua error switching tabs or picks; the board's rows sit below the new Dungeon row without overlap.
+- [ ] 2.13.5 [beta] Join a few levels above a dungeon's minimum (e.g. 24 for Wailing Caverns): its groups are listed, not hidden for kill XP; the footer gives separate counts for "no kill XP for you" and "no seat for your roles".

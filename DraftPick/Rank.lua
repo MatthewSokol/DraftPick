@@ -57,7 +57,11 @@ local function TooHigh(level, dungeons)
     local filter = ns.XPFilter()
     if filter == "off" or #dungeons == 0 then return false end
     for _, d in ipairs(dungeons) do
-        local mob = filter == "boss" and d.max or d.min
+        -- Trash: the middle of the suggested range (most of its mobs gray), not its
+        -- minimum: only the lowest mobs are gray there, and the rest still give XP.
+        local mob = d.min
+        if filter == "boss" then mob = d.max
+        elseif type(d.min) == "number" and type(d.max) == "number" and d.max > d.min then mob = math.floor((d.min + d.max) / 2) end
         if type(mob) ~= "number" or mob <= 0 or ns.GrayLevel(level) < mob then return false end
     end
     return true

@@ -35,6 +35,7 @@ end
 ns.ROLE_ATLAS = ROLE_ATLAS
 local board, rows, list, offset, hidden = nil, {}, {}, 0, 0
 local elsewhere = 0 -- listings left out by the dungeon selector (Dungeons.lua)
+local why -- Join: hidden groups by reason ({ xp, seat })
 local proposed, rest, heads = {}, {}, {}
 local done = { msg = {}, inv = {} }
 local CLASS_ICONS = "Interface\\TargetingFrame\\UI-Classes-Circles"
@@ -280,8 +281,10 @@ local function Draw()
     local view = ns.BoardView()
     local others = elsewhere > 0 and (" %d listed for other dungeons."):format(elsewhere) or ""
     if view ~= "form" then
+        local reason = why and ("%d no kill XP for you, %d no seat for your roles"):format(why.xp, why.seat)
+            or "too many, or no seats for their roles"
         board.footer:SetText(("%s: %d groups, %d with someone %s, %d hidden (%s). Msg whispers the leader.%s")
-            :format(view == "join" and "Join" or "Merge", #list, here, ns.DistanceLabel(), hidden, view == "join" and "no kill XP, or no seat for your roles" or "too many, or no seats for their roles", others))
+            :format(view == "join" and "Join" or "Merge", #list, here, ns.DistanceLabel(), hidden, reason, others))
     else
         board.footer:SetText(("%d solo players, %d %s, %d hidden (too high for kill XP). Click a header to sort.%s")
             :format(#list, here, ns.DistanceLabel(), hidden, others))
@@ -325,7 +328,8 @@ function ns.RefreshBoard()
     if view ~= "form" then
         local groups
         groups, elsewhere = ns.FilterByDungeon(ns.ReadAllGroups())
-        if view == "join" then list, hidden = ns.RankGroups(groups)
+        why = nil
+        if view == "join" then list, hidden, why = ns.RankGroups(groups)
         else list, hidden = ns.RankMerge(groups, ns.BuildComp()) end
         proposed = list[1] and { { solo = list[1] } } or {} -- the one best group, above the line
         SortRest()

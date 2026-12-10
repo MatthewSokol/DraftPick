@@ -61,6 +61,7 @@ function ns.ReadGroup(id)
     local act = ids and ns.Readable(ids) and ids[1]
     local a = act and C_LFGList.GetActivityInfoTable(act)
     g.minLevel = Field(a, "minLevelSuggestion", "number")
+    g.maxLevel = Field(a, "maxLevelSuggestion", "number")
     return g
 end
 
@@ -173,18 +174,18 @@ local function ScoreFor(g, me, least, ctx, open)
     return best, bestRole, bestX, fits
 end
 
--- Ranks group listings for you. Returns the shown list (most desirable first) and how many
--- were hidden: no kill XP for you in their dungeon, or no open seat for any role you play
--- (their roles are known and, say, only a tank seat is left while you deal damage).
+-- Ranks group listings for you. Returns the shown list (most desirable first), how many
+-- were hidden, and why: { xp = no kill XP for you in their dungeon (the same test as for
+-- players), seat = no open seat for any role you play (their roles are known and, say,
+-- only a tank seat is left while you deal damage) }.
 function ns.RankGroups(list)
     local me, ctx, least = ns.Me(), ns.RankContext(), ns.Mode() == "least"
-    local shown, hidden = {}, 0
-    local filter = ns.XPFilter()
+    local shown, hidden, why = {}, 0, { xp = 0, seat = 0 }
     for _, g in ipairs(list) do
-        if filter ~= "off" and g.minLevel and g.minLevel > 0 and ns.GrayLevel(me.level) >= g.minLevel then
-            hidden = hidden + 1
+        if ns.TooHigh(me.level, { { min = g.minLevel, max = g.maxLevel } }) then
+            hidden, why.xp = hidden + 1, why.xp + 1
         elseif not ns.HasSeat(OpenRoles(g), me.roles) then
-            hidden = hidden + 1
+            hidden, why.seat = hidden + 1, why.seat + 1
         else
             local open = OpenRoles(g)
             g.score, g.role, g.x, g.fits = ScoreFor(g, me, least, ctx, open)
@@ -221,7 +222,7 @@ function ns.RankGroups(list)
     end
     ScaleByFill(shown)
     table.sort(shown, ns.SORTS.desire)
-    return shown, hidden
+    return shown, hidden, why
 end
 
 -- Merge: seats for a group's members among your open slots. Assigned roles take a slot of
