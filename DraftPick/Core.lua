@@ -42,6 +42,7 @@ local function PrintHelp()
     print("  /draft scan - count the solo players in the current Group Finder search")
     print("  /draft log off||basic||verbose - how much Draft Pick says in chat")
     print("  /draft help - this list")
+    print("  /dp works like /draft (turn the shortcut off in the settings)")
 end
 
 function ns.HandleSlash(msg)
@@ -76,9 +77,41 @@ end
 SLASH_DRAFTPICK1, SLASH_DRAFTPICK2 = "/draft", "/draftpick"
 SlashCmdList.DRAFTPICK = function(msg) ns.HandleSlash(msg) end
 
+-- The optional /dp shortcut (on unless turned off in the settings). Set up once every
+-- addon has loaded: if another addon already owns /dp, Draft Pick leaves it alone.
+function ns.ShortcutOn() return not (DraftPickDB and DraftPickDB.dp == false) end
+local function DpOwner()
+    for key in pairs(SlashCmdList) do
+        if key ~= "DRAFTPICKDP" then
+            for i = 1, 20 do
+                local v = _G["SLASH_" .. key .. i]
+                if type(v) ~= "string" then break end
+                if v:lower() == "/dp" then return key end
+            end
+        end
+    end
+end
+function ns.ApplyShortcut()
+    if hash_SlashCmdList then hash_SlashCmdList["/DP"] = nil end
+    SlashCmdList.DRAFTPICKDP, SLASH_DRAFTPICKDP1 = nil, nil
+    if not ns.ShortcutOn() then return end
+    local owner = DpOwner()
+    if owner then
+        return ns.Print(("/dp already belongs to another addon (%s); use /draft."):format(owner))
+    end
+    SLASH_DRAFTPICKDP1 = "/dp"
+    SlashCmdList.DRAFTPICKDP = function(msg) ns.HandleSlash(msg) end
+end
+function ns.SetShortcut(on)
+    if on then DraftPickDB.dp = nil else DraftPickDB.dp = false end
+    ns.ApplyShortcut()
+end
+
 local loader = CreateFrame("Frame")
 loader:RegisterEvent("ADDON_LOADED")
-loader:SetScript("OnEvent", function(self, _, name)
+loader:RegisterEvent("PLAYER_LOGIN")
+loader:SetScript("OnEvent", function(self, event, name)
+    if event == "PLAYER_LOGIN" then return ns.ApplyShortcut() end
     if name ~= ADDON_NAME then return end
     self:UnregisterEvent("ADDON_LOADED")
     DraftPickDB = DraftPickDB or {}

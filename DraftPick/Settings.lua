@@ -37,7 +37,7 @@ local function LogChoices()
     return list
 end
 
-local boardCheck, templateBox, msgDropDown, xpDropDown
+local boardCheck, dpCheck, templateBox, msgDropDown, xpDropDown
 
 local MSG_CHOICES = {
     { value = "send", text = "Sends the template", tip = "One click whispers the filled-in template to that player." },
@@ -54,6 +54,7 @@ end
 
 function ns.RefreshSettings()
     if boardCheck then boardCheck:SetChecked(ns.BoardEnabled()) end
+    if dpCheck then dpCheck:SetChecked(ns.ShortcutOn()) end
     if templateBox and not templateBox:HasFocus() then templateBox:SetText(ns.Template()) end
     if hideDropDown then UIDropDownMenu_SetText(hideDropDown, HIDE_CHOICES[ns.HideOthers() and 2 or 1].text) end
     if xpDropDown then
@@ -96,9 +97,15 @@ function ns.CreateSettings()
         DraftPickDB.board = self:GetChecked() and true or false
         if ns.UpdateBoardShown then ns.UpdateBoardShown() end
     end)
+    dpCheck = CreateFrame("CheckButton", "DraftPickDpCheck", panel, "UICheckButtonTemplate")
+    dpCheck:SetPoint("TOPLEFT", boardCheck, "BOTTOMLEFT", 0, -4)
+    local dpLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    dpLabel:SetPoint("LEFT", dpCheck, "RIGHT", 4, 0)
+    dpLabel:SetText("/dp shortcut for /draft (skipped if another addon owns /dp)")
+    dpCheck:SetScript("OnClick", function(self) ns.SetShortcut(self:GetChecked()) end)
     -- The Msg button's message, and whether it sends at once or opens the whisper box.
     local tLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    tLabel:SetPoint("TOPLEFT", boardCheck, "BOTTOMLEFT", 0, -16)
+    tLabel:SetPoint("TOPLEFT", dpCheck, "BOTTOMLEFT", 0, -16)
     tLabel:SetText("Msg button template: {name}, {class}, {level} and {dungeon} are filled in. Enter saves it.")
     templateBox = CreateFrame("EditBox", "DraftPickTemplateBox", panel, "InputBoxTemplate")
     templateBox:SetSize(520, 20)

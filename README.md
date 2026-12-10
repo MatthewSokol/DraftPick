@@ -148,6 +148,7 @@ forming groups, find and invite you.
 - `/draft scan` counts the solo players in the current search.
 - `/draft log off|basic|verbose` sets how much Draft Pick says in chat.
 - `/draft help` lists the commands.
+- `/dp` works like `/draft`: on by default, off in the settings. If another addon already uses `/dp`, Draft Pick leaves it alone and says so.
 
 ## Game versions
 

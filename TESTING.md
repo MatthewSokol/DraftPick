@@ -121,3 +121,8 @@ Waiting since the last release: 12 groups (2.1 to 2.12).
 - [ ] 2.13.5 [beta] Join a few levels above a dungeon's minimum (e.g. 24 for Wailing Caverns): its groups are listed, not hidden for kill XP; the footer gives separate counts for "too high for kill XP" and "no seat for your roles".
 - [ ] 2.13.6 [beta] On a character too high for the dungeon (its mobs gray for you): nothing is hidden for kill XP on Form or Join.
 - [ ] 2.13.7 [beta] On a character under the dungeon's suggested level: higher players and groups rank first; a group with a member high enough to make the mobs gray is hidden.
+
+### 2.14 /dp shortcut
+
+- [ ] 2.14.1 [beta] `/dp help` lists the commands, like `/draft help`.
+- [ ] 2.14.2 [beta] Untick "/dp shortcut" in the settings: `/dp` is no longer a command; tick it: `/dp` works again, also after /reload.
