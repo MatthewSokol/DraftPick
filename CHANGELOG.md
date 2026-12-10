@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- **Dungeon selector:** pick one dungeon on the board and only players and groups listed for it are shown and ranked for it (kill XP, levels, distance). Optionally leave out anyone also listed for other dungeons. Whispers from players listed only for other dungeons get a reply naming your dungeon.
+
 ## [0.3.1] - 2026-12-10
 
 ### Fixed

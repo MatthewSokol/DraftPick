@@ -45,6 +45,13 @@ continent a little. With no dungeon selected it's measured from you. With a
 warlock in your group, tick **Summons: ignore distance** and everyone counts
 as close.
 
+**Dungeon:** a search can cover several dungeons, and players often list for
+several at once. Pick one dungeon on the board and only the players and groups
+listed for it are shown and ranked (kill XP, levels and distance follow that
+dungeon). Tick **Only listed for just this one** to also leave out anyone
+listed for others. When someone listed only for other dungeons whispers you,
+the reply offered is "We're only doing <dungeon> right now."
+
 ## Forming a group (you lead)
 
 1. Open the Group Finder's Browse tab and search for your dungeon as usual.

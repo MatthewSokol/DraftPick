@@ -220,3 +220,18 @@ Each rule only breaks ties left by the rule above it.
   and whispers ("far" under 0.6; the reply names the dungeon and its zone).
 - 14.3 Summons: with a warlock in your group (you included), a per-character
   checkbox makes everyone count as close.
+
+## 15 Dungeon selector
+
+- 15.1 A board dropdown (every tab, per character): All dungeons, or one of
+  the dungeons listed in the current results, with how many listings include
+  it. Saved; ignored while that dungeon isn't in the results.
+- 15.2 Picked: only listings that include it are read (Form, Join, Merge,
+  and the role supply behind fill), and ranking treats it as the only
+  searched dungeon: kill XP, level, distance from its entrance, traits,
+  {dungeon} in templates. The footer counts the listings left out.
+- 15.3 "Only listed for just this one" (per character, shown with a pick):
+  also leave out listings for several dungeons.
+- 15.4 Whispers from a player whose listing is for other dungeons only are
+  judged "listed for other dungeons"; the reply: "We're only doing
+  {dungeon} right now."

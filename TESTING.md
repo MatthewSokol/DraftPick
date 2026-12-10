@@ -111,3 +111,10 @@ Waiting since the last release: 12 groups (2.1 to 2.12).
 - [ ] 2.12.4 [beta] Join and Merge group rows show class icons and the full level range (e.g. 31-34); hovering a group adds a Draft Pick tooltip under Blizzard's, with each member's match %, your seat and the fill.
 - [ ] 2.12.5 [beta] Solo, the Merge tab is greyed; clicking it says Merge is for groups. No Lua error when switching tabs.
 - [ ] 2.12.6 [beta] Join as damage only: a 4/5 group of three damage dealers and a healer is not listed, and the footer's hidden count includes it ("no kill XP, or no seat for your roles").
+
+### 2.13 Dungeon selector
+
+- [ ] 2.13.1 [beta] Search several dungeons (or the whole category): the board's Dungeon dropdown lists each one with a count; picking one leaves only players and groups listed for it, and the footer says how many are "listed for other dungeons".
+- [ ] 2.13.2 [beta] With a dungeon picked, tick "Only listed for just this one": players also listed for other dungeons drop out. Untick: they're back.
+- [ ] 2.13.3 [beta] Picked dungeon: kill XP, distance ("near <dungeon>") and the Msg template's dungeon follow the pick. All dungeons: back to the search.
+- [ ] 2.13.4 [beta] Join and Merge tabs follow the pick too; no Lua error switching tabs or picks; the board's rows sit below the new Dungeon row without overlap.
