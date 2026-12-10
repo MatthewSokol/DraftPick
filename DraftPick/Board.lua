@@ -8,7 +8,7 @@
 -- rank group listings (Groups.lua); Msg whispers the leader; no Proposed section or Inv.
 local _, ns = ...
 
-local ROWS, ROW_H, WIDTH, TOP = 20, 18, 560, 78
+local ROWS, ROW_H, WIDTH, TOP = 20, 18, 560, 100
 local GAP = 44 -- clear of other addons' side buttons docked on the Group Finder's right edge
 -- { header, x, width, sort key }
 local COLS = { { "%", 8, 30, "desire" }, { "Name", 40, 92, "name" }, { "Lvl", 134, 34, "level" }, { "Zone", 170, 88, "zone" },
@@ -34,6 +34,7 @@ local function SetRoleIcons(row, s)
 end
 ns.ROLE_ATLAS = ROLE_ATLAS
 local board, rows, list, offset, hidden = nil, {}, {}, 0, 0
+local elsewhere = 0 -- listings left out by the dungeon selector (Dungeons.lua)
 local proposed, rest, heads = {}, {}, {}
 local done = { msg = {}, inv = {} }
 local CLASS_ICONS = "Interface\\TargetingFrame\\UI-Classes-Circles"
@@ -277,12 +278,13 @@ local function Draw()
         end
     end
     local view = ns.BoardView()
+    local others = elsewhere > 0 and (" %d listed for other dungeons."):format(elsewhere) or ""
     if view ~= "form" then
-        board.footer:SetText(("%s: %d groups, %d with someone %s, %d hidden (%s). Msg whispers the leader.")
-            :format(view == "join" and "Join" or "Merge", #list, here, ns.DistanceLabel(), hidden, view == "join" and "no kill XP, or no seat for your roles" or "too many, or no seats for their roles"))
+        board.footer:SetText(("%s: %d groups, %d with someone %s, %d hidden (%s). Msg whispers the leader.%s")
+            :format(view == "join" and "Join" or "Merge", #list, here, ns.DistanceLabel(), hidden, view == "join" and "no kill XP, or no seat for your roles" or "too many, or no seats for their roles", others))
     else
-        board.footer:SetText(("%d solo players, %d %s, %d hidden (too high for kill XP). Click a header to sort.")
-            :format(#list, here, ns.DistanceLabel(), hidden))
+        board.footer:SetText(("%d solo players, %d %s, %d hidden (too high for kill XP). Click a header to sort.%s")
+            :format(#list, here, ns.DistanceLabel(), hidden, others))
     end
 end
 
@@ -321,8 +323,10 @@ function ns.RefreshBoard()
         if text and not usable then text:SetTextColor(0.5, 0.5, 0.5) end
     end
     if view ~= "form" then
-        if view == "join" then list, hidden = ns.RankGroups(ns.ReadAllGroups())
-        else list, hidden = ns.RankMerge(ns.ReadAllGroups(), ns.BuildComp()) end
+        local groups
+        groups, elsewhere = ns.FilterByDungeon(ns.ReadAllGroups())
+        if view == "join" then list, hidden = ns.RankGroups(groups)
+        else list, hidden = ns.RankMerge(groups, ns.BuildComp()) end
         proposed = list[1] and { { solo = list[1] } } or {} -- the one best group, above the line
         SortRest()
         if controls.Refresh then controls.Refresh() end
@@ -330,7 +334,8 @@ function ns.RefreshBoard()
         return Draw()
     end
     ns.ShowCompStrip(true)
-    local all = ns.ReadAllSolo()
+    local all
+    all, elsewhere = ns.FilterByDungeon(ns.ReadAllSolo())
     local comp = ns.BuildComp()
     list, hidden = ns.Rank(all, comp, ns.BuildComp(comp.least and "best" or "least"))
     ns.CountPicks(comp, list)

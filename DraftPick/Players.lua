@@ -34,6 +34,7 @@ function ns.ReadSolo(id)
     return {
         id = id, name = Field(p, "name", "string"), class = class, level = level, zone = (zone ~= "" and zone) or nil,
         tank = Role("tank"), healer = Role("healer"), dps = Role("dps"),
+        activities = ns.ReadActivities(info),
     }
 end
 

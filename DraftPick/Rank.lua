@@ -35,9 +35,12 @@ function ns.SetDungeonPref(name, v)
     DraftPickDB.dungeonPref[name] = (v ~= "none") and v or nil
 end
 
--- The dungeons you searched for, with their names and suggested levels.
+-- The dungeons you searched for, with their names and suggested levels: only the board's
+-- picked dungeon when there is one (Dungeons.lua).
 local function Searched()
     local out, ids = {}, LFGBrowseFrame and LFGBrowseFrame.ActivityDropdown and LFGBrowseFrame.ActivityDropdown.selectedValues
+    local picked = ns.PickedDungeon and ns.PickedDungeon()
+    if picked then ids = { picked } end
     for _, id in ipairs(type(ids) == "table" and ids or {}) do
         local info = C_LFGList.GetActivityInfoTable(id)
         local name = C_LFGList.GetActivityFullName(id)

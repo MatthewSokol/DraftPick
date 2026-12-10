@@ -56,6 +56,7 @@ function ns.ReadGroup(id)
     g.here, g.distanceFit = here > 0, near / #g.members
     if here > 0 then g.zone = ("%d/%d %s"):format(here, #g.members, origin.mine and "in your zone" or "near") end
     g.rolesKnown = assigned
+    g.activities = ns.ReadActivities(info)
     local ids = Field(info, "activityIDs", "table")
     local act = ids and ns.Readable(ids) and ids[1]
     local a = act and C_LFGList.GetActivityInfoTable(act)
@@ -101,7 +102,7 @@ function ns.RoleSupply()
     local dungeons = ns.SearchedDungeons and ns.SearchedDungeons() or {}
     local d, me = dungeons[1], UnitName and UnitName("player")
     local n = { TANK = 0, HEALER = 0, DAMAGER = 0 }
-    for _, s in ipairs(ns.ReadAllSolo()) do
+    for _, s in ipairs((ns.FilterByDungeon(ns.ReadAllSolo()))) do
         local ok = not ns.TooHigh(s.level, dungeons)
             and not (d and type(d.min) == "number" and d.min > 0 and s.level < d.min - 2)
             and (s.name or ""):match("^[^-]+") ~= me

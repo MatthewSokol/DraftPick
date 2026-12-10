@@ -1,6 +1,6 @@
 -- Draft Pick: whispers while your group is listed (DESIGN 13). Each whisper from a player
 -- outside your group, friends and guild is kept with a judgement: in your ideal group, or
--- why not (full, too high for kill XP, too low, no open seat for their roles, not the class
+-- why not (listed for other dungeons, full, too high for kill XP, too low, no open seat for their roles, not the class
 -- you're hoping for, far away). The board's whisper panel (BoardWhispers.lua) offers one
 -- click each: Inv for a fit, Reply with a line tailored to the reason, or dismiss.
 -- Nothing here sends, invites or replies on its own.
@@ -38,6 +38,8 @@ function ns.JudgeWhisper(w, comp)
     local s = ns.FindSolo(w.name)
     local class, level = (s and s.class) or w.class, s and s.level
     local j = { solo = s, class = class, level = level }
+    local _, other = ns.FilterByDungeon(s and { s } or {})
+    if other > 0 then j.reason = "dungeon"; return j end -- listed for other dungeons only
     local dungeons = ns.SearchedDungeons()
     if level and ns.TooHigh(level, dungeons) then j.reason = "high"; return j end
     local d = dungeons[1]
@@ -74,6 +76,7 @@ end
 
 local LATER = " I'll let you know if things change."
 local LINES = {
+    dungeon = "Thanks {name}! We're only doing {dungeon} right now." .. LATER,
     full = "Sorry {name}, we just filled up. Thanks for the whisper, I'll let you know if a spot opens.",
     high = "Thanks {name}! {dungeon} would be gray for you at {level}, so no kill XP for you there." .. LATER,
     low = "Thanks {name}! We're aiming for level {min}+ for {dungeon}." .. LATER,
@@ -81,7 +84,7 @@ local LINES = {
     class = "Thanks {name}! We're hoping for a {want} right now." .. LATER,
     far = "Thanks {name}! We're meeting {zone}, a bit far from you." .. LATER,
 }
-local SHORT = { full = "group full", high = "too high for kill XP", low = "level too low",
+local SHORT = { dungeon = "listed for other dungeons", full = "group full", high = "too high for kill XP", low = "level too low",
     role = "no seat for their roles", class = "not the class you want", far = "far away" }
 
 function ns.WhisperReason(j)
