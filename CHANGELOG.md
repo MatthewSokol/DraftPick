@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- **Join:** a group with no open seat for your roles (three damage dealers and a healer when you only deal damage) is hidden instead of ranked, and no longer shows "fills fast" for a seat it still needs.
+
 ## [0.3.0] - 2026-12-10
 
 ### Changed

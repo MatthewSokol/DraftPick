@@ -83,6 +83,12 @@ local function OpenRoles(g)
     return { TANK = tank, HEALER = healer, DAMAGER = seats > (tank and 1 or 0) + (healer and 1 or 0) }
 end
 
+-- Whether any role you play has an open seat.
+function ns.HasSeat(open, roles)
+    for _, r in ipairs(roles) do if open[r] then return true end end
+    return false
+end
+
 local ROLE_TEXT = { TANK = "tank", HEALER = "healer", DAMAGER = "damage dealer" }
 
 -- Fill (DESIGN 12.6): how fast a group fills its remaining seats, from how scarce solo
@@ -167,13 +173,16 @@ local function ScoreFor(g, me, least, ctx, open)
 end
 
 -- Ranks group listings for you. Returns the shown list (most desirable first) and how many
--- were hidden (no kill XP for you in their dungeon).
+-- were hidden: no kill XP for you in their dungeon, or no open seat for any role you play
+-- (their roles are known and, say, only a tank seat is left while you deal damage).
 function ns.RankGroups(list)
     local me, ctx, least = ns.Me(), ns.RankContext(), ns.Mode() == "least"
     local shown, hidden = {}, 0
     local filter = ns.XPFilter()
     for _, g in ipairs(list) do
         if filter ~= "off" and g.minLevel and g.minLevel > 0 and ns.GrayLevel(me.level) >= g.minLevel then
+            hidden = hidden + 1
+        elseif not ns.HasSeat(OpenRoles(g), me.roles) then
             hidden = hidden + 1
         else
             local open = OpenRoles(g)
@@ -200,7 +209,7 @@ function ns.RankGroups(list)
     local supply = ns.RoleSupply()
     for _, g in ipairs(shown) do
         local seats, weight = { TANK = 0, HEALER = 0, DAMAGER = 0 }, {}
-        local c, left = g.counts, 5 - g.size - 1
+        local c, left = g.counts, 5 - g.size - (g.fits and 1 or 0)
         if not g.rolesKnown then weight.TANK, weight.HEALER = 0.5, 0.5 end
         local tank = (not g.rolesKnown or c.TANK == 0) and g.role ~= "TANK"
         local healer = (not g.rolesKnown or c.HEALER == 0) and g.role ~= "HEALER"

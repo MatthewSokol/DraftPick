@@ -101,11 +101,13 @@ invites count as botting under Blizzard's terms.
    by desirability. A group with a tank and a healer fills fast; one still
    needing a healer while no healer is looking hardly fills at all, so it
    sinks. Scarcity comes from the solo players in your search for each
-   seat still open after yours. Desirability: they have a seat for a
-   role you play (your Group Finder roles, else your talents), their members
-   want different gear from you (Least competition) or you round them out
-   for the dungeon (Best group), their level is close to yours, and their
-   members are near you. Groups whose dungeon gives you no kill XP are hidden.
+   seat still open after yours. Desirability: their members want different
+   gear from you (Least competition) or you round them out for the dungeon
+   (Best group), their level is close to yours, and their members are near
+   you. Hidden: groups with no open seat for a role you play (your Group
+   Finder roles, else your talents), say a group of three damage dealers and
+   a healer when you only deal damage, and groups whose dungeon gives you no
+   kill XP.
 3. A group row sums up its members: the leader's name and how many others,
    level as the members' range (sorted and weighed by the average), class
    icons, and how many of them are in your zone (weighed by that share).

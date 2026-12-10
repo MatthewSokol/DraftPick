@@ -110,3 +110,4 @@ Waiting since the last release: 12 groups (2.1 to 2.12).
 - [ ] 2.12.3 [beta] Join: a group still needing a role nobody is looking for is tagged "still needs a <role> (0 looking)" and ranks low; a tank+healer group says "fills fast".
 - [ ] 2.12.4 [beta] Join and Merge group rows show class icons and the full level range (e.g. 31-34); hovering a group adds a Draft Pick tooltip under Blizzard's, with each member's match %, your seat and the fill.
 - [ ] 2.12.5 [beta] Solo, the Merge tab is greyed; clicking it says Merge is for groups. No Lua error when switching tabs.
+- [ ] 2.12.6 [beta] Join as damage only: a 4/5 group of three damage dealers and a healer is not listed, and the footer's hidden count includes it ("no kill XP, or no seat for your roles").

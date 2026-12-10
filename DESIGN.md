@@ -168,7 +168,8 @@ Each rule only breaks ties left by the rule above it.
   while there's a seat beyond those; nobody's role assigned: any. Least
   competition: what their members want of your gear, plus 1.5 per member of
   your class. Best group: what you add to them for the dungeon. Hidden: no
-  kill XP for you in their dungeon (the kill XP setting).
+  open seat for any role you play (roles known), and no kill XP for you in
+  their dungeon (the kill XP setting).
 - 12.4 Merge: their members must seat in your open slots (assigned roles in
   that role, a spare tank or healer in a damage seat if their class deals
   damage, others where their class fits best); otherwise hidden. Scored as
