@@ -281,7 +281,7 @@ local function Draw()
     local view = ns.BoardView()
     local others = elsewhere > 0 and (" %d listed for other dungeons."):format(elsewhere) or ""
     if view ~= "form" then
-        local reason = why and ("%d no kill XP for you, %d no seat for your roles"):format(why.xp, why.seat)
+        local reason = why and ("%d too high for kill XP, %d no seat for your roles"):format(why.xp, why.seat)
             or "too many, or no seats for their roles"
         board.footer:SetText(("%s: %d groups, %d with someone %s, %d hidden (%s). Msg whispers the leader.%s")
             :format(view == "join" and "Join" or "Merge", #list, here, ns.DistanceLabel(), hidden, reason, others))

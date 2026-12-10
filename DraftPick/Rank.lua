@@ -52,19 +52,47 @@ local function Searched()
 end
 function ns.SearchedDungeon() local s = Searched(); return s[1] and s[1].name end
 
--- Too high for kill XP in every searched dungeon (we can't tell which one they'd join).
-local function TooHigh(level, dungeons)
-    local filter = ns.XPFilter()
-    if filter == "off" or #dungeons == 0 then return false end
+-- The mob level the kill XP setting watches in dungeon d, or nil. Trash: the middle of the
+-- suggested range (most of its mobs gray), not its minimum: only the lowest mobs are gray
+-- there, and the rest still give XP. Bosses: its suggested maximum.
+local function MobLevel(d)
+    local filter, mob = ns.XPFilter(), d.min
+    if filter == "off" then return nil end
+    if filter == "boss" then mob = d.max
+    elseif type(d.min) == "number" and type(d.max) == "number" and d.max > d.min then mob = math.floor((d.min + d.max) / 2) end
+    return (type(mob) == "number" and mob > 0) and mob or nil
+end
+
+-- Gray for level in every dungeon (we can't tell which one they'd join).
+local function Gray(level, dungeons)
+    if #dungeons == 0 then return false end
     for _, d in ipairs(dungeons) do
-        -- Trash: the middle of the suggested range (most of its mobs gray), not its
-        -- minimum: only the lowest mobs are gray there, and the rest still give XP.
-        local mob = d.min
-        if filter == "boss" then mob = d.max
-        elseif type(d.min) == "number" and type(d.max) == "number" and d.max > d.min then mob = math.floor((d.min + d.max) / 2) end
-        if type(mob) ~= "number" or mob <= 0 or ns.GrayLevel(level) < mob then return false end
+        local mob = MobLevel(d)
+        if not mob or ns.GrayLevel(level) < mob then return false end
     end
     return true
+end
+
+-- Too high for kill XP: the gray mob rule. Skipped when you're too high yourself: you're
+-- not there for the XP, so their level doesn't matter either.
+local function TooHigh(level, dungeons)
+    if not Gray(level, dungeons) then return false end
+    return not Gray(UnitLevel("player") or 1, dungeons)
+end
+
+-- Where your own level stands for the dungeons: "high" (gray for you: the rule is off),
+-- "low" (under the suggested minimum: higher players and groups count more), or "fits".
+-- For "low", cap is the highest level the mobs aren't gray for (a group's highest
+-- member above it makes the mobs gray for everyone).
+function ns.LevelStance(dungeons)
+    local me, d = UnitLevel("player") or 1, dungeons[1]
+    if Gray(me, dungeons) then return "high" end
+    if d and type(d.min) == "number" and d.min > 0 and me < d.min then
+        local mob, cap = MobLevel(d), d.max or d.min
+        if mob then cap = me; while ns.GrayLevel(cap + 1) < mob and cap < 80 do cap = cap + 1 end end
+        return "low", cap
+    end
+    return "fits"
 end
 
 function ns.CurrentNeeds() return ns.ManualNeeds() or (ns.lastComp and ns.lastComp.needs) or {} end
@@ -99,7 +127,9 @@ end
 function ns.RankContext()
     local dungeons = Searched()
     local name = dungeons[1] and dungeons[1].name
-    return { dungeons = dungeons, name = name, traits = ns.DungeonTraits(name), pref = ns.DungeonPref(name) }
+    local stance, cap = ns.LevelStance(dungeons)
+    return { dungeons = dungeons, name = name, traits = ns.DungeonTraits(name), pref = ns.DungeonPref(name),
+        stance = stance, levelCap = cap }
 end
 
 local ROLES = { { "TANK", "tank" }, { "HEALER", "healer" }, { "DAMAGER", "dps" } }

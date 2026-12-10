@@ -99,6 +99,11 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
     their goals, show them in the group tooltip (the party preview, beside
     each member's match %) and during the instance (a small list of who
     still wants what).
+  - 20.5 The gray mob rule follows XP goals (user, verbatim): "when XP is no
+    longer a goal, ignore the gray mob rule". Today the rule is skipped only
+    when your own level is too high for the dungeon (DESIGN 8.7); with goals,
+    dropping XP as a goal (yours, or 20.2.b's automatic drop) would skip it
+    too, and a group's members without XP as a goal wouldn't hide it.
   - 20.3 Open questions: how goals pass between Draft Pick users (an addon
     message in the group, opt-in, never shared outside it); where dungeon
     loot and quest lists come from (bundled data per expansion, or another

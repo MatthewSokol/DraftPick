@@ -9,6 +9,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ### Fixed
 - **Kill XP:** "gray trash" now hides a dungeon only once most of its mobs are gray (the middle of its level range), not its lowest: a level 24 no longer loses every Wailing Caverns group. Groups also follow the "gray bosses" setting, and the Join footer says how many groups were hidden for kill XP and how many for no seat.
+- **Kill XP, your own level:** when the dungeon is too low for you, the gray mob rule is skipped (you're not there for the XP). When you're under its suggested level, higher players and groups count double, up to the level where its mobs would turn gray for them. Join checks a group's highest member, since mobs gray for them give nobody XP.
 
 ## [0.3.1] - 2026-12-10
 

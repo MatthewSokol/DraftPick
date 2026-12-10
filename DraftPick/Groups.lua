@@ -53,6 +53,7 @@ function ns.ReadGroup(id)
         if c >= 1 then here = here + 1 end
     end
     g.levelText = lo == hi and tostring(lo) or (lo .. "-" .. hi)
+    g.top = hi
     g.here, g.distanceFit = here > 0, near / #g.members
     if here > 0 then g.zone = ("%d/%d %s"):format(here, #g.members, origin.mine and "in your zone" or "near") end
     g.rolesKnown = assigned
@@ -182,7 +183,7 @@ function ns.RankGroups(list)
     local me, ctx, least = ns.Me(), ns.RankContext(), ns.Mode() == "least"
     local shown, hidden, why = {}, 0, { xp = 0, seat = 0 }
     for _, g in ipairs(list) do
-        if ns.TooHigh(me.level, { { min = g.minLevel, max = g.maxLevel } }) then
+        if ns.TooHigh(g.top, { { min = g.minLevel, max = g.maxLevel } }) then -- gray for their highest: no XP for anyone
             hidden, why.xp = hidden + 1, why.xp + 1
         elseif not ns.HasSeat(OpenRoles(g), me.roles) then
             hidden, why.seat = hidden + 1, why.seat + 1
@@ -191,7 +192,12 @@ function ns.RankGroups(list)
             g.score, g.role, g.x, g.fits = ScoreFor(g, me, least, ctx, open)
             MatchMembers(g, g.x)
             g.otherScore = ScoreFor(g, me, not least, ctx, open)
-            g.levelFit = math.max(0, 1 - math.abs(g.level - me.level) / 8)
+            if ctx.stance == "low" and ctx.levelCap and ctx.levelCap > me.level then
+                -- You're under the dungeon: the higher they are (short of gray), the better.
+                g.levelFit = math.max(0, math.min(1, (g.level - me.level) / (ctx.levelCap - me.level)))
+            else
+                g.levelFit = math.max(0, 1 - math.abs(g.level - me.level) / 8)
+            end
             g.utility = ns.Utility(me, { fixed = g.members, ctx = ctx })
             local tags = {}
             tags[#tags + 1] = g.fits and ("your seat: " .. ROLE_TEXT[g.role]) or "no seat for your roles"

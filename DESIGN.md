@@ -117,6 +117,15 @@ Each rule only breaks ties left by the rule above it.
   suggested level range: most of its mobs gray), gray bosses (its suggested
   maximum) or off. Players and groups use the same test (groups: their own
   dungeon's range); the Join footer counts hidden groups by reason.
+- 8.7 Your own level decides how the rule applies:
+  - 8.7.1 Too high (the mobs are gray for you): the rule is skipped
+    everywhere, since you're not there for the XP.
+  - 8.7.2 Too low (under the dungeon's suggested minimum): the Level weight
+    counts double, and Join's level factor favours higher groups, up to the
+    highest level the mobs aren't gray for. Players and groups above that
+    stay hidden, since a mob gray for the group's highest member gives
+    nobody XP. Join judges each group by its highest member.
+  - 8.7.3 In range: as 8.6.
 
 ## 9 Target group (strip under the board)
 

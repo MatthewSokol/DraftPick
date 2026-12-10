@@ -5,7 +5,7 @@
 local _, ns = ...
 
 ns.FACTORS = {
-    { key = "level", text = "Level", tip = "Higher level, among the players shown (too high for kill XP is already hidden)." },
+    { key = "level", text = "Level", tip = "Higher level, among the players shown (too high for kill XP is already hidden). Counts double while you're under the dungeon's suggested level." },
     { key = "distance", text = "Distance", tip = "In your zone." },
     { key = "utility", text = "Utility", tip = "What they bring that your group lacks: the dungeon's needs, water and portals, summons, help against its creatures, its damage preference." },
     { key = "comp", text = "Group comp", tip = "How well they fit the target group in your mode, plus up to 20 points if they also fit the other mode." },
@@ -54,8 +54,11 @@ end
 -- Fills s.factors and s.desire (0 to 100) for each player (or group, Groups.lua) in list.
 -- An entry may bring its own levelFit and utility (groups: closeness to your level, what
 -- you'd add to them).
+-- Under the dungeon's suggested level (ctx.stance "low"), level counts double.
 function ns.Desire(list, comp)
-    local w = ns.Weights()
+    local w = {}
+    for k, v in pairs(ns.Weights()) do w[k] = v end
+    if comp and comp.ctx and comp.ctx.stance == "low" then w.level = w.level * 2 end
     local total = w.level + w.distance + w.utility + w.comp
     local lo, hi
     for _, s in ipairs(list) do
