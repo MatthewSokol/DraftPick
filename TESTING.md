@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 7 units, 2.18 to 2.20 and 2.25 to 2.28 (27 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 7 units, 2.18 to 2.20 and 2.25 to 2.28 (28 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -175,3 +175,4 @@ Waiting since the last release (1.0.0): 7 units, 2.18 to 2.20 and 2.25 to 2.28 (
 
 - [ ] 2.28.1 [beta] Restart the game, open the board's Goals tab first thing (no dungeon searched): it shows a dungeon for your level with its loot, no blank page and no text over the Dungeon dropdown.
 - [ ] 2.28.2 [beta] "Only dungeons for my level" is ticked: the Dungeon list has no dungeon whose last boss is gray for you and none more than 2 levels above you. Untick it: every dungeon is back. The Goals settings page shows the same tick.
+- [ ] 2.28.3 [beta] Search several dungeons around your level: the board's Dungeon dropdown leaves out the ones all gray for you or more than 2 levels above you (a picked one stays). Settings → Draft Pick has "Dungeon lists: only dungeons for my level", ticked; unticking it there (or on the Goals tab) brings them back in both lists.

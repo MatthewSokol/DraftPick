@@ -246,6 +246,11 @@ Each rule only breaks ties left by the rule above it.
   {dungeon} in templates. The footer counts the listings left out.
 - 15.3 "Only listed for just this one" (per character, shown with a pick):
   also leave out listings for several dungeons.
+- 15.3.a "Only dungeons for my level" (account-wide, on by default; the main
+  settings page and the Goals tab): the dropdown leaves out dungeons whose
+  last boss (Dungeon Journal, else the suggested top level) is gray for you
+  and ones you're more than 2 levels under. The picked one always stays;
+  listings for the others still show under All dungeons.
 - 15.4 Whispers from a player whose listing is for other dungeons only are
   judged "listed for other dungeons"; the reply: "We're only doing
   {dungeon} right now."

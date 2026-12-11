@@ -186,9 +186,10 @@ for all your characters, and are never sent to anyone.
 **Instance goals:** what each character still wants from a dungeon: XP, its
 quests and a checklist of its loot. See and change them on the board's
 **Goals** tab or the **Goals** settings page (`/draft goals`), for any dungeon.
-It opens on the dungeon you're likely to run; "Only dungeons for my level" (on
-by default) keeps the Dungeon list to ones that aren't gray for you and that
-you're no more than 2 levels under.
+It opens on the dungeon you're likely to run. "Only dungeons for my level" (on
+by default, on the settings page and the Goals tab) keeps this Dungeon list and
+the board's to ones that aren't gray for you and that you're no more than 2
+levels under.
 Ticked by default: items your gear addon (Forever Leveling BiS or Pawn) rates as
 an upgrade, class items, set pieces and items with a Use: effect, and recipes
 for your professions. Unticked: items you have or had, recipes you know and

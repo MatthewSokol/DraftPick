@@ -6,13 +6,14 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ### Added
 - **Demo mode:** `/draft demo` shows made-up players and groups on the board, and made-up favorites and blocks, so you can take screenshots without anyone's real name. Their Inv and Msg do nothing; type it again to stop.
+- **Only dungeons for my level:** the board's Dungeon dropdown and the Goals tab's leave out dungeons that would be all gray for you or that you're more than 2 levels under. On by default; untick it on the settings page or the Goals tab to list them all.
 
 ### Changed
 - **Instance goals (beta):** with goals on, a second of your class costs only what you'd both want from the dungeon's loot, so a player of your class ranks like anyone else once you want nothing they'd want. Best group still weighs a duplicate class for the group's makeup.
 
 ### Fixed
 - **Instance goals (beta):** the target group's picks under the board follow a goals change right away, not after a /reload.
-- **Instance goals (beta):** the Goals tab no longer opens blank: it starts on the dungeon you're likely to run, and its Dungeon list shows only dungeons for your level (untick "Only dungeons for my level" for all of them).
+- **Instance goals (beta):** the Goals tab no longer opens blank: it starts on the dungeon you're likely to run, and its Dungeon list shows only dungeons for your level.
 
 ## [1.1.0] - 2026-12-11
 
