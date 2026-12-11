@@ -40,14 +40,16 @@ local proposed, rest, heads = {}, {}, {}
 local done = { msg = {}, inv = {} }
 local CLASS_ICONS = "Interface\\TargetingFrame\\UI-Classes-Circles"
 
--- "form", "join" (only while you're not in a group) or "merge" (only while you are).
+-- "form", "join" (only while you're not in a group), "merge" (only while you are) or
+-- "goals" (instance goals, while that feature is on).
 function ns.BoardView()
     local v = DraftPickCharDB and DraftPickCharDB.view
+    if v == "goals" and ns.Feature("goals") then return "goals" end
     if v == "join" and not IsInGroup() then return "join" end
     if v == "merge" and IsInGroup() then return "merge" end
     return "form"
 end
-local TABS = { { "form", "Form" }, { "join", "Join" }, { "merge", "Merge" } } -- proposed players already whispered or invited, by listing
+local TABS = { { "form", "Form" }, { "join", "Join" }, { "merge", "Merge" }, { "goals", "Goals" } } -- proposed players already whispered or invited, by listing
 local selectedID -- the selected listing; kept in step with Blizzard's own list
 local controls = {}
 
@@ -333,7 +335,8 @@ function ns.RefreshBoard()
     if not board then return end
     local view = ns.BoardView()
     for _, t in ipairs(board.tabs or {}) do
-        local usable = t.view == "form" or (t.view == "join") ~= IsInGroup()
+        local usable = t.view == "form" or t.view == "goals" or (t.view == "join") ~= IsInGroup()
+        t:SetShown(t.view ~= "goals" or ns.Feature("goals")) -- the Goals tab: only with instance goals on
         -- Blizzard's tab look; it's only cosmetic, so it may never stop the board drawing.
         pcall(function()
             if t.view == view then PanelTemplates_SelectTab(t) else PanelTemplates_DeselectTab(t) end
@@ -344,6 +347,8 @@ function ns.RefreshBoard()
         local text = t.Text or t:GetFontString()
         if text and not usable then text:SetTextColor(0.5, 0.5, 0.5) end
     end
+    ns.ShowBoardGoals(board, view == "goals")
+    if view == "goals" then return end
     if view ~= "form" then
         local groups
         groups, elsewhere = ns.FilterByDungeon(ns.ReadAllGroups())
@@ -372,6 +377,7 @@ function ns.RefreshBoard()
 end
 
 function ns.SetView(view)
+    if view == "goals" and not ns.NeedFeature("goals") then return end
     if view == "join" and IsInGroup() then return ns.Print("you're in a group: Join is for finding a group while you're solo (try Merge).") end
     if view == "merge" and not IsInGroup() then return ns.Print("you're solo: Merge is for groups (try Join).") end
     DraftPickCharDB = DraftPickCharDB or {}
@@ -446,7 +452,8 @@ function ns.SetupBoard()
     board.tabs = {}
     local TIPS = { form = "Rank solo players to fill your group's open seats.",
         join = "Rank groups you could join. Only while you're not in a group.",
-        merge = "Rank groups whose members would fill your group's open seats. Only while you're in a group: greyed while you're solo." }
+        merge = "Rank groups whose members would fill your group's open seats. Only while you're in a group: greyed while you're solo.",
+        goals = "Your goals in each dungeon: XP, quests and the loot you want (instance goals, from the Advanced settings)." }
     for i, t in ipairs(TABS) do
         -- Blizzard's top-edge tab where the client has one; else its bottom tab, on the
         -- board's bottom edge (where that tab belongs).

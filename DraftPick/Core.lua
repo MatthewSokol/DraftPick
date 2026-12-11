@@ -42,6 +42,7 @@ local function PrintHelp()
     print("  /draft scan - count the solo players in the current Group Finder search")
     print("  /draft log off||basic||verbose - how much Draft Pick says in chat")
     print("  /draft advanced - the Advanced settings: turn beta features on or off")
+    if ns.Feature("goals") then print("  /draft goals - your goals per dungeon (also the board's Goals tab)") end
     if ns.Feature("blocks") then
         print("  /draft block [name] - block a character (your target without a name); /draft unblock [name] undoes it")
         print("  /draft blockguild <guild> - block a guild; /draft unblockguild <guild> undoes it")
@@ -58,6 +59,7 @@ function ns.HandleSlash(msg)
     if cmd == "help" or cmd == "?" then return PrintHelp() end
     if cmd == "scan" then return ns.PrintScan() end
     if cmd == "advanced" then return ns.OpenAdvanced() end
+    if cmd == "goals" then return ns.NeedFeature("goals") and ns.OpenGoalsPage() end
     local block = { block = ns.BlockCharacter, unblock = ns.UnblockCharacter, blockguild = ns.BlockGuild, unblockguild = ns.UnblockGuild }
     if block[cmd] then
         if not ns.NeedFeature("blocks") then return end

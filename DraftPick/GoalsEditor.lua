@@ -1,0 +1,218 @@
+-- Draft Pick: the goals editor (instance goals, the "goals" feature flag). Pick a dungeon,
+-- then tick XP, Quests and the loot you want. Save keeps your choices until you change them;
+-- Save for this session keeps them until you log out (through /reload). The same editor is
+-- on the Goals settings page (/draft goals) and on the board's Goals tab.
+local _, ns = ...
+
+local ROW_H = 18
+local editors, made = {}, 0
+
+local function Val(pending, current)
+    if pending ~= nil then return pending end
+    return current
+end
+
+local function QualityColor(q)
+    local c = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q or 1]
+    if c then return c.r, c.g, c.b end
+    return 1, 1, 1
+end
+
+local EDITED = { saved = " [your choice]", session = " [this session]" }
+
+-- The dungeon to show first: the one goals are about now, else the first for your level.
+local function FirstDungeon()
+    local key = ns.GoalDungeon()
+    if key then return key end
+    local level, list = UnitLevel("player") or 1, ns.GoalDungeons()
+    for _, d in ipairs(list) do
+        if d.min and d.max and level >= d.min and level <= d.max then return d.key end
+    end
+    return list[1] and list[1].key
+end
+
+local function DungeonText(d) return d.min and ("%s (%d-%d)"):format(d.key, d.min, d.max or d.min) or d.key end
+
+local function Check(parent, label)
+    local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+    cb:SetSize(22, 22)
+    local text = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    text:SetPoint("LEFT", cb, "RIGHT", 2, 0)
+    text:SetText(label)
+    cb.why = parent:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    cb.why:SetPoint("LEFT", cb, "LEFT", 96, 0)
+    return cb
+end
+
+local function Button(parent, text, w)
+    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    b:SetSize(w, 22)
+    b:SetText(text)
+    return b
+end
+
+local function Changes(e, g)
+    local n, p = 0, e.pending
+    if p.xp ~= nil and p.xp ~= g.xp then n = n + 1 end
+    if p.quests ~= nil and p.quests ~= g.quests then n = n + 1 end
+    for _, item in ipairs(g.list) do
+        if p.items[item.id] ~= nil and p.items[item.id] ~= item.want then n = n + 1 end
+    end
+    return n
+end
+
+local function Refresh(e)
+    if not e:IsVisible() then return end
+    local on = ns.Feature("goals")
+    e.off:SetShown(not on)
+    e.body:SetShown(on)
+    if not on then return end
+    e.key = e.key or FirstDungeon()
+    local g = e.key and ns.MyGoals(e.key)
+    UIDropDownMenu_SetText(e.dungeon, e.key or "No dungeons known yet")
+    e.content:SetShown(g ~= nil)
+    if not g then return end
+    local p = e.pending
+    e.xp:SetChecked(Val(p.xp, g.xp))
+    e.xp.why:SetText(g.xpWhy .. (EDITED[g.xpEdited] or ""))
+    e.quests:SetChecked(Val(p.quests, g.quests))
+    e.quests.why:SetText(g.questsWhy .. (EDITED[g.questsEdited] or ""))
+    e.journal:SetShown(not ns.GoalJournal())
+    e.empty:SetShown(#g.list == 0)
+    e.offset = math.max(0, math.min(e.offset, #g.list - #e.rows))
+    for i, row in ipairs(e.rows) do
+        local item = g.list[e.offset + i]
+        row.item = item
+        row:SetShown(item ~= nil)
+        if item then
+            local want = Val(p.items[item.id], item.want)
+            row.check:SetChecked(want)
+            row.icon:SetTexture(item.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+            row.name:SetText(item.name)
+            row.name:SetTextColor(QualityColor(item.quality))
+            row.boss:SetText(item.boss)
+            row.why:SetText(item.why .. (want ~= item.want and " *" or (EDITED[item.edited] or "")))
+        end
+    end
+    local n = Changes(e, g)
+    e.status:SetText(n > 0 and ("%d unsaved change%s"):format(n, n == 1 and "" or "s") or "")
+    e.save:SetEnabled(n > 0); e.session:SetEnabled(n > 0); e.undo:SetEnabled(n > 0)
+end
+
+local function Row(e, i, width)
+    local row = CreateFrame("Frame", nil, e.content)
+    row:SetSize(width, ROW_H)
+    row:SetPoint("TOPLEFT", e.content, "TOPLEFT", 0, -78 - (i - 1) * ROW_H)
+    row:EnableMouse(true)
+    row.check = CreateFrame("CheckButton", nil, row, "UICheckButtonTemplate")
+    row.check:SetSize(20, 20)
+    row.check:SetPoint("LEFT", 0, 0)
+    row.check:SetScript("OnClick", function(self)
+        if row.item then e.pending.items[row.item.id] = self:GetChecked() and true or false; Refresh(e) end
+    end)
+    row.icon = row:CreateTexture(nil, "ARTWORK")
+    row.icon:SetSize(16, 16)
+    row.icon:SetPoint("LEFT", 22, 0)
+    local function Text(x, w, font)
+        local fs = row:CreateFontString(nil, "ARTWORK", font)
+        fs:SetPoint("LEFT", x, 0)
+        fs:SetWidth(w)
+        fs:SetJustifyH("LEFT")
+        fs:SetWordWrap(false)
+        return fs
+    end
+    local rest = width - 42
+    row.name = Text(42, math.floor(rest * 0.42), "GameFontHighlightSmall")
+    row.boss = Text(42 + math.floor(rest * 0.43), math.floor(rest * 0.27), "GameFontDisableSmall")
+    row.why = Text(42 + math.floor(rest * 0.71), math.floor(rest * 0.29), "GameFontDisableSmall")
+    row:SetScript("OnEnter", function(self)
+        if not self.item then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if self.item.link then GameTooltip:SetHyperlink(self.item.link) else GameTooltip:SetText(self.item.name) end
+        GameTooltip:AddLine("Draft Pick: " .. (self.item.default and "ticked by default (" or "not ticked by default (")
+            .. self.item.why .. ")", 0.4, 0.8, 1, true)
+        GameTooltip:Show()
+    end)
+    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return row
+end
+
+-- An editor showing rows loot rows, width wide. Returns its frame.
+function ns.CreateGoalsEditor(parent, width, rows)
+    made = made + 1
+    local e = CreateFrame("Frame", nil, parent)
+    e:SetSize(width, 150 + rows * ROW_H)
+    e.pending, e.offset, e.rows = { items = {} }, 0, {}
+    e.off = e:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    e.off:SetPoint("TOPLEFT", 0, -4)
+    e.off:SetText("Instance goals are off: turn them on in the Advanced page (/draft advanced).")
+    e.body = CreateFrame("Frame", nil, e)
+    e.body:SetAllPoints()
+    local label = e.body:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    label:SetPoint("TOPLEFT", 0, -8)
+    label:SetText("Dungeon")
+    e.dungeon = ns.ChoiceDropDown("DraftPickGoalsDungeon" .. made, e.body, 240, function()
+        local list = {}
+        for _, d in ipairs(ns.GoalDungeons()) do list[#list + 1] = { value = d.key, text = DungeonText(d) } end
+        return list
+    end, function() return e.key end, function(v)
+        if v ~= e.key then e.key, e.offset, e.pending = v, 0, { items = {} } end
+    end, function() Refresh(e) end)
+    e.dungeon:SetPoint("LEFT", label, "RIGHT", -8, -2)
+    e.content = CreateFrame("Frame", nil, e.body)
+    e.content:SetPoint("TOPLEFT", 0, -34)
+    e.content:SetSize(width, 110 + rows * ROW_H)
+    e.xp = Check(e.content, "XP")
+    e.xp:SetPoint("TOPLEFT", 0, 0)
+    e.xp:SetScript("OnClick", function(self) e.pending.xp = self:GetChecked() and true or false; Refresh(e) end)
+    e.quests = Check(e.content, "Quests")
+    e.quests:SetPoint("TOPLEFT", 0, -22)
+    e.quests:SetScript("OnClick", function(self) e.pending.quests = self:GetChecked() and true or false; Refresh(e) end)
+    e.quests:SetScript("OnEnter", function(self)
+        local g = e.key and ns.MyGoals(e.key)
+        if not g or #g.questList == 0 then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Quests to do here")
+        for _, q in ipairs(g.questList) do GameTooltip:AddLine(q.name or ("Quest " .. q.id), 1, 1, 1) end
+        GameTooltip:Show()
+    end)
+    e.quests:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    local loot = e.content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    loot:SetPoint("TOPLEFT", 2, -54)
+    loot:SetText("Loot (tick what you want; hover for the item)")
+    e.journal = e.content:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    e.journal:SetPoint("LEFT", loot, "RIGHT", 10, 0)
+    e.journal:SetText("Without Dungeon Journal: drops seen here so far")
+    e.empty = e.content:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    e.empty:SetPoint("TOPLEFT", 4, -80)
+    e.empty:SetText("No loot known for this dungeon yet.")
+    for i = 1, rows do e.rows[i] = Row(e, i, width) end
+    e:EnableMouseWheel(true)
+    e:SetScript("OnMouseWheel", function(self, delta) self.offset = self.offset - delta * 3; Refresh(self) end)
+    e.save = Button(e.body, "Save", 70)
+    e.save:SetPoint("BOTTOMLEFT", 0, 0)
+    e.save:SetScript("OnClick", function() ns.SaveGoals(e.key, e.pending, "saved"); e.pending = { items = {} }; Refresh(e) end)
+    e.session = Button(e.body, "Save for this session", 150)
+    e.session:SetPoint("LEFT", e.save, "RIGHT", 6, 0)
+    e.session:SetScript("OnClick", function() ns.SaveGoals(e.key, e.pending, "session"); e.pending = { items = {} }; Refresh(e) end)
+    e.undo = Button(e.body, "Undo", 60)
+    e.undo:SetPoint("LEFT", e.session, "RIGHT", 6, 0)
+    e.undo:SetScript("OnClick", function() e.pending = { items = {} }; Refresh(e) end)
+    local reset = Button(e.body, "Defaults", 76)
+    reset:SetPoint("LEFT", e.undo, "RIGHT", 6, 0)
+    reset:SetScript("OnClick", function() if e.key then e.pending = { items = {} }; ns.ResetGoals(e.key) end end)
+    reset:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText("Back to the defaults for this dungeon: drops your saved and session choices here.", 1, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    reset:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    e.status = e.body:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    e.status:SetPoint("LEFT", reset, "RIGHT", 8, 0)
+    e:SetScript("OnShow", function(self) self.key = self.key or FirstDungeon(); Refresh(self) end)
+    editors[#editors + 1] = e
+    return e
+end
+
+ns.OnGoalsChanged(function() for _, e in ipairs(editors) do Refresh(e) end end)
+ns.OnFeature(function(key) if key == "goals" then for _, e in ipairs(editors) do Refresh(e) end end end)

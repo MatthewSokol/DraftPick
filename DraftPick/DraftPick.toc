@@ -24,6 +24,8 @@ Blocks.lua
 Items.lua
 GoalData.lua
 Goals.lua
+GoalsEditor.lua
+GoalsPage.lua
 Rank.lua
 Comp.lua
 Desire.lua
