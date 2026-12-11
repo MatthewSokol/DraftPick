@@ -1,7 +1,9 @@
--- Draft Pick: favorites and block lists (BACKLOG 11; the "blocks" feature flag). Favorites are
--- players you'd group with again; blocked characters and guilds, ones you won't group with.
--- Account-wide, kept only in your saved variables and never sent to anyone. Blizzard's own ignore list counts as blocked too. The game can't link a stranger's
--- characters to one player, so alts are blocked one by one.
+-- Draft Pick: favorites and block lists (BACKLOG 11; the "blocks" feature flag). Favorite
+-- characters and guilds: ones you'd group with again; blocked characters and guilds, ones you
+-- won't. When entries disagree about a player, the first that applies wins: a blocked player
+-- (Blizzard's ignore list counts) > a favorite player > a blocked guild > a favorite guild.
+-- Account-wide, kept only in your saved variables and never sent to anyone. The game can't
+-- link a stranger's characters to one player, so alts are listed one by one.
 -- Guilds: the Group Finder doesn't say a player's guild, so Draft Pick remembers the guild
 -- of each player it meets as a unit (target, mouseover, your group, nameplates) or in /who.
 local _, ns = ...
@@ -10,6 +12,7 @@ local function Store()
     DraftPickDB.blocks = DraftPickDB.blocks or {}
     local b = DraftPickDB.blocks
     b.chars, b.guilds, b.guildOf, b.favs = b.chars or {}, b.guilds or {}, b.guildOf or {}, b.favs or {}
+    b.favGuilds = b.favGuilds or {}
     return b
 end
 
@@ -68,23 +71,37 @@ local function LearnUnit(unit)
     Learn(name, realm, guild or false)
 end
 
--- Why a player is blocked ("blocked", "guild <name>" or "ignored"), or nil. Always nil while
--- the feature is off.
-function ns.BlockedWhy(name)
-    if not ns.Feature("blocks") then return nil end
-    local full, key = ns.FullName(name)
-    if not key then return nil end
-    local b = Store()
-    if b.chars[key] then return "blocked" end
-    local g = ns.GuildOf(full)
-    local gk = g and GuildKey(g)
-    if gk and b.guilds[gk] then return "guild " .. g end
+local function Ignored(full)
     local short = full:match("^[^-]+")
     local ok, ignored = pcall(function()
         return C_FriendList and C_FriendList.IsIgnored and (C_FriendList.IsIgnored(full) or C_FriendList.IsIgnored(short))
     end)
-    if ok and ignored then return "ignored" end
+    return ok and ignored
+end
+
+-- Where a player stands on your lists: "block" or "fav"; why ("blocked", "ignored", "favorite"
+-- or "guild <name>"); and by which entry ("player" or "guild"). nil when on none, and always
+-- while the feature is off. The first that applies wins: a blocked player (your ignore list
+-- counts) > a favorite player > a blocked guild > a favorite guild.
+function ns.ListStatus(name)
+    if not ns.Feature("blocks") then return nil end
+    local full, key = ns.FullName(name)
+    if not key then return nil end
+    local b = Store()
+    if b.chars[key] then return "block", "blocked", "player" end
+    if Ignored(full) then return "block", "ignored", "player" end
+    if b.favs[key] then return "fav", "favorite", "player" end
+    local g = ns.GuildOf(full)
+    local gk = g and GuildKey(g)
+    if gk and b.guilds[gk] then return "block", "guild " .. g, "guild" end
+    if gk and b.favGuilds[gk] then return "fav", "guild " .. g, "guild" end
     return nil
+end
+
+-- Why a player is blocked ("blocked", "ignored" or "guild <name>"), or nil.
+function ns.BlockedWhy(name)
+    local kind, why = ns.ListStatus(name)
+    return kind == "block" and why or nil
 end
 
 function ns.IsBlocked(name) return ns.BlockedWhy(name) ~= nil end
@@ -99,11 +116,18 @@ function ns.IsBlockedGuild(guild)
     return key ~= nil and Store().guilds[key] ~= nil
 end
 
--- A favorite: a player you'd group with again. Always false while the feature is off.
-function ns.IsFavorite(name)
-    if not ns.Feature("blocks") then return false end
+-- A favorite: a player you'd group with again, or one of a favorite guild, unless an entry
+-- above it says otherwise (ns.ListStatus). Always false while the feature is off.
+function ns.IsFavorite(name) return (ns.ListStatus(name)) == "fav" end
+
+-- On your own favorite lists (whatever else applies).
+function ns.IsFavoriteCharacter(name)
     local _, key = ns.FullName(name)
     return key ~= nil and Store().favs[key] ~= nil
+end
+function ns.IsFavoriteGuild(guild)
+    local key = GuildKey(guild)
+    return key ~= nil and Store().favGuilds[key] ~= nil
 end
 
 -- A player is a favorite or blocked, never both: each takes them off the other list.
@@ -144,14 +168,42 @@ function ns.UnblockCharacter(name)
     ns.BlocksChanged()
 end
 
+-- The guild's own spelling, if Draft Pick has seen one of its members; else as typed.
+local function Spelled(key, shown)
+    for _, seen in pairs(Store().guildOf) do
+        if type(seen.guild) == "string" and seen.guild:lower() == key then return seen.guild end
+    end
+    return shown
+end
+
+-- A guild is a favorite or blocked, never both: each takes it off the other list.
 function ns.BlockGuild(guild)
     local key, shown = GuildKey(guild)
     if not key then return ns.Print("block which guild? /draft blockguild Guild Name.") end
-    for _, seen in pairs(Store().guildOf) do -- the guild's own spelling, if Draft Pick has seen it
-        if type(seen.guild) == "string" and seen.guild:lower() == key then shown = seen.guild; break end
-    end
-    Store().guilds[key] = { name = shown, at = time() }
-    ns.Print("guild " .. shown .. " is blocked.")
+    shown = Spelled(key, shown)
+    local b = Store()
+    local wasFavorite = b.favGuilds[key] ~= nil
+    b.guilds[key], b.favGuilds[key] = { name = shown, at = time() }, nil
+    ns.Print("guild " .. shown .. " is blocked" .. (wasFavorite and "; no longer a favorite" or "") .. ".")
+    ns.BlocksChanged()
+end
+
+function ns.FavoriteGuild(guild)
+    local key, shown = GuildKey(guild)
+    if not key then return ns.Print("favorite which guild? /draft favguild Guild Name.") end
+    shown = Spelled(key, shown)
+    local b = Store()
+    local wasBlocked = b.guilds[key] ~= nil
+    b.favGuilds[key], b.guilds[key] = { name = shown, at = time() }, nil
+    ns.Print("guild " .. shown .. " is a favorite" .. (wasBlocked and "; no longer blocked" or "") .. ".")
+    ns.BlocksChanged()
+end
+
+function ns.UnfavoriteGuild(guild)
+    local key, shown = GuildKey(guild)
+    if not key or not Store().favGuilds[key] then return ns.Print("guild " .. (shown or "?") .. " isn't a favorite.") end
+    Store().favGuilds[key] = nil
+    ns.Print("guild " .. shown .. " is no longer a favorite.")
     ns.BlocksChanged()
 end
 
@@ -163,14 +215,16 @@ function ns.UnblockGuild(guild)
     ns.BlocksChanged()
 end
 
--- { favs = { { name, guild, at } }, chars = { { name, guild, at } }, guilds = { { name, at } } },
--- each sorted by name.
+-- { favs and chars = { { name, guild, at } }, favGuilds and guilds = { { name, at } } }, each
+-- sorted by name.
 function ns.BlockList()
-    local b, out = Store(), { favs = {}, chars = {}, guilds = {} }
+    local b, out = Store(), { favs = {}, chars = {}, favGuilds = {}, guilds = {} }
     for _, kind in ipairs({ "favs", "chars" }) do
         for _, c in pairs(b[kind]) do out[kind][#out[kind] + 1] = { name = c.name, guild = ns.GuildOf(c.name), at = c.at } end
     end
-    for _, g in pairs(b.guilds) do out.guilds[#out.guilds + 1] = { name = g.name, at = g.at } end
+    for _, kind in ipairs({ "favGuilds", "guilds" }) do
+        for _, g in pairs(b[kind]) do out[kind][#out[kind] + 1] = { name = g.name, at = g.at } end
+    end
     for _, l in pairs(out) do table.sort(l, function(x, y) return x.name < y.name end) end
     return out
 end
