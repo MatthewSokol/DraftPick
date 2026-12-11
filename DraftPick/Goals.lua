@@ -84,7 +84,8 @@ end
 local memo = {}
 
 -- Your goals in a dungeon (nil for none): { key, xp, quests, items = { [id] = true }, list =
--- the loot with .want, .why and .edited, xpWhy, questsWhy, questList (quests to do) }.
+-- the loot with .want, .default, .why and .edited ("saved" or "session"), xpWhy, questsWhy,
+-- questList (quests to do), xpEdited, questsEdited }.
 function ns.MyGoals(key)
     if not key or not ns.Feature("goals") then return nil end
     if memo[key] then return memo[key] end
@@ -92,10 +93,10 @@ function ns.MyGoals(key)
     local level = UnitLevel("player") or 1
     local mine = { class = class, level = level, professions = ns.MyProfessions() }
     local saved, session = Edits("saved")[key] or {}, Edits("session")[key] or {}
-    local function Pick(field, default)
-        if session[field] ~= nil then return session[field], true end
-        if saved[field] ~= nil then return saved[field], true end
-        return default, false
+    local function Pick(field, default) -- the value, and "session" or "saved" when it's your edit
+        if session[field] ~= nil then return session[field], "session" end
+        if saved[field] ~= nil then return saved[field], "saved" end
+        return default, nil
     end
     local g = { key = key, items = {}, list = {}, questList = {} }
     local top = ns.GoalTopBossLevel(key) or select(2, ns.GoalDungeonRange(key))
