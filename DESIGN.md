@@ -41,7 +41,10 @@ Each rule only breaks ties left by the rule above it.
 - 2.5 A second of a class costs like 1.5 points of the top person's gear
   competition (yours, or the "Gear for" member's); half that in a different
   role (a druid tank and a druid healer). So it's taken only when there's no
-  choice or every other class is clearly worse for them.
+  choice or every other class is clearly worse for them. It's about loot only:
+  it stands in for the class items and set pieces only that class wants, so with
+  instance goals known (18.7) it's 0 and the item lists count them. Best group
+  weighs a duplicate on its own, for the group's makeup.
 
 ## 3 Utility toggles (on or off per character)
 
@@ -355,7 +358,9 @@ Each rule only breaks ties left by the rule above it.
   only within 2 minutes of the request and are kept 15 minutes.
 - 18.7 Competition (2) in the goal dungeon: both lists known, 1.5 per item
   both want (class items double), at most 4; only yours known, how well
-  their class fits the items you want, times 1.5, at most 4.
+  their class fits the items you want, times 1.5, at most 4. A second of a
+  class then adds nothing more (2.5). The target group's picks are worked out
+  again whenever goals change.
 - 18.8 Kill XP (8.7): with no XP goal in the group (yours and each member's
   that's known; a member whose goals aren't known counts as wanting XP),
   nobody is hidden for kill XP.

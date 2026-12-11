@@ -4,6 +4,12 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- **Instance goals (beta):** with goals on, a second of your class costs only what you'd both want from the dungeon's loot, so a player of your class ranks like anyone else once you want nothing they'd want. Best group still weighs a duplicate class for the group's makeup.
+
+### Fixed
+- **Instance goals (beta):** the target group's picks under the board follow a goals change right away, not after a /reload.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added
