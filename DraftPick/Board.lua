@@ -183,7 +183,7 @@ local function MakeRow(i)
         return b
     end
     row.msg = Act("Msg", 464, ns.Message, function(s)
-        local text = ns.FillTemplate(s, C_LFGList.GetSearchResultInfo(s.id))
+        local text = ns.FillTemplate(s, ns.SearchInfo(s.id))
         return (ns.MsgMode() == "edit" and "Open a whisper with: " or "Whisper: ") .. text
     end)
     row.inv = Act("Inv", 504, ns.Invite, function() return "Invite this player to your group." end)
@@ -229,7 +229,7 @@ local function MakeRow(i)
     row.line:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 1)
     row.line:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 1)
     row:SetScript("OnEnter", function(self)
-        if self.solo and LFGBrowseSearchEntryTooltip and LFGBrowseSearchEntryTooltip_UpdateAndShow then
+        if self.solo and ns.SearchInfo(self.solo.id) and LFGBrowseSearchEntryTooltip and LFGBrowseSearchEntryTooltip_UpdateAndShow then
             LFGBrowseSearchEntryTooltip_UpdateAndShow(LFGBrowseSearchEntryTooltip, self.solo.id)
             LFGBrowseSearchEntryTooltip:ClearAllPoints()
             LFGBrowseSearchEntryTooltip:SetPoint("TOPLEFT", self, "TOPRIGHT", 12, 0)

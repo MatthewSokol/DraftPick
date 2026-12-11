@@ -5,8 +5,15 @@ local _, ns = ...
 
 ns.DEFAULT_TEMPLATE = "Hi {name}! We're heading to {dungeon} and could use a {class}. Want an invite?"
 
+-- A real Group Finder listing's info, or nil (demo rows have ids below 1, which the game's
+-- API rejects with an error).
+function ns.SearchInfo(id)
+    if type(id) ~= "number" or not ns.Readable(id) or id < 1 then return nil end
+    return C_LFGList.GetSearchResultInfo(id)
+end
+
 local function Leader(id)
-    local info = ns.Readable(id) and C_LFGList.GetSearchResultInfo(id)
+    local info = ns.SearchInfo(id)
     if type(info) ~= "table" or not ns.Readable(info) then return nil end
     local name = info.leaderName
     if not ns.Readable(name) or type(name) ~= "string" or name == "" then return nil end
