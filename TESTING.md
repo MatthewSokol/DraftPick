@@ -202,7 +202,7 @@ Waiting since the last release (1.0.0): 12 units, 2.18 to 2.20 and 2.25 to 2.33 
 
 ### 2.33 Board icon, cog, /dp and the two resets
 
-- [ ] 2.33.1 [beta] Open the board: Draft Pick's icon sits in its top-left corner with the title beside it, and the damage and Gear dropdowns don't overlap the title. The Weights window has the icon too.
+- [ ] 2.33.1 [beta] Open the board: the Draft Pick logo, round with a gold ring, sits over its top-left corner like the Group Finder's eye, with the title beside it; no tab or dropdown is covered (tabs on top too). The Weights window has a smaller one. The addon list shows the same logo.
 - [ ] 2.33.2 [beta] Click the cog left of Weights: Draft Pick's settings open.
 - [ ] 2.33.3 [beta] With the Group Finder closed, type `/dp`: it opens on its Browse tab with the board beside it. Then `/dp settings`, `/dp options` and `/dp config` each open the settings. (If the Group Finder doesn't open, chat says how; tell me.)
 - [ ] 2.33.4 [beta] Weights: tick a must-have, move a weight. Default must-haves clears the ticks (or puts back the dungeon's mechanics with auto-fill on) and leaves the weights; Default weights resets the radar and leaves the ticks.

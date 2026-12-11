@@ -5,7 +5,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ## [Unreleased]
 
 ### Added
-- **Board:** Draft Pick's icon in the top-left corner of the board and the Weights window, and a cog on the board that opens the settings.
+- **Board:** Draft Pick's own icon, round, over the top-left corner of the board and the Weights window (and in the addon list), and a cog on the board that opens the settings.
 
 ### Changed
 - **`/dp` (and `/draft`) opens the board:** the Group Finder opens with the board beside it. `/dp settings`, `/dp options` and `/dp config` open the settings.

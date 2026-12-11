@@ -155,8 +155,10 @@ Each rule only breaks ties left by the rule above it.
 
 ## 10a Board window
 
-- 10a.1 Draft Pick's icon (the TOC's) sits in the top-left corner of the
-  board and of the Weights window; the board's title follows it.
+- 10a.1 Draft Pick's icon (media/Icon.tga, drawn from docs/logo.png by
+  tools/make-icon.ps1; also the TOC's IconTexture) is a round portrait over
+  the top-left corner of the board and of the Weights window, like the Group
+  Finder's. Tabs on top start clear of it.
 - 10a.2 A cog beside Weights opens the settings.
 - 10a.3 `/draft` or `/dp` with nothing after it opens the Group Finder's
   Browse tab, with the board beside it (turning the board on if it was off);
