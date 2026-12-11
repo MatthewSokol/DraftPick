@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 9 units, 2.18 to 2.20 and 2.25 to 2.30 (32 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 10 units, 2.18 to 2.20 and 2.25 to 2.31 (37 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -186,3 +186,11 @@ Waiting since the last release (1.0.0): 9 units, 2.18 to 2.20 and 2.25 to 2.30 (
 - [ ] 2.30.1 [beta] Upgrade: before /reload, note your mode (top left of the board). After: no mode dropdown; the damage dropdown and Gear for sit side by side there. Weights shows Loot and Group makeup instead of Group comp: Least competition before → Loot large, Group makeup a fifth of it; Best group → the reverse.
 - [ ] 2.30.2 [beta] Solo, a dungeon picked: drag Group makeup to the centre: the strip's label reads Group makeup 0% and its picks avoid your gear (as Least competition did). Drag Loot to the centre and Group makeup out: picks follow the dungeon (as Best group did; a red X beside a member who isn't the dungeon's best class). In between, the picks and the Why column mix both kinds of reasons (wants your gear, water, summons).
 - [ ] 2.30.3 [beta] Join and Merge tabs: moving Loot or Group makeup changes the groups' order. Defaults puts the weights back (Loot 100, Group makeup 20).
+
+### 2.31 Must-haves
+
+- [ ] 2.31.1 [beta] Advanced page: turn on Must-haves (beta). The penalty slider and the auto-fill box appear under it. Open Weights: a Must-haves section sits under the chart, with 8 boxes and "Hide who'd leave one uncovered". Ones your class and level cover are grayed (a level 30 priest: Disease cure, Magic dispel); hover one: "Covered by you".
+- [ ] 2.31.2 [beta] Form, with 4 in your group and none who cures disease: tick Disease cure. Everyone who can't cure it drops to 0% with "no disease cure" in Why; priests, paladins and shamans stay. The target group's open slot shows a class that cures it. Tick Hide: they disappear and the footer counts them. Untick: back.
+- [ ] 2.31.3 [beta] Join and Merge: with a must-have ticked that you don't cover, a group with no seat left after you (or after merging) and nobody who covers it drops to 0% (Hide: hidden, footer says "missing a must-have").
+- [ ] 2.31.4 [beta] Bags: with a Jungle Remedy, anti-venom or Purification Potion in your bags, the matching box grays out ("Covered by your <item>"). Tell me if an item that should count doesn't (item IDs to check).
+- [ ] 2.31.5 [beta] Advanced: set the penalty to 50%: the 0% rows show half their %. Tick auto-fill and pick a dungeon you haven't set (Stratholme or Ruins of Lordaeron): Disease cure comes ticked. Turn the flag off: the section is gone and nothing drops.

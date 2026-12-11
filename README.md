@@ -67,7 +67,10 @@ the reply offered is "We're only doing <dungeon> right now."
    friend you're helping first), the **Need** boxes, and **Weights**, a
    radar chart for how much level, distance, utility, loot (least gear
    competition) and group makeup (the best group for the dungeon) count:
-   each axis shows its share, and the five always add up to 100%.
+   each axis shows its share, and the five always add up to 100%. With the
+   Must-haves flag on, tick what the dungeon needs under the chart (water,
+   a disease cure, lockpicking...): anyone who'd leave one uncovered drops
+   to 0%, or is hidden.
 
 **Listing your group** is up to you; the board works from your search
 whether or not you're listed. A listing brings players to you, and they can

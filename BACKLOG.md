@@ -159,3 +159,6 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
     from it (Least competition: Loot 100, Group makeup 20; Best group the
     reverse).
   - 22.5 Size: about 150 to 250 lines, two or three stacked PRs.
+- 24 Must-haves: done behind a flag (DESIGN 20). Next: more of Forever's own
+  dungeons in the mechanics list (which need what), and checking the item
+  IDs and spell levels in game.

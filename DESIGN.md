@@ -404,3 +404,30 @@ Each rule only breaks ties left by the rule above it.
   selecting a row sends no goals request. Off at every login; not saved.
 - 19.4 Not covered: the end-of-run prompt, the whisper panel and Blizzard's
   own list stay real.
+
+## 20 Must-haves (flag: Must-haves)
+
+- 20.1 Under the Weights radar: Water, Portals, Curse removal, Poison cure,
+  Disease cure, Magic dispel, Summons, Lockpicking. Ticks are saved per
+  dungeon (the board's searched dungeon; none picked: one shared set).
+- 20.2 Who covers each: a class from the level it learns the spell (water:
+  mage 4; portals: mage 40; curse: mage 18, druid 24; poison: paladin 8,
+  druid 14, shaman 16; disease: paladin 8, priest 14, shaman 22; magic:
+  priest 18, paladin 42; summons: warlock 20; lockpicking: rogue 16). You
+  also cover one with an item in your bags (anti-venoms, Elixir of Poison
+  Resistance, Jungle Remedy, Purification and Restorative Potions, skeleton
+  keys). Item IDs and levels to check in game (TESTING 2.31.4).
+- 20.3 Covered by you, an item of yours or a group member: the box is grayed
+  out, its tooltip says who. A grayed must-have counts as met.
+- 20.4 Missing: a player (Form) or group (Join, Merge) who'd leave a ticked
+  must-have uncovered: with them, the seats still open can't hold enough
+  players to cover the rest (the fewest classes that would). Their % drops
+  to 0 and the Why column says "no disease cure"; or, with "Hide who'd leave
+  one uncovered", they're hidden and the footer counts them.
+- 20.5 The target group's search keeps to sets of classes that cover every
+  must-have, when any set does.
+- 20.6 Advanced page, under the flag: the penalty (0 to 100% off their %,
+  default 100%: to 0%), and auto-fill: a dungeon you haven't set yet starts
+  with its mechanics (Ruins of Lordaeron, Stratholme, Razorfen Downs:
+  disease; Scholomance: disease, curse; Maraudon: poison; Dire Maul:
+  lockpicking). Your own ticks for a dungeon replace its mechanics.
