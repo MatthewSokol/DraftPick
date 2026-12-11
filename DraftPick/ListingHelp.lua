@@ -29,8 +29,8 @@ local function ShowCopy(text)
         copy = CreateFrame("Frame", "DraftPickCopyFrame", UIParent, "BackdropTemplate")
         copy:SetSize(380, 64)
         copy:SetFrameStrata("DIALOG")
-        copy:SetBackdrop({ bgFile = "Interface\DialogFrame\UI-DialogBox-Background",
-            edgeFile = "Interface\Tooltips\UI-Tooltip-Border", edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+        copy:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
         local label = copy:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         label:SetPoint("TOPLEFT", 10, -8)
         label:SetText("Ctrl+C, then Ctrl+V into the listing's comment (Esc closes)")

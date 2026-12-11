@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 3 units, 2.18 to 2.20 (13 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 4 units, 2.18 to 2.20 and 2.25 (14 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -149,3 +149,7 @@ Waiting since the last release (1.0.0): 3 units, 2.18 to 2.20 (13 rows). Section
 - [ ] 2.20.5 [release] With another Draft Pick user (goals on) in your group: their goals show under their line in a group's tooltip, in the who-wants-what list and on item tooltips.
 - [ ] 2.20.6 [release] A Draft Pick user outside your group with "Answer goal requests…" on: selecting their row shows their goals in the row tooltip within a few seconds; with it off, nothing comes back.
 - [ ] 2.20.7 [release] Loot an item you wanted, or pass on one: it unticks ("you have or had it", "you passed on it"). On a character whose level is 3 or more above every boss, XP unticks by itself; with nobody in the group wanting XP, nobody is hidden for kill XP.
+
+### 2.25 Listing comment copy box (#25)
+
+- [ ] 2.25.1 [beta] Group Finder, creating a listing: click "Draft Pick comment" beside the comment box: the copy box has a dark background and a border, with the suggested comment selected.
