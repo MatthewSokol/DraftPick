@@ -1,0 +1,257 @@
+-- Draft Pick: instance goals (BACKLOG 20; the "goals" feature flag). For each dungeon each
+-- character has goals: XP, Quests and a loot checklist. The defaults follow what the dungeon
+-- offers and what you have (GoalData.lua, Items.lua); your edits are kept as Save (until you
+-- change them) or Save for this session (until you log out; kept through /reload). Only the
+-- differences from the defaults are kept, so an item you get drops off your list.
+local _, ns = ...
+
+local function CharDB()
+    DraftPickCharDB = DraftPickCharDB or {}
+    return DraftPickCharDB
+end
+local function Edits(where)
+    local db, k = CharDB(), where == "session" and "goalSession" or "goals"
+    db[k] = db[k] or {}
+    return db[k]
+end
+
+-- Items you have: your bags and what you wear (read as they change), your bank (read when
+-- you last opened it). Items you passed on in a roll are remembered too.
+local function ReadBags(first, last, into)
+    local NumSlots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
+    local SlotItem = (C_Container and C_Container.GetContainerItemID) or GetContainerItemID
+    if not (NumSlots and SlotItem) then return end
+    for bag = first, last do
+        for slot = 1, (NumSlots(bag) or 0) do
+            local id = SlotItem(bag, slot)
+            if id then into[id] = true end
+        end
+    end
+end
+
+local function Same(a, b)
+    for k in pairs(a or {}) do if not (b and b[k]) then return false end end
+    for k in pairs(b or {}) do if not (a and a[k]) then return false end end
+    return true
+end
+
+local function ScanOwned(bank)
+    local db, have = CharDB(), {}
+    ReadBags(0, NUM_BAG_SLOTS or 4, have)
+    for s = 1, 19 do
+        local id = GetInventoryItemID("player", s)
+        if id then have[id] = true end
+    end
+    local changed = not Same(have, db.goalBags)
+    db.goalBags = have
+    if bank then
+        local b = {}
+        ReadBags(BANK_CONTAINER or -1, BANK_CONTAINER or -1, b)
+        local first = (NUM_BAG_SLOTS or 4) + 1
+        ReadBags(first, first + (NUM_BANKBAGSLOTS or 6) - 1, b)
+        changed = changed or not Same(b, db.goalBank)
+        db.goalBank = b
+    end
+    return changed
+end
+
+function ns.Owned(id)
+    local db = CharDB()
+    return (db.goalBags and db.goalBags[id]) or (db.goalBank and db.goalBank[id]) or false
+end
+
+-- Why an item is ticked by default, or not: want (bool), why (text).
+local function DefaultWant(e, f, mine)
+    if not f then return false, "loading" end
+    if ns.Owned(e.id) then return false, "you have it" end
+    if CharDB().goalPassed and CharDB().goalPassed[e.id] then return false, "you passed on it" end
+    if f.recipe then
+        if not mine.professions[f.recipe] then return false, "not your profession" end
+        if ns.RecipeKnown(e.id) then return false, "you know it" end
+        return true, "for your " .. f.recipe
+    end
+    if f.classes then
+        if f.classes[mine.class] then return true, "a class item" end
+        return false, "for other classes"
+    end
+    if ns.IsUpgradeForMe(f) then return true, "an upgrade" end
+    if (f.use or f.set) and (ns.ClassWants(mine.class, mine.level, nil, f) or 0) > 0 then
+        return true, f.set and "a set piece" or "has a Use: effect"
+    end
+    return false, "not an upgrade"
+end
+
+local memo = {}
+
+-- Your goals in a dungeon (nil for none): { key, xp, quests, items = { [id] = true }, list =
+-- the loot with .want, .why and .edited, xpWhy, questsWhy, questList (quests to do) }.
+function ns.MyGoals(key)
+    if not key or not ns.Feature("goals") then return nil end
+    if memo[key] then return memo[key] end
+    local _, class = UnitClass("player")
+    local level = UnitLevel("player") or 1
+    local mine = { class = class, level = level, professions = ns.MyProfessions() }
+    local saved, session = Edits("saved")[key] or {}, Edits("session")[key] or {}
+    local function Pick(field, default)
+        if session[field] ~= nil then return session[field], true end
+        if saved[field] ~= nil then return saved[field], true end
+        return default, false
+    end
+    local g = { key = key, items = {}, list = {}, questList = {} }
+    local top = ns.GoalTopBossLevel(key) or select(2, ns.GoalDungeonRange(key))
+    local xpDefault = not (top and top <= level - 3)
+    g.xpWhy = xpDefault and "bosses still give you XP" or "every boss is 3 or more levels below you"
+    g.xpDefault = xpDefault
+    g.xp, g.xpEdited = Pick("xp", xpDefault)
+    local all = ns.GoalQuests(key)
+    for _, q in ipairs(all) do if not ns.QuestDone(q.id) then g.questList[#g.questList + 1] = q end end
+    g.questsWhy = #all == 0 and "no quests here for you yet" or (#g.questList == 0 and "all done")
+        or (#g.questList .. " to do")
+    g.questsDefault = #g.questList > 0
+    g.quests, g.questsEdited = Pick("quests", g.questsDefault)
+    local si, vi = session.items or {}, saved.items or {}
+    for _, e in ipairs(ns.GoalLoot(key)) do
+        local f = ns.ItemFacts(e.id)
+        local want, why = DefaultWant(e, f, mine)
+        local item = { id = e.id, name = (f and f.name) or e.name or ("item " .. e.id), boss = e.boss, quality = (f and f.quality) or e.quality,
+            icon = f and f.icon, link = f and f.link, default = want, why = why }
+        if si[e.id] ~= nil then item.want, item.edited = si[e.id], "session"
+        elseif vi[e.id] ~= nil then item.want, item.edited = vi[e.id], "saved"
+        else item.want = want end
+        if item.want then g.items[e.id] = true end
+        g.list[#g.list + 1] = item
+    end
+    memo[key] = g
+    return g
+end
+
+local listeners, soon = {}, false
+function ns.OnGoalsChanged(fn) listeners[#listeners + 1] = fn end
+
+-- Goals changed (an edit, an item you got, a level): recount, and tell the editors and the
+-- group. From events: once for a burst.
+function ns.GoalsChanged(now)
+    if not now then
+        if soon then return end
+        soon = true
+        return C_Timer.After(0.3, function() soon = false; ns.GoalsChanged(true) end)
+    end
+    memo = {}
+    for _, fn in ipairs(listeners) do pcall(fn) end
+    if ns.RefreshBoard then ns.RefreshBoard() end
+end
+
+-- changes = { xp = bool, quests = bool, items = { [id] = bool } }; where = "saved" or
+-- "session". A saved choice that matches the default isn't kept (the default follows the
+-- game); a session choice is measured against the saved one. Saving for good clears the same
+-- session edits.
+function ns.SaveGoals(key, changes, where)
+    local g = key and ns.MyGoals(key)
+    if not g then return end
+    local saved = Edits("saved")[key] or {}
+    local function Base(default, savedChoice)
+        if where == "session" and savedChoice ~= nil then return savedChoice end
+        return default
+    end
+    local into = Edits(where)
+    local t = into[key] or {}
+    local session = where ~= "session" and Edits("session")[key]
+    for _, field in ipairs({ "xp", "quests" }) do
+        local want = changes[field]
+        if want ~= nil then
+            if want == Base(g[field .. "Default"], saved[field]) then t[field] = nil else t[field] = want end
+            if session then session[field] = nil end
+        end
+    end
+    local byId = {}
+    for _, item in ipairs(g.list) do byId[item.id] = item end
+    for id, want in pairs(changes.items or {}) do
+        local item = byId[id]
+        if item then
+            t.items = t.items or {}
+            if want == Base(item.default, saved.items and saved.items[id]) then t.items[id] = nil else t.items[id] = want end
+            if session and session.items then session.items[id] = nil end
+        end
+    end
+    if t.items and next(t.items) == nil then t.items = nil end
+    into[key] = next(t) and t or nil
+    ns.GoalsChanged(true)
+end
+
+-- Back to the defaults in a dungeon (saved and session edits both).
+function ns.ResetGoals(key)
+    Edits("saved")[key], Edits("session")[key] = nil, nil
+    ns.GoalsChanged(true)
+end
+
+-- The dungeon goals are about right now: the one you're in, else the one picked or searched
+-- in the Group Finder (when it's just one).
+function ns.GoalDungeon()
+    if not ns.Feature("goals") then return nil end
+    local here = ns.CurrentDungeonKey()
+    if here then return here end
+    local s = ns.SearchedDungeons and ns.SearchedDungeons() or {}
+    if #s == 1 then return ns.GoalKey(s[1].name) end
+end
+
+-- false when nobody in your group has an XP goal in the dungeon (you, and members whose goals
+-- are known: a member whose goals aren't known counts as wanting XP); nil when it can't be told.
+function ns.PartyWantsXP()
+    local key = ns.GoalDungeon()
+    local g = key and ns.MyGoals(key)
+    if not g then return nil end
+    if g.xp then return true end
+    local n = IsInRaid() and 0 or GetNumSubgroupMembers()
+    for i = 1, n do
+        local name, realm = UnitName("party" .. i)
+        local full = name and ns.Readable(name) and (realm and realm ~= "" and (name .. "-" .. realm) or name)
+        local theirs = full and ns.KnownGoals and ns.KnownGoals(full, key)
+        if not theirs or theirs.xp then return true end
+    end
+    return false
+end
+
+local PASSED = {}
+for _, fmt in ipairs({ LOOT_ROLL_PASSED_SELF, LOOT_ROLL_PASSED_SELF_AUTO }) do
+    local p = ns.FormatPattern(fmt)
+    if p then PASSED[#PASSED + 1] = p end
+end
+
+local f = CreateFrame("Frame")
+for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED", "BANKFRAME_OPENED",
+    "PLAYERBANKSLOTS_CHANGED", "PLAYER_LEVEL_UP", "QUEST_TURNED_IN", "SKILL_LINES_CHANGED", "NEW_RECIPE_LEARNED",
+    "CHAT_MSG_LOOT", "ZONE_CHANGED_NEW_AREA" }) do
+    pcall(f.RegisterEvent, f, e)
+end
+local bankOpen = false
+local SCAN = { PLAYER_ENTERING_WORLD = true, BAG_UPDATE_DELAYED = true, PLAYER_EQUIPMENT_CHANGED = true,
+    BANKFRAME_OPENED = true, PLAYERBANKSLOTS_CHANGED = true }
+f:SetScript("OnEvent", function(_, event, a1)
+    if event == "PLAYER_ENTERING_WORLD" and a1 then CharDB().goalSession = nil end -- a new login: session edits end
+    if not ns.Feature("goals") then return end
+    if event == "BANKFRAME_OPENED" then bankOpen = true end
+    if event == "CHAT_MSG_LOOT" then
+        if type(a1) ~= "string" or not ns.Readable(a1) then return end
+        for _, p in ipairs(PASSED) do
+            local link = a1:match(p)
+            local id = link and tonumber(link:match("item:(%d+)"))
+            if id then
+                local db = CharDB()
+                db.goalPassed = db.goalPassed or {}
+                db.goalPassed[id] = true
+                return ns.GoalsChanged()
+            end
+        end
+        return
+    end
+    if SCAN[event] and not ScanOwned(bankOpen) and event ~= "PLAYER_ENTERING_WORLD" then return end -- nothing new
+    ns.GoalsChanged()
+end)
+local closed = CreateFrame("Frame")
+pcall(closed.RegisterEvent, closed, "BANKFRAME_CLOSED")
+closed:SetScript("OnEvent", function() bankOpen = false end)
+ns.OnItemsLoaded(function() if ns.Feature("goals") then ns.GoalsChanged() end end)
+ns.OnFeature(function(key) if key == "goals" then ScanOwned(false); ns.GoalsChanged(true) end end)
+if ForeverLevelingBiS_API and ForeverLevelingBiS_API.OnChanged then
+    pcall(ForeverLevelingBiS_API.OnChanged, function() if ns.Feature("goals") then ns.GoalsChanged() end end)
+end

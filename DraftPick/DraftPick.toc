@@ -23,6 +23,7 @@ Party.lua
 Blocks.lua
 Items.lua
 GoalData.lua
+Goals.lua
 Rank.lua
 Comp.lua
 Desire.lua
