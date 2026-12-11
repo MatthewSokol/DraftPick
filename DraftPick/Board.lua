@@ -53,7 +53,7 @@ function ns.BoardView()
     return "form"
 end
 local TABS = { { "form", "Form" }, { "join", "Join" }, { "merge", "Merge" }, { "goals", "Goals" }, { "lists", "Fav/Block" } }
-local FLAG = { goals = "goals", lists = "blocks" } -- tabs shown only while their feature is on -- proposed players already whispered or invited, by listing
+local FLAG = { goals = "goals", lists = "blocks" } -- tabs shown only while their feature is on
 local selectedID -- the selected listing; kept in step with Blizzard's own list
 local controls = {}
 

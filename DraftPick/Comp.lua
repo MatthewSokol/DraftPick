@@ -27,6 +27,7 @@ local B = 25
 ns.TIER = { focus = B ^ 5, self = B ^ 4, friend = B ^ 3, favorite = B ^ 3, guild = B ^ 2, party = B, future = 1 }
 -- A second of a class costs like 1.5 points of the top person's gear competition (yours, or
 -- the "Gear for" member's): taken only when every other class is clearly worse for them.
+-- Loot only (ns.LootDuplicate): once goals say who wants which items, it's in those.
 local DUP = 1.5
 
 local function Fit(x) return ns.ROLE_FIT[x.role] and ns.ROLE_FIT[x.role][x.class] or 0 end
@@ -39,7 +40,7 @@ function ns.SlotCost(least, x, group, ctx)
         for _, m in ipairs(group) do if m.focus then top = ns.TIER.focus end end
         for _, m in ipairs(group) do
             cost = cost + ns.Competition(x, m) * ns.TIER[m.focus and "focus" or m.relation]
-                + ns.Duplicate(x, m) * DUP * top
+                + ns.LootDuplicate(x, m) * DUP * top
         end
         return cost + 0.01 * Fit(x) -- how well the class plays the role: only to break ties
     end
@@ -153,6 +154,8 @@ local function Place(party, slots, manual)
 end
 
 local idealCache, openCache, cached = {}, {}, 0
+-- The open slots' picks weigh loot, so goals (yours, or a member's arriving) start them over.
+if ns.OnGoalsChanged then ns.OnGoalsChanged(function() openCache, cached = {}, 0 end) end
 
 local function Key(...)
     local t = {}

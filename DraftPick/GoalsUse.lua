@@ -66,6 +66,17 @@ function ns.Competition(a, b)
     return base(a, b)
 end
 
+-- A second of a class: with goals the item lists already hold what they'd both want, so no
+-- extra cost (only loot counts in Least competition; Best group still weighs duplicates).
+local baseDup = ns.LootDuplicate
+function ns.LootDuplicate(a, b)
+    if ns.Feature("goals") then
+        local key = ns.GoalDungeon()
+        if key and ItemsCompetition(a, b, key) then return 0 end
+    end
+    return baseDup(a, b)
+end
+
 -- "XP, quests, 3 items (Name, Name +1)" for shared goals.
 local function Summary(k)
     local names, n = {}, 0

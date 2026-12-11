@@ -166,7 +166,7 @@ local function ScoreFor(g, me, least, ctx, open)
         local cost
         if least then -- only your gear: what the members want of it, and a second of your class
             cost = 0
-            for _, m in ipairs(g.members) do cost = cost + ns.Competition(x, m) + 1.5 * ns.Duplicate(x, m) end
+            for _, m in ipairs(g.members) do cost = cost + ns.Competition(x, m) + 1.5 * ns.LootDuplicate(x, m) end
         else
             cost = ns.SlotCost(false, x, g.members, ctx)
         end
