@@ -256,3 +256,21 @@ Each rule only breaks ties left by the rule above it.
 - 16.2 Flags: Instance goals (18) and Block lists (17).
 - 16.3 Settings pages under Draft Pick, in this order: Goals, Block list,
   Advanced.
+
+## 17 Block lists (flag: Block lists)
+
+- 17.1 Account-wide lists of characters (Name-Realm) and guilds, kept in
+  `DraftPickDB.blocks`, never sent. Blizzard's ignore list counts as blocked.
+- 17.2 Guilds: Group Finder results give no guild, so Draft Pick remembers
+  each player's guild when it sees them as a unit (target, mouseover, group,
+  nameplates) or in `/who`; a blocked guild catches a player once seen.
+- 17.3 The player behind several characters can't be blocked: addons get a
+  character's Battle.net account only for your own Battle.net friends.
+- 17.4 Blocked players, and groups with a blocked member: desirability 0, a
+  red row, "BLOCKED (why)" first in Why, never proposed or the best group,
+  Msg and Inv off, counted in the footer. Blizzard's rows say "Blocked:
+  name (why)". Whispers: reason "blocked", no Inv, no Reply.
+- 17.5 A blocked player in your group: a red chat warning, once per session.
+- 17.6 Managing: the Block list settings page (lists with Remove, boxes to
+  add), the right-click menu on board and whisper rows (Block or Unblock the
+  player, or their guild once known), and the commands.

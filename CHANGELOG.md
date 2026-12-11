@@ -6,6 +6,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ### Added
 - **Advanced settings page:** beta features each get a toggle there (`/draft advanced`), off until you turn them on.
+- **Block lists (beta):** block characters and guilds you won't group with (right-click a row, the Block list page or `/draft block`). They're marked red on the board and in the Group Finder, never proposed, and their whispers get no Inv or Reply. Your ignore list counts too. Kept on your computer, never sent.
 
 ## [1.0.0] - 2026-12-11
 

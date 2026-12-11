@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 1 unit, 2.18 (2 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 2 units, 2.18 and 2.19 (6 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -132,3 +132,10 @@ Waiting since the last release (1.0.0): 1 unit, 2.18 (2 rows). Sections 2.1 to
 
 - [ ] 2.18.1 [beta] Upgrade from 1.0.0 (your own saved settings): no Lua error at login; the board, Msg template and chat log level are as before. Settings → Draft Pick → Advanced lists "Instance goals (beta)" and "Block lists (beta)", both unticked; `/draft advanced` opens it.
 - [ ] 2.18.2 [beta] With both off: the board has only Form, Join and Merge; `/draft goals` and `/draft block` say the feature is off and where to turn it on.
+
+### 2.19 Block lists (#19)
+
+- [ ] 2.19.1 [beta] Tick "Block lists" (Advanced). Right-click a player's row on the board, Block: the row turns red with "BLOCKED (blocked)" in Why, Msg and Inv are greyed, they leave Proposed, and their Group Finder row says "Blocked: <name> (blocked)". Right-click, Unblock: back to normal.
+- [ ] 2.19.2 [release] Mouse over a guilded player, then `/draft blockguild <their guild>`: their rows, and any group they're in, say "guild <name>"; Join's best group skips a group with a blocked member.
+- [ ] 2.19.3 [release] Settings → Block list: both lists show their entries with Remove; typing a name and Block adds one; Remove takes it off. A player on your ignore list is marked "ignored".
+- [ ] 2.19.4 [release] A blocked player whispers you while you're listed: the whisper panel says "blocked (...)" in red, with no Inv or Reply. A blocked player joining your group prints a red warning once.

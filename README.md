@@ -145,6 +145,17 @@ forming groups, find and invite you.
 New features ship turned off. Turn each one on in **Settings → Draft Pick →
 Advanced** (`/draft advanced`); while one is off it does nothing at all.
 
+**Block lists:** characters and guilds you won't group with. Right-click a row
+on the board (or in the whisper panel) to block that player or their guild, or
+use the **Block list** settings page. Blocked players, and groups with one, turn
+red with BLOCKED in Why, are never proposed or the best group, get no Msg or Inv,
+and their whispers get no Inv or Reply; Blizzard's Group Finder rows say who's
+blocked. Players on your ignore list count too. The Group Finder doesn't show
+guilds, so a guild is known once you've seen one of its members (target,
+mouseover, your group, `/who`). Block lists stay on your computer, for all your
+characters, and are never sent to anyone. The game doesn't tell addons which
+characters belong to one player, so block alts one by one.
+
 ## Commands
 
 - `/draft` opens the settings (`/draft settings` and `/draft options` too).
@@ -153,6 +164,7 @@ Advanced** (`/draft advanced`); while one is off it does nothing at all.
 - `/draft scan` counts the solo players in the current search.
 - `/draft log off|basic|verbose` sets how much Draft Pick says in chat.
 - `/draft advanced` opens the Advanced settings, where beta features are turned on or off.
+- With block lists on: `/draft block [name]` (your target without a name), `/draft unblock [name]`, `/draft blockguild <guild>`, `/draft unblockguild <guild>`, and `/draft blocks` for the Block list page.
 - `/draft help` lists the commands.
 - `/dp` works like `/draft`: on by default, off in the settings. If another addon already uses `/dp`, Draft Pick leaves it alone and says so.
 

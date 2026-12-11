@@ -18,7 +18,9 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
 - 10 Seen history: a selected row shows where and when you've seen that
   player, and the dungeons you ran with them (recorded locally, never logged).
 - 11 No-fly list: mark players you won't group with; the mark shows on their
-  row without selecting it (Blizzard's ignore list counts too).
+  row without selecting it (Blizzard's ignore list counts too). Built as
+  Block lists (characters and guilds) behind the Advanced flag (DESIGN 17);
+  11.1's player behind the characters stays out (11.2.c).
   - 11.1 Block a character, a whole guild, or (ideally) the player behind them
     (their Battle.net account, so their alts too).
   - 11.2 Feasibility notes (from Blizzard's UI code and API, not yet tried
