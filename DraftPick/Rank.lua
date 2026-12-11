@@ -212,8 +212,8 @@ function ns.Rank(list, comp, other)
         end
     end
     ns.Desire(shown, comp)
-    ns.MarkLists(shown)
-    table.sort(shown, ns.SORTS.desire)
+    shown = ns.MarkLists(shown)
+    table.sort(shown, ns.ByPin(ns.SORTS.desire))
     return shown, hidden
 end
 

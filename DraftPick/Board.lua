@@ -235,7 +235,7 @@ local function MakeRow(i)
             LFGBrowseSearchEntryTooltip:SetPoint("TOPLEFT", self, "TOPRIGHT", 12, 0)
         end
         if self.solo and self.solo.group then ns.GroupTooltip(self, self.solo)
-        elseif self.solo then ns.ShowPlayerGoals(self, self.solo) end
+        elseif self.solo then ns.PlayerTooltip(self, self.solo) end
     end)
     row:SetScript("OnLeave", function()
         if LFGBrowseSearchEntryTooltip then LFGBrowseSearchEntryTooltip:Hide() end
@@ -256,7 +256,8 @@ local function ShowRow(row, kind, s, slotRole)
     local blocked = player and s.blocked ~= nil
     row.blockTint:SetShown(blocked)
     row.favTint:SetShown(player and not blocked and s.favorite ~= nil)
-    row.msg:SetEnabled(not blocked); row.inv:SetEnabled(not blocked) -- blocked: nothing to send
+    local shunned = player and s.shunned
+    row.msg:SetEnabled(not shunned); row.inv:SetEnabled(not shunned) -- blocked, at the bottom: nothing to send
     for k = 1, 4 do
         local m = player and s.group and s.members[k]
         local tc = m and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[m.class]
@@ -313,9 +314,7 @@ local function Draw()
     end
     local view = ns.BoardView()
     local others = elsewhere > 0 and (" %d listed for other dungeons."):format(elsewhere) or ""
-    local blocked = 0
-    for _, s in ipairs(list) do if s.blocked then blocked = blocked + 1 end end
-    if blocked > 0 then others = others .. (" %d blocked (never proposed)."):format(blocked) end
+    others = others .. ns.ListsFooter(list)
     if view ~= "form" then
         local reason = why and ("%d too high for kill XP, %d no seat for your roles"):format(why.xp, why.seat)
             or "too many, or no seats for their roles"
@@ -335,7 +334,7 @@ local function SortRest()
     for _, p in ipairs(proposed) do taken[p.solo] = true end
     rest = {}
     for _, s in ipairs(list) do if not taken[s] then rest[#rest + 1] = s end end
-    table.sort(rest, sort.reverse and function(a, b) return fn(b, a) end or fn)
+    table.sort(rest, ns.ByPin(sort.reverse and function(a, b) return fn(b, a) end or fn))
     for _, col in ipairs(COLS) do
         local h = heads[col[4] or ""]
         if h then
@@ -379,8 +378,8 @@ function ns.RefreshBoard()
         why = nil
         if view == "join" then list, hidden, why = ns.RankGroups(groups)
         else list, hidden = ns.RankMerge(groups, ns.BuildComp()) end
-        proposed = {} -- the one best group, above the line (never one with a blocked member)
-        for _, g in ipairs(list) do if not g.blocked then proposed = { { solo = g } }; break end end
+        proposed = {} -- the one best group, above the line (never one kept at the bottom for a blocked member)
+        for _, g in ipairs(list) do if not g.shunned then proposed = { { solo = g } }; break end end
         SortRest()
         if controls.Refresh then controls.Refresh() end
         ns.ShowCompStrip(false)

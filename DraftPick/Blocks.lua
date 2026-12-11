@@ -219,31 +219,107 @@ f:SetScript("OnEvent", function(_, event, unit)
 end)
 ns.OnFeature(function(key, on) if key == "blocks" and on then CheckGroup() end end)
 
-local FAVORITE_LIFT = 15 -- desirability points for a favorite, or a group with one
+-- How blocked players and favorites show on the board: a dropdown each on the Fav/Block tab
+-- and the settings page. Bump: the Fav/Block weight in Weights (BoardRadar.lua), 1
+-- desirability point per 2%.
+ns.LIST_MODES = {
+    blocks = {
+        { value = "hide", text = "Hide them", tip = "Blocked players, and groups with one, aren't on the board." },
+        { value = "bump", text = "Bump down (a weight)", tip = "They lose desirability: the Fav/Block weight in Weights, 1 point per 2%. Proposed like anyone if they still come out on top." },
+        { value = "bottom", text = "Bottom of the list", tip = "Last on the board, whatever the sort. Never proposed, and no Msg or Inv." },
+        { value = "tooltip", text = "Warn in the tooltip only", tip = "Ranked like anyone; only the row's tooltip says they're blocked." },
+    },
+    favs = {
+        { value = "only", text = "Show only favorites", tip = "Only favorites, and groups with one, are on the board." },
+        { value = "bump", text = "Bump up (a weight)", tip = "They gain desirability: the Fav/Block weight in Weights, 1 point per 2%." },
+        { value = "top", text = "Top of the list", tip = "First on the board, whatever the sort, and proposed first." },
+        { value = "tooltip", text = "Mark in the tooltip only", tip = "Ranked like anyone; only the row's tooltip says they're a favorite." },
+    },
+}
+local DEFAULT_MODE = { blocks = "bottom", favs = "bump" }
 
--- Marks blocked players (s.blocked = why) and groups with a blocked member (s.blocked =
--- "Name: why"): desirability 0 and the reason first in the row's text. They stay on the board
--- so you see them, but are never proposed. Favorites, and groups with one (s.favorite = their
--- name), get FAVORITE_LIFT more desirability and FAVORITE first in the text. Nothing while
--- the flag is off.
+-- kind: "blocks" or "favs".
+function ns.ListMode(kind)
+    local m = DraftPickDB.listModes and DraftPickDB.listModes[kind]
+    for _, c in ipairs(ns.LIST_MODES[kind]) do if c.value == m then return m end end
+    return DEFAULT_MODE[kind]
+end
+
+function ns.SetListMode(kind, mode)
+    DraftPickDB.listModes = DraftPickDB.listModes or {}
+    DraftPickDB.listModes[kind] = mode
+    if ns.RefreshRadar then ns.RefreshRadar() end
+    ns.BlocksChanged()
+end
+
+-- Whether the Fav/Block weight counts (a list set to Bump): the radar shows its axis.
+function ns.ListsWeighted()
+    return ns.Feature("blocks") and (ns.ListMode("blocks") == "bump" or ns.ListMode("favs") == "bump")
+end
+
+-- Marks blocked players and groups with a blocked member, and favorites and groups with one,
+-- as their modes say; returns the list without the ones those modes hide (counted in its
+-- hiddenBlocked and hiddenOthers). Each gets blockNote or favNote (its tooltip line, every
+-- mode) and, unless its mode is the tooltip only: blocked (why) or favorite (their name), a
+-- tag first in its text, and pin (1 first, -1 last, whatever the sort: ns.ByPin). shunned
+-- (blocked, at the bottom): never proposed, no Msg or Inv. Nothing while the flag is off.
 function ns.MarkLists(list)
-    if not ns.Feature("blocks") then return end
+    if not ns.Feature("blocks") then return list end
+    local bmode, fmode = ns.ListMode("blocks"), ns.ListMode("favs")
+    local bump = math.floor((ns.Weights().lists or 0) / 2 + 0.5)
+    local out = { hiddenBlocked = 0, hiddenOthers = 0 }
     for _, s in ipairs(list) do
-        local why, fav
+        local why, fav, note
         for _, m in ipairs(s.group and (s.members or {}) or { s }) do
             local w = m.name and ns.BlockedWhy(m.name)
-            if w then why = s.group and ((m.name:match("^[^-]+") or m.name) .. ": " .. w) or w; break end
-            if not fav and m.name and ns.IsFavorite(m.name) then fav = m.name:match("^[^-]+") or m.name end
+            local short = m.name and (m.name:match("^[^-]+") or m.name)
+            if w then why, note = s.group and (short .. ": " .. w) or w, ns.BlockNote(short, w, s.group); break end
+            if not fav and m.name and ns.IsFavorite(m.name) then fav = short end
         end
         if why then fav = nil end
-        s.blocked, s.favorite = why, fav
+        s.blocked, s.favorite, s.shunned, s.pin = nil, nil, nil, nil
+        s.blockNote, s.favNote = note, fav and ns.FavNote(fav, s.group)
         local tag
-        if why then
-            s.desire, tag = 0, "BLOCKED (" .. why .. ")"
-        elseif fav then
-            s.desire = math.min(100, (s.desire or 0) + FAVORITE_LIFT)
-            tag = s.group and ("FAVORITE (" .. fav .. ")") or "FAVORITE"
+        if why and bmode ~= "tooltip" then
+            s.blocked, tag = why, "BLOCKED (" .. why .. ")"
+            if bmode == "bump" then s.desire = math.max(0, (s.desire or 0) - bump)
+            elseif bmode == "bottom" then s.pin, s.shunned = -1, true end
+        elseif fav and fmode ~= "tooltip" then
+            s.favorite, tag = fav, s.group and ("FAVORITE (" .. fav .. ")") or "FAVORITE"
+            if fmode == "bump" then s.desire = math.min(100, (s.desire or 0) + bump)
+            elseif fmode == "top" then s.pin = 1 end
         end
         if tag then s.tags = tag .. ((s.tags and s.tags ~= "") and (", " .. s.tags) or "") end
+        if why and bmode == "hide" then out.hiddenBlocked = out.hiddenBlocked + 1
+        elseif fmode == "only" and not fav then out.hiddenOthers = out.hiddenOthers + 1
+        else out[#out + 1] = s end
     end
+    return out
+end
+
+-- The board footer's words about your lists ("" in the tooltip-only modes).
+function ns.ListsFooter(list)
+    if not ns.Feature("blocks") then return "" end
+    local mode, n, t = ns.ListMode("blocks"), 0, ""
+    for _, s in ipairs(list) do if s.blocked then n = n + 1 end end
+    if mode == "hide" and (list.hiddenBlocked or 0) > 0 then t = (" %d blocked, hidden."):format(list.hiddenBlocked)
+    elseif mode == "bump" and n > 0 then t = (" %d blocked, bumped down."):format(n)
+    elseif mode == "bottom" and n > 0 then t = (" %d blocked, at the bottom (never proposed)."):format(n) end
+    if ns.ListMode("favs") == "only" then t = t .. (" Only favorites shown (%d others hidden)."):format(list.hiddenOthers or 0) end
+    return t
+end
+
+-- Tooltip lines: who's blocked and why ("blocked", "guild X", "ignored"), or a favorite. who:
+-- the member's name, for a group.
+function ns.BlockNote(who, why, group)
+    if group then return ("Blocked: %s (%s)"):format(who, why) end
+    return why == "blocked" and "Blocked" or ("Blocked (" .. why .. ")")
+end
+function ns.FavNote(who, group) return group and ("Favorite in this group: " .. who) or "One of your favorites" end
+
+local STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t "
+-- A tooltip's line about your lists, in every mode: s.blockNote or s.favNote (MarkLists).
+function ns.ListTooltipLine(tip, s)
+    if s.blockNote then tip:AddLine(s.blockNote, 1, 0.4, 0.4, true)
+    elseif s.favNote then tip:AddLine(STAR .. s.favNote, 1, 0.82, 0, true) end
 end

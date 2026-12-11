@@ -10,7 +10,8 @@ ns.FACTORS = {
     { key = "utility", text = "Utility", tip = "What they bring that your group lacks: the dungeon's needs, water and portals, summons, help against its creatures, its damage preference." },
     { key = "comp", text = "Group comp", tip = "How well they fit the target group in your mode, plus up to 20 points if they also fit the other mode." },
 }
-ns.DEFAULT_WEIGHTS = { level = 60, distance = 80, utility = 40, comp = 100 }
+-- lists: the Fav/Block weight, only while favorites or blocks are set to Bump (Blocks.lua).
+ns.DEFAULT_WEIGHTS = { level = 60, distance = 80, utility = 40, comp = 100, lists = 30 }
 
 function ns.Weights()
     DraftPickDB.weights = DraftPickDB.weights or {}
@@ -102,6 +103,16 @@ ns.SORTS = {
     end,
 }
 
+-- fn, with pinned entries kept in place whatever the order (Blocks.lua MarkLists: favorites
+-- set to Top of the list first, blocked players set to Bottom of the list last).
+function ns.ByPin(fn)
+    return function(a, b)
+        local pa, pb = a.pin or 0, b.pin or 0
+        if pa ~= pb then return pa > pb end
+        return fn(a, b)
+    end
+end
+
 local KEY = { TANK = "tank", HEALER = "healer", DAMAGER = "dps" }
 -- Your top choice for each open slot of the target group: the most desirable player who
 -- offers that role (and whose class can play it), each player once. Tank and healer slots
@@ -112,7 +123,7 @@ function ns.Proposed(list, comp)
         for _, sl in ipairs(comp.slots) do
             if not sl.member and sl.role == role then
                 for _, s in ipairs(list) do
-                    if not used[s] and not s.blocked and s[KEY[role]] and ns.ROLE_FIT[role][s.class] then
+                    if not used[s] and not s.shunned and s[KEY[role]] and ns.ROLE_FIT[role][s.class] then
                         used[s] = true
                         out[#out + 1] = { role = role, solo = s }
                         break

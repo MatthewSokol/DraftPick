@@ -227,8 +227,8 @@ function ns.RankGroups(list)
         ApplyFill(g, seats, supply, weight)
     end
     ScaleByFill(shown)
-    ns.MarkLists(shown)
-    table.sort(shown, ns.SORTS.desire)
+    shown = ns.MarkLists(shown)
+    table.sort(shown, ns.ByPin(ns.SORTS.desire))
     return shown, hidden, why
 end
 
@@ -327,8 +327,8 @@ function ns.RankMerge(list, comp)
     local supply = ns.RoleSupply()
     for _, g in ipairs(shown) do ApplyFill(g, g.freeSeats, supply, {}) end
     ScaleByFill(shown)
-    ns.MarkLists(shown)
-    table.sort(shown, ns.SORTS.desire)
+    shown = ns.MarkLists(shown)
+    table.sort(shown, ns.ByPin(ns.SORTS.desire))
     return shown, hidden
 end
 
@@ -342,6 +342,7 @@ function ns.GroupTooltip(row, g)
     if above and above:IsShown() then GameTooltip:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -2)
     else GameTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", 12, 0) end
     GameTooltip:SetText(("Draft Pick: %d%%"):format(g.desire or 0), 1, 0.82, 0)
+    ns.ListTooltipLine(GameTooltip, g)
     for _, m in ipairs(g.members) do
         local col = RAID_CLASS_COLORS and RAID_CLASS_COLORS[m.class]
         local class = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[m.class]) or m.class
