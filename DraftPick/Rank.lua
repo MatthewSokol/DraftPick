@@ -135,7 +135,7 @@ function ns.RankContext()
 end
 
 local ROLES = { { "TANK", "tank" }, { "HEALER", "healer" }, { "DAMAGER", "dps" } }
-local WHOSE = { self = "your", friend = "a friend's", guild = "a guildmate's" }
+local WHOSE = { self = "your", friend = "a friend's", favorite = "a favorite's", guild = "a guildmate's" }
 
 -- Short reasons for a Least competition score: whose gear they want, a second of a class.
 local function LeastTags(x, fixed)
@@ -212,7 +212,7 @@ function ns.Rank(list, comp, other)
         end
     end
     ns.Desire(shown, comp)
-    ns.MarkBlocked(shown)
+    ns.MarkLists(shown)
     table.sort(shown, ns.SORTS.desire)
     return shown, hidden
 end

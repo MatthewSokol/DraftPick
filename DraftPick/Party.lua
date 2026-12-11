@@ -13,6 +13,11 @@ local function Relation(unit, guid)
         end)
         if ok and bnet then return "friend" end -- a Battle.net friend's character
     end
+    local name, realm = UnitName(unit)
+    if type(name) == "string" and ns.Readable(name) then
+        local full = (type(realm) == "string" and ns.Readable(realm) and realm ~= "") and (name .. "-" .. realm) or name
+        if ns.IsFavorite(full) then return "favorite" end -- their gear counts like a friend's (Comp.lua)
+    end
     if UnitIsInMyGuild and UnitIsInMyGuild(unit) then return "guild" end
     return "party"
 end

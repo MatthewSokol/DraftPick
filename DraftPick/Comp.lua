@@ -21,10 +21,10 @@ for role, fits in pairs(ns.ROLE_FIT) do
 end
 
 -- Least competition: whose gear counts, a near-strict order (each tier 25 times the next,
--- more than a tier can add up to): the "Gear for" member, you, friends, guildmates, others
+-- more than a tier can add up to): the "Gear for" member, you, friends and favorites, guildmates, others
 -- already in the group, then gear among the players still to come.
 local B = 25
-ns.TIER = { focus = B ^ 5, self = B ^ 4, friend = B ^ 3, guild = B ^ 2, party = B, future = 1 }
+ns.TIER = { focus = B ^ 5, self = B ^ 4, friend = B ^ 3, favorite = B ^ 3, guild = B ^ 2, party = B, future = 1 }
 -- A second of a class costs like 1.5 points of the top person's gear competition (yours, or
 -- the "Gear for" member's): taken only when every other class is clearly worse for them.
 local DUP = 1.5

@@ -7,7 +7,7 @@ ns.COMP_HEIGHT = 54
 local SLOT_W = 108
 local ROLE = { TANK = "tank", HEALER = "healer", DAMAGER = "dps" }
 local ROLE_NAME = { TANK = "Tank", HEALER = "Healer", DAMAGER = "Damage" }
-local RELATION = { self = "you", friend = "friend", guild = "guild", party = "group" }
+local RELATION = { self = "you", friend = "friend", favorite = "favorite", guild = "guild", party = "group" }
 local strip, slots = nil, {}
 
 local function ClassName(class) return (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[class]) or class end

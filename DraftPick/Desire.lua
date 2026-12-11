@@ -84,6 +84,7 @@ end
 
 local function Tie(a, b)
     if a.fits ~= b.fits then return a.fits end
+    if (a.favorite ~= nil) ~= (b.favorite ~= nil) then return a.favorite ~= nil end -- favorites win ties
     if a.here ~= b.here then return a.here end
     if a.score ~= b.score then return a.score < b.score end
     if a.level ~= b.level then return a.level > b.level end

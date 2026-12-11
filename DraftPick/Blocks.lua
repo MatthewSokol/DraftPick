@@ -1,6 +1,6 @@
--- Draft Pick: block lists (BACKLOG 11; the "blocks" feature flag). Characters and guilds you
--- won't group with, account-wide, kept only in your saved variables and never sent to
--- anyone. Blizzard's own ignore list counts as blocked too. The game can't link a stranger's
+-- Draft Pick: favorites and block lists (BACKLOG 11; the "blocks" feature flag). Favorites are
+-- players you'd group with again; blocked characters and guilds, ones you won't group with.
+-- Account-wide, kept only in your saved variables and never sent to anyone. Blizzard's own ignore list counts as blocked too. The game can't link a stranger's
 -- characters to one player, so alts are blocked one by one.
 -- Guilds: the Group Finder doesn't say a player's guild, so Draft Pick remembers the guild
 -- of each player it meets as a unit (target, mouseover, your group, nameplates) or in /who.
@@ -9,7 +9,7 @@ local _, ns = ...
 local function Store()
     DraftPickDB.blocks = DraftPickDB.blocks or {}
     local b = DraftPickDB.blocks
-    b.chars, b.guilds, b.guildOf = b.chars or {}, b.guilds or {}, b.guildOf or {}
+    b.chars, b.guilds, b.guildOf, b.favs = b.chars or {}, b.guilds or {}, b.guildOf or {}, b.favs or {}
     return b
 end
 
@@ -92,11 +92,40 @@ function ns.IsBlockedGuild(guild)
     return key ~= nil and Store().guilds[key] ~= nil
 end
 
+-- A favorite: a player you'd group with again. Always false while the feature is off.
+function ns.IsFavorite(name)
+    if not ns.Feature("blocks") then return false end
+    local _, key = ns.FullName(name)
+    return key ~= nil and Store().favs[key] ~= nil
+end
+
+-- A player is a favorite or blocked, never both: each takes them off the other list.
+function ns.FavoriteCharacter(name)
+    local full, key = ns.FullName(name)
+    if not key then return ns.Print("favorite whom? /draft fav Name or Name-Realm.") end
+    local b = Store()
+    local wasBlocked = b.chars[key] ~= nil
+    b.favs[key], b.chars[key] = { name = full, at = time() }, nil
+    ns.Print(full .. " is a favorite" .. (wasBlocked and "; no longer blocked" or "") .. ".")
+    ns.BlocksChanged()
+end
+
+function ns.UnfavoriteCharacter(name)
+    local full, key = ns.FullName(name)
+    if not key or not Store().favs[key] then return ns.Print((full or "that player") .. " isn't a favorite.") end
+    Store().favs[key] = nil
+    ns.Print(full .. " is no longer a favorite.")
+    ns.BlocksChanged()
+end
+
 function ns.BlockCharacter(name)
     local full, key = ns.FullName(name)
     if not key then return ns.Print("block whom? /draft block Name or Name-Realm.") end
-    Store().chars[key] = { name = full, at = time() }
-    ns.Print(full .. " is blocked" .. (ns.GuildOf(full) and (" (guild " .. ns.GuildOf(full) .. ")") or "") .. ".")
+    local b = Store()
+    local wasFavorite = b.favs[key] ~= nil
+    b.chars[key], b.favs[key] = { name = full, at = time() }, nil
+    ns.Print(full .. " is blocked" .. (ns.GuildOf(full) and (" (guild " .. ns.GuildOf(full) .. ")") or "")
+        .. (wasFavorite and "; no longer a favorite" or "") .. ".")
     ns.BlocksChanged()
 end
 
@@ -127,13 +156,15 @@ function ns.UnblockGuild(guild)
     ns.BlocksChanged()
 end
 
--- { chars = { { name, guild, at } }, guilds = { { name, at } } }, each sorted by name.
+-- { favs = { { name, guild, at } }, chars = { { name, guild, at } }, guilds = { { name, at } } },
+-- each sorted by name.
 function ns.BlockList()
-    local b, out = Store(), { chars = {}, guilds = {} }
-    for _, c in pairs(b.chars) do out.chars[#out.chars + 1] = { name = c.name, guild = ns.GuildOf(c.name), at = c.at } end
+    local b, out = Store(), { favs = {}, chars = {}, guilds = {} }
+    for _, kind in ipairs({ "favs", "chars" }) do
+        for _, c in pairs(b[kind]) do out[kind][#out[kind] + 1] = { name = c.name, guild = ns.GuildOf(c.name), at = c.at } end
+    end
     for _, g in pairs(b.guilds) do out.guilds[#out.guilds + 1] = { name = g.name, at = g.at } end
-    table.sort(out.chars, function(x, y) return x.name < y.name end)
-    table.sort(out.guilds, function(x, y) return x.name < y.name end)
+    for _, l in pairs(out) do table.sort(l, function(x, y) return x.name < y.name end) end
     return out
 end
 
@@ -181,25 +212,31 @@ f:SetScript("OnEvent", function(_, event, unit)
 end)
 ns.OnFeature(function(key, on) if key == "blocks" and on then CheckGroup() end end)
 
+local FAVORITE_LIFT = 15 -- desirability points for a favorite, or a group with one
+
 -- Marks blocked players (s.blocked = why) and groups with a blocked member (s.blocked =
 -- "Name: why"): desirability 0 and the reason first in the row's text. They stay on the board
--- so you see them, but are never proposed. Nothing while the flag is off.
-function ns.MarkBlocked(list)
+-- so you see them, but are never proposed. Favorites, and groups with one (s.favorite = their
+-- name), get FAVORITE_LIFT more desirability and FAVORITE first in the text. Nothing while
+-- the flag is off.
+function ns.MarkLists(list)
     if not ns.Feature("blocks") then return end
     for _, s in ipairs(list) do
-        local why
-        if s.group then
-            for _, m in ipairs(s.members or {}) do
-                local w = m.name and ns.BlockedWhy(m.name)
-                if w then why = (m.name:match("^[^-]+") or m.name) .. ": " .. w; break end
-            end
-        else
-            why = s.name and ns.BlockedWhy(s.name)
+        local why, fav
+        for _, m in ipairs(s.group and (s.members or {}) or { s }) do
+            local w = m.name and ns.BlockedWhy(m.name)
+            if w then why = s.group and ((m.name:match("^[^-]+") or m.name) .. ": " .. w) or w; break end
+            if not fav and m.name and ns.IsFavorite(m.name) then fav = m.name:match("^[^-]+") or m.name end
         end
-        s.blocked = why
+        if why then fav = nil end
+        s.blocked, s.favorite = why, fav
+        local tag
         if why then
-            s.desire = 0
-            s.tags = "BLOCKED (" .. why .. ")" .. ((s.tags and s.tags ~= "") and (", " .. s.tags) or "")
+            s.desire, tag = 0, "BLOCKED (" .. why .. ")"
+        elseif fav then
+            s.desire = math.min(100, (s.desire or 0) + FAVORITE_LIFT)
+            tag = s.group and ("FAVORITE (" .. fav .. ")") or "FAVORITE"
         end
+        if tag then s.tags = tag .. ((s.tags and s.tags ~= "") and (", " .. s.tags) or "") end
     end
 end
