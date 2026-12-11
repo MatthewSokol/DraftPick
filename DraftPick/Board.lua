@@ -317,6 +317,7 @@ local function Draw()
     others = others .. ns.ListsFooter(list)
     if view ~= "form" then
         local reason = why and ("%d too high for kill XP, %d no seat for your roles"):format(why.xp, why.seat)
+            .. ((why.must or 0) > 0 and (", %d missing a must-have"):format(why.must) or "")
             or "too many, or no seats for their roles"
         board.footer:SetText(("%s: %d groups, %d with someone %s, %d hidden (%s). Msg whispers the leader.%s")
             :format(view == "join" and "Join" or "Merge", #list, here, ns.DistanceLabel(), hidden, reason, others))
@@ -348,6 +349,7 @@ end
 function ns.RefreshBoard()
     if not board then return end
     if ns.ForgetGoalDungeon then ns.ForgetGoalDungeon() end -- the dungeon may have just been picked
+    if ns.RefreshMustsSection then ns.RefreshMustsSection() end -- the dungeon or your group may have changed
     local view = ns.BoardView()
     local x = 6
     for _, t in ipairs(board.tabs or {}) do

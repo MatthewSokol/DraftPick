@@ -63,7 +63,12 @@ local function Layout()
 end
 
 -- Lists set to Bump or not: the Fav/Block axis comes or goes.
-function ns.RefreshRadar() if popup and popup:IsShown() then Layout() end end
+function ns.RefreshRadar()
+    if not popup then return end
+    popup:SetHeight(SIZE + 84 + (ns.Feature("musthaves") and ns.MUSTS_HEIGHT or 0))
+    ns.RefreshMustsSection()
+    if popup:IsShown() then Layout() end
+end
 
 local function Drag()
     if not dragging then return end
@@ -81,7 +86,7 @@ end
 
 local function Create(board)
     popup = CreateFrame("Frame", "DraftPickWeights", board, "BackdropTemplate")
-    popup:SetSize(SIZE + 60, SIZE + 84)
+    popup:SetSize(SIZE + 60, SIZE + 84 + (ns.Feature("musthaves") and ns.MUSTS_HEIGHT or 0))
     popup:SetFrameStrata("DIALOG")
     popup:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
@@ -131,7 +136,7 @@ local function Create(board)
             if self.factor.key == "lists" then
                 GameTooltip:AddLine(("Moves favorites up and blocked players down by %d points."):format(math.floor(ns.Weights().lists / 2 + 0.5)), 1, 0.82, 0, true)
             else
-                GameTooltip:AddLine(("Its share of each player's %%: %d%%. The four shares always add up to 100%%; "
+                GameTooltip:AddLine(("Its share of each player's %%: %d%%. The shares always add up to 100%%; "
                     .. "pulling one out takes share from the others."):format(ns.WeightShares()[self.factor.key]), 1, 0.82, 0, true)
             end
             GameTooltip:AddLine("Drag along the axis or scroll.", 0.6, 0.6, 0.6, true)
@@ -148,6 +153,7 @@ local function Create(board)
     reset:SetPoint("BOTTOM", 0, 10)
     reset:SetText("Defaults")
     reset:SetScript("OnClick", function() ns.ResetWeights(); Layout(); ns.RefreshBoard() end)
+    ns.CreateMustsSection(popup, canvas)
 end
 
 -- The Weights button at the board's top right, which opens the radar beside it.
@@ -161,13 +167,14 @@ function ns.CreateRadar(board)
         if popup:IsShown() then popup:Hide() return end
         popup:ClearAllPoints()
         popup:SetPoint("TOPLEFT", board, "TOPRIGHT", 4, 0)
-        Layout()
         popup:Show()
+        ns.RefreshRadar()
     end)
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("How much level, distance, utility and group comp count toward each player's % "
-            .. "(and favorites and blocks, while either is set to Bump on the Fav/Block tab).", 1, 1, 1, 1, true)
+        GameTooltip:SetText("How much level, distance, utility, loot and group makeup count toward each player's % "
+            .. "(and favorites and blocks, while either is set to Bump on the Fav/Block tab)"
+            .. (ns.Feature("musthaves") and ", and what the dungeon must have." or "."), 1, 1, 1, 1, true)
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)

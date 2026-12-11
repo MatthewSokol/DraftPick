@@ -8,6 +8,8 @@ ns.FEATURES = {
       tip = "Per-dungeon goals for each character: XP, Quests and a loot checklist. Narrows gear competition to the items you still want, shares goals with your group, and lists who still wants what inside a dungeon." },
     { key = "blocks", text = "Favorites and block lists (beta)",
       tip = "Favorites (players you'd group with again) get a star and rank higher. Blocked characters and guilds are marked on the board and in the Group Finder, never proposed, and their whispers are flagged." },
+    { key = "musthaves", text = "Must-haves (beta)",
+      tip = "Tick what a dungeon needs (water, a disease cure, lockpicking...) under the Weights chart: players and groups who'd leave one uncovered drop to 0% or are hidden. Options below." },
 }
 
 local hooks = {} -- functions called when a flag changes: fn(key, on)
@@ -62,8 +64,10 @@ function ns.CreateAdvancedPage()
         cb:SetScript("OnClick", function(self) ns.SetFeature(f.key, self:GetChecked()) end)
         checks[f.key] = cb
     end
+    local extra = ns.CreateMustsAdvanced and ns.CreateMustsAdvanced(page, -64 - #ns.FEATURES * 72 + 16)
     page:SetScript("OnShow", function()
         for key, cb in pairs(checks) do cb:SetChecked(ns.Feature(key)) end
+        if extra then extra() end
     end)
     handle = ns.AddSettingsPage(page, "Advanced")
 end
