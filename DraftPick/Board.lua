@@ -389,7 +389,7 @@ function ns.RefreshBoard()
     local all
     all, elsewhere = ns.FilterByDungeon(ns.ReadAllSolo())
     local comp = ns.BuildComp()
-    list, hidden = ns.Rank(all, comp, ns.BuildComp(comp.least and "best" or "least"))
+    list, hidden = ns.Rank(all, comp)
     ns.CountPicks(comp, list)
     proposed = ns.Proposed(list, comp)
     SortRest()

@@ -3,8 +3,8 @@
 -- group) ranks groups whose members would fill your open seats: see ns.RankMerge.
 -- When you're solo, the board's Join view ranks the group
 -- listings in your search by how well you'd fit them: they have an open seat for a role
--- you play; their members want different gear from you (Least competition) or you round
--- them out for the dungeon (Best group); you'd get kill XP there; they're close. Groups
+-- you play; their members want different gear from you (Loot) or you round them out for
+-- the dungeon (Group makeup); you'd get kill XP there; they're close. Groups
 -- you'd get no kill XP with are hidden (the same setting as for players). Msg whispers the
 -- leader your join template; groups can't be invited into or applied to.
 local _, ns = ...
@@ -160,7 +160,8 @@ local function ScaleByFill(list)
     end
 end
 
--- Your score with group g in a mode (lower is better), and the role you'd take.
+-- Your cost with group g (lower is better), Loot's if least else Group makeup's, and the
+-- role you'd take.
 local function ScoreFor(g, me, least, ctx, open)
     local best, bestRole, bestX
     local try = {}
@@ -186,7 +187,8 @@ end
 -- players), seat = no open seat for any role you play (their roles are known and, say,
 -- only a tank seat is left while you deal damage) }.
 function ns.RankGroups(list)
-    local me, ctx, least = ns.Me(), ns.RankContext(), ns.Mode() == "least"
+    local wl, wm = ns.Lean()
+    local me, ctx, least = ns.Me(), ns.RankContext(), wl >= wm
     local shown, hidden, why = {}, 0, { xp = 0, seat = 0 }
     for _, g in ipairs(list) do
         if ns.TooHigh(g.top, { { min = g.minLevel, max = g.maxLevel } }) then -- gray for their highest: no XP for anyone
@@ -197,7 +199,8 @@ function ns.RankGroups(list)
             local open = OpenRoles(g)
             g.score, g.role, g.x, g.fits = ScoreFor(g, me, least, ctx, open)
             MatchMembers(g, g.x)
-            g.otherScore = ScoreFor(g, me, not least, ctx, open)
+            local other = ScoreFor(g, me, not least, ctx, open)
+            if least then g.loot, g.makeup = g.score, other else g.loot, g.makeup = other, g.score end
             if ctx.stance == "low" and ctx.levelCap and ctx.levelCap > me.level then
                 -- You're under the dungeon: the higher they are (short of gray), the better.
                 g.levelFit = math.max(0, math.min(1, (g.level - me.level) / (ctx.levelCap - me.level)))
@@ -299,7 +302,8 @@ function ns.RankMerge(list, comp)
         else
             local group
             g.score, group = MergeScore(seats, comp, comp.least)
-            g.otherScore = MergeScore(seats, comp, not comp.least)
+            local other = MergeScore(seats, comp, not comp.least)
+            if comp.least then g.loot, g.makeup = g.score, other else g.loot, g.makeup = other, g.score end
             g.fits = true
             for _, m in ipairs(comp.fixed) do
                 if m.relation == "self" then MatchMembers(g, { class = m.class, level = m.level or 1, kinds = m.kinds or ns.Kinds(m.class, m.role) }) end

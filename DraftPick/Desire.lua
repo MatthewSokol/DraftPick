@@ -8,14 +8,22 @@ ns.FACTORS = {
     { key = "level", text = "Level", tip = "Higher level, among the players shown (too high for kill XP is already hidden). Counts double while you're under the dungeon's suggested level." },
     { key = "distance", text = "Distance", tip = "In your zone." },
     { key = "utility", text = "Utility", tip = "What they bring that your group lacks: the dungeon's needs, water and portals, summons, help against its creatures, its damage preference." },
-    { key = "comp", text = "Group comp", tip = "How well they fit the target group in your mode, plus up to 20 points if they also fit the other mode." },
+    { key = "loot", text = "Loot", tip = "Least gear competition: players who want different gear from you first, then from friends and favorites, guildmates and the rest of the group (Gear for, on the board, picks whose gear comes first). A second of your class counts only for its loot." },
+    { key = "makeup", text = "Group makeup", tip = "The strongest group for the dungeon: its needs, damage type (the damage dropdown), creature types, utility your group lacks, how well the class plays the role, and no second of a class." },
 }
 -- lists: the Fav/Block weight, only while favorites or blocks are set to Bump (Blocks.lua).
-ns.DEFAULT_WEIGHTS = { level = 60, distance = 80, utility = 40, comp = 100, lists = 30 }
+ns.DEFAULT_WEIGHTS = { level = 60, distance = 80, utility = 40, loot = 100, makeup = 20, lists = 30 }
 
 function ns.Weights()
     DraftPickDB.weights = DraftPickDB.weights or {}
     local w = DraftPickDB.weights
+    if w.loot == nil and w.makeup == nil then -- from 1.1: one Group comp weight, and a mode per character
+        local c = type(w.comp) == "number" and w.comp or ns.DEFAULT_WEIGHTS.loot
+        local small = math.floor(c * 0.2 + 0.5)
+        local best = DraftPickCharDB and DraftPickCharDB.mode == "best"
+        w.loot, w.makeup = best and small or c, best and c or small
+    end
+    w.comp = nil
     for k, v in pairs(ns.DEFAULT_WEIGHTS) do if type(w[k]) ~= "number" then w[k] = v end end
     return w
 end
@@ -45,7 +53,15 @@ function ns.WeightShares()
     for i = 1, 100 - given do out[parts[i].key] = out[parts[i].key] + 1 end
     return out
 end
-function ns.ResetWeights() DraftPickDB.weights = nil end
+function ns.ResetWeights() DraftPickDB.weights = { loot = ns.DEFAULT_WEIGHTS.loot } end
+
+-- The Loot and Group makeup weights, for the target group's search and the Why column
+-- (both 0: equal).
+function ns.Lean()
+    local w = ns.Weights()
+    if w.loot + w.makeup == 0 then return 1, 1 end
+    return w.loot, w.makeup
+end
 
 local function Has(group, class)
     for _, m in ipairs(group) do if m.class == class then return true end end
@@ -77,7 +93,8 @@ local function Percentiles(list, field)
     return out
 end
 
--- Fills s.factors and s.desire (0 to 100) for each player (or group, Groups.lua) in list.
+-- Fills s.factors and s.desire (0 to 100) for each player (or group, Groups.lua) in list,
+-- from each entry's raw costs s.loot and s.makeup (lower is better) and the rest.
 -- An entry may bring its own levelFit and utility (groups: closeness to your level, what
 -- you'd add to them).
 -- Under the dungeon's suggested level (ctx.stance "low"), level counts double.
@@ -85,18 +102,19 @@ function ns.Desire(list, comp)
     local w = {}
     for k, v in pairs(ns.Weights()) do w[k] = v end
     if comp and comp.ctx and comp.ctx.stance == "low" then w.level = w.level * 2 end
-    local total = w.level + w.distance + w.utility + w.comp
+    local total = w.level + w.distance + w.utility + w.loot + w.makeup
     local lo, hi
     for _, s in ipairs(list) do
         lo, hi = math.min(lo or s.level, s.level), math.max(hi or s.level, s.level)
     end
-    local mine, other = Percentiles(list, "score"), Percentiles(list, "otherScore")
+    local loot, makeup = Percentiles(list, "loot"), Percentiles(list, "makeup")
     for i, s in ipairs(list) do
         local f = {
             level = s.levelFit or ((hi and hi > lo) and (s.level - lo) / (hi - lo) or 1),
             distance = s.distanceFit or s.closeness or (s.here and 1 or 0),
             utility = s.utility or ns.Utility(s, comp),
-            comp = math.min(1, mine[i] + 0.2 * other[i]),
+            loot = loot[i],
+            makeup = makeup[i],
         }
         local d = 0
         if total > 0 then

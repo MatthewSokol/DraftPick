@@ -1,8 +1,9 @@
--- Draft Pick: the target group for the current mode (DESIGN 9). Five slots: tank, healer,
+-- Draft Pick: the target group, by the Loot and Group makeup weights (DESIGN 9). Five slots: tank, healer,
 -- three damage. Your group's members are fixed points: each takes a slot of their role
 -- (no role assigned: the slots that fit the group best together). The open slots are
 -- searched together, every combination of classes, for the best set around who you have.
--- In Best group each slot also has the ideal class for the dungeon, for the strip's X.
+-- While Group makeup outweighs Loot, each slot also has the ideal class for the dungeon,
+-- for the strip's X.
 local _, ns = ...
 
 local SLOTS = { "TANK", "HEALER", "DAMAGER", "DAMAGER", "DAMAGER" }
@@ -53,29 +54,49 @@ local function Future(class, role, level)
     return { class = class, role = role, level = level, relation = "future", kinds = ns.Kinds(class, role) }
 end
 
--- The cheapest classes for roles (in SLOTS order) around group. Damage slots are searched
--- as combinations, so even a solo player's search is a few hundred sets.
-local function Search(least, roles, group, level, ctx)
-    local best, bestCost, chosen = nil, nil, {}
-    local base = #group
-    local function Walk(i, cost, from)
+-- How many sets in combos have a lower field: each set's rank (ties share).
+local function Ranks(combos, field, into)
+    local order = {}
+    for i = 1, #combos do order[i] = i end
+    table.sort(order, function(a, b) return combos[a][field] < combos[b][field] end)
+    local better = 0
+    for k, i in ipairs(order) do
+        if k > 1 and combos[i][field] > combos[order[k - 1]][field] then better = k - 1 end
+        combos[i][into] = better
+    end
+end
+
+-- The best classes for roles (in SLOTS order) around group, weighing Loot (wl) and Group
+-- makeup (wm). Damage slots are searched as combinations, so even a solo player's search is
+-- a few hundred sets. The two costs don't share a scale (loot tiers are 25 times apart), so
+-- each set is ranked on each, and the weighted ranks decide.
+local function Search(roles, group, level, ctx, wl, wm)
+    local combos, chosen, base = {}, {}, #group
+    local function Walk(i, l, m, from)
         if i > #roles then
-            if not bestCost or cost < bestCost then
-                bestCost, best = cost, {}
-                for k = 1, #roles do best[k] = chosen[k] end
-            end
+            local c = { l = l, m = m }
+            for k = 1, #roles do c[k] = chosen[k] end
+            combos[#combos + 1] = c
             return
         end
         local list = CAN[roles[i]]
         for j = (roles[i] == roles[i - 1]) and from or 1, #list do
             local x = Future(list[j], roles[i], level)
-            local c = ns.SlotCost(least, x, group, ctx)
+            local cl = wl > 0 and ns.SlotCost(true, x, group, ctx) or 0
+            local cm = wm > 0 and ns.SlotCost(false, x, group, ctx) or 0
             chosen[i], group[base + i] = list[j], x
-            Walk(i + 1, cost + c, j)
+            Walk(i + 1, l + cl, m + cm, j)
             group[base + i] = nil
         end
     end
-    Walk(1, 0, 1)
+    Walk(1, 0, 0, 1)
+    Ranks(combos, "l", "lr")
+    Ranks(combos, "m", "mr")
+    local best, bestCost
+    for _, c in ipairs(combos) do
+        local cost = wl * c.lr + wm * c.mr
+        if not bestCost or cost < bestCost then best, bestCost = c, cost end
+    end
     return best or {}
 end
 
@@ -163,12 +184,12 @@ local function Key(...)
     return table.concat(t, "|")
 end
 
--- comp: { least, ctx, slots, fixed (members, roles settled), needs }.
--- slot: { role, ideal (Best group), member or pick, pickX, count }.
--- mode: "least" or "best" (default: the board's). Only the board's own comp is kept as
--- ns.lastComp (the Need boxes read it).
-function ns.BuildComp(mode)
-    local least, party, ctx = (mode or ns.Mode()) == "least", ns.ReadParty(), ns.RankContext()
+-- comp: { least (Loot weighs at least as much as Group makeup), ctx, slots, fixed (members,
+-- roles settled), needs }. slot: { role, ideal (Group makeup leads), member or pick, pickX,
+-- count }. Kept as ns.lastComp (the Need boxes read it).
+function ns.BuildComp()
+    local wl, wm = ns.Lean()
+    local least, party, ctx = wl >= wm, ns.ReadParty(), ns.RankContext()
     local level = UnitLevel("player") or 1
     local manual = ns.ManualNeeds()
     local slots = {}
@@ -176,13 +197,13 @@ function ns.BuildComp(mode)
 
     if not least then -- the ideal group for the dungeon, as if the group were empty
         local key = Key(ctx.name, ctx.pref, level >= 40, level >= 20)
-        idealCache[key] = idealCache[key] or Search(false, SLOTS, {}, level, ctx)
+        idealCache[key] = idealCache[key] or Search(SLOTS, {}, level, ctx, 0, 1)
         for i, sl in ipairs(slots) do sl.ideal = idealCache[key][i] end
     end
 
     Place(party, slots, manual)
 
-    local roles, open, keyParts = {}, {}, { Key(least, ctx.name, ctx.pref, level) }
+    local roles, open, keyParts = {}, {}, { Key(wl, wm, ctx.name, ctx.pref, level) }
     for _, m in ipairs(party) do
         keyParts[#keyParts + 1] = Key(m.class, m.role, m.level, m.relation, m.focus, m.kinds.melee, m.kinds.caster, m.kinds.ranged)
     end
@@ -195,7 +216,7 @@ function ns.BuildComp(mode)
         if cached > 200 then openCache, cached = {}, 1 end -- a long session's groups: start over
         local group = {}
         for i, m in ipairs(party) do group[i] = m end
-        openCache[key] = Search(least, roles, group, level, ctx)
+        openCache[key] = Search(roles, group, level, ctx, wl, wm)
     end
     for i, sl in ipairs(open) do
         sl.pick = openCache[key][i]
@@ -208,7 +229,7 @@ function ns.BuildComp(mode)
         for _, sl in ipairs(open) do needs[LIST_ROLE[sl.role]] = true end
     end
     local comp = { least = least, ctx = ctx, slots = slots, fixed = party, needs = needs }
-    if not mode then ns.lastComp = comp end
+    ns.lastComp = comp
     return comp
 end
 

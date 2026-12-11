@@ -1,18 +1,14 @@
--- Draft Pick: ranks the solo players for the board, in one of two modes (per character):
---   least: least gear competition, in a near-strict order of whose gear counts: the "Gear
+-- Draft Pick: ranks the solo players for the board. Each is scored two ways, and the radar's
+-- Loot and Group makeup weights blend them (Desire.lua):
+--   loot:   least gear competition, in a near-strict order of whose gear counts: the "Gear
 --          for" member if set, you, friends, guildmates, others in the group, then (after
 --          avoiding a second of a class) the players still to come.
---   best:  the best group for the dungeon: its needs, its damage type, its creature types,
+--   makeup: the best group for the dungeon: its needs, its damage type, its creature types,
 --          utility the group lacks and how well the class plays the role. Loot is ignored.
 -- Each player is scored as if they joined the target group (Comp.lua) in the role they'd
--- fill. Both: players for a role you need first, then your zone, then the mode, then
--- highest level. Players too high to get kill XP from the dungeon are hidden.
+-- fill. Players too high to get kill XP from the dungeon are hidden.
 local _, ns = ...
 
-ns.MODES = {
-    { value = "least", text = "Least competition", tip = "Players who want different gear from you, your friends and your guildmates first." },
-    { value = "best", text = "Best group", tip = "The strongest group for this dungeon: its needs, damage type, creature types and utility. Loot is ignored." },
-}
 ns.XP_FILTERS = {
     { value = "trash", text = "Gray trash", tip = "Hide players for whom the dungeon's easiest mobs would be gray (no kill XP)." },
     { value = "boss", text = "Gray bosses", tip = "Hide only players for whom even the dungeon's top mobs would be gray." },
@@ -20,11 +16,9 @@ ns.XP_FILTERS = {
 }
 
 local function CharDB() DraftPickCharDB = DraftPickCharDB or {}; return DraftPickCharDB end
-function ns.Mode() return CharDB().mode or "least" end
-function ns.SetMode(v) CharDB().mode = v end
 function ns.XPFilter() return (DraftPickDB and DraftPickDB.xpFilter) or "trash" end
 function ns.ManualNeeds() return CharDB().need end -- nil: automatic, from the target group's open slots
--- Least competition's "Gear for": a group member's GUID whose gear comes first (nil: yours).
+-- Loot's "Gear for": a group member's GUID whose gear comes first (nil: yours).
 function ns.GearFocus() return CharDB().gearFor end
 function ns.SetGearFocus(guid) CharDB().gearFor = (guid ~= "" and guid) or nil end
 function ns.SetManualNeeds(t) CharDB().need = t end
@@ -156,8 +150,9 @@ end
 
 -- A player's score in comp, as if they joined it: in each role they'd take (a needed one if
 -- they offer it; one their class can play), the best. No such role: as damage.
+-- least: the Loot cost (else Group makeup's).
 -- Returns score, role, the scored player { class, level, role, kinds } and whether they fit.
-function ns.ScoreIn(s, comp)
+function ns.ScoreIn(s, comp, least)
     local needs = comp.needs
     local anyNeed = needs.tank or needs.healer or needs.dps
     local fits = not anyNeed
@@ -173,18 +168,18 @@ function ns.ScoreIn(s, comp)
     local best, role, bx
     for _, r in ipairs(try) do
         local x = { class = s.class, level = s.level, role = r, kinds = ns.Kinds(s.class, r, s.tank), name = s.name }
-        local score = ns.SlotCost(comp.least, x, ns.GroupWith(comp, r, s.class), comp.ctx)
+        local score = ns.SlotCost(least, x, ns.GroupWith(comp, r, s.class), comp.ctx)
         if not best or score < best then best, role, bx = score, r, x end
     end
     return best, role, bx, fits
 end
 
--- Ranks the board's list against the target group comp (ns.BuildComp), and the same group
--- in the other mode (for desirability's "fits both" bonus). Fills each player's score,
--- tags and desirability (Desire.lua); sorted most desirable first. Returns the shown list
--- and how many were hidden.
-function ns.Rank(list, comp, other)
+-- Ranks the board's list against the target group comp (ns.BuildComp): each player's Loot
+-- and Group makeup costs (role: the leading one's), tags and desirability (Desire.lua);
+-- sorted most desirable first. Returns the shown list and how many were hidden.
+function ns.Rank(list, comp)
     local least, ctx, needs = comp.least, comp.ctx, comp.needs
+    local wl, wm = ns.Lean()
     local anyNeed = needs.tank or needs.healer or needs.dps
     local shown, hidden = {}, 0
     local origin = ns.DistanceOrigin()
@@ -194,13 +189,15 @@ function ns.Rank(list, comp, other)
         else
             s.closeness = ns.Closeness(s.zone, origin)
             s.here = s.closeness >= 1
-            s.score, s.role, s.x, s.fits = ns.ScoreIn(s, comp)
-            s.otherScore = other and ns.ScoreIn(s, other) or s.score
+            s.score, s.role, s.x, s.fits = ns.ScoreIn(s, comp, least)
+            local other = ns.ScoreIn(s, comp, not least)
+            if least then s.loot, s.makeup = s.score, other else s.loot, s.makeup = other, s.score end
             local tags = {}
             if s.fits and anyNeed then tags[#tags + 1] = "needed role" end
-            if least then
+            if wl > 0 then
                 for _, t in ipairs(LeastTags(s.x, comp.fixed)) do tags[#tags + 1] = t end
-            else
+            end
+            if wm > 0 then
                 local _, why = ns.BestScore(s.class, s.level, ns.GroupWith(comp, s.role, s.class), ctx)
                 if why ~= "" then tags[#tags + 1] = why end
             end

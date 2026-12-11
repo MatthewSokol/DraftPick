@@ -95,9 +95,9 @@ function ns.Duplicate(a, b)
     return (a.role and b.role and a.role ~= b.role) and 0.5 or 1
 end
 
--- Least competition's cost for a second of a class: loot only. Without goals it stands in for
+-- Loot's cost for a second of a class: loot only. Without goals it stands in for
 -- the class items and set pieces only that class wants; with goals (GoalsUse.lua) the item
--- lists count those already (class items double), so it's 0. Best group weighs duplicates
+-- lists count those already (class items double), so it's 0. Group makeup weighs duplicates
 -- on its own, for the group's composition.
 function ns.LootDuplicate(a, b) return ns.Duplicate(a, b) end
 
