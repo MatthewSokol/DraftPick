@@ -31,7 +31,7 @@ local function Line(r, g, b, a, w)
 end
 
 local function Layout()
-    local w, list = ns.Weights(), Factors()
+    local w, list, shares = ns.Weights(), Factors(), ns.WeightShares()
     local n = #list
     for r, p in ipairs({ 0.25, 0.5, 0.75, 1 }) do
         for i = 1, MAX do
@@ -56,7 +56,8 @@ local function Layout()
             handles[i]:SetPoint("CENTER", canvas, "CENTER", x, y)
             labels[i]:ClearAllPoints()
             labels[i]:SetPoint("CENTER", canvas, "CENTER", Point(i, n, 1.2))
-            labels[i]:SetText(("%s %d%%"):format(f.text, w[f.key]))
+            if f.key == "lists" then labels[i]:SetText(("%s +/-%d"):format(f.text, math.floor(w.lists / 2 + 0.5)))
+            else labels[i]:SetText(("%s %d%%"):format(f.text, shares[f.key])) end
         end
     end
 end
@@ -80,7 +81,7 @@ end
 
 local function Create(board)
     popup = CreateFrame("Frame", "DraftPickWeights", board, "BackdropTemplate")
-    popup:SetSize(SIZE + 60, SIZE + 70)
+    popup:SetSize(SIZE + 60, SIZE + 84)
     popup:SetFrameStrata("DIALOG")
     popup:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
@@ -90,6 +91,9 @@ local function Create(board)
     local title = popup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOP", 0, -10)
     title:SetText("Desirability weights")
+    local sub = popup:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    sub:SetPoint("BOTTOM", 0, 34)
+    sub:SetText("Shares of each player's %: they add up to 100%.")
     local close = CreateFrame("Button", nil, popup, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", 2, 2)
 
@@ -124,7 +128,13 @@ local function Create(board)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(self.factor.text, 1, 1, 1)
             GameTooltip:AddLine(self.factor.tip, nil, nil, nil, true)
-            GameTooltip:AddLine("Drag along the axis or scroll: 0 to 100%.", 0.6, 0.6, 0.6, true)
+            if self.factor.key == "lists" then
+                GameTooltip:AddLine(("Moves favorites up and blocked players down by %d points."):format(math.floor(ns.Weights().lists / 2 + 0.5)), 1, 0.82, 0, true)
+            else
+                GameTooltip:AddLine(("Its share of each player's %%: %d%%. The four shares always add up to 100%%; "
+                    .. "pulling one out takes share from the others."):format(ns.WeightShares()[self.factor.key]), 1, 0.82, 0, true)
+            end
+            GameTooltip:AddLine("Drag along the axis or scroll.", 0.6, 0.6, 0.6, true)
             GameTooltip:Show()
         end)
         h:SetScript("OnLeave", function() GameTooltip:Hide() end)

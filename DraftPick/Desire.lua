@@ -19,7 +19,32 @@ function ns.Weights()
     for k, v in pairs(ns.DEFAULT_WEIGHTS) do if type(w[k]) ~= "number" then w[k] = v end end
     return w
 end
-function ns.SetWeight(key, v) ns.Weights()[key] = math.max(0, math.min(100, math.floor(v + 0.5))) end
+function ns.SetWeight(key, v)
+    local w = ns.Weights()
+    v = math.max(0, math.min(100, math.floor(v + 0.5)))
+    if v == 0 and w[key] ~= nil then -- the four factors never all 0: a player's % needs one
+        local rest = 0
+        for _, f in ipairs(ns.FACTORS) do if f.key ~= key then rest = rest + w[f.key] end end
+        if rest == 0 and key ~= "lists" then v = 1 end
+    end
+    w[key] = v
+end
+
+-- Each factor's share of a player's %, in whole percents that always add up to 100 (largest
+-- remainder). Fav/Block isn't a share: it moves players by points (Blocks.lua).
+function ns.WeightShares()
+    local w, total, out, parts, given = ns.Weights(), 0, {}, {}, 0
+    for _, f in ipairs(ns.FACTORS) do total = total + w[f.key] end
+    for i, f in ipairs(ns.FACTORS) do
+        local exact = total > 0 and 100 * w[f.key] / total or 100 / #ns.FACTORS
+        out[f.key] = math.floor(exact)
+        given = given + out[f.key]
+        parts[i] = { key = f.key, rest = exact - out[f.key] }
+    end
+    table.sort(parts, function(a, b) return a.rest > b.rest end)
+    for i = 1, 100 - given do out[parts[i].key] = out[parts[i].key] + 1 end
+    return out
+end
 function ns.ResetWeights() DraftPickDB.weights = nil end
 
 local function Has(group, class)
