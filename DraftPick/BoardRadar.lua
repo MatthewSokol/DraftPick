@@ -4,7 +4,7 @@
 -- the board's Weights button; the board re-sorts when you let go.
 local _, ns = ...
 
-local R, SIZE, MAX = 78, 210, 5
+local R, SIZE, MAX = 78, 210, 6
 local LISTS = { key = "lists", text = "Fav/Block", tip = "How far a favorite moves up (Bump up) or a blocked player down (Bump down): 1 desirability point per 2%. How each list shows: the Fav/Block tab." }
 local popup, canvas, dragging = nil, nil, nil
 local rings, axes, poly, handles, labels = {}, {}, {}, {}, {}
