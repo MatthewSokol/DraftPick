@@ -70,10 +70,16 @@ end
 function ns.OnlyThisDungeon() return DB().onlyDungeon and true or false end
 function ns.SetOnlyThisDungeon(on) DB().onlyDungeon = on and true or nil end
 
+local NO_CATEGORY = "|cffff9020Pick Dungeons first|r"
+local NO_CATEGORY_TIP = "Nothing in the Group Finder's search is listed for a dungeon. In the Group Finder, set Category to Dungeons; the dungeons listed then show here."
+
 -- The dropdown's choices: all, then each dungeon in the results with how many listed for it.
 function ns.DungeonChoices()
-    local list = { { value = 0, text = "All dungeons", tip = "Everyone in your Group Finder search." } }
     local counts, ids = Counts(), {}
+    if not next(counts) then -- nothing listed for a dungeon: usually no Group Finder category yet
+        return { { value = 0, text = NO_CATEGORY, tip = NO_CATEGORY_TIP } }
+    end
+    local list = { { value = 0, text = "All dungeons", tip = "Everyone in your Group Finder search." } }
     local only = ns.OnlyMyLevel()
     for id in pairs(counts) do
         if not only or id == DB().dungeon or Fits(id) then ids[#ids + 1] = id end
@@ -88,7 +94,8 @@ end
 
 function ns.PickedDungeonText()
     local id = ns.PickedDungeon()
-    return id and Name(id) or "All dungeons"
+    if id then return Name(id) end
+    return next(Counts()) and "All dungeons" or NO_CATEGORY
 end
 
 -- Whether a listing (its activity ids) is for dungeon id.

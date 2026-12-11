@@ -182,11 +182,11 @@ function ns.ShowBoardLists(board, show)
         cover = ns.BoardCover(board, "Draft Pick: favorites and blocks (all your characters)")
         local note = cover:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         note:SetPoint("TOPLEFT", cover.title, "BOTTOMLEFT", 0, -4)
-        note:SetWidth(board:GetWidth() - 28)
+        note:SetWidth(board:GetWidth() - 28 - 36) -- the title starts right of the icon
         note:SetJustifyH("LEFT")
         note:SetText(HOW)
         local holder = CreateFrame("Frame", nil, cover)
-        holder:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -10)
+        holder:SetPoint("TOPLEFT", note, "BOTTOMLEFT", -36, -10) -- under the icon, the full width
         holder:SetSize(board:GetWidth() - 28, 10)
         Lists(holder, board:GetWidth() - 28, math.max(6, math.floor((board:GetHeight() - 160 - TOP) / ROW_H)))
     end

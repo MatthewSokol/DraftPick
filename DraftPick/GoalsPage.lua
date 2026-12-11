@@ -53,6 +53,7 @@ function ns.ShowBoardGoals(board, show)
         local rows = math.max(6, math.floor((board:GetHeight() - 8 - 30 - 150) / 18))
         local editor = ns.CreateGoalsEditor(cover, board:GetWidth() - 28, rows)
         editor:SetPoint("TOPLEFT", 10, -22)
+        editor.dungeonLabel:SetPoint("TOPLEFT", 28, -8) -- clear of the round icon
     end
     cover:Show()
 end

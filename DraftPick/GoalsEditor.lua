@@ -173,6 +173,7 @@ function ns.CreateGoalsEditor(parent, width, rows)
     local label = e.body:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     label:SetPoint("TOPLEFT", 0, -8)
     label:SetText("Dungeon")
+    e.dungeonLabel = label
     e.dungeon = ns.ChoiceDropDown("DraftPickGoalsDungeon" .. made, e.body, 240, function()
         local list = {}
         for _, d in ipairs(Dungeons(e.key)) do list[#list + 1] = { value = d.key, text = DungeonText(d) } end
