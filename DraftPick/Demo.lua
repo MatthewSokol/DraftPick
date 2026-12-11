@@ -7,27 +7,27 @@ local _, ns = ...
 local on = false
 function ns.IsDemo() return on end
 
--- name, class, level from yours, roles (T, H, D), zone (1: yours), guild
+-- name (first name and surname, as on Forever), class, level from yours, roles (T, H, D), zone (1: yours), guild
 local PLAYERS = {
-    { "Aldren", "WARRIOR", 1, "TD", 1, "Ember Watch" }, { "Brisa", "PRIEST", 0, "H", 2 },
-    { "Corvel", "MAGE", 2, "D", 1 }, { "Dunmara", "DRUID", -1, "THD", 3, "Ember Watch" },
-    { "Eskel", "ROGUE", 0, "D", 2 }, { "Fennic", "HUNTER", 3, "D", 1, "Night Shift" },
-    { "Galwyn", "WARLOCK", 1, "D", 4 }, { "Hollis", "PALADIN", -2, "TH", 2 },
-    { "Isra", "SHAMAN", 2, "HD", 1 }, { "Jorund", "WARRIOR", -1, "D", 3, "Night Shift" },
-    { "Kestra", "PRIEST", 3, "HD", 4 }, { "Lunn", "MAGE", -1, "D", 2 },
-    { "Morwen", "ROGUE", 14, "D", 1 }, { "Nyssa", "DRUID", 1, "H", 1 },
+    { "Aldren Ashmoor", "WARRIOR", 1, "TD", 1, "Ember Watch" }, { "Brisa Thornvale", "PRIEST", 0, "H", 2 },
+    { "Corvel Duskwright", "MAGE", 2, "D", 1 }, { "Dunmara Fernhollow", "DRUID", -1, "THD", 3, "Ember Watch" },
+    { "Eskel Quickmantle", "ROGUE", 0, "D", 2 }, { "Fennic Reedwalker", "HUNTER", 3, "D", 1, "Night Shift" },
+    { "Galwyn Cindermark", "WARLOCK", 1, "D", 4 }, { "Hollis Brightforge", "PALADIN", -2, "TH", 2 },
+    { "Isra Stormbraid", "SHAMAN", 2, "HD", 1 }, { "Jorund Ironvein", "WARRIOR", -1, "D", 3, "Night Shift" },
+    { "Kestra Dawnmere", "PRIEST", 3, "HD", 4 }, { "Lunn Frostwick", "MAGE", -1, "D", 2 },
+    { "Morwen Shadeholt", "ROGUE", 14, "D", 1 }, { "Nyssa Willowsong", "DRUID", 1, "H", 1 },
 }
 -- leader first; each member: name, class, level from yours, role
 local GROUPS = {
-    { { "Orrin", "WARRIOR", 1, "TANK" }, { "Pella", "PRIEST", 2, "HEALER" }, { "Quill", "ROGUE", 0, "DAMAGER" } },
-    { { "Rhosk", "MAGE", 0, "DAMAGER" }, { "Saelin", "HUNTER", 2, "DAMAGER" } },
-    { { "Tamsin", "DRUID", -1, "TANK" }, { "Ulric", "WARLOCK", 1, "DAMAGER" }, { "Vey", "MAGE", 1, "DAMAGER" }, { "Wren", "SHAMAN", 0, "HEALER" } },
-    { { "Yorra", "PALADIN", 3, "HEALER" }, { "Zeph", "WARRIOR", 2, "DAMAGER" } },
+    { { "Orrin Stonewall", "WARRIOR", 1, "TANK" }, { "Pella Lightbrook", "PRIEST", 2, "HEALER" }, { "Quill Nettlefoot", "ROGUE", 0, "DAMAGER" } },
+    { { "Rhosk Embercoil", "MAGE", 0, "DAMAGER" }, { "Saelin Wildbriar", "HUNTER", 2, "DAMAGER" } },
+    { { "Tamsin Mossbark", "DRUID", -1, "TANK" }, { "Ulric Grimhallow", "WARLOCK", 1, "DAMAGER" }, { "Vey Starfall", "MAGE", 1, "DAMAGER" }, { "Wren Tidecaller", "SHAMAN", 0, "HEALER" } },
+    { { "Yorra Sunmantle", "PALADIN", 3, "HEALER" }, { "Zeph Hammerfall", "WARRIOR", 2, "DAMAGER" } },
 }
-local LISTS = { favs = { "Aldren", "Nyssa" }, chars = { "Galwyn" }, favGuilds = { "Ember Watch" }, guilds = { "Gloomhollow" } }
+local LISTS = { favs = { "Aldren Ashmoor", "Nyssa Willowsong" }, chars = { "Galwyn Cindermark" }, favGuilds = { "Ember Watch" }, guilds = { "Gloomhollow" } }
 local GUILD = {}
 for _, p in ipairs(PLAYERS) do if p[6] then GUILD[p[1]] = p[6] end end
-GUILD.Galwyn = "Gloomhollow"
+GUILD["Galwyn Cindermark"] = "Gloomhollow"
 
 local function Zone(i)
     if i == 1 then return GetRealZoneText() end
