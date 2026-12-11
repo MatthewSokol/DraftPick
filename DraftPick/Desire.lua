@@ -111,7 +111,7 @@ function ns.Proposed(list, comp)
         for _, sl in ipairs(comp.slots) do
             if not sl.member and sl.role == role then
                 for _, s in ipairs(list) do
-                    if not used[s] and s[KEY[role]] and ns.ROLE_FIT[role][s.class] then
+                    if not used[s] and not s.blocked and s[KEY[role]] and ns.ROLE_FIT[role][s.class] then
                         used[s] = true
                         out[#out + 1] = { role = role, solo = s }
                         break

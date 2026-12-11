@@ -1,4 +1,5 @@
--- Draft Pick: shows each solo player's zone on their row in the Group Browser.
+-- Draft Pick: shows each solo player's zone on their row in the Group Browser, and marks
+-- blocked players and groups with one (the block lists flag).
 -- Only adds a text to Blizzard's rows (hooksecurefunc, never a replaced function), so
 -- Blizzard's own clicks, invites and applications are untouched.
 local _, ns = ...
@@ -17,8 +18,29 @@ local function ZoneText(row)
     return fs
 end
 
+-- A blocked player, or a group with one (Blocks.lua): their name and why, or nil.
+local function Blocked(id)
+    if not ns.Feature("blocks") or not id then return nil end
+    local info = C_LFGList.GetSearchResultInfo(id)
+    local n = type(info) == "table" and ns.Readable(info) and info.numMembers
+    if type(n) ~= "number" or not ns.Readable(n) then return nil end
+    for i = 1, n do
+        local p = C_LFGList.GetSearchResultPlayerInfo(id, i)
+        local name = type(p) == "table" and ns.Readable(p) and p.name
+        local why = type(name) == "string" and ns.Readable(name) and ns.BlockedWhy(name)
+        if why then return (name:match("^[^-]+") or name), why end
+    end
+end
+
 local function UpdateRow(row)
     if not row or not row.CreateFontString then return end
+    local who, why = Blocked(row.resultID)
+    if who then
+        local fs = ZoneText(row)
+        fs:SetText(("Blocked: %s (%s)"):format(who, why))
+        fs:SetTextColor(1, 0.35, 0.35)
+        return
+    end
     local solo = row.resultID and ns.ReadSolo(row.resultID)
     if not solo or not solo.zone then
         if row.DraftPickZone then row.DraftPickZone:SetText("") end

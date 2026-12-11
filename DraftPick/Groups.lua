@@ -227,6 +227,7 @@ function ns.RankGroups(list)
         ApplyFill(g, seats, supply, weight)
     end
     ScaleByFill(shown)
+    ns.MarkBlocked(shown)
     table.sort(shown, ns.SORTS.desire)
     return shown, hidden, why
 end
@@ -326,6 +327,7 @@ function ns.RankMerge(list, comp)
     local supply = ns.RoleSupply()
     for _, g in ipairs(shown) do ApplyFill(g, g.freeSeats, supply, {}) end
     ScaleByFill(shown)
+    ns.MarkBlocked(shown)
     table.sort(shown, ns.SORTS.desire)
     return shown, hidden
 end

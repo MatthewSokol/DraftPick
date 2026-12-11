@@ -170,3 +170,26 @@ f:SetScript("OnEvent", function(_, event, unit)
     end
 end)
 ns.OnFeature(function(key, on) if key == "blocks" and on then CheckGroup() end end)
+
+-- Marks blocked players (s.blocked = why) and groups with a blocked member (s.blocked =
+-- "Name: why"): desirability 0 and the reason first in the row's text. They stay on the board
+-- so you see them, but are never proposed. Nothing while the flag is off.
+function ns.MarkBlocked(list)
+    if not ns.Feature("blocks") then return end
+    for _, s in ipairs(list) do
+        local why
+        if s.group then
+            for _, m in ipairs(s.members or {}) do
+                local w = m.name and ns.BlockedWhy(m.name)
+                if w then why = (m.name:match("^[^-]+") or m.name) .. ": " .. w; break end
+            end
+        else
+            why = s.name and ns.BlockedWhy(s.name)
+        end
+        s.blocked = why
+        if why then
+            s.desire = 0
+            s.tags = "BLOCKED (" .. why .. ")" .. ((s.tags and s.tags ~= "") and (", " .. s.tags) or "")
+        end
+    end
+end

@@ -210,6 +210,7 @@ function ns.Rank(list, comp, other)
         end
     end
     ns.Desire(shown, comp)
+    ns.MarkBlocked(shown)
     table.sort(shown, ns.SORTS.desire)
     return shown, hidden
 end

@@ -122,6 +122,10 @@ local function MakeRow(i)
     row.sel:SetAllPoints()
     row.sel:SetColorTexture(0.25, 0.55, 1, 0.3)
     row.sel:Hide()
+    row.blockTint = row:CreateTexture(nil, "BACKGROUND") -- a blocked player or group (Blocks.lua)
+    row.blockTint:SetAllPoints()
+    row.blockTint:SetColorTexture(0.8, 0.1, 0.1, 0.25)
+    row.blockTint:Hide()
     row.classes = {} -- a group's members, as class icons in the Roles column
     for k = 1, 4 do
         local tex = row:CreateTexture(nil, "OVERLAY")
@@ -225,6 +229,9 @@ local function ShowRow(row, kind, s, slotRole)
     for _, cell in ipairs(row.cells) do cell:SetShown(player) end
     for _, tex in pairs(row.roles) do if not player then tex:Hide() end end
     row.msg:SetShown(player); row.inv:SetShown(player and not s.group)
+    local blocked = player and s.blocked ~= nil
+    row.blockTint:SetShown(blocked)
+    row.msg:SetEnabled(not blocked); row.inv:SetEnabled(not blocked) -- blocked: nothing to send
     for k = 1, 4 do
         local m = player and s.group and s.members[k]
         local tc = m and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[m.class]
@@ -280,6 +287,9 @@ local function Draw()
     end
     local view = ns.BoardView()
     local others = elsewhere > 0 and (" %d listed for other dungeons."):format(elsewhere) or ""
+    local blocked = 0
+    for _, s in ipairs(list) do if s.blocked then blocked = blocked + 1 end end
+    if blocked > 0 then others = others .. (" %d blocked (never proposed)."):format(blocked) end
     if view ~= "form" then
         local reason = why and ("%d too high for kill XP, %d no seat for your roles"):format(why.xp, why.seat)
             or "too many, or no seats for their roles"
@@ -331,7 +341,8 @@ function ns.RefreshBoard()
         why = nil
         if view == "join" then list, hidden, why = ns.RankGroups(groups)
         else list, hidden = ns.RankMerge(groups, ns.BuildComp()) end
-        proposed = list[1] and { { solo = list[1] } } or {} -- the one best group, above the line
+        proposed = {} -- the one best group, above the line (never one with a blocked member)
+        for _, g in ipairs(list) do if not g.blocked then proposed = { { solo = g } }; break end end
         SortRest()
         if controls.Refresh then controls.Refresh() end
         ns.ShowCompStrip(false)

@@ -28,7 +28,7 @@ local function Tip(row)
     GameTooltip:SetText(row.w.name, ClassColor(row.w.class))
     if row.w.text then GameTooltip:AddLine("\"" .. row.w.text .. "\"", 1, 1, 1, true) end
     GameTooltip:AddLine(ns.WhisperReason(row.j), 0.8, 0.8, 0.8, true)
-    if row.j.reason then
+    if row.j.reason and row.j.reason ~= "blocked" then
         GameTooltip:AddLine("Reply sends: " .. ns.WhisperReply(row.w, row.j), 0.6, 0.8, 1, true)
     end
     GameTooltip:AddLine("Status: " .. row.w.status, 0.6, 0.6, 0.6)
@@ -88,12 +88,14 @@ function ns.RefreshWhispers()
             local why = ns.WhisperReason(j)
             if w.status == "replied" and j.ideal then why = "now fits! " .. why end
             row.why:SetText(why)
-            if j.ideal then row.why:SetTextColor(0.3, 1, 0.3) else row.why:SetTextColor(0.8, 0.8, 0.8) end
+            if j.ideal then row.why:SetTextColor(0.3, 1, 0.3)
+            elseif j.reason == "blocked" then row.why:SetTextColor(1, 0.35, 0.35)
+            else row.why:SetTextColor(0.8, 0.8, 0.8) end
             row.inv:SetShown(j.ideal and w.status ~= "invited")
             -- Reply: a tailored line for those who don't fit; once full, "we filled up" for
             -- anyone not yet told.
             local canReply = (j.reason == "full" and w.status ~= "full sent")
-                or (j.reason and j.reason ~= "full" and w.status == "new")
+                or (j.reason and j.reason ~= "full" and j.reason ~= "blocked" and w.status == "new")
             row.reply:SetShown(canReply)
             row.reply:SetText(j.reason == "full" and "Full" or "Reply")
             if canReply or (j.ideal and w.status ~= "invited") then pending = pending + 1 end

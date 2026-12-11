@@ -29,8 +29,11 @@ end
 
 local function IsFull(open) return #open == 0 or (GetNumGroupMembers and GetNumGroupMembers() >= 5) end
 
--- { ideal = bool, reason = nil | "full" | "high" | "low" | "role" | "class" | "far", ... }
+-- { ideal = bool, reason = nil | "blocked" | "full" | "dungeon" | "high" | "low" | "role" | "class" | "far", ... }
+-- A blocked player (Blocks.lua, only with the block lists flag) gets no Inv and no Reply.
 function ns.JudgeWhisper(w, comp)
+    local blocked = ns.BlockedWhy and ns.BlockedWhy(w.name)
+    if blocked then return { reason = "blocked", blocked = blocked, class = w.class } end -- no Inv, no Reply
     comp = comp or ns.BuildComp()
     local open = {}
     for _, sl in ipairs(comp.slots) do if not sl.member then open[#open + 1] = sl end end
@@ -84,11 +87,12 @@ local LINES = {
     class = "Thanks {name}! We're hoping for a {want} right now." .. LATER,
     far = "Thanks {name}! We're meeting {zone}, a bit far from you." .. LATER,
 }
-local SHORT = { dungeon = "listed for other dungeons", full = "group full", high = "too high for kill XP", low = "level too low",
+local SHORT = { blocked = "blocked", dungeon = "listed for other dungeons", full = "group full", high = "too high for kill XP", low = "level too low",
     role = "no seat for their roles", class = "not the class you want", far = "far away" }
 
 function ns.WhisperReason(j)
     if j.ideal then return j.far and ("fits (" .. ROLE_TEXT[j.role] .. "), in " .. j.far) or ("fits (" .. ROLE_TEXT[j.role] .. ")") end
+    if j.reason == "blocked" then return "blocked (" .. j.blocked .. ")" end
     return SHORT[j.reason] or "?"
 end
 
