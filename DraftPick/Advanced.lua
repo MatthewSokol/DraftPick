@@ -1,14 +1,14 @@
--- Draft Pick: feature flags, on the Advanced settings page. New features ship turned off:
+-- Draft Pick: feature flags, on the Advanced settings page. Advanced features ship turned off:
 -- each flag is a toggle (account-wide, off by default), and while it's off its feature
 -- does nothing at all (no frames, scans or messages).
 local _, ns = ...
 
 ns.FEATURES = {
-    { key = "goals", text = "Instance goals (beta)",
+    { key = "goals", text = "Instance goals",
       tip = "Per-dungeon goals for each character: XP, Quests and a loot checklist. Narrows gear competition to the items you still want, shares goals with your group, and lists who still wants what inside a dungeon." },
-    { key = "blocks", text = "Favorites and block lists (beta)",
+    { key = "blocks", text = "Favorites and block lists",
       tip = "Favorites (players you'd group with again) get a star and rank higher. Blocked characters and guilds are marked on the board and in the Group Finder, never proposed, and their whispers are flagged." },
-    { key = "musthaves", text = "Must-haves (beta)",
+    { key = "musthaves", text = "Must-haves",
       tip = "Tick what a dungeon needs (water, a disease cure, lockpicking...) under the Weights chart: players and groups who'd leave one uncovered drop to 0% or are hidden. Options below." },
 }
 
@@ -49,7 +49,7 @@ function ns.CreateAdvancedPage()
     note:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
     note:SetWidth(560)
     note:SetJustifyH("LEFT")
-    note:SetText("Features still being tested. Each is off until you turn it on here.")
+    note:SetText("Extra features for players who want more control. Each is off until you turn it on here.")
     for i, f in ipairs(ns.FEATURES) do
         local cb = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
         cb:SetPoint("TOPLEFT", page, "TOPLEFT", 12, -64 - (i - 1) * 72)

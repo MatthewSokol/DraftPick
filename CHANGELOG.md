@@ -5,18 +5,19 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ## [Unreleased]
 
 ### Added
-- **Must-haves (beta, Advanced flag):** tick what a dungeon needs under the Weights chart (water, portals, curse, poison, disease or magic cures, summons, lockpicking). Players and groups who'd leave one uncovered drop to 0% or are hidden, and the target group covers them. One you cover (your class and level, or a cure in your bags) is grayed out. Advanced: how much a missing must-have costs, and filling them from the dungeon's mechanics.
+- **Must-haves (Advanced):** tick what a dungeon needs under the Weights chart (water, portals, curse, poison, disease or magic cures, summons, lockpicking). Players and groups who'd leave one uncovered drop to 0% or are hidden, and the target group covers them. One you cover (your class and level, or a cure in your bags) is grayed out. Advanced: how much a missing must-have costs, and filling them from the dungeon's mechanics.
 - **Demo mode:** `/draft demo` shows made-up players and groups on the board, and made-up favorites and blocks, so you can take screenshots without anyone's real name. Their Inv and Msg do nothing; type it again to stop.
 - **Only dungeons for my level:** the board's Dungeon dropdown and the Goals tab's leave out dungeons that would be all gray for you or that you're more than 2 levels under. On by default; untick it on the settings page or the Goals tab to list them all.
 
 ### Changed
+- **Out of beta:** Instance goals, Favorites and block lists, and Must-haves are full features now. They stay on the Advanced page, off until you turn them on.
 - **Loot and Group makeup weights replace the mode:** the board's Least competition / Best group dropdown is gone. The radar's Group comp axis becomes two, Loot (least gear competition) and Group makeup (the best group for the dungeon), so you can weigh as much of each as you like; the target group, Join and Merge follow both. Your saved mode carries over (its side keeps Group comp's weight, the other gets a fifth). The damage preference and Gear for dropdowns are always on the board.
 - **Weights:** each axis of the radar shows its share of a player's %, and they always add up to 100%. Fav/Block shows the points it moves favorites and blocked players.
-- **Instance goals (beta):** with goals on, a second of your class costs only what you'd both want from the dungeon's loot, so a player of your class ranks like anyone else once you want nothing they'd want. Best group still weighs a duplicate class for the group's makeup.
+- **Instance goals (Advanced):** with goals on, a second of your class costs only what you'd both want from the dungeon's loot, so a player of your class ranks like anyone else once you want nothing they'd want. Best group still weighs a duplicate class for the group's makeup.
 
 ### Fixed
-- **Instance goals (beta):** the target group's picks under the board follow a goals change right away, not after a /reload.
-- **Instance goals (beta):** the Goals tab no longer opens blank: it starts on the dungeon you're likely to run, and its Dungeon list shows only dungeons for your level.
+- **Instance goals (Advanced):** the target group's picks under the board follow a goals change right away, not after a /reload.
+- **Instance goals (Advanced):** the Goals tab no longer opens blank: it starts on the dungeon you're likely to run, and its Dungeon list shows only dungeons for your level.
 
 ## [1.1.0] - 2026-12-11
 

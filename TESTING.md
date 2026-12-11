@@ -189,7 +189,7 @@ Waiting since the last release (1.0.0): 10 units, 2.18 to 2.20 and 2.25 to 2.31 
 
 ### 2.31 Must-haves
 
-- [ ] 2.31.1 [beta] Advanced page: turn on Must-haves (beta). The penalty slider and the auto-fill box appear under it. Open Weights: a Must-haves section sits under the chart, with 8 boxes and "Hide who'd leave one uncovered". Ones your class and level cover are grayed (a level 30 priest: Disease cure, Magic dispel); hover one: "Covered by you".
+- [ ] 2.31.1 [beta] Advanced page: turn on Must-haves. The penalty slider and the auto-fill box appear under it. Open Weights: a Must-haves section sits under the chart, with 8 boxes and "Hide who'd leave one uncovered". Ones your class and level cover are grayed (a level 30 priest: Disease cure, Magic dispel); hover one: "Covered by you".
 - [ ] 2.31.2 [beta] Form, with 4 in your group and none who cures disease: tick Disease cure. Everyone who can't cure it drops to 0% with "no disease cure" in Why; priests, paladins and shamans stay. The target group's open slot shows a class that cures it. Tick Hide: they disappear and the footer counts them. Untick: back.
 - [ ] 2.31.3 [beta] Join and Merge: with a must-have ticked that you don't cover, a group with no seat left after you (or after merging) and nobody who covers it drops to 0% (Hide: hidden, footer says "missing a must-have").
 - [ ] 2.31.4 [beta] Bags: with a Jungle Remedy, anti-venom or Purification Potion in your bags, the matching box grays out ("Covered by your <item>"). Tell me if an item that should count doesn't (item IDs to check).

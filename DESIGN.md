@@ -274,7 +274,9 @@ Each rule only breaks ties left by the rule above it.
   page (`/draft advanced`), account-wide, off by default. While a flag is off
   its feature does nothing: no frames, scans, messages or ranking changes,
   and its commands say where to turn it on.
-- 16.2 Flags: Instance goals (18) and Favorites and block lists (17).
+- 16.2 Flags: Instance goals (18), Favorites and block lists (17) and
+  Must-haves (20). Full features since 1.2.0, no longer labelled beta; they
+  stay advanced: on this page, off until turned on.
 - 16.3 Settings pages under Draft Pick, in this order: Goals, Favorites and blocks,
   Advanced.
 
