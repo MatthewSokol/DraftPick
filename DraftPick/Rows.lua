@@ -21,7 +21,7 @@ end
 local STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t "
 
 -- A blocked player, or a group with one (Blocks.lua): their name and why. Else a favorite,
--- or a group with one: their name alone. nil when neither.
+-- or a group with one: their name alone. nil when neither. Third: whether it's a group.
 local function Marked(id)
     if not ns.Feature("blocks") or not id then return nil end
     local info = C_LFGList.GetSearchResultInfo(id)
@@ -33,16 +33,42 @@ local function Marked(id)
         local name = type(p) == "table" and ns.Readable(p) and p.name
         if type(name) == "string" and ns.Readable(name) then
             local why = ns.BlockedWhy(name)
-            if why then return (name:match("^[^-]+") or name), why end
+            if why then return (name:match("^[^-]+") or name), why, n > 1 end
             if not fav and ns.IsFavorite(name) then fav = name:match("^[^-]+") or name end
         end
     end
-    return fav
+    return fav, nil, n > 1
 end
+
+-- Draft Pick's line under Blizzard's tooltip for a row with a blocked player or a favorite,
+-- in every mode (the only mark in the tooltip-only ones).
+local tipRow
+local function RowEnter(row)
+    local who, why, group = Marked(row.resultID)
+    if not who then return end
+    local above = LFGBrowseSearchEntryTooltip
+    GameTooltip:SetOwner(row, "ANCHOR_NONE")
+    GameTooltip:ClearAllPoints()
+    if above and above:IsShown() then GameTooltip:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -2)
+    else GameTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", 12, 0) end
+    GameTooltip:SetText("Draft Pick", 1, 0.82, 0)
+    ns.ListTooltipLine(GameTooltip, why and { blockNote = ns.BlockNote(who, why, group) } or { favNote = ns.FavNote(who, group) })
+    GameTooltip:Show()
+    tipRow = row
+end
+local function RowLeave(row) if tipRow == row then tipRow = nil; GameTooltip:Hide() end end
 
 local function UpdateRow(row)
     if not row or not row.CreateFontString then return end
+    if not row.DraftPickTip and row.HookScript then -- once per row frame (Blizzard reuses them)
+        row.DraftPickTip = true
+        row:HookScript("OnEnter", RowEnter)
+        row:HookScript("OnLeave", RowLeave)
+    end
     local who, why = Marked(row.resultID)
+    -- Set to the tooltip only: no mark on the row.
+    if why and ns.ListMode("blocks") == "tooltip" then who, why = nil, nil end
+    if who and not why and ns.ListMode("favs") == "tooltip" then who = nil end
     if why then
         local fs = ZoneText(row)
         fs:SetText(("Blocked: %s (%s)"):format(who, why))
