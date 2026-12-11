@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 10 units, 2.18 to 2.20 and 2.25 to 2.31 (37 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 11 units, 2.18 to 2.20 and 2.25 to 2.32 (38 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -194,3 +194,7 @@ Waiting since the last release (1.0.0): 10 units, 2.18 to 2.20 and 2.25 to 2.31 
 - [ ] 2.31.3 [beta] Join and Merge: with a must-have ticked that you don't cover, a group with no seat left after you (or after merging) and nobody who covers it drops to 0% (Hide: hidden, footer says "missing a must-have").
 - [ ] 2.31.4 [beta] Bags: with a Jungle Remedy, anti-venom or Purification Potion in your bags, the matching box grays out ("Covered by your <item>"). Tell me if an item that should count doesn't (item IDs to check).
 - [ ] 2.31.5 [beta] Advanced: set the penalty to 50%: the 0% rows show half their %. Tick auto-fill and pick a dungeon you haven't set (Stratholme or Ruins of Lordaeron): Disease cure comes ticked. Turn the flag off: the section is gone and nothing drops.
+
+### 2.32 Demo rows' tooltips (1.2.1)
+
+- [ ] 2.32.1 [beta] `/draft demo`, open the Group Finder: hover several made-up players on Form, a group on Join, and a row's Msg button. Draft Pick's tooltip shows, and BugSack gets no new "GetSearchResultInfo" error. `/draft demo` again, then hover a real player: Blizzard's listing tooltip still appears beside the row.

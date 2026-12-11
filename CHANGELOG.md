@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- **Demo mode:** hovering a made-up player or group (or its Msg button) no longer raises a Lua error.
+
 ## [1.2.0] - 2026-12-11
 
 ### Added
