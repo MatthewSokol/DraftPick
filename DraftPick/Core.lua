@@ -52,6 +52,7 @@ local function PrintHelp()
         print("  /draft favguild <guild> - make a guild a favorite; /draft unfavguild <guild> undoes it")
         print("  /draft blockguild <guild> - block a guild; /draft unblockguild <guild> undoes it")
         print("  /draft blocks - open your favorites and block lists")
+        print("  /draft demo - made-up players and groups on the board, for screenshots; again to stop")
     end
     print("  /draft help - this list")
     print("  /dp works like /draft (turn the shortcut off in the settings)")
@@ -66,6 +67,7 @@ function ns.HandleSlash(msg)
     if cmd == "advanced" then return ns.OpenAdvanced() end
     if cmd == "goals" then return ns.NeedFeature("goals") and ns.OpenGoalsPage() end
     if cmd == "wants" then return ns.ShowWants() end
+    if cmd == "demo" then return ns.ToggleDemo(rest) end
     local block = { block = ns.BlockCharacter, unblock = ns.UnblockCharacter, blockguild = ns.BlockGuild, unblockguild = ns.UnblockGuild,
         fav = ns.FavoriteCharacter, unfav = ns.UnfavoriteCharacter, favguild = ns.FavoriteGuild, unfavguild = ns.UnfavoriteGuild }
     if block[cmd] then

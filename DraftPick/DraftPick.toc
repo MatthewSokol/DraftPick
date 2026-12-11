@@ -39,6 +39,7 @@ Groups.lua
 ListingHelp.lua
 Whispers.lua
 Actions.lua
+Demo.lua
 Board.lua
 BoardControls.lua
 BoardComp.lua
