@@ -156,6 +156,27 @@ mouseover, your group, `/who`). Block lists stay on your computer, for all your
 characters, and are never sent to anyone. The game doesn't tell addons which
 characters belong to one player, so block alts one by one.
 
+**Instance goals:** what each character still wants from a dungeon: XP, its
+quests and a checklist of its loot. See and change them on the board's
+**Goals** tab or the **Goals** settings page (`/draft goals`), for any dungeon.
+Ticked by default: items your gear addon (Forever Leveling BiS or Pawn) rates as
+an upgrade, class items, set pieces and items with a Use: effect, and recipes
+for your professions. Unticked: items you have or had, recipes you know and
+items you passed on. XP unticks itself once every boss is 3 or more levels
+below you, and Quests once its quests are done. Change any tick, then **Save**,
+or **Save for this session** (until you log out). Loot, boss levels and quests
+come from the DungeonJournal addon (ForeverDungeonJournal) when you have it;
+without it, the list holds the drops Draft Pick has seen there.
+
+Goals narrow the competition: only items someone still wants count, so a mage
+after a mage-only item doesn't compete with a warlock, but another mage counts
+double. With no XP goal in your group, nobody is hidden for kill XP. Draft Pick
+users in a group share their goals: they show under each member in a group's
+tooltip, in a "who still wants what" list inside the dungeon (`/draft wants`)
+and on item tooltips. Selecting a player's row asks them once for their goals;
+they answer only if they ticked **Answer goal requests from players outside my
+group** (off by default).
+
 ## Commands
 
 - `/draft` opens the settings (`/draft settings` and `/draft options` too).
@@ -165,6 +186,7 @@ characters belong to one player, so block alts one by one.
 - `/draft log off|basic|verbose` sets how much Draft Pick says in chat.
 - `/draft advanced` opens the Advanced settings, where beta features are turned on or off.
 - With block lists on: `/draft block [name]` (your target without a name), `/draft unblock [name]`, `/draft blockguild <guild>`, `/draft unblockguild <guild>`, and `/draft blocks` for the Block list page.
+- With instance goals on: `/draft goals` opens the Goals page; `/draft wants` shows who still wants what again (inside a dungeon).
 - `/draft help` lists the commands.
 - `/dp` works like `/draft`: on by default, off in the settings. If another addon already uses `/dp`, Draft Pick leaves it alone and says so.
 

@@ -274,3 +274,44 @@ Each rule only breaks ties left by the rule above it.
 - 17.6 Managing: the Block list settings page (lists with Remove, boxes to
   add), the right-click menu on board and whisper rows (Block or Unblock the
   player, or their guild once known), and the commands.
+
+## 18 Instance goals (flag: Instance goals)
+
+- 18.1 Per character and dungeon: XP, Quests and Loot (a checklist). Saved
+  in `DraftPickCharDB.goals` only where they differ from the defaults;
+  choices "for this session" end at the next login.
+- 18.2 Data, read at run time and never copied: loot, boss levels and quests
+  from DungeonJournal (ForeverDungeonJournal). Without it: the drops Draft
+  Pick has seen there (bind on pickup, green or better, and recipes) and the
+  Group Finder's level range.
+- 18.3 Default loot ticks, the first match wins: still loading; you have or
+  had it (gear and recipes seen in your bags, on you or in your bank, kept
+  for good); you passed on it; a recipe (your profession, not yet known); a
+  class item; an upgrade (Forever Leveling BiS for any spec line, now or
+  later, or Pawn; without them, your class's fit and a higher item level
+  than you wear there); a set piece or a Use: effect your class can use;
+  else not an upgrade.
+- 18.4 XP unticks itself once every boss is 3 or more levels below you;
+  Quests once none of its quests for your faction, class and level is left.
+- 18.5 Which dungeon: the one you're in; else, in a group, your group's
+  listing when it's for one dungeon; else the one dungeon picked or searched.
+- 18.6 Sharing: in a group, over the addon channel (party or raid), when
+  goals change, someone joins or a member asks; at most once per 2 seconds.
+  Outside the group: selecting a row sends that one player one request (at
+  most once per player and dungeon in 5 minutes). Their Draft Pick answers
+  only with "Answer goal requests from players outside my group" on (off by
+  default), once per 30 seconds per asker, never to a blocked player; a
+  leader passes on members' goals only when they allow it too. Answers count
+  only within 2 minutes of the request and are kept 15 minutes.
+- 18.7 Competition (2) in the goal dungeon: both lists known, 1.5 per item
+  both want (class items double), at most 4; only yours known, how well
+  their class fits the items you want, times 1.5, at most 4.
+- 18.8 Kill XP (8.7): with no XP goal in the group (yours and each member's
+  that's known; a member whose goals aren't known counts as wanting XP),
+  nobody is hidden for kill XP.
+- 18.9 Showing: each member's goals under their line in a group's tooltip,
+  the row tooltip, a "who still wants what" frame inside the dungeon
+  (movable; its X hides it for that dungeon; `/draft wants`), and "wanted
+  by" on item tooltips.
+- 18.10 Not built: quest drops as gentle competition (BACKLOG 20.2.f); no
+  data says which quest items drop for one player only.

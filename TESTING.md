@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 2 units, 2.18 and 2.19 (6 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 3 units, 2.18 to 2.20 (13 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -139,3 +139,13 @@ Waiting since the last release (1.0.0): 2 units, 2.18 and 2.19 (6 rows). Section
 - [ ] 2.19.2 [release] Mouse over a guilded player, then `/draft blockguild <their guild>`: their rows, and any group they're in, say "guild <name>"; Join's best group skips a group with a blocked member.
 - [ ] 2.19.3 [release] Settings → Block list: both lists show their entries with Remove; typing a name and Block adds one; Remove takes it off. A player on your ignore list is marked "ignored".
 - [ ] 2.19.4 [release] A blocked player whispers you while you're listed: the whisper panel says "blocked (...)" in red, with no Inv or Reply. A blocked player joining your group prints a red warning once.
+
+### 2.20 Instance goals (#20)
+
+- [ ] 2.20.1 [beta] Tick "Instance goals" (Advanced): the board gets a Goals tab with "Draft Pick: your goals (this character)", a Dungeon dropdown (each with its level range), XP and Quests ticks with a reason, and the dungeon's loot, each with a tick and a reason (hover for the item). Settings → Draft Pick → Goals (`/draft goals`) shows the same, plus "Answer goal requests from players outside my group", unticked.
+- [ ] 2.20.2 [beta] Change two ticks: "2 unsaved changes". Save for this session: they read "[this session]"; change another and Save: "[your choice]". Undo drops unsaved ticks; Defaults clears both. After /reload both kinds stay; after logging out and in, the session ones are gone.
+- [ ] 2.20.3 [beta] Search one dungeon on Form and hover a player's row: "Goals: select this row to ask for them (answered if they share)". Selecting rows and switching tabs with goals on gives no Lua error; unticking the flag removes the Goals tab.
+- [ ] 2.20.4 [beta] Enter a dungeon (solo is fine): a "Who still wants what" list shows your XP and Quests goals and the items you want, each with "you"; their item tooltips say "Draft Pick: wanted by you". Its X hides it for that dungeon; `/draft wants` brings it back.
+- [ ] 2.20.5 [release] With another Draft Pick user (goals on) in your group: their goals show under their line in a group's tooltip, in the who-wants-what list and on item tooltips.
+- [ ] 2.20.6 [release] A Draft Pick user outside your group with "Answer goal requests…" on: selecting their row shows their goals in the row tooltip within a few seconds; with it off, nothing comes back.
+- [ ] 2.20.7 [release] Loot an item you wanted, or pass on one: it unticks ("you have or had it", "you passed on it"). On a character whose level is 3 or more above every boss, XP unticks by itself; with nobody in the group wanting XP, nobody is hidden for kill XP.

@@ -61,8 +61,14 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
 - 18 Listing comment: done as a copy box (addons can't write the comment).
 - 19 Whisper triage: done (whisper panel). Next: Inv for a whisperer who fits
   but isn't listed relies on their class alone; maybe ask their level.
-- 20 Instance goals, per character (not started; the user's notes, verbatim,
-  then an interpretation).
+- 20 Instance goals, per character (built behind the Advanced flag, DESIGN 18;
+  the user's notes, verbatim, then an interpretation).
+  - 20.0 Built: 20.2.a to 20.2.e, 20.4 and 20.5. Not built: 20.2.f, since no
+    data says which quest items drop for one player only. 20.3 answered:
+    goals pass by addon message, always in the group and outside it only on
+    request to players who opt in; loot, boss levels and quests come from
+    DungeonJournal (ForeverDungeonJournal) at run time, gear ratings from
+    Forever Leveling BiS or Pawn.
   - 20.1 The user's words:
 
     > For the backlog, instance goals, per character. This warrants it's own settings section or tab in the UI. By default every dungeon is: "XP, Quests, and Loot". Once the dungeon is entirely green or gray, that dungeon automatically drops XP. Once the quests are all done there (optional dungeon quest integration?), drop Quests. And for loot, it should be checkboxes of every unique green/blue/purple/recipe item tied to the dungeon (not world drops). The default value for all the checkboxes is every item any of the bis calculators you have installed suggest as good (not necessarily bis) for any spec of your class + any class specific items + equipable novelty items (e.g. the axe that lets you skin a humanoid or the snake-druid set in WC) + any recipes matching your professions...UNLESS the item is/has been observed in your inventory (so you have it) or the recipe is already in your professions list. Additionally if you are observed passing on it, it should auto uncheck. Users can edit the list at any time and can make edits that persist only for the session or permanently (So a save and save for this session only).

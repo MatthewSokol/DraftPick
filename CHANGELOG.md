@@ -7,6 +7,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ### Added
 - **Advanced settings page:** beta features each get a toggle there (`/draft advanced`), off until you turn them on.
 - **Block lists (beta):** block characters and guilds you won't group with (right-click a row, the Block list page or `/draft block`). They're marked red on the board and in the Group Finder, never proposed, and their whispers get no Inv or Reply. Your ignore list counts too. Kept on your computer, never sent.
+- **Instance goals (beta):** each character's goals per dungeon: XP, quests and a loot checklist, ticked by default from your gear addon, class, professions and what you have or had. Change them on the board's Goals tab or the Goals settings page, saved or for this session. Gear competition then counts only the items players still want, nobody is hidden for kill XP once your group has no XP goal, and Draft Pick users in a group share their goals (group and item tooltips, and a who-wants-what list in the dungeon). Selecting a player asks for theirs; players outside your group get an answer only if you turn that on.
 
 ## [1.0.0] - 2026-12-11
 
