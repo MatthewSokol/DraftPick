@@ -1,15 +1,16 @@
--- Draft Pick: the Block list settings page (/draft blocks) and the right-click menu on board
--- and whisper rows (Block or Unblock that player, or their guild once Draft Pick has seen
--- it). Both do nothing while the block lists flag is off (Advanced.lua).
+-- Draft Pick: the favorites and block lists (the "blocks" feature flag): a settings page
+-- (/draft blocks), the board's Fav/Block tab, and the right-click menu on board and whisper
+-- rows (Favorite, Block, or Block their guild once Draft Pick has seen it). All do nothing
+-- while the flag is off (Advanced.lua).
 local _, ns = ...
 
 local ROWS, ROW_H = 12, 18
-local page, handle, body, offNote
+local page, handle, body, offNote, cover
 local lists = {}
 
 local function RefreshList(box)
     local entries = ns.BlockList()[box.kind]
-    box.offset = math.max(0, math.min(box.offset, #entries - ROWS))
+    box.offset = math.max(0, math.min(box.offset, #entries - #box.rows))
     box.title:SetText(("%s (%d)"):format(box.label, #entries))
     for i, row in ipairs(box.rows) do
         local e = entries[box.offset + i]
@@ -17,25 +18,24 @@ local function RefreshList(box)
         row:SetShown(e ~= nil)
         if e then
             local guild = box.kind == "chars" and e.guild
-            row.text:SetText(e.name .. (guild and ("  |cff999999<" .. guild .. ">|r") or ""))
+            row.text:SetText(ns.DisplayName(e.name) .. (guild and ("  |cff999999<" .. guild .. ">|r") or ""))
         end
     end
     box.empty:SetShown(#entries == 0)
 end
 
 local function Refresh()
-    if not page then return end
     local on = ns.Feature("blocks")
-    body:SetShown(on)
-    offNote:SetShown(not on)
+    if page then body:SetShown(on); offNote:SetShown(not on) end
     if on then for _, box in ipairs(lists) do RefreshList(box) end end
 end
 
--- One list (characters or guilds), each row with a Remove button, and a box to add one.
-local function List(x, kind, label, addText, add, remove)
-    local box = CreateFrame("Frame", nil, body, "BackdropTemplate")
-    box:SetPoint("TOPLEFT", body, "TOPLEFT", x, 0)
-    box:SetSize(290, 30 + ROWS * ROW_H)
+-- One list (kind: favs, chars or guilds) at x in parent, w wide with n rows, each row with a
+-- button that takes that entry off the list.
+local function List(parent, x, w, n, kind, label, remove)
+    local box = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    box:SetPoint("TOPLEFT", parent, "TOPLEFT", x, 0)
+    box:SetSize(w, 30 + n * ROW_H)
     box:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
     box:SetBackdropColor(0, 0, 0, 0.5)
@@ -45,71 +45,117 @@ local function List(x, kind, label, addText, add, remove)
     box.empty = box:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     box.empty:SetPoint("TOPLEFT", 10, -30)
     box.empty:SetText("None yet.")
-    for i = 1, ROWS do
+    for i = 1, n do
         local row = CreateFrame("Frame", nil, box)
-        row:SetSize(272, ROW_H)
+        row:SetSize(w - 16, ROW_H)
         row:SetPoint("TOPLEFT", 10, -26 - (i - 1) * ROW_H)
         row.text = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
         row.text:SetPoint("LEFT")
-        row.text:SetWidth(200)
+        row.text:SetWidth(w - 40)
         row.text:SetJustifyH("LEFT")
         row.text:SetWordWrap(false)
-        local b = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-        b:SetSize(64, ROW_H - 2)
-        b:SetPoint("RIGHT")
-        b:SetText("Remove")
+        local b = CreateFrame("Button", nil, row, "UIPanelCloseButton")
+        b:SetSize(18, 18)
+        b:SetPoint("RIGHT", 2, 0)
         b:SetScript("OnClick", function() if row.entry then remove(row.entry.name) end end)
+        b:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(("Take %s off %s"):format(row.entry and row.entry.name or "this", label:lower()), 1, 1, 1)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
         box.rows[i] = row
     end
     box:EnableMouseWheel(true)
     box:SetScript("OnMouseWheel", function(self, delta) self.offset = self.offset - delta * 3; RefreshList(self) end)
-    local edit = CreateFrame("EditBox", nil, body, "InputBoxTemplate")
-    edit:SetSize(200, 20)
-    edit:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 8, -8)
-    edit:SetAutoFocus(false)
-    local addButton = CreateFrame("Button", nil, body, "UIPanelButtonTemplate")
-    addButton:SetSize(76, 22)
-    addButton:SetPoint("LEFT", edit, "RIGHT", 6, 0)
-    addButton:SetText(addText)
-    local function Add()
-        local text = edit:GetText()
-        if text:match("%S") then add(text); edit:SetText("") end
-        edit:ClearFocus()
-    end
-    addButton:SetScript("OnClick", Add)
-    edit:SetScript("OnEnterPressed", Add)
-    edit:SetScript("OnEscapePressed", edit.ClearFocus)
     lists[#lists + 1] = box
+    return box
 end
+
+-- Favorites, blocked players and blocked guilds side by side in parent (width wide, n rows
+-- each), and under them one box to add a player or a guild.
+local function Lists(parent, width, n)
+    local w = math.floor((width - 20) / 3)
+    local first = List(parent, 0, w, n, "favs", "Favorites", ns.UnfavoriteCharacter)
+    List(parent, w + 10, w, n, "chars", "Blocked players", ns.UnblockCharacter)
+    List(parent, 2 * (w + 10), w, n, "guilds", "Blocked guilds", ns.UnblockGuild)
+    local label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    label:SetPoint("TOPLEFT", first, "BOTTOMLEFT", 2, -8)
+    label:SetText("Add a player (Name or Name-Realm) or a guild:")
+    local edit = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
+    edit:SetSize(190, 20)
+    edit:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 6, -4)
+    edit:SetAutoFocus(false)
+    edit:SetScript("OnEnterPressed", edit.ClearFocus)
+    edit:SetScript("OnEscapePressed", edit.ClearFocus)
+    local prev = edit
+    for _, b in ipairs({ { "Favorite", 72, ns.FavoriteCharacter }, { "Block", 60, ns.BlockCharacter }, { "Block guild", 86, ns.BlockGuild } }) do
+        local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+        button:SetSize(b[2], 22)
+        button:SetPoint("LEFT", prev, "RIGHT", 6, 0)
+        button:SetText(b[1])
+        button:SetScript("OnClick", function()
+            local text = edit:GetText()
+            if text:match("%S") then b[3](text); edit:SetText("") end
+            edit:ClearFocus()
+        end)
+        prev = button
+    end
+end
+
+local ABOUT = "Favorites are players you'd group with again: a star on the board and in the Group Finder, "
+    .. "and they rank higher. Blocked players and guilds are marked red and never proposed, and their whispers "
+    .. "get no Inv or Reply; players on your ignore list count too. Kept on this computer for all your characters "
+    .. "and never sent to anyone."
+local HOW = "Right-click a row on Form, Join or Merge, or in the whisper panel, to favorite or block that player "
+    .. "or block their guild. A guild is known once you've seen one of its members (target, mouseover, /who)."
 
 function ns.CreateBlockPage()
     page = CreateFrame("Frame")
     local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
-    title:SetText("Block list")
+    title:SetText("Favorites and blocks")
     local note = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     note:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
     note:SetWidth(600)
     note:SetJustifyH("LEFT")
-    note:SetText("Players and guilds you won't group with: marked red on the board and in the Group Finder, never proposed, "
-        .. "and their whispers get no Inv or Reply. Players on your ignore list count too. Kept on this computer for all "
-        .. "your characters and never sent to anyone. Right-click a row on the board or in the whisper panel to block "
-        .. "that player or their guild. A guild is known once you've seen one of its members (target, mouseover, /who).")
+    note:SetText(ABOUT .. " " .. HOW)
     offNote = page:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     offNote:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -16)
-    offNote:SetText("Block lists are off: turn them on in the Advanced page (/draft advanced).")
+    offNote:SetText("Favorites and block lists are off: turn them on in the Advanced page (/draft advanced).")
     body = CreateFrame("Frame", nil, page)
     body:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -14)
     body:SetSize(600, 300)
-    List(0, "chars", "Characters", "Block", ns.BlockCharacter, ns.UnblockCharacter)
-    List(306, "guilds", "Guilds", "Block guild", ns.BlockGuild, ns.UnblockGuild)
+    Lists(body, 600, ROWS)
     page:SetScript("OnShow", Refresh)
     ns.OnBlocksChanged(Refresh)
     ns.OnFeature(function(key) if key == "blocks" then Refresh() end end)
-    handle = ns.AddSettingsPage(page, "Block list")
+    handle = ns.AddSettingsPage(page, "Favorites and blocks")
 end
 
 function ns.OpenBlockPage() ns.OpenSettingsPage(handle) end
+
+-- The board's Fav/Block tab: the same lists on a cover over the board's rows.
+function ns.ShowBoardLists(board, show)
+    if not show then
+        if cover then cover:Hide() end
+        return
+    end
+    if not cover then
+        cover = ns.BoardCover(board, "Draft Pick: favorites and blocks (all your characters)")
+        local note = cover:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        note:SetPoint("TOPLEFT", cover.title, "BOTTOMLEFT", 0, -4)
+        note:SetWidth(board:GetWidth() - 28)
+        note:SetJustifyH("LEFT")
+        note:SetText(HOW)
+        local holder = CreateFrame("Frame", nil, cover)
+        holder:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -10)
+        holder:SetSize(board:GetWidth() - 28, 10)
+        Lists(holder, board:GetWidth() - 28, math.max(6, math.floor((board:GetHeight() - 160) / ROW_H)))
+    end
+    cover:Show()
+    Refresh()
+end
 
 -- The right-click menu: Favorite or Unfavorite, Block or Unblock each of names (a player, or a
 -- group's members), and their guild when it's known. One click changes one name.

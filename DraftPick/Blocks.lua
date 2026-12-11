@@ -19,6 +19,13 @@ local function MyRealm()
     return ((GetRealmName and GetRealmName()) or ""):gsub("[%s%-]", "")
 end
 
+-- "Name" for a player of your realm, else "Name-Realm" (the lists).
+function ns.DisplayName(full)
+    local n, r = (full or ""):match("^([^-]+)-(.+)$")
+    if n and r == MyRealm() then return n end
+    return full
+end
+
 -- "Name" or "Name-Realm" -> "Name-Realm" for display, and its lookup key (lower case).
 function ns.FullName(name)
     if type(name) ~= "string" or not ns.Readable(name) then return nil end
