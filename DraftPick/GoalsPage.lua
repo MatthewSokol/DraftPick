@@ -49,16 +49,7 @@ function ns.ShowBoardGoals(board, show)
         return
     end
     if not cover then
-        cover = CreateFrame("Frame", nil, board, "BackdropTemplate")
-        cover:SetPoint("TOPLEFT", board, "TOPLEFT", 4, -4)
-        cover:SetPoint("BOTTOMRIGHT", board, "BOTTOMRIGHT", -4, 4)
-        cover:SetFrameLevel(board:GetFrameLevel() + 30)
-        cover:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background" })
-        cover:SetBackdropColor(0.02, 0.02, 0.02, 1)
-        cover:EnableMouse(true)
-        local title = cover:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        title:SetPoint("TOPLEFT", 8, -6)
-        title:SetText("Draft Pick: your goals (this character)")
+        cover = ns.BoardCover(board, "Draft Pick: your goals (this character)")
         local rows = math.max(6, math.floor((board:GetHeight() - 8 - 30 - 150) / 18))
         local editor = ns.CreateGoalsEditor(cover, board:GetWidth() - 28, rows)
         editor:SetPoint("TOPLEFT", 10, -22)

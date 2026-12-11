@@ -41,16 +41,19 @@ local done = { msg = {}, inv = {} }
 local CLASS_ICONS = "Interface\\TargetingFrame\\UI-Classes-Circles"
 local STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t " -- a favorite (Blocks.lua)
 
--- "form", "join" (only while you're not in a group), "merge" (only while you are) or
--- "goals" (instance goals, while that feature is on).
+-- "form", "join" (only while you're not in a group), "merge" (only while you are), "goals"
+-- (instance goals) or "lists" (favorites and block lists), each of the last two only while its
+-- feature is on.
 function ns.BoardView()
     local v = DraftPickCharDB and DraftPickCharDB.view
     if v == "goals" and ns.Feature("goals") then return "goals" end
+    if v == "lists" and ns.Feature("blocks") then return "lists" end
     if v == "join" and not IsInGroup() then return "join" end
     if v == "merge" and IsInGroup() then return "merge" end
     return "form"
 end
-local TABS = { { "form", "Form" }, { "join", "Join" }, { "merge", "Merge" }, { "goals", "Goals" } } -- proposed players already whispered or invited, by listing
+local TABS = { { "form", "Form" }, { "join", "Join" }, { "merge", "Merge" }, { "goals", "Goals" }, { "lists", "Fav/Block" } }
+local FLAG = { goals = "goals", lists = "blocks" } -- tabs shown only while their feature is on -- proposed players already whispered or invited, by listing
 local selectedID -- the selected listing; kept in step with Blizzard's own list
 local controls = {}
 
@@ -347,9 +350,16 @@ function ns.RefreshBoard()
     if not board then return end
     if ns.ForgetGoalDungeon then ns.ForgetGoalDungeon() end -- the dungeon may have just been picked
     local view = ns.BoardView()
+    local x = 6
     for _, t in ipairs(board.tabs or {}) do
-        local usable = t.view == "form" or t.view == "goals" or (t.view == "join") ~= IsInGroup()
-        t:SetShown(t.view ~= "goals" or ns.Feature("goals")) -- the Goals tab: only with instance goals on
+        local usable = t.view == "form" or FLAG[t.view] ~= nil or (t.view == "join") ~= IsInGroup()
+        t:SetShown(not FLAG[t.view] or ns.Feature(FLAG[t.view]))
+        if t:IsShown() then -- side by side, with no gap where a feature's tab is hidden
+            t:ClearAllPoints()
+            if board.tabsOnTop then t:SetPoint("BOTTOMLEFT", board, "TOPLEFT", x, -2)
+            else t:SetPoint("TOPLEFT", board, "BOTTOMLEFT", x, 2) end
+            x = x + math.max(70, (t:GetWidth() or 0) + 4)
+        end
         -- Blizzard's tab look; it's only cosmetic, so it may never stop the board drawing.
         pcall(function()
             if t.view == view then PanelTemplates_SelectTab(t) else PanelTemplates_DeselectTab(t) end
@@ -361,7 +371,8 @@ function ns.RefreshBoard()
         if text and not usable then text:SetTextColor(0.5, 0.5, 0.5) end
     end
     ns.ShowBoardGoals(board, view == "goals")
-    if view == "goals" then return end
+    ns.ShowBoardLists(board, view == "lists")
+    if FLAG[view] then return end
     if view ~= "form" then
         local groups
         groups, elsewhere = ns.FilterByDungeon(ns.ReadAllGroups())
@@ -390,13 +401,29 @@ function ns.RefreshBoard()
 end
 
 function ns.SetView(view)
-    if view == "goals" and not ns.NeedFeature("goals") then return end
+    if FLAG[view] and not ns.NeedFeature(FLAG[view]) then return end
     if view == "join" and IsInGroup() then return ns.Print("you're in a group: Join is for finding a group while you're solo (try Merge).") end
     if view == "merge" and not IsInGroup() then return ns.Print("you're solo: Merge is for groups (try Join).") end
     DraftPickCharDB = DraftPickCharDB or {}
     DraftPickCharDB.view = view
     offset = 0
     ns.RefreshBoard()
+end
+
+-- A page over the board's rows for a tab that isn't a ranking (Goals, Fav/Block): opaque, above
+-- the rows, with a title (cover.title). Each tab makes its own, once.
+function ns.BoardCover(parent, title)
+    local cover = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    cover:SetPoint("TOPLEFT", parent, "TOPLEFT", 4, -4)
+    cover:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -4, 4)
+    cover:SetFrameLevel(parent:GetFrameLevel() + 30)
+    cover:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background" })
+    cover:SetBackdropColor(0.02, 0.02, 0.02, 1)
+    cover:EnableMouse(true)
+    cover.title = cover:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    cover.title:SetPoint("TOPLEFT", 8, -6)
+    cover.title:SetText(title)
+    return cover
 end
 
 -- The Proposed picks shown on the Form tab (the whisper panel checks whisperers against them).
@@ -466,7 +493,8 @@ function ns.SetupBoard()
     local TIPS = { form = "Rank solo players to fill your group's open seats.",
         join = "Rank groups you could join. Only while you're not in a group.",
         merge = "Rank groups whose members would fill your group's open seats. Only while you're in a group: greyed while you're solo.",
-        goals = "Your goals in each dungeon: XP, quests and the loot you want (instance goals, from the Advanced settings)." }
+        goals = "Your goals in each dungeon: XP, quests and the loot you want (instance goals, from the Advanced settings).",
+        lists = "Your favorites and block lists (from the Advanced settings). Right-click a row on Form, Join or Merge to favorite or block that player." }
     for i, t in ipairs(TABS) do
         -- Blizzard's top-edge tab where the client has one; else its bottom tab, on the
         -- board's bottom edge (where that tab belongs).
