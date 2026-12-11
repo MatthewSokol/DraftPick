@@ -42,6 +42,11 @@ local function PrintHelp()
     print("  /draft scan - count the solo players in the current Group Finder search")
     print("  /draft log off||basic||verbose - how much Draft Pick says in chat")
     print("  /draft advanced - the Advanced settings: turn beta features on or off")
+    if ns.Feature("blocks") then
+        print("  /draft block [name] - block a character (your target without a name); /draft unblock [name] undoes it")
+        print("  /draft blockguild <guild> - block a guild; /draft unblockguild <guild> undoes it")
+        print("  /draft blocks - open the block list")
+    end
     print("  /draft help - this list")
     print("  /dp works like /draft (turn the shortcut off in the settings)")
 end
@@ -53,6 +58,16 @@ function ns.HandleSlash(msg)
     if cmd == "help" or cmd == "?" then return PrintHelp() end
     if cmd == "scan" then return ns.PrintScan() end
     if cmd == "advanced" then return ns.OpenAdvanced() end
+    local block = { block = ns.BlockCharacter, unblock = ns.UnblockCharacter, blockguild = ns.BlockGuild, unblockguild = ns.UnblockGuild }
+    if block[cmd] then
+        if not ns.NeedFeature("blocks") then return end
+        if rest == "" and UnitIsPlayer("target") and (cmd == "block" or cmd == "unblock") then
+            local name, realm = UnitName("target")
+            rest = realm and realm ~= "" and (name .. "-" .. realm) or name
+        end
+        return block[cmd](rest)
+    end
+    if cmd == "blocks" then return ns.NeedFeature("blocks") and ns.OpenBlockPage() end
     if cmd == "board" then return ns.ToggleBoard(rest:lower()) end
     if cmd == "form" or cmd == "join" or cmd == "merge" then return ns.SetView(cmd) end
     if cmd == "jointemplate" then
