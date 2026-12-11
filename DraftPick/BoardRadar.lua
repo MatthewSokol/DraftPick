@@ -1,11 +1,27 @@
 -- Draft Pick: the desirability weights, as a radar chart (DESIGN 11). One axis per factor
--- (Desire.lua); drag a handle along its axis, or scroll over it, to set that weight from 0
--- to 100%. Opened with the board's Weights button; the board re-sorts when you let go.
+-- (Desire.lua), plus Fav/Block while favorites or blocks are set to Bump (Blocks.lua); drag a
+-- handle along its axis, or scroll over it, to set that weight from 0 to 100%. Opened with
+-- the board's Weights button; the board re-sorts when you let go.
 local _, ns = ...
 
-local R, SIZE = 78, 210
-local DIRS = { level = { 0, 1 }, distance = { 1, 0 }, utility = { 0, -1 }, comp = { -1, 0 } }
-local popup, canvas, handles, labels, poly, dragging = nil, nil, {}, {}, {}, nil
+local R, SIZE, MAX = 78, 210, 5
+local LISTS = { key = "lists", text = "Fav/Block", tip = "How far a favorite moves up (Bump up) or a blocked player down (Bump down): 1 desirability point per 2%. How each list shows: the Fav/Block tab." }
+local popup, canvas, dragging = nil, nil, nil
+local rings, axes, poly, handles, labels = {}, {}, {}, {}, {}
+
+local function Factors()
+    local list = {}
+    for _, f in ipairs(ns.FACTORS) do list[#list + 1] = f end
+    if ns.ListsWeighted() then list[#list + 1] = LISTS end
+    return list
+end
+
+-- Axis i of n: the first straight up, the others clockwise.
+local function Dir(i, n)
+    local a = math.pi / 2 - 2 * math.pi * (i - 1) / n
+    return math.cos(a), math.sin(a)
+end
+local function Point(i, n, v) local x, y = Dir(i, n); return x * R * v, y * R * v end
 
 local function Line(r, g, b, a, w)
     local l = canvas:CreateLine(nil, "ARTWORK")
@@ -14,36 +30,57 @@ local function Line(r, g, b, a, w)
     return l
 end
 
-local function Point(key, v) local d = DIRS[key]; return d[1] * R * v, d[2] * R * v end
-
 local function Layout()
-    local w = ns.Weights()
-    for i, f in ipairs(ns.FACTORS) do
-        local nxt = ns.FACTORS[i % #ns.FACTORS + 1]
-        local x1, y1 = Point(f.key, w[f.key] / 100)
-        local x2, y2 = Point(nxt.key, w[nxt.key] / 100)
-        poly[i]:SetStartPoint("CENTER", canvas, x1, y1)
-        poly[i]:SetEndPoint("CENTER", canvas, x2, y2)
-        handles[f.key]:ClearAllPoints()
-        handles[f.key]:SetPoint("CENTER", canvas, "CENTER", x1, y1)
-        labels[f.key]:SetText(("%s %d%%"):format(f.text, w[f.key]))
+    local w, list = ns.Weights(), Factors()
+    local n = #list
+    for r, p in ipairs({ 0.25, 0.5, 0.75, 1 }) do
+        for i = 1, MAX do
+            rings[r][i]:SetShown(i <= n)
+            if i <= n then
+                rings[r][i]:SetStartPoint("CENTER", canvas, Point(i, n, p))
+                rings[r][i]:SetEndPoint("CENTER", canvas, Point(i % n + 1, n, p))
+            end
+        end
+    end
+    for i = 1, MAX do
+        local f = list[i]
+        for _, part in ipairs({ axes[i], poly[i], handles[i], labels[i] }) do part:SetShown(f ~= nil) end
+        handles[i].factor = f
+        if f then
+            local x, y = Point(i, n, w[f.key] / 100)
+            axes[i]:SetStartPoint("CENTER", canvas, 0, 0)
+            axes[i]:SetEndPoint("CENTER", canvas, Point(i, n, 1))
+            poly[i]:SetStartPoint("CENTER", canvas, x, y)
+            poly[i]:SetEndPoint("CENTER", canvas, Point(i % n + 1, n, w[list[i % n + 1].key] / 100))
+            handles[i]:ClearAllPoints()
+            handles[i]:SetPoint("CENTER", canvas, "CENTER", x, y)
+            labels[i]:ClearAllPoints()
+            labels[i]:SetPoint("CENTER", canvas, "CENTER", Point(i, n, 1.2))
+            labels[i]:SetText(("%s %d%%"):format(f.text, w[f.key]))
+        end
     end
 end
 
+-- Lists set to Bump or not: the Fav/Block axis comes or goes.
+function ns.RefreshRadar() if popup and popup:IsShown() then Layout() end end
+
 local function Drag()
     if not dragging then return end
+    local list, at = Factors(), nil
+    for i, f in ipairs(list) do if f.key == dragging then at = i end end
+    if not at then dragging = nil; return end
     local scale = canvas:GetEffectiveScale()
     local cx, cy = canvas:GetCenter()
     local mx, my = GetCursorPosition()
-    local d = DIRS[dragging]
-    local along = ((mx / scale - cx) * d[1] + (my / scale - cy) * d[2]) / R
+    local dx, dy = Dir(at, #list)
+    local along = ((mx / scale - cx) * dx + (my / scale - cy) * dy) / R
     ns.SetWeight(dragging, math.max(0, math.min(1, along)) * 100)
     Layout()
 end
 
 local function Create(board)
     popup = CreateFrame("Frame", "DraftPickWeights", board, "BackdropTemplate")
-    popup:SetSize(SIZE + 40, SIZE + 70)
+    popup:SetSize(SIZE + 60, SIZE + 70)
     popup:SetFrameStrata("DIALOG")
     popup:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
@@ -59,24 +96,14 @@ local function Create(board)
     canvas = CreateFrame("Frame", nil, popup)
     canvas:SetSize(SIZE, SIZE)
     canvas:SetPoint("TOP", 0, -30)
-    for _, p in ipairs({ 0.25, 0.5, 0.75, 1 }) do -- rings
-        for i, f in ipairs(ns.FACTORS) do
-            local nxt = ns.FACTORS[i % #ns.FACTORS + 1]
-            local l = Line(1, 1, 1, p == 1 and 0.35 or 0.12)
-            l:SetStartPoint("CENTER", canvas, Point(f.key, p))
-            l:SetEndPoint("CENTER", canvas, Point(nxt.key, p))
-        end
+    for r, p in ipairs({ 0.25, 0.5, 0.75, 1 }) do -- rings
+        rings[r] = {}
+        for i = 1, MAX do rings[r][i] = Line(1, 1, 1, p == 1 and 0.35 or 0.12) end
     end
-    for _, f in ipairs(ns.FACTORS) do -- axes and their labels
-        local l = Line(1, 1, 1, 0.25)
-        l:SetStartPoint("CENTER", canvas, 0, 0)
-        l:SetEndPoint("CENTER", canvas, Point(f.key, 1))
-        local x, y = Point(f.key, 1.2)
-        labels[f.key] = canvas:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        labels[f.key]:SetPoint("CENTER", canvas, "CENTER", x, y)
-    end
-    for i = 1, #ns.FACTORS do poly[i] = Line(0.25, 0.75, 1, 0.9, 2) end
-    for _, f in ipairs(ns.FACTORS) do
+    for i = 1, MAX do -- axes, the weights' outline, their labels and handles
+        axes[i] = Line(1, 1, 1, 0.25)
+        poly[i] = Line(0.25, 0.75, 1, 0.9, 2)
+        labels[i] = canvas:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         local h = CreateFrame("Button", nil, canvas)
         h:SetSize(14, 14)
         h:SetFrameLevel(canvas:GetFrameLevel() + 5)
@@ -84,22 +111,24 @@ local function Create(board)
         tex:SetAllPoints()
         tex:SetTexture("Interface\\Buttons\\UI-RadioButton")
         tex:SetTexCoord(0.25, 0.5, 0, 1)
-        h:SetScript("OnMouseDown", function() dragging = f.key end)
+        h:SetScript("OnMouseDown", function(self) dragging = self.factor and self.factor.key end)
         h:SetScript("OnMouseUp", function() dragging = nil; ns.RefreshBoard() end)
         h:EnableMouseWheel(true)
-        h:SetScript("OnMouseWheel", function(_, delta)
-            ns.SetWeight(f.key, ns.Weights()[f.key] + 5 * delta)
+        h:SetScript("OnMouseWheel", function(self, delta)
+            if not self.factor then return end
+            ns.SetWeight(self.factor.key, ns.Weights()[self.factor.key] + 5 * delta)
             Layout(); ns.RefreshBoard()
         end)
         h:SetScript("OnEnter", function(self)
+            if not self.factor then return end
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(f.text, 1, 1, 1)
-            GameTooltip:AddLine(f.tip, nil, nil, nil, true)
+            GameTooltip:SetText(self.factor.text, 1, 1, 1)
+            GameTooltip:AddLine(self.factor.tip, nil, nil, nil, true)
             GameTooltip:AddLine("Drag along the axis or scroll: 0 to 100%.", 0.6, 0.6, 0.6, true)
             GameTooltip:Show()
         end)
         h:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        handles[f.key] = h
+        handles[i] = h
     end
     canvas:SetScript("OnUpdate", Drag)
     popup:SetScript("OnHide", function() if dragging then dragging = nil; ns.RefreshBoard() end end)
@@ -127,7 +156,8 @@ function ns.CreateRadar(board)
     end)
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("How much level, distance, utility and group comp count toward each player's %.", 1, 1, 1, 1, true)
+        GameTooltip:SetText("How much level, distance, utility and group comp count toward each player's % "
+            .. "(and favorites and blocks, while either is set to Bump on the Fav/Block tab).", 1, 1, 1, 1, true)
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
