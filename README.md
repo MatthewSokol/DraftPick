@@ -140,6 +140,11 @@ forming groups, find and invite you.
 
 `/draft` opens the settings.
 
+## Beta features (off until you turn them on)
+
+New features ship turned off. Turn each one on in **Settings → Draft Pick →
+Advanced** (`/draft advanced`); while one is off it does nothing at all.
+
 ## Commands
 
 - `/draft` opens the settings (`/draft settings` and `/draft options` too).
@@ -147,6 +152,7 @@ forming groups, find and invite you.
 - `/draft template <text>` sets the Msg button's message; `{name}`, `{class}`, `{level}` and `{dungeon}` are filled in.
 - `/draft scan` counts the solo players in the current search.
 - `/draft log off|basic|verbose` sets how much Draft Pick says in chat.
+- `/draft advanced` opens the Advanced settings, where beta features are turned on or off.
 - `/draft help` lists the commands.
 - `/dp` works like `/draft`: on by default, off in the settings. If another addon already uses `/dp`, Draft Pick leaves it alone and says so.
 

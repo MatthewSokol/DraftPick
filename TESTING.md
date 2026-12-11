@@ -4,7 +4,8 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release: 12 groups (2.1 to 2.12).
+Waiting since the last release (1.0.0): 1 unit, 2.18 (2 rows). Sections 2.1 to
+2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
 
@@ -126,3 +127,8 @@ Waiting since the last release: 12 groups (2.1 to 2.12).
 
 - [ ] 2.14.1 [beta] `/dp help` lists the commands, like `/draft help`.
 - [ ] 2.14.2 [beta] Untick "/dp shortcut" in the settings: `/dp` is no longer a command; tick it: `/dp` works again, also after /reload.
+
+### 2.18 Advanced page and feature flags (#18)
+
+- [ ] 2.18.1 [beta] Upgrade from 1.0.0 (your own saved settings): no Lua error at login; the board, Msg template and chat log level are as before. Settings → Draft Pick → Advanced lists "Instance goals (beta)" and "Block lists (beta)", both unticked; `/draft advanced` opens it.
+- [ ] 2.18.2 [beta] With both off: the board has only Form, Join and Merge; `/draft goals` and `/draft block` say the feature is off and where to turn it on.

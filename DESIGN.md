@@ -246,3 +246,13 @@ Each rule only breaks ties left by the rule above it.
 - 15.4 Whispers from a player whose listing is for other dungeons only are
   judged "listed for other dungeons"; the reply: "We're only doing
   {dungeon} right now."
+
+## 16 Feature flags (Advanced settings)
+
+- 16.1 New features ship behind a flag: a toggle on the Advanced settings
+  page (`/draft advanced`), account-wide, off by default. While a flag is off
+  its feature does nothing: no frames, scans, messages or ranking changes,
+  and its commands say where to turn it on.
+- 16.2 Flags: Instance goals (18) and Block lists (17).
+- 16.3 Settings pages under Draft Pick, in this order: Goals, Block list,
+  Advanced.

@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- **Advanced settings page:** beta features each get a toggle there (`/draft advanced`), off until you turn them on.
+
 ## [1.0.0] - 2026-12-11
 
 ### Changed
