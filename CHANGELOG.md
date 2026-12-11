@@ -4,6 +4,8 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-11
+
 ### Added
 - **Board:** Draft Pick's own icon, round, over the top-left corner of the board and the Weights window (and in the addon list), and a cog on the board that opens the settings.
 
