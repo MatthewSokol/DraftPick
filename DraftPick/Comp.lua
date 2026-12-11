@@ -90,6 +90,16 @@ local function Search(roles, group, level, ctx, wl, wm)
         end
     end
     Walk(1, 0, 0, 1)
+    if next(ns.MustHaves()) then -- sets that cover every must-have, when any does
+        local ok = {}
+        for _, c in ipairs(combos) do
+            local g = {}
+            for i, m in ipairs(group) do g[i] = m end
+            for k = 1, #roles do g[#g + 1] = { class = c[k], level = level } end
+            if not ns.MustMissing(g, 0, level) then ok[#ok + 1] = c end
+        end
+        if #ok > 0 then combos = ok end
+    end
     Ranks(combos, "l", "lr")
     Ranks(combos, "m", "mr")
     local best, bestCost
@@ -203,7 +213,7 @@ function ns.BuildComp()
 
     Place(party, slots, manual)
 
-    local roles, open, keyParts = {}, {}, { Key(wl, wm, ctx.name, ctx.pref, level) }
+    local roles, open, keyParts = {}, {}, { Key(wl, wm, ctx.name, ctx.pref, level, ns.MustKey()) }
     for _, m in ipairs(party) do
         keyParts[#keyParts + 1] = Key(m.class, m.role, m.level, m.relation, m.focus, m.kinds.melee, m.kinds.caster, m.kinds.ranged)
     end

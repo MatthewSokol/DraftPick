@@ -32,6 +32,7 @@ GoalsFrame.lua
 RunTrack.lua
 RunInfo.lua
 RunPrompt.lua
+Musts.lua
 Rank.lua
 Comp.lua
 Desire.lua
@@ -44,5 +45,6 @@ Board.lua
 BoardControls.lua
 BoardComp.lua
 BoardRadar.lua
+BoardMusts.lua
 BoardWhispers.lua
 Rows.lua

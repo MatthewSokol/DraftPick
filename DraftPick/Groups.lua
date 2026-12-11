@@ -219,6 +219,9 @@ function ns.RankGroups(list)
             if same then tags[#tags + 1] = "same class" end
             tags[#tags + 1] = g.size .. "/5"
             g.tags = table.concat(tags, ", ")
+            local group = { { class = me.class, level = me.level, relation = "self" } }
+            for _, m in ipairs(g.members) do group[#group + 1] = m end
+            g.mustMissing = ns.MustMissing(group, math.max(0, 4 - g.size), me.level)
             shown[#shown + 1] = g
         end
     end
@@ -236,6 +239,8 @@ function ns.RankGroups(list)
         ApplyFill(g, seats, supply, weight)
     end
     ScaleByFill(shown)
+    shown, why.must = ns.ApplyMusts(shown)
+    hidden = hidden + why.must
     shown = ns.MarkLists(shown)
     table.sort(shown, ns.ByPin(ns.SORTS.desire))
     return shown, hidden, why
@@ -330,6 +335,7 @@ function ns.RankMerge(list, comp)
             tags[#tags + 1] = worst == 0 and "no gear overlap with you" or (worst >= 2 and "wants your gear" or nil)
             tags[#tags + 1] = (#comp.fixed + g.size) .. "/5 together"
             g.tags = table.concat(tags, ", ")
+            g.mustMissing = ns.MustMissing(group, #free, me and me.level or (UnitLevel("player") or 1))
             shown[#shown + 1] = g
         end
     end
@@ -337,6 +343,9 @@ function ns.RankMerge(list, comp)
     local supply = ns.RoleSupply()
     for _, g in ipairs(shown) do ApplyFill(g, g.freeSeats, supply, {}) end
     ScaleByFill(shown)
+    local gone
+    shown, gone = ns.ApplyMusts(shown)
+    hidden = hidden + gone
     shown = ns.MarkLists(shown)
     table.sort(shown, ns.ByPin(ns.SORTS.desire))
     return shown, hidden

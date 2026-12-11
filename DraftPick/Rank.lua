@@ -182,6 +182,8 @@ function ns.Rank(list, comp)
     local wl, wm = ns.Lean()
     local anyNeed = needs.tank or needs.healer or needs.dps
     local shown, hidden = {}, 0
+    local seats, level = -1, UnitLevel("player") or 1
+    for _, sl in ipairs(comp.slots) do if not sl.member then seats = seats + 1 end end
     local origin = ns.DistanceOrigin()
     for _, s in ipairs(list) do
         if TooHigh(s.level, ctx.dungeons) then
@@ -205,10 +207,16 @@ function ns.Rank(list, comp)
                 if m.class == s.class then tags[#tags + 1] = "same class"; break end
             end
             s.tags = table.concat(tags, ", ")
+            local group = { { class = s.class, level = s.level } }
+            for _, m in ipairs(comp.fixed) do group[#group + 1] = m end
+            s.mustMissing = ns.MustMissing(group, math.max(0, seats), level)
             shown[#shown + 1] = s
         end
     end
     ns.Desire(shown, comp)
+    local gone
+    shown, gone = ns.ApplyMusts(shown)
+    hidden = hidden + gone
     shown = ns.MarkLists(shown)
     table.sort(shown, ns.ByPin(ns.SORTS.desire))
     return shown, hidden
