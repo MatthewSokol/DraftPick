@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 4 units, 2.18 to 2.20 and 2.25 (19 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 4 units, 2.18 to 2.20 and 2.25 (20 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -133,17 +133,18 @@ Waiting since the last release (1.0.0): 4 units, 2.18 to 2.20 and 2.25 (19 rows)
 - [ ] 2.18.1 [beta] Upgrade from 1.0.0 (your own saved settings): no Lua error at login; the board, Msg template and chat log level are as before. Settings → Draft Pick → Advanced lists "Instance goals (beta)" and "Favorites and block lists (beta)", both unticked; `/draft advanced` opens it.
 - [ ] 2.18.2 [beta] With both off: the board has only Form, Join and Merge; `/draft goals` and `/draft block` say the feature is off and where to turn it on.
 
-### 2.19 Favorites and block lists (#19, #26 to #29)
+### 2.19 Favorites and block lists (#19, #26 to #30)
 
 - [ ] 2.19.1 [beta] Tick "Favorites and block lists" (Advanced). Right-click a player's row on the board, Block: the row turns red with "BLOCKED (blocked)" in Why and moves to the bottom, Msg and Inv are greyed, they leave Proposed, and their Group Finder row says "Blocked: <name> (blocked)". Right-click, Unblock: back to normal.
 - [ ] 2.19.2 [release] Mouse over a guilded player, then `/draft blockguild <their guild>`: their rows, and any group they're in, say "guild <name>"; Join's best group skips a group with a blocked member.
-- [ ] 2.19.3 [release] Settings → Favorites and blocks: the three lists show their entries, each with an X; typing a name and Block adds one; the X takes it off. A player on your ignore list is marked "ignored".
+- [ ] 2.19.3 [release] Settings → Favorites and blocks: the four lists show their entries, each with an X; typing a name and Block adds one; the X takes it off. A player on your ignore list is marked "ignored".
 - [ ] 2.19.4 [release] A blocked player whispers you while you're listed: the whisper panel says "blocked (...)" in red, with no Inv or Reply. A blocked player joining your group prints a red warning once.
 - [ ] 2.19.5 [beta] Right-click a player's row, Favorite: a gold star and tint, "FAVORITE" first in Why, 15% more, and their Group Finder row has a star before their zone; hovering the row says "One of your favorites". Unfavorite: back to normal.
-- [ ] 2.19.6 [beta] The board's Fav/Block tab sits beside Goals: Favorites, Blocked players and Blocked guilds side by side, each entry with an X, a box to add one, and above them two dropdowns ("Favorites on the board", "Blocked on the board"), the same as on Settings → Favorites and blocks and kept in step.
+- [ ] 2.19.6 [beta] The board's Fav/Block tab sits beside Goals: Favorite players, Favorite guilds, Blocked players and Blocked guilds side by side, each entry with an X (hover one for its whole name and guild), a box to add one, and a dropdown above each pair ("Favorites on the board", "Blocked on the board"), the same as on Settings → Favorites and blocks and kept in step.
 - [ ] 2.19.7 [beta] With a favorite and a blocked player in a search, try each "Blocked on the board" choice: Hide (gone, counted in the footer), Bump down (their % drops; Weights shows a fifth axis, Fav/Block), Bottom of the list (last, whichever column you sort by, either direction), Warn in the tooltip only (no red; hovering says "Blocked"). Then each favorites choice: Show only favorites, Bump up, Top of the list, Mark in the tooltip only.
 - [ ] 2.19.8 [beta] Run a dungeon with a pickup group (Details! on), then leave the group: a window lists the players you ran with (not friends or guildmates), each with a line (place among the damage dealers, healing or damage taken, deaths) and the run's summary (time inside if NovaInstanceTracker is on, bosses, wipes, deaths). Favorite or Block saves at once (chat says so) and No change undoes it; /reload before closing brings the window back, and Close ends it.
 - [ ] 2.19.9 [release] A player who left mid-run and was replaced is listed with "left early"; a /reload inside the dungeon doesn't bring up the window.
+- [ ] 2.19.10 [beta] Mouse over a guilded player who's listed, then on the Fav/Block tab type their guild and click Fav guild: it's under Favorite guilds, their row gets a star and "FAVORITE (guild <name>)", and hovering says "A favorite (guild <name>)". Right-click them, Block: red, "BLOCKED (blocked)" (a blocked player beats a favorite guild). Unblock them, then Block guild with the same name: it moves to Blocked guilds (chat: "no longer a favorite") and their row says "BLOCKED (guild <name>)". Right-click them, Favorite: a star and "FAVORITE" (a favorite player beats a blocked guild).
 
 ### 2.20 Instance goals (#20)
 

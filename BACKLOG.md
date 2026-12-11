@@ -118,3 +118,28 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
     message in the group, opt-in, never shared outside it); where dungeon
     loot and quest lists come from (bundled data per expansion, or another
     addon's); which BiS or gear-scoring addons to read.
+- 21 Goals blurb in whispers: next once instance goals (20) ships (the
+  user's words, verbatim, then an interpretation).
+  - 21.1 The user's words:
+
+    > Implement as soon as the goals feature is released. Add option to add a blurb to say something like: "If you use Draft Pick, you can click [this link] to share your goals and see our % match" (shares both ways letting both parties see their own, different match % based on their rules)
+
+  - 21.2 Interpretation:
+    - 21.2.a An option, off by default, adds one short line to the whisper
+      Draft Pick writes for Msg: "If you use Draft Pick, click [Draft Pick:
+      compare goals] to see our match." It rides on that one whisper (one
+      click, one whisper; no extra messages). Players without Draft Pick
+      see plain text.
+    - 21.2.b The receiving Draft Pick makes the bracketed text clickable
+      with a chat filter: the server may strip custom links from whispers,
+      so the text goes out plain.
+    - 21.2.c One click there sends one addon message with the clicker's
+      goals for that dungeon and asks for the sender's (GoalsComm, DESIGN
+      18). The sender's Draft Pick answers once, since adding the blurb is
+      their opt-in to share with that player.
+    - 21.2.d Each side scores the other with its own rules (its goals,
+      weights and comp), so the two match % differ; each shows on that
+      player's row and tooltip.
+    - 21.2.e To confirm before building: that the blurb's line and the
+      automatic answer sit within the game's terms of use (CLAUDE.md: unclear
+      features wait for the user), and the line's exact wording.

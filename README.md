@@ -145,12 +145,17 @@ forming groups, find and invite you.
 New features ship turned off. Turn each one on in **Settings → Draft Pick →
 Advanced** (`/draft advanced`); while one is off it does nothing at all.
 
-**Favorites and block lists:** favorites are players you'd group with again;
-blocked characters and guilds, ones you won't. Right-click a row on the board
-(or in the whisper panel) to favorite or block that player or block their
-guild, or use the board's **Fav/Block** tab or the **Favorites and blocks**
-settings page: all three lists side by side, an X to take one off, and a box to
-add one. Two dropdowns there set how each shows on the board:
+**Favorites and block lists:** favorites are players and guilds you'd group
+with again; blocked ones, ones you won't. Right-click a row on the board (or in
+the whisper panel) to favorite or block that player or their guild, or use the
+board's **Fav/Block** tab or the **Favorites and blocks** settings page: all
+four lists side by side (favorite players and guilds, blocked players and
+guilds), an X to take one off, and a box to add one. When entries disagree
+about a player, the first that applies wins: a blocked player, a favorite
+player, a blocked guild, a favorite guild. So a favorite in a blocked guild
+stays a favorite, and a blocked player in a favorite guild stays blocked. A
+group goes by its highest-ranked member, and its tooltip names each listed
+member. Two dropdowns set how each shows on the board:
 
 - Blocked players, and groups with one: hidden, bumped down by the Fav/Block
   weight in Weights, at the bottom of the list (the default: never proposed,
@@ -160,7 +165,8 @@ add one. Two dropdowns there set how each shows on the board:
 
 Unless set to the tooltip only, favorites get a gold star and blocked players
 turn red, on the board and on Blizzard's Group Finder rows; hovering a row says
-so in every mode. A favorite in your group counts like a friend for gear.
+so in every mode. A favorite in your group (a member of a favorite guild
+too) counts like a friend for gear.
 Blocked players' whispers get no Inv or Reply, and one joining your group
 prints a warning. Players on your ignore list count as blocked. The Group
 Finder doesn't show guilds, so a guild is known once you've seen one of its
@@ -206,7 +212,7 @@ group** (off by default).
 - `/draft scan` counts the solo players in the current search.
 - `/draft log off|basic|verbose` sets how much Draft Pick says in chat.
 - `/draft advanced` opens the Advanced settings, where beta features are turned on or off.
-- With favorites and block lists on: `/draft fav [name]` and `/draft block [name]` (your target without a name), `/draft unfav [name]`, `/draft unblock [name]`, `/draft blockguild <guild>`, `/draft unblockguild <guild>`, and `/draft blocks` for the Favorites and blocks page.
+- With favorites and block lists on: `/draft fav [name]` and `/draft block [name]` (your target without a name), `/draft unfav [name]`, `/draft unblock [name]`, `/draft favguild <guild>`, `/draft unfavguild <guild>`, `/draft blockguild <guild>`, `/draft unblockguild <guild>`, and `/draft blocks` for the Favorites and blocks page.
 - With instance goals on: `/draft goals` opens the Goals page; `/draft wants` shows who still wants what again (inside a dungeon).
 - `/draft help` lists the commands.
 - `/dp` works like `/draft`: on by default, off in the settings. If another addon already uses `/dp`, Draft Pick leaves it alone and says so.

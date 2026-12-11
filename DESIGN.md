@@ -259,13 +259,19 @@ Each rule only breaks ties left by the rule above it.
 
 ## 17 Favorites and block lists (flag: Favorites and block lists)
 
-- 17.1 Account-wide lists of favorite characters, blocked characters
-  (Name-Realm) and blocked guilds, kept in `DraftPickDB.blocks`, never sent.
-  Blizzard's ignore list counts as blocked. A character is never both a
-  favorite and blocked: adding one takes the other off.
+- 17.1 Account-wide lists of favorite and blocked characters (Name-Realm)
+  and favorite and blocked guilds, kept in `DraftPickDB.blocks`, never sent.
+  Blizzard's ignore list counts as blocked. A character or a guild is never
+  both a favorite and blocked: adding one takes the other off.
+  - 17.1.a Precedence (the user's order): when entries disagree about a
+    player, the first that applies wins: a blocked character (or the ignore
+    list) > a favorite character > a blocked guild > a favorite guild. A
+    group goes by the highest-ranked entry among its members, so a favorite
+    player outranks another member's blocked guild; its tooltip lists every
+    listed member, the deciding one first.
 - 17.2 Guilds: Group Finder results give no guild, so Draft Pick remembers
   each player's guild when it sees them as a unit (target, mouseover, group,
-  nameplates) or in `/who`; a blocked guild catches a player once seen.
+  nameplates) or in `/who`; a guild entry catches a player once seen.
 - 17.3 The player behind several characters can't be blocked: addons get a
   character's Battle.net account only for your own Battle.net friends.
 - 17.4 How each shows on the board (Form, Join, Merge): a dropdown each,
@@ -279,7 +285,8 @@ Each rule only breaks ties left by the rule above it.
     default: plus the weight / 2, and favorites win ties); Top of the list
     (first whatever the sort, so proposed first); Mark in the tooltip only.
   - 17.4.c Except in the tooltip-only modes: a red row with "BLOCKED (why)"
-    first in Why, or a gold star and tint with "FAVORITE"; Blizzard's Group
+    first in Why, or a gold star and tint with "FAVORITE" ("FAVORITE (guild
+    X)" for a favorite guild's member); Blizzard's Group
     Finder rows say "Blocked: name (why)", or put a star before the zone
     ("Favorite: name" for a group). In every mode, the row's tooltip on the
     board and in the Group Finder has a line saying so. The footer counts
@@ -287,19 +294,24 @@ Each rule only breaks ties left by the rule above it.
     Show only favorites.
   - 17.4.d The Fav/Block weight (default 30%: 15 points) is a fifth axis on
     the Weights radar while either list is set to Bump.
-- 17.5 A favorite in your group counts like a friend for gear. Whispers from
+- 17.5 A favorite in your group (a favorite guild's member too, unless an
+  entry above it says otherwise) counts like a friend for gear. Whispers from
   a blocked player, in every mode: reason "blocked", no Inv, no Reply. A
   blocked player in your group: a red chat warning, once per session.
 - 17.6 Managing: the board's Fav/Block tab (beside Goals) and the Favorites
-  and blocks settings page show the three lists side by side, each entry with
-  an X, the two dropdowns above them and a box to add a player or a guild;
-  the right-click menu on board and whisper rows (Favorite or Unfavorite,
-  Block or Unblock the player, or their guild once known); the commands.
+  and blocks settings page show the four lists side by side (favorite
+  players, favorite guilds, blocked players, blocked guilds), each entry with
+  an X and its whole name and guild on hover, a dropdown above each pair and
+  a box to add a player or a guild; the right-click menu on board and whisper
+  rows (Favorite or Unfavorite, Block or Unblock the player, and the same for
+  their guild once known); the commands.
 - 17.7 End of a run: while you're in a dungeon or raid with a group, Draft
   Pick notes its members (name, class, level, role, when they joined or left;
   not friends or guildmates). When the group splits up, a window lists them,
   players who left early too, each with radio buttons Favorite, No change (the
   default) and Block, saved on click (No change puts them back as they were).
+  The buttons change the player's own entry only; the name shows where they
+  stood before, guild entries included ("favorite guild X").
   It stays until closed, over a reload or a logout; a reload with the group
   not loaded yet waits 10 seconds before asking. Nothing is noted or asked
   while the flag is off.
