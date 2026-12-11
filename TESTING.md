@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 12 units, 2.18 to 2.20 and 2.25 to 2.33 (44 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 12 units, 2.18 to 2.20 and 2.25 to 2.33 (46 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -207,3 +207,5 @@ Waiting since the last release (1.0.0): 12 units, 2.18 to 2.20 and 2.25 to 2.33 
 - [ ] 2.33.3 [beta] Right after logging in, and again in demo mode, with the Group Finder closed: type `/dp`. No Lua error; the Group Finder opens with the board beside it (on the Listing tab, chat says to click Browse). Then `/dp settings`, `/dp options` and `/dp config` each open the settings. (If the Group Finder doesn't open, chat says how; tell me.)
 - [ ] 2.33.4 [beta] Weights: tick a must-have, move a weight. Default must-haves clears the ticks (or puts back the dungeon's mechanics with auto-fill on) and leaves the weights; Default weights resets the radar and leaves the ticks.
 - [ ] 2.33.5 [beta] Goals and Fav/Block tabs: the page is solid black, with none of the board's rows, dropdowns, cog or footer showing through, and the round icon still on top. Weights: Default weights sits right under the chart, above the must-haves.
+- [ ] 2.33.6 [beta] Open the Group Finder before picking a Category: the board's Dungeon list says "Pick Dungeons first" in orange, and its tooltip says to set Category to Dungeons. Pick Dungeons: the list fills with All dungeons and each dungeon.
+- [ ] 2.33.7 [beta] Goals: "Dungeon" sits right of the round icon. Fav/Block: the four lists and the add box fit inside the page, none running off the right edge.

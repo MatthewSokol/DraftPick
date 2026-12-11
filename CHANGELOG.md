@@ -12,6 +12,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Two resets in Weights:** Default weights resets the radar; the new Default must-haves resets this dungeon's must-haves.
 
 ### Fixed
+- **Dungeon list before a category:** says Pick Dungeons first (set the Group Finder's Category to Dungeons) instead of an All dungeons you couldn't change.
 - **Goals and Fav/Block tabs:** the board's rows no longer show through the page.
 - **Demo mode:** hovering a made-up player or group (or its Msg button) no longer raises a Lua error.
 - **Demo mode:** made-up players have a surname too, like Forever's real characters.
