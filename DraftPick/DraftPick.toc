@@ -29,6 +29,7 @@ GoalsPage.lua
 GoalsComm.lua
 GoalsUse.lua
 GoalsFrame.lua
+RunTrack.lua
 Rank.lua
 Comp.lua
 Desire.lua

@@ -22,6 +22,9 @@ local function Relation(unit, guid)
     return "party"
 end
 
+-- A unit's relation to you: self, friend, favorite, guild or party.
+function ns.UnitRelation(unit) return Relation(unit, UnitGUID(unit)) end
+
 local function AssignedRole(unit)
     local r = UnitGroupRolesAssigned and UnitGroupRolesAssigned(unit)
     return (r == "TANK" or r == "HEALER" or r == "DAMAGER") and r or nil
