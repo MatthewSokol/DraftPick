@@ -162,6 +162,11 @@ Each rule only breaks ties left by the rule above it.
 - 11.2 Weights: a radar chart (board, Weights), one axis per factor, each 0
   to 100%; drag a handle along its axis or scroll over it. Defaults: level
   60, distance 80, utility 40, group comp 100.
+- 11.2.a Each axis is labelled with its share of a player's %: its weight
+  over the four's total, in whole percents that always add up to 100
+  (largest remainder). Pulling one out takes share from the others. The
+  four can't all be 0. Fav/Block isn't a share: it's labelled with the
+  points it moves a favorite or blocked player (1 per 2 of its weight).
 - 11.3 Proposed, pinned at the top: your top choice for each open slot of
   the target group (solo: four; a group of three: two). The most desirable
   player offering that role, each once; tank and healer slots pick first.

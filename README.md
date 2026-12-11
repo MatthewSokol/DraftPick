@@ -66,7 +66,8 @@ the reply offered is "We're only doing <dungeon> right now."
 5. Steer it: the mode (least gear competition, or best group for the
    dungeon), **Gear for** (put a friend you're helping first), the **Need**
    boxes, and **Weights**, a radar chart for how much level, distance,
-   utility and group comp count.
+   utility and group comp count: each axis shows its share, and the four
+   always add up to 100%.
 
 **Listing your group** is up to you; the board works from your search
 whether or not you're listed. A listing brings players to you, and they can
