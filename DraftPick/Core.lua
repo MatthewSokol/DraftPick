@@ -41,6 +41,7 @@ local function PrintHelp()
     print("  /draft jointemplate [text||reset] - the whisper to a group's leader ({myclass}, {mylevel}, {role}, {dungeon})")
     print("  /draft scan - count the solo players in the current Group Finder search")
     print("  /draft log off||basic||verbose - how much Draft Pick says in chat")
+    print("  /draft advanced - the Advanced settings: turn beta features on or off")
     print("  /draft help - this list")
     print("  /dp works like /draft (turn the shortcut off in the settings)")
 end
@@ -51,6 +52,7 @@ function ns.HandleSlash(msg)
     if cmd == "" or SETTINGS_WORDS[cmd] then return ns.OpenSettings() end
     if cmd == "help" or cmd == "?" then return PrintHelp() end
     if cmd == "scan" then return ns.PrintScan() end
+    if cmd == "advanced" then return ns.OpenAdvanced() end
     if cmd == "board" then return ns.ToggleBoard(rest:lower()) end
     if cmd == "form" or cmd == "join" or cmd == "merge" then return ns.SetView(cmd) end
     if cmd == "jointemplate" then

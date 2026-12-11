@@ -1,0 +1,71 @@
+-- Draft Pick: feature flags, on the Advanced settings page. New features ship turned off:
+-- each flag is a toggle (account-wide, off by default), and while it's off its feature
+-- does nothing at all (no frames, scans or messages).
+local _, ns = ...
+
+ns.FEATURES = {
+    { key = "goals", text = "Instance goals (beta)",
+      tip = "Per-dungeon goals for each character: XP, Quests and a loot checklist. Narrows gear competition to the items you still want, shares goals with your group, and lists who still wants what inside a dungeon." },
+    { key = "blocks", text = "Block lists (beta)",
+      tip = "Block characters and guilds you won't group with: they're marked on the board and in the Group Finder, never proposed, and their whispers are flagged." },
+}
+
+local hooks = {} -- functions called when a flag changes: fn(key, on)
+
+function ns.Feature(key)
+    local f = DraftPickDB and DraftPickDB.features
+    return type(f) == "table" and f[key] == true
+end
+
+function ns.SetFeature(key, on)
+    DraftPickDB.features = DraftPickDB.features or {}
+    DraftPickDB.features[key] = on and true or nil
+    for _, fn in ipairs(hooks) do fn(key, on and true or false) end
+    if ns.RefreshBoard then ns.RefreshBoard() end
+end
+
+-- fn(key, on) runs whenever a flag is turned on or off.
+function ns.OnFeature(fn) hooks[#hooks + 1] = fn end
+
+-- A command for a feature that's off says where to turn it on.
+function ns.NeedFeature(key)
+    if ns.Feature(key) then return true end
+    for _, f in ipairs(ns.FEATURES) do
+        if f.key == key then ns.Print(f.text .. " is off: turn it on in the settings' Advanced page (/draft advanced).") end
+    end
+    return false
+end
+
+local page, handle, checks = nil, nil, {}
+
+function ns.CreateAdvancedPage()
+    page = CreateFrame("Frame")
+    local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    title:SetPoint("TOPLEFT", 16, -16)
+    title:SetText("Advanced")
+    local note = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    note:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
+    note:SetWidth(560)
+    note:SetJustifyH("LEFT")
+    note:SetText("Features still being tested. Each is off until you turn it on here.")
+    for i, f in ipairs(ns.FEATURES) do
+        local cb = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
+        cb:SetPoint("TOPLEFT", page, "TOPLEFT", 12, -64 - (i - 1) * 72)
+        local label = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        label:SetPoint("LEFT", cb, "RIGHT", 4, 0)
+        label:SetText(f.text)
+        local tip = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+        tip:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -2)
+        tip:SetWidth(520)
+        tip:SetJustifyH("LEFT")
+        tip:SetText(f.tip)
+        cb:SetScript("OnClick", function(self) ns.SetFeature(f.key, self:GetChecked()) end)
+        checks[f.key] = cb
+    end
+    page:SetScript("OnShow", function()
+        for key, cb in pairs(checks) do cb:SetChecked(ns.Feature(key)) end
+    end)
+    handle = ns.AddSettingsPage(page, "Advanced")
+end
+
+function ns.OpenAdvanced() ns.OpenSettingsPage(handle) end

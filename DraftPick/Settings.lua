@@ -147,6 +147,33 @@ function ns.CreateSettings()
     elseif InterfaceOptions_AddCategory then
         InterfaceOptions_AddCategory(panel)
     end
+    -- The pages under Draft Pick, in this order (each file adds its own builder).
+    for _, key in ipairs({ "CreateGoalsPage", "CreateBlockPage", "CreateAdvancedPage" }) do
+        if ns[key] then ns[key]() end
+    end
+end
+
+-- A page under Draft Pick in the settings. Returns a handle for ns.OpenSettingsPage.
+function ns.AddSettingsPage(frame, name)
+    frame.name = name
+    if category and Settings and Settings.RegisterCanvasLayoutSubcategory then
+        return Settings.RegisterCanvasLayoutSubcategory(category, frame, name)
+    elseif InterfaceOptions_AddCategory then
+        frame.parent = panel.name
+        InterfaceOptions_AddCategory(frame)
+    end
+    return frame
+end
+
+function ns.OpenSettingsPage(page)
+    if page and page.GetID and Settings and Settings.OpenToCategory then
+        Settings.OpenToCategory(page:GetID())
+    elseif page and InterfaceOptionsFrame_OpenToCategory then
+        InterfaceOptionsFrame_OpenToCategory(page)
+        InterfaceOptionsFrame_OpenToCategory(page) -- twice: the first call can land on the wrong page
+    else
+        ns.OpenSettings()
+    end
 end
 
 function ns.OpenSettings()

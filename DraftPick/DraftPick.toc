@@ -13,6 +13,7 @@
 
 Core.lua
 Settings.lua
+Advanced.lua
 Players.lua
 Dungeons.lua
 Data.lua
