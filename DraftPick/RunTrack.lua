@@ -35,7 +35,9 @@ local function Note()
             local full, key = ns.FullName((type(realm) == "string" and ns.Readable(realm) and realm ~= "") and (name .. "-" .. realm) or name)
             local relation = key and ns.UnitRelation(unit)
             if key then here[key], run.seen[key] = true, run.seen[key] or now end -- seen: when they joined, friends too
-            if key and relation ~= "friend" and relation ~= "guild" then
+            -- Not friends or guildmates (a favorite guildmate's relation reads "favorite").
+            local skip = relation == "friend" or relation == "guild" or (UnitIsInMyGuild and UnitIsInMyGuild(unit))
+            if key and not skip then
                 local m = run.met[key]
                 if not m then
                     m = { name = full }
