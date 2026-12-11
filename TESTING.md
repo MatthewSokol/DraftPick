@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 12 units, 2.18 to 2.20 and 2.25 to 2.33 (43 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 12 units, 2.18 to 2.20 and 2.25 to 2.33 (44 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -204,5 +204,6 @@ Waiting since the last release (1.0.0): 12 units, 2.18 to 2.20 and 2.25 to 2.33 
 
 - [ ] 2.33.1 [beta] Open the board: the Draft Pick logo, round with a gold ring, sits over its top-left corner like the Group Finder's eye, with the title beside it; no tab or dropdown is covered (tabs on top too). The Weights window has a smaller one. The addon list shows the same logo.
 - [ ] 2.33.2 [beta] Click the cog left of Weights: Draft Pick's settings open.
-- [ ] 2.33.3 [beta] With the Group Finder closed, type `/dp`: it opens on its Browse tab with the board beside it. Then `/dp settings`, `/dp options` and `/dp config` each open the settings. (If the Group Finder doesn't open, chat says how; tell me.)
+- [ ] 2.33.3 [beta] Right after logging in, and again in demo mode, with the Group Finder closed: type `/dp`. No Lua error; the Group Finder opens with the board beside it (on the Listing tab, chat says to click Browse). Then `/dp settings`, `/dp options` and `/dp config` each open the settings. (If the Group Finder doesn't open, chat says how; tell me.)
 - [ ] 2.33.4 [beta] Weights: tick a must-have, move a weight. Default must-haves clears the ticks (or puts back the dungeon's mechanics with auto-fill on) and leaves the weights; Default weights resets the radar and leaves the ticks.
+- [ ] 2.33.5 [beta] Goals and Fav/Block tabs: the page is solid black, with none of the board's rows, dropdowns, cog or footer showing through, and the round icon still on top. Weights: Default weights sits right under the chart, above the must-haves.

@@ -160,11 +160,13 @@ Each rule only breaks ties left by the rule above it.
   the top-left corner of the board and of the Weights window, like the Group
   Finder's. Tabs on top start clear of it.
 - 10a.2 A cog beside Weights opens the settings.
-- 10a.3 `/draft` or `/dp` with nothing after it opens the Group Finder's
-  Browse tab, with the board beside it (turning the board on if it was off);
-  `settings`, `options` or `config` after it open the settings.
-- 10a.4 The Weights window has two resets: Default weights (the radar) and,
-  in the must-haves section, Default must-haves (this dungeon's ticks: none,
+- 10a.3 `/draft` or `/dp` with nothing after it opens the Group Finder, with
+  the board beside it (turning the board on if it was off). It opens on the
+  tab you last used; on another tab chat says to click Browse (clicking its
+  tabs from code breaks Blizzard's tab handler). `settings`, `options` or
+  `config` after it open the settings.
+- 10a.4 The Weights window, top to bottom: the chart, Default weights, the
+  must-haves and Default must-haves (this dungeon's ticks: none,
   or its mechanics with auto-fill on).
 
 ## 10 Board rows
