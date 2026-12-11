@@ -74,8 +74,10 @@ local function Gray(level, dungeons)
 end
 
 -- Too high for kill XP: the gray mob rule. Skipped when you're too high yourself: you're
--- not there for the XP, so their level doesn't matter either.
+-- not there for the XP, so their level doesn't matter either. Also skipped when nobody in
+-- your group has an XP goal for the dungeon (instance goals).
 local function TooHigh(level, dungeons)
+    if ns.PartyWantsXP() == false then return false end -- nobody in the group has an XP goal (instance goals)
     if not Gray(level, dungeons) then return false end
     return not Gray(UnitLevel("player") or 1, dungeons)
 end
@@ -170,7 +172,7 @@ function ns.ScoreIn(s, comp)
     if #try == 0 then try[1] = "DAMAGER" end
     local best, role, bx
     for _, r in ipairs(try) do
-        local x = { class = s.class, level = s.level, role = r, kinds = ns.Kinds(s.class, r, s.tank) }
+        local x = { class = s.class, level = s.level, role = r, kinds = ns.Kinds(s.class, r, s.tank), name = s.name }
         local score = ns.SlotCost(comp.least, x, ns.GroupWith(comp, r, s.class), comp.ctx)
         if not best or score < best then best, role, bx = score, r, x end
     end

@@ -162,7 +162,7 @@ local function ScoreFor(g, me, least, ctx, open)
     local fits = #try > 0
     if not fits then try = me.roles end
     for _, r in ipairs(try) do
-        local x = { class = me.class, level = me.level, role = r, kinds = me.kind and { [me.kind] = 1 } or ns.Kinds(me.class, r) }
+        local x = { class = me.class, level = me.level, role = r, relation = "self", kinds = me.kind and { [me.kind] = 1 } or ns.Kinds(me.class, r) }
         local cost
         if least then -- only your gear: what the members want of it, and a second of your class
             cost = 0
@@ -351,6 +351,7 @@ function ns.GroupTooltip(row, g)
     if g.fits and g.role then GameTooltip:AddLine("Your seat: " .. ROLE_TEXT[g.role], 0.8, 0.8, 0.8) end
     if g.fill then GameTooltip:AddLine(("Fill: %d%%%s"):format(math.floor(g.fill * 100 + 0.5), g.fillTag and (" (" .. g.fillTag .. ")") or ""), 0.8, 0.8, 0.8) end
     if g.tags then GameTooltip:AddLine(g.tags, 0.6, 0.8, 1, true) end
+    ns.GoalTooltipLines(GameTooltip, g.members)
     GameTooltip:AddLine("Match: gear overlap with you (half), level and closeness.", 0.5, 0.5, 0.5, true)
     GameTooltip:Show()
 end

@@ -226,7 +226,8 @@ local function MakeRow(i)
             LFGBrowseSearchEntryTooltip:ClearAllPoints()
             LFGBrowseSearchEntryTooltip:SetPoint("TOPLEFT", self, "TOPRIGHT", 12, 0)
         end
-        if self.solo and self.solo.group then ns.GroupTooltip(self, self.solo) end
+        if self.solo and self.solo.group then ns.GroupTooltip(self, self.solo)
+        elseif self.solo then ns.ShowPlayerGoals(self, self.solo) end
     end)
     row:SetScript("OnLeave", function()
         if LFGBrowseSearchEntryTooltip then LFGBrowseSearchEntryTooltip:Hide() end

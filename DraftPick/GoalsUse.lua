@@ -1,0 +1,115 @@
+-- Draft Pick: what instance goals change (the "goals" feature flag). Gear competition counts
+-- only the items players still want in the dungeon: both players' lists once both are known,
+-- else how much the other's class wants each item on the known list (class items count
+-- double). With no XP goal in the group the kill XP rule is off (Rank.lua's TooHigh). The
+-- board's tooltips show players' goals once they've shared them.
+local _, ns = ...
+
+-- Quest items that drop for only one player, by dungeon key and item id. No data source lists
+-- them yet, so this is empty and quests never add competition; two players who both have the
+-- Quests goal would compete gently (half an item) for each one listed here.
+local QUEST_DROPS = {}
+
+-- The items a player wants in the dungeon: yours, or theirs once shared; nil while unknown.
+local function Wants(m, key)
+    if m.relation == "self" then
+        local g = ns.MyGoals(key)
+        return g and g.items, g
+    end
+    local k = m.name and ns.KnownGoals(m.name, key)
+    return k and k.items, k
+end
+
+local memo = {}
+ns.OnGoalsChanged(function() memo = {} end)
+
+-- 0 (no item both want) to 4: 1.5 per item both would want.
+local function ItemsCompetition(a, b, key)
+    local wa, ga = Wants(a, key)
+    local wb, gb = Wants(b, key)
+    if not wa and not wb then return nil end
+    local shared = 0
+    if wa and wb then
+        for id in pairs(wa) do
+            if wb[id] then
+                local f = ns.ItemFacts(id)
+                shared = shared + ((f and f.classes) and 2 or 1)
+            end
+        end
+    else
+        local list, other = wa or wb, wa and b or a
+        local kinds = other.kinds or {}
+        local sig = table.concat({ key, tostring(list), other.class or "?", other.level or 0, kinds.melee or 0, kinds.caster or 0, kinds.ranged or 0 }, "|")
+        if memo[sig] then return memo[sig] end
+        for id in pairs(list) do
+            local f = ns.ItemFacts(id)
+            local want = f and ns.ClassWants(other.class, other.level, other.kinds, f)
+            shared = shared + (want or 0) * ((f and f.classes) and 2 or 1)
+        end
+        memo[sig] = math.min(4, 1.5 * shared)
+        return memo[sig]
+    end
+    local drops = QUEST_DROPS[key]
+    if drops and ga and gb and ga.quests and gb.quests then
+        for _ in pairs(drops) do shared = shared + 0.5 end
+    end
+    return math.min(4, 1.5 * shared)
+end
+
+local base = ns.Competition
+function ns.Competition(a, b)
+    if ns.Feature("goals") then
+        local key = ns.GoalDungeon()
+        local c = key and ItemsCompetition(a, b, key)
+        if c then return c end
+    end
+    return base(a, b)
+end
+
+-- "XP, quests, 3 items (Name, Name +1)" for shared goals.
+local function Summary(k)
+    local names, n = {}, 0
+    for id in pairs(k.items) do
+        n = n + 1
+        if #names < 2 then
+            local f = ns.ItemFacts(id)
+            names[#names + 1] = f and f.name or ("item " .. id)
+        end
+    end
+    local parts = {}
+    if k.xp then parts[#parts + 1] = "XP" end
+    if k.quests then parts[#parts + 1] = "quests" end
+    if n > 0 then
+        parts[#parts + 1] = ("%d item%s (%s%s)"):format(n, n == 1 and "" or "s", table.concat(names, ", "), n > 2 and (" +" .. (n - 2)) or "")
+    end
+    return #parts > 0 and table.concat(parts, ", ") or "nothing"
+end
+
+-- Goal lines for a tooltip about players (a group's members, or one player).
+function ns.GoalTooltipLines(tip, players)
+    if not ns.Feature("goals") then return end
+    local key = ns.GoalDungeon()
+    if not key then return end
+    local any = false
+    for _, m in ipairs(players) do
+        local k = m.name and ns.KnownGoals(m.name, key)
+        if k then
+            any = true
+            tip:AddLine(("Goals, %s: %s"):format(m.name:match("^[^-]+") or m.name, Summary(k)), 0.6, 1, 0.6, true)
+        end
+    end
+    if not any then tip:AddLine("Goals: select this row to ask for them (answered if they share).", 0.5, 0.5, 0.5, true) end
+end
+
+-- A solo player's row: their goals under Blizzard's listing tooltip.
+function ns.ShowPlayerGoals(row, s)
+    if not ns.Feature("goals") or not ns.GoalDungeon() then return end
+    local above = LFGBrowseSearchEntryTooltip
+    GameTooltip:SetOwner(row, "ANCHOR_NONE")
+    GameTooltip:ClearAllPoints()
+    if above and above:IsShown() then GameTooltip:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -2)
+    else GameTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", 12, 0) end
+    GameTooltip:SetText("Draft Pick", 1, 0.82, 0)
+    ns.GoalTooltipLines(GameTooltip, { s })
+    GameTooltip:Show()
+end
