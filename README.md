@@ -28,7 +28,7 @@ dungeon.
 
 - Sorts Blizzard's own Group Finder list; it doesn't replace the window.
 - Shows each solo player's zone so you can see who's close.
-- Two modes: least gear competition (yours first, then friends, guild and group; or put a friend you're helping first), or the best group for the dungeon (its damage type, creature types and needs).
+- Weigh loot against group makeup: least gear competition (yours first, then friends, guild and group; or put a friend you're helping first) and the best group for the dungeon (its damage type, creature types and needs), as much of each as you like.
 - A desirability % for every player, weighted your way on a radar chart, and a Proposed section with your top pick for each open slot: whisper or invite them one click each.
 - A target group under the list: which class to look for in each open slot, worked out around the players you already have.
 - Per-character settings, plus built-in loot and dungeon profiles.
@@ -63,11 +63,11 @@ the reply offered is "We're only doing <dungeon> right now."
    Zone). Each row has its own Msg and Inv.
 4. **The target group** under the list shows which class to look for in each
    open seat, and ticks the seats your group fills.
-5. Steer it: the mode (least gear competition, or best group for the
-   dungeon), **Gear for** (put a friend you're helping first), the **Need**
-   boxes, and **Weights**, a radar chart for how much level, distance,
-   utility and group comp count: each axis shows its share, and the four
-   always add up to 100%.
+5. Steer it: the damage preference for the dungeon, **Gear for** (put a
+   friend you're helping first), the **Need** boxes, and **Weights**, a
+   radar chart for how much level, distance, utility, loot (least gear
+   competition) and group makeup (the best group for the dungeon) count:
+   each axis shows its share, and the five always add up to 100%.
 
 **Listing your group** is up to you; the board works from your search
 whether or not you're listed. A listing brings players to you, and they can
@@ -110,8 +110,8 @@ invites count as botting under Blizzard's terms.
    needing a healer while no healer is looking hardly fills at all, so it
    sinks. Scarcity comes from the solo players in your search for each
    seat still open after yours. Desirability: their members want different
-   gear from you (Least competition) or you round them out for the dungeon
-   (Best group), their level is close to yours, and their members are near
+   gear from you (Loot) and you round them out for the dungeon (Group
+   makeup), their level is close to yours, and their members are near
    you. Hidden: groups with no open seat for a role you play (your Group
    Finder roles, else your talents), say a group of three damage dealers and
    a healer when you only deal damage, and groups whose dungeon gives you no
@@ -135,8 +135,8 @@ forming groups, find and invite you.
    counts as in Join): their
    roles must fit your open seats (a second tank may take a damage seat, and
    the row says so); too many members, or no seats for their roles, and
-   they're hidden. Then the same desirability: your mode's fit for the whole
-   group, level, how many are near you, and what they add.
+   they're hidden. Then the same desirability: loot and group makeup for the
+   whole group, level, how many are near you, and what they add.
 3. **Msg** whispers their leader; agree between you who invites whom.
 
 `/draft` opens the settings.

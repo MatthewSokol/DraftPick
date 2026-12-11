@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 8 units, 2.18 to 2.20 and 2.25 to 2.29 (29 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 9 units, 2.18 to 2.20 and 2.25 to 2.30 (32 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -179,4 +179,10 @@ Waiting since the last release (1.0.0): 8 units, 2.18 to 2.20 and 2.25 to 2.29 (
 
 ### 2.29 Weights as shares of 100%
 
-- [ ] 2.29.1 [beta] Open Weights: with the defaults the axes read Level 21%, Distance 29%, Utility 14%, Group comp 36% (100% together). Drag one out: its % rises and the others fall, always adding to 100%. Drag all four to the centre: the last one stays above 0. With favorites or blocks set to Bump, Fav/Block reads "+/-15" and hovering it says how many points it moves. Defaults puts them back.
+- [ ] 2.29.1 [beta] Open Weights: with the defaults the axes read Level 20%, Distance 27%, Utility 13%, Loot 33%, Group makeup 7% (100% together). Drag one out: its % rises and the others fall, always adding to 100%. Drag all five to the centre: the last one stays above 0. With favorites or blocks set to Bump, Fav/Block reads "+/-15" and hovering it says how many points it moves. Defaults puts them back.
+
+### 2.30 Loot and Group makeup weights (no mode dropdown)
+
+- [ ] 2.30.1 [beta] Upgrade: before /reload, note your mode (top left of the board). After: no mode dropdown; the damage dropdown and Gear for sit side by side there. Weights shows Loot and Group makeup instead of Group comp: Least competition before → Loot large, Group makeup a fifth of it; Best group → the reverse.
+- [ ] 2.30.2 [beta] Solo, a dungeon picked: drag Group makeup to the centre: the strip's label reads Group makeup 0% and its picks avoid your gear (as Least competition did). Drag Loot to the centre and Group makeup out: picks follow the dungeon (as Best group did; a red X beside a member who isn't the dungeon's best class). In between, the picks and the Why column mix both kinds of reasons (wants your gear, water, summons).
+- [ ] 2.30.3 [beta] Join and Merge tabs: moving Loot or Group makeup changes the groups' order. Defaults puts the weights back (Loot 100, Group makeup 20).

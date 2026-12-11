@@ -43,7 +43,7 @@ Each rule only breaks ties left by the rule above it.
   role (a druid tank and a druid healer). So it's taken only when there's no
   choice or every other class is clearly worse for them. It's about loot only:
   it stands in for the class items and set pieces only that class wants, so with
-  instance goals known (18.7) it's 0 and the item lists count them. Best group
+  instance goals known (18.7) it's 0 and the item lists count them. Group makeup
   weighs a duplicate on its own, for the group's makeup.
 
 ## 3 Utility toggles (on or off per character)
@@ -101,16 +101,19 @@ Each rule only breaks ties left by the rule above it.
   `issecretvalue` before reading it.
 - 7.3 Chat logging is a dropdown (off, basic, verbose) that defaults to off.
 
-## 8 Modes (per character, on the board)
+## 8 Loot and Group makeup (two radar weights)
 
-- 8.1 Order in both modes: players offering a role you need, then your zone,
-  then the mode's score, then highest level. Too high for kill XP: hidden.
+- 8.1 Every player is scored both ways; the radar's Loot and Group makeup
+  weights say how much each counts (section 11). They replace 1.1's mode
+  dropdown (Least competition or Best group) and its Group comp weight: the
+  upgrade gives Group comp's weight to the old mode's side and a fifth of it
+  to the other. Too high for kill XP: hidden.
 - 8.2 Needed roles: the target group's open slots (section 9), or ticked by
   hand on the board ("Auto" goes back).
-- 8.3 Least competition: section 2. Each player is scored as if they joined
+- 8.3 Loot: section 2 (whose gear: Gear for, on the board). Each player is scored as if they joined
   the target group in the role they'd fill, so the players still to come are
   the target's other open slots.
-- 8.4 Best group (loot ignored): the dungeon's needs (Dire Maul: a rogue),
+- 8.4 Group makeup (loot ignored): the dungeon's needs (Dire Maul: a rogue),
   its damage preference (physical or caster, set per dungeon on the board and
   saved; hybrids count half), its creature types (undead: priests, paladins;
   humanoid: mages, rogues for crowd control), then water, portals, summons.
@@ -138,13 +141,17 @@ Each rule only breaks ties left by the rule above it.
   without one get the free slots that fit them best together (a bear druid
   tanks and the shaman heals), away from roles you ticked as needed, and for
   you toward your Group Finder roles and talents. Never swapped out.
-- 9.3 Best group: each slot also has the ideal class for the dungeon (picked as
+- 9.3 While Group makeup outweighs Loot, each slot also has the ideal class for the dungeon (picked as
   if the group were empty). A member who isn't it keeps the slot; the ideal
   shows faded with a red X beside them.
 - 9.4 Open slots: every combination of classes is tried together for the
-  best set around the group you have (Best group: the dungeon's needs, damage,
-  creature types, utility the group lacks, how well the class plays the role,
-  a second of a class 1.5 less; Least competition: section 2).
+  best set around the group you have (Group makeup: the dungeon's needs,
+  damage, creature types, utility the group lacks, how well the class plays
+  the role, a second of a class 1.5 less; Loot: section 2).
+- 9.5 The two costs don't share a scale (loot tiers are 25 times apart), so
+  each set is ranked on each (how many sets beat it), and the set with the
+  lowest weighted ranks wins. With one weight at 0 the picks are that side's
+  alone. The strip's label shows the two shares.
 
 ## 10 Board rows
 
@@ -156,16 +163,17 @@ Each rule only breaks ties left by the rule above it.
 - 11.1 Each player gets a desirability, 0 to 100%: a weighted average of
   level (among the players shown), distance (in your zone), utility (what
   they bring that your group lacks: dungeon needs, water and portals,
-  summons, help against its creatures, its damage preference) and group
-  comp (how they rank in your mode, plus up to 20 points for also ranking
-  well in the other mode). Players who don't offer a needed role count half.
+  summons, help against its creatures, its damage preference), loot (how
+  they rank on Loot's cost among the players shown) and group makeup (how
+  they rank on Group makeup's). Players who don't offer a needed role count
+  half. The Why column gives the reasons of each side with a weight.
 - 11.2 Weights: a radar chart (board, Weights), one axis per factor, each 0
   to 100%; drag a handle along its axis or scroll over it. Defaults: level
-  60, distance 80, utility 40, group comp 100.
+  60, distance 80, utility 40, loot 100, group makeup 20.
 - 11.2.a Each axis is labelled with its share of a player's %: its weight
-  over the four's total, in whole percents that always add up to 100
+  over the five's total, in whole percents that always add up to 100
   (largest remainder). Pulling one out takes share from the others. The
-  four can't all be 0. Fav/Block isn't a share: it's labelled with the
+  five can't all be 0. Fav/Block isn't a share: it's labelled with the
   points it moves a favorite or blocked player (1 per 2 of its weight).
 - 11.3 Proposed, pinned at the top: your top choice for each open slot of
   the target group (solo: four; a group of three: two). The most desirable
@@ -184,15 +192,15 @@ Each rule only breaks ties left by the rule above it.
   "2/3 in your zone". Sorting by Lvl uses the average.
 - 12.3 Join: your roles (Group Finder roles, else talents, else what your
   class plays). Open seats: a tank and a healer if they have none, damage
-  while there's a seat beyond those; nobody's role assigned: any. Least
-  competition: what their members want of your gear, plus 1.5 per member of
-  your class. Best group: what you add to them for the dungeon. Hidden: no
+  while there's a seat beyond those; nobody's role assigned: any. Loot: what
+  their members want of your gear, plus 1.5 per member of your class. Group
+  makeup: what you add to them for the dungeon. Both blend by the weights. Hidden: no
   open seat for any role you play (roles known), and no kill XP for you in
   their dungeon (the kill XP setting).
 - 12.4 Merge: their members must seat in your open slots (assigned roles in
   that role, a spare tank or healer in a damage seat if their class deals
-  damage, others where their class fits best); otherwise hidden. Scored as
-  your mode's cost of adding them all to your group.
+  damage, others where their class fits best); otherwise hidden. Scored on
+  both costs of adding them all to your group, blended by the weights.
 - 12.6 Fill: seats still open after yours (Join) or after theirs (Merge).
   Each costs 1/(solo players offering that role + 1), counting the level-
   appropriate solo players in your search (the k-th seat of a role counts

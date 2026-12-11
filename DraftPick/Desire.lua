@@ -30,7 +30,7 @@ end
 function ns.SetWeight(key, v)
     local w = ns.Weights()
     v = math.max(0, math.min(100, math.floor(v + 0.5)))
-    if v == 0 and w[key] ~= nil then -- the four factors never all 0: a player's % needs one
+    if v == 0 and w[key] ~= nil then -- the factors never all 0: a player's % needs one
         local rest = 0
         for _, f in ipairs(ns.FACTORS) do if f.key ~= key then rest = rest + w[f.key] end end
         if rest == 0 and key ~= "lists" then v = 1 end

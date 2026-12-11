@@ -143,8 +143,8 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
     - 21.2.e To confirm before building: that the blurb's line and the
       automatic answer sit within the game's terms of use (CLAUDE.md: unclear
       features wait for the user), and the line's exact wording.
-- 22 Weights instead of modes: after the polish series, or once 1.1.0 is
-  promoted (it changes the board's core order; not during the Beta's soak).
+- 22 Weights instead of modes: done (Loot and Group makeup weights; DESIGN 8,
+  9.5). Asked for during the polish series, so it ships with the next Beta.
   - 22.1 Drop the Least competition / Best group mode. Its two scores
     become two radar weights beside Level, Distance and Utility, replacing
     Group comp: Loot (least competition with you, friends and guild; the
