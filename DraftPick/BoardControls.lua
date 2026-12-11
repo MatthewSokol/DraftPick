@@ -1,7 +1,7 @@
--- Draft Pick: the board's control row. Mode (least competition or best group), the roles
--- your group needs (automatic from the target group's open slots, or set by hand), and
--- beside the mode: Best group's damage preference for the searched dungeon (saved per
--- dungeon), or Least competition's "Gear for" (whose gear comes first; per character).
+-- Draft Pick: the board's control row. Group makeup's damage preference for the searched
+-- dungeon (saved per dungeon), Loot's "Gear for" (whose gear comes first; per character),
+-- and the roles your group needs (automatic from the target group's open slots, or set by
+-- hand). How much each of Loot and Group makeup counts: the Weights radar.
 local _, ns = ...
 
 local PREFS = {
@@ -17,10 +17,6 @@ local function TextOf(choices, value)
 end
 
 function ns.CreateBoardControls(board, controls)
-    local mode = ns.ChoiceDropDown("DraftPickModeDropDown", board, 120, function() return ns.MODES end,
-        ns.Mode, function(v) ns.SetMode(v) end, ns.RefreshBoard)
-    mode:SetPoint("TOPLEFT", board, "TOPLEFT", 74, -4)
-
     local pref = ns.ChoiceDropDown("DraftPickPrefDropDown", board, 120, function() return PREFS end,
         function() return ns.DungeonPref(ns.SearchedDungeon()) or "none" end,
         function(v)
@@ -28,7 +24,7 @@ function ns.CreateBoardControls(board, controls)
             if not d then return ns.Print("search for a dungeon first; the preference is saved per dungeon.") end
             ns.SetDungeonPref(d, v)
         end, ns.RefreshBoard)
-    pref:SetPoint("LEFT", mode, "RIGHT", -16, 0)
+    pref:SetPoint("TOPLEFT", board, "TOPLEFT", 74, -4)
 
     -- Whose gear comes first: you (then friends, guild, group), or one member you're helping.
     local function GearChoices()
@@ -43,7 +39,7 @@ function ns.CreateBoardControls(board, controls)
     end
     local gear = ns.ChoiceDropDown("DraftPickGearDropDown", board, 120, GearChoices,
         function() return ns.GearFocus() or "" end, ns.SetGearFocus, ns.RefreshBoard)
-    gear:SetPoint("LEFT", mode, "RIGHT", -16, 0)
+    gear:SetPoint("LEFT", pref, "RIGHT", -16, 0)
 
     local needParts = {} -- the Need row: only on the Form tab
     local needLabel = board:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -135,18 +131,12 @@ function ns.CreateBoardControls(board, controls)
         summon:SetChecked(ns.IgnoreDistance())
         local form = not ns.BoardView or ns.BoardView() == "form"
         for _, p in ipairs(needParts) do p:SetShown(form) end
-        UIDropDownMenu_SetText(mode, TextOf(ns.MODES, ns.Mode()))
         UIDropDownMenu_SetText(pref, TextOf(PREFS, ns.DungeonPref(ns.SearchedDungeon()) or "none"))
-        local least = ns.Mode() == "least"
-        pref:SetShown(not least)
-        gear:SetShown(least)
-        if least then
-            local text = "Gear: you first"
-            for _, m in ipairs(ns.lastComp and ns.lastComp.fixed or {}) do
-                if m.focus and m.name then text = "Gear: " .. m.name .. " first" end
-            end
-            UIDropDownMenu_SetText(gear, text)
+        local text = "Gear: you first"
+        for _, m in ipairs(ns.lastComp and ns.lastComp.fixed or {}) do
+            if m.focus and m.name then text = "Gear: " .. m.name .. " first" end
         end
+        UIDropDownMenu_SetText(gear, text)
         local needs = ns.CurrentNeeds()
         for k, cb in pairs(checks) do cb:SetChecked(needs[k] and true or false) end
         state:SetText(ns.ManualNeeds() and "set by you" or "automatic")

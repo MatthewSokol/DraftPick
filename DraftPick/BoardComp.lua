@@ -1,6 +1,6 @@
 -- Draft Pick: the target group strip under the board's list. One slot per role: a tick when
--- your group fills it, the role icon, the class (your member, or the one to look for), and in
--- Best group the ideal class faded with a red X when your member isn't it.
+-- your group fills it, the role icon, the class (your member, or the one to look for), and
+-- while Group makeup leads, the ideal class faded with a red X when your member isn't it.
 local _, ns = ...
 
 ns.COMP_HEIGHT = 54
@@ -36,7 +36,8 @@ local function Tip(sl)
         end
         return who .. (sl.ideal and "\nThe best class for this slot here." or "")
     end
-    local why = ns.Mode() == "least" and "the least gear competition (you first, then friends, guild and group)" or "the best fit around the group you have"
+    local sh = ns.WeightShares()
+    local why = ("weighing Loot %d%% (the least gear competition) and Group makeup %d%% (the best fit for the dungeon)"):format(sh.loot, sh.makeup)
     return ("%s: look for a %s, %s.\n%d on the board offer this role."):format(role, ClassName(sl.pick), why, sl.count or 0)
 end
 
@@ -80,7 +81,6 @@ end
 
 function ns.RefreshCompStrip(comp)
     if not strip then return end
-    local least = comp.least
     local filled = 0
     for i, sl in ipairs(comp.slots) do
         local f = slots[i]
@@ -102,7 +102,8 @@ function ns.RefreshCompStrip(comp)
             f.text:SetTextColor(1, 1, 1)
         end
     end
-    strip.label:SetText(("Target group (%s): %d of 5"):format(least and "least competition" or "best for this dungeon", filled))
+    local sh = ns.WeightShares()
+    strip.label:SetText(("Target group (Loot %d%%, Group makeup %d%%): %d of 5"):format(sh.loot, sh.makeup, filled))
 end
 
 -- Hidden on the Join and Merge tabs, which rank groups instead.
