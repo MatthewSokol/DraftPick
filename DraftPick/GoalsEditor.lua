@@ -20,15 +20,40 @@ end
 
 local EDITED = { saved = " [your choice]", session = " [this session]" }
 
--- The dungeon to show first: the one goals are about now, else the first for your level.
+-- A dungeon for your level: its top boss (else its top level) isn't gray for you, and you're
+-- no more than 2 below its range. One with no known range always counts.
+function ns.DungeonFitsMe(d)
+    if not d.min then return true end
+    local level = UnitLevel("player") or 1
+    if level < d.min - 2 then return false end
+    return ns.GrayLevel(level) < (ns.GoalTopBossLevel(d.key) or d.max or d.min)
+end
+
+-- "Only dungeons for my level" (on unless unticked): the Dungeon list leaves out the rest,
+-- except keep (the one shown).
+local function OnlyMine() return not (DraftPickDB and DraftPickDB.goalsAllDungeons) end
+local function Dungeons(keep)
+    local out = {}
+    for _, d in ipairs(ns.GoalDungeons()) do
+        if d.key == keep or not OnlyMine() or ns.DungeonFitsMe(d) then out[#out + 1] = d end
+    end
+    return out
+end
+
+-- The dungeon to show first: the one goals are about now, else the one for your level whose
+-- range is centred nearest it, else the first in the list.
 local function FirstDungeon()
     local key = ns.GoalDungeon()
     if key then return key end
-    local level, list = UnitLevel("player") or 1, ns.GoalDungeons()
-    for _, d in ipairs(list) do
-        if d.min and d.max and level >= d.min and level <= d.max then return d.key end
+    local level, best, bestDist = UnitLevel("player") or 1, nil, nil
+    for _, d in ipairs(ns.GoalDungeons()) do
+        if d.min and ns.DungeonFitsMe(d) then
+            local dist = math.abs((d.min + (d.max or d.min)) / 2 - level)
+            if not bestDist or dist < bestDist then best, bestDist = d.key, dist end
+        end
     end
-    return list[1] and list[1].key
+    local list = Dungeons()
+    return best or (list[1] and list[1].key)
 end
 
 local function DungeonText(d) return d.min and ("%s (%d-%d)"):format(d.key, d.min, d.max or d.min) or d.key end
@@ -68,6 +93,7 @@ local function Refresh(e)
     e.body:SetShown(on)
     if not on then return end
     e.key = e.key or FirstDungeon()
+    e.only:SetChecked(OnlyMine())
     local g = e.key and ns.MyGoals(e.key)
     UIDropDownMenu_SetText(e.dungeon, e.key or "No dungeons known yet")
     e.content:SetShown(g ~= nil)
@@ -146,6 +172,7 @@ function ns.CreateGoalsEditor(parent, width, rows)
     e.off = e:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     e.off:SetPoint("TOPLEFT", 0, -4)
     e.off:SetText("Instance goals are off: turn them on in the Advanced page (/draft advanced).")
+    e.off:Hide()
     e.body = CreateFrame("Frame", nil, e)
     e.body:SetAllPoints()
     local label = e.body:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -153,12 +180,29 @@ function ns.CreateGoalsEditor(parent, width, rows)
     label:SetText("Dungeon")
     e.dungeon = ns.ChoiceDropDown("DraftPickGoalsDungeon" .. made, e.body, 240, function()
         local list = {}
-        for _, d in ipairs(ns.GoalDungeons()) do list[#list + 1] = { value = d.key, text = DungeonText(d) } end
+        for _, d in ipairs(Dungeons(e.key)) do list[#list + 1] = { value = d.key, text = DungeonText(d) } end
         return list
     end, function() return e.key end, function(v)
         if v ~= e.key then e.key, e.offset, e.pending = v, 0, { items = {} } end
     end, function() Refresh(e) end)
     e.dungeon:SetPoint("LEFT", label, "RIGHT", -8, -2)
+    e.only = CreateFrame("CheckButton", nil, e.body, "UICheckButtonTemplate")
+    e.only:SetSize(22, 22)
+    e.only:SetPoint("LEFT", e.dungeon, "RIGHT", -4, 2)
+    local onlyText = e.body:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    onlyText:SetPoint("LEFT", e.only, "RIGHT", 0, 0)
+    onlyText:SetText("Only dungeons for my level")
+    e.only:SetScript("OnClick", function(self)
+        DraftPickDB.goalsAllDungeons = (not self:GetChecked()) or nil
+        for _, other in ipairs(editors) do Refresh(other) end
+    end)
+    e.only:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("The Dungeon list leaves out dungeons where even the last boss would be gray for you, "
+            .. "and ones you're more than 2 levels under.", 1, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    e.only:SetScript("OnLeave", function() GameTooltip:Hide() end)
     e.content = CreateFrame("Frame", nil, e.body)
     e.content:SetPoint("TOPLEFT", 0, -34)
     e.content:SetSize(width, 110 + rows * ROW_H)
@@ -211,6 +255,8 @@ function ns.CreateGoalsEditor(parent, width, rows)
     e.status:SetPoint("LEFT", reset, "RIGHT", 8, 0)
     e:SetScript("OnShow", function(self) self.key = self.key or FirstDungeon(); Refresh(self) end)
     editors[#editors + 1] = e
+    e.key = FirstDungeon()
+    Refresh(e) -- made while its parent is shown: no OnShow comes
     return e
 end
 
