@@ -162,3 +162,30 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
 - 24 Must-haves: done behind a flag (DESIGN 20). Next: more of Forever's own
   dungeons in the mechanics list (which need what), and checking the item
   IDs and spell levels in game.
+
+## Version 2.0
+
+- 23 Explore replacing the default Group Finder view: Draft Pick opens in
+  its place and does everything the default view does, so players never
+  need Blizzard's window. Exploration first; nothing is built until its
+  findings are reviewed.
+  - 23.1 What the default view does that Draft Pick doesn't yet: search
+    (category, activity, refresh), browse and apply to groups, list your
+    own group (activities, level, comment, voice), the applicants list
+    (invite, decline), delist, and the sign-up dialog's role picks.
+  - 23.2 Which of those an addon may call: for each Group Finder function
+    (search, apply, create or update a listing, invite or decline an
+    applicant), check in game on the Forever client whether it works from
+    an addon button, needs a hardware click, or is blocked (backlog 18
+    found that addons can't write the listing comment). Anything blocked
+    stays Blizzard's, so the answer may be "replace most of it" with a
+    button that opens the default view for the rest.
+  - 23.3 Terms of use: every call stays one click, one action (CLAUDE.md);
+    nothing searches, applies or invites on its own, no auto-refresh loop.
+    Confirm with the user before building anything whose status is unclear.
+  - 23.4 Taint: hiding or replacing Blizzard's frame must not taint its
+    protected calls. Prefer leaving it alone and opening Draft Pick beside
+    or over it (an option: "Open Draft Pick instead of the Group Finder"),
+    with a way back to the default view.
+  - 23.5 Output: a short write-up in DESIGN (what can move, what stays, the
+    layout), then the user decides the scope before any code.
