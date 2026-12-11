@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- **First full release:** the same features as 0.4.0 (the dungeon selector, the kill XP changes and the /dp shortcut), now as 1.0.0.
+
 ## [0.4.0] - 2026-12-10
 
 ### Added
