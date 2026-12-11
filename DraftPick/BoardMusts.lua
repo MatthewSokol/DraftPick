@@ -26,10 +26,10 @@ local function Check(parent, x, y, text)
     return cb
 end
 
-function ns.CreateMustsSection(popup, canvas)
+function ns.CreateMustsSection(popup, above)
     section = CreateFrame("Frame", nil, popup)
     section:SetSize(2 * COL, ns.MUSTS_HEIGHT - 10)
-    section:SetPoint("TOP", canvas, "BOTTOM", 0, -2)
+    section:SetPoint("TOP", above, "BOTTOM", 0, -10)
     title = section:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     title:SetPoint("TOPLEFT", 0, 0)
     for i, m in ipairs(ns.MUSTS) do

@@ -98,7 +98,7 @@ local function Create(board)
     title:SetText("Desirability weights")
     ns.AddIcon(popup, 44)
     local sub = popup:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    sub:SetPoint("BOTTOM", 0, 34)
+    sub:SetPoint("TOP", popup, "TOP", 0, -30 - SIZE - 2) -- under the chart, then Default weights, then must-haves
     sub:SetText("Shares of each player's %: they add up to 100%.")
     local close = CreateFrame("Button", nil, popup, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", 2, 2)
@@ -151,10 +151,10 @@ local function Create(board)
 
     local reset = CreateFrame("Button", nil, popup, "UIPanelButtonTemplate")
     reset:SetSize(110, 20)
-    reset:SetPoint("BOTTOM", 0, 10)
+    reset:SetPoint("TOP", sub, "BOTTOM", 0, -4)
     reset:SetText("Default weights")
     reset:SetScript("OnClick", function() ns.ResetWeights(); Layout(); ns.RefreshBoard() end)
-    ns.CreateMustsSection(popup, canvas)
+    ns.CreateMustsSection(popup, reset)
 end
 
 -- The Weights button at the board's top right, which opens the radar beside it.

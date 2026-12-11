@@ -37,7 +37,10 @@ local SETTINGS_WORDS = { settings = true, options = true, config = true }
 ns.ICON = "Interface\\AddOns\\DraftPick\\media\\Icon"
 ns.COG = "Interface\\Icons\\INV_Misc_Gear_01"
 function ns.AddIcon(frame, size)
-    local icon = frame:CreateTexture(nil, "OVERLAY", nil, 7)
+    local holder = CreateFrame("Frame", nil, frame) -- above the board's covering pages
+    holder:SetAllPoints()
+    holder:SetFrameLevel(frame:GetFrameLevel() + 60)
+    local icon = holder:CreateTexture(nil, "OVERLAY", nil, 7)
     icon:SetSize(size or 56, size or 56)
     icon:SetPoint("CENTER", frame, "TOPLEFT", 16, -14)
     icon:SetTexture(ns.ICON)

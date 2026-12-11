@@ -418,11 +418,12 @@ function ns.BoardCover(parent, title)
     cover:SetPoint("TOPLEFT", parent, "TOPLEFT", 4, -4)
     cover:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -4, 4)
     cover:SetFrameLevel(parent:GetFrameLevel() + 30)
-    cover:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background" })
-    cover:SetBackdropColor(0.02, 0.02, 0.02, 1)
+    local fill = cover:CreateTexture(nil, "BACKGROUND") -- solid: the tooltip background lets the board show through
+    fill:SetAllPoints()
+    fill:SetColorTexture(0.02, 0.02, 0.02, 1)
     cover:EnableMouse(true)
     cover.title = cover:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    cover.title:SetPoint("TOPLEFT", 8, -6)
+    cover.title:SetPoint("TOPLEFT", 44, -6) -- clear of the round icon
     cover.title:SetText(title)
     return cover
 end
@@ -566,18 +567,20 @@ function ns.OpenBoard()
         if LFGParentFrame and not LFGParentFrame:IsShown() then
             if ToggleLFGParentFrame then ToggleLFGParentFrame() else ShowUIPanel(LFGParentFrame) end
         end
-        local browse = _G.LFGParentFrameTab2
-        if LFGBrowseFrame and not LFGBrowseFrame:IsVisible() and browse and browse.Click then browse:Click() end
     end
     if not ns.BoardEnabled() then
         DraftPickDB.board = true
         if ns.RefreshSettings then ns.RefreshSettings() end
     end
-    if not board then ns.SetupBoard() end
-    ShowIfWanted()
-    if not (board and board:IsShown()) then
-        ns.Print("open the Group Finder (its Browse tab) and the board shows beside it.")
-    end
+    -- The Group Finder opens on the tab you last used; clicking its tabs from code breaks
+    -- Blizzard's tab handler, so on another tab, say where the board is.
+    C_Timer.After(0.1, function()
+        if not board then ns.SetupBoard() end
+        ShowIfWanted()
+        if not (board and board:IsShown()) then
+            ns.Print("the board shows beside the Group Finder's Browse tab: click Browse.")
+        end
+    end)
 end
 
 -- /draft board: show or hide the board (also a checkbox in the settings).
