@@ -135,7 +135,16 @@ local function MakeRow(i)
         tex:Hide()
         row.classes[k] = tex
     end
-    row:SetScript("OnClick", function(self) if self.solo then ToggleSelected(self.solo.id) end end)
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    row:SetScript("OnClick", function(self, button)
+        if not self.solo then return end
+        if button ~= "RightButton" then return ToggleSelected(self.solo.id) end
+        local names = {} -- right-click: block or unblock this player, or a group's members (block lists flag)
+        if self.solo.group then
+            for _, m in ipairs(self.solo.members or {}) do if m.name then names[#names + 1] = m.name end end
+        elseif self.solo.name then names[1] = self.solo.name end
+        ns.ShowBlockMenu(names)
+    end)
     -- One click, one action: Msg whispers the template, Inv invites. A short lockout stops a double click.
     local function Act(label, x, fn, tip)
         local b = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")

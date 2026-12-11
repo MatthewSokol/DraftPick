@@ -82,6 +82,16 @@ end
 
 function ns.IsBlocked(name) return ns.BlockedWhy(name) ~= nil end
 
+-- On your own lists (not counting the ignore list or a blocked guild).
+function ns.IsBlockedCharacter(name)
+    local _, key = ns.FullName(name)
+    return key ~= nil and Store().chars[key] ~= nil
+end
+function ns.IsBlockedGuild(guild)
+    local key = GuildKey(guild)
+    return key ~= nil and Store().guilds[key] ~= nil
+end
+
 function ns.BlockCharacter(name)
     local full, key = ns.FullName(name)
     if not key then return ns.Print("block whom? /draft block Name or Name-Realm.") end

@@ -62,6 +62,9 @@ function ns.CreateWhisperPanel(board)
             ns.RefreshWhispers()
         end)
         row.x = Button(row, "x", 290, 22, function(w) w.status = "dismissed"; ns.RefreshWhispers() end)
+        row:SetScript("OnMouseUp", function(self, button) -- right-click: block or unblock them (block lists flag)
+            if button == "RightButton" and self.w then ns.ShowBlockMenu({ self.w.name }) end
+        end)
         row:SetScript("OnEnter", Tip)
         row:SetScript("OnLeave", function() GameTooltip:Hide() end)
         rows[i] = row
