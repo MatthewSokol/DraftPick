@@ -4,6 +4,8 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
 ### Added
 - **Advanced settings page:** beta features each get a toggle there (`/draft advanced`), off until you turn them on.
 - **Favorites and block lists (beta):** favorites are players and guilds you'd group with again; blocked players and guilds, ones you won't (right-click a row, the board's Fav/Block tab, the settings page, or `/draft fav`, `/draft favguild`, `/draft block` and `/draft blockguild`). When entries disagree about a player, a blocked player beats a favorite player, who beats a blocked guild, which beats a favorite guild. Two dropdowns set how they show on the board: blocked players hidden, bumped down by a weight, at the bottom (the default) or only warned of in the tooltip; favorites shown alone, bumped up (the default), at the top or only marked in the tooltip. Blocked players' whispers get no Inv or Reply, and your ignore list counts too. When your group splits up after a dungeon, Draft Pick asks whether to favorite or block each player you ran with, with what Details! and NovaInstanceTracker know about their run. Kept on your computer, never sent.
