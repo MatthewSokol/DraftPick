@@ -6,6 +6,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ### Fixed
 - **Demo mode:** hovering a made-up player or group (or its Msg button) no longer raises a Lua error.
+- **Demo mode:** made-up players have a surname too, like Forever's real characters.
 
 ## [1.2.0] - 2026-12-11
 

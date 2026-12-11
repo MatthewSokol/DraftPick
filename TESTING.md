@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 11 units, 2.18 to 2.20 and 2.25 to 2.32 (38 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 11 units, 2.18 to 2.20 and 2.25 to 2.32 (39 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -198,3 +198,4 @@ Waiting since the last release (1.0.0): 11 units, 2.18 to 2.20 and 2.25 to 2.32 
 ### 2.32 Demo rows' tooltips (1.2.1)
 
 - [ ] 2.32.1 [beta] `/draft demo`, open the Group Finder: hover several made-up players on Form, a group on Join, and a row's Msg button. Draft Pick's tooltip shows, and BugSack gets no new "GetSearchResultInfo" error. `/draft demo` again, then hover a real player: Blizzard's listing tooltip still appears beside the row.
+- [ ] 2.32.2 [beta] `/draft demo`: every made-up player and group leader shows a first name and a surname (Aldren Ashmoor, Brisa Thornvale...), like the real rows. Favorite marks still show on Aldren Ashmoor, Nyssa Willowsong and Dunmara Fernhollow (guild), and Galwyn Cindermark is blocked; the Fav/Block tab lists the full names.
