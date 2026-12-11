@@ -464,7 +464,7 @@ function ns.SetupBoard()
         tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
     board:SetBackdropColor(0, 0, 0, 0.9)
     local title = board:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    title:SetPoint("TOPLEFT", 12, -10)
+    title:SetPoint("TOPLEFT", ns.AddIcon(board), "TOPRIGHT", 4, -2)
     title:SetText("Draft Pick")
     local head = CreateFrame("Frame", nil, board)
     head:SetSize(WIDTH - 16, ROW_H)
@@ -488,6 +488,19 @@ function ns.SetupBoard()
         end
     end
     ns.CreateRadar(board)
+    local cog = CreateFrame("Button", nil, board)
+    cog:SetSize(20, 20)
+    cog:SetPoint("TOPRIGHT", board, "TOPRIGHT", -86, -8)
+    cog:SetNormalTexture(ns.COG)
+    cog:SetHighlightTexture(ns.COG, "ADD")
+    cog:SetScript("OnClick", function() ns.OpenSettings() end)
+    cog:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText("Settings", 1, 1, 1)
+        GameTooltip:AddLine("Draft Pick's settings (also /dp settings).", nil, nil, nil, true)
+        GameTooltip:Show()
+    end)
+    cog:SetScript("OnLeave", function() GameTooltip:Hide() end)
     ns.CreateWhisperPanel(board)
     -- The tabs, on the board's top edge (also /draft form, /draft join, /draft merge).
     board.tabs = {}
@@ -543,6 +556,27 @@ function ns.SetupBoard()
         hooksecurefunc(LFGBrowseFrame, "UpdateButtonState", FollowBrowser)
     end
     ShowIfWanted()
+end
+
+-- /dp with nothing after it: open the Group Finder's Browse tab with the board beside it
+-- (the board turned on if it was off). If the game won't open it, say how.
+function ns.OpenBoard()
+    if not (LFGBrowseFrame and LFGBrowseFrame:IsVisible()) then
+        if LFGParentFrame and not LFGParentFrame:IsShown() then
+            if ToggleLFGParentFrame then ToggleLFGParentFrame() else ShowUIPanel(LFGParentFrame) end
+        end
+        local browse = _G.LFGParentFrameTab2
+        if LFGBrowseFrame and not LFGBrowseFrame:IsVisible() and browse and browse.Click then browse:Click() end
+    end
+    if not ns.BoardEnabled() then
+        DraftPickDB.board = true
+        if ns.RefreshSettings then ns.RefreshSettings() end
+    end
+    if not board then ns.SetupBoard() end
+    ShowIfWanted()
+    if not (board and board:IsShown()) then
+        ns.Print("open the Group Finder (its Browse tab) and the board shows beside it.")
+    end
 end
 
 -- /draft board: show or hide the board (also a checkbox in the settings).

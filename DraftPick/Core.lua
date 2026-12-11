@@ -31,9 +31,23 @@ end
 -- Slash command (ui.md 3 and 6): bare /draft opens settings, help lists commands.
 local SETTINGS_WORDS = { settings = true, options = true, config = true }
 
+-- Draft Pick's icon (the TOC's IconTexture) in a window's top-left corner, and the cog that
+-- opens the settings.
+ns.ICON = "Interface\\Icons\\INV_Misc_Note_02"
+ns.COG = "Interface\\Icons\\INV_Misc_Gear_01"
+function ns.AddIcon(frame)
+    local icon = frame:CreateTexture(nil, "OVERLAY")
+    icon:SetSize(24, 24)
+    icon:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -6)
+    icon:SetTexture(ns.ICON)
+    icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    return icon
+end
+
 local function PrintHelp()
     ns.Print("commands:")
-    print("  /draft settings - open the settings (also /draft options)")
+    print("  /draft - open the Group Finder with the board beside it")
+    print("  /draft settings - open the settings (also /draft options, /draft config)")
     print("  /draft board - show or hide the board beside the Group Finder")
     print("  /draft board reset - put the board back beside the Group Finder (drag its edge to move it)")
     print("  /draft template [text||reset] - show or change the Msg button's message")
@@ -41,7 +55,7 @@ local function PrintHelp()
     print("  /draft jointemplate [text||reset] - the whisper to a group's leader ({myclass}, {mylevel}, {role}, {dungeon})")
     print("  /draft scan - count the solo players in the current Group Finder search")
     print("  /draft log off||basic||verbose - how much Draft Pick says in chat")
-    print("  /draft advanced - the Advanced settings: turn beta features on or off")
+    print("  /draft advanced - the Advanced settings: turn the advanced features on or off")
     if ns.Feature("goals") then
         print("  /draft goals - your goals per dungeon (also the board's Goals tab)")
         print("  /draft wants - show who still wants what again (inside a dungeon)")
@@ -61,7 +75,8 @@ end
 function ns.HandleSlash(msg)
     local cmd, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
     cmd = cmd:lower()
-    if cmd == "" or SETTINGS_WORDS[cmd] then return ns.OpenSettings() end
+    if cmd == "" then return ns.OpenBoard() end
+    if SETTINGS_WORDS[cmd] then return ns.OpenSettings() end
     if cmd == "help" or cmd == "?" then return PrintHelp() end
     if cmd == "scan" then return ns.PrintScan() end
     if cmd == "advanced" then return ns.OpenAdvanced() end

@@ -24,7 +24,7 @@ function ns.CreateBoardControls(board, controls)
             if not d then return ns.Print("search for a dungeon first; the preference is saved per dungeon.") end
             ns.SetDungeonPref(d, v)
         end, ns.RefreshBoard)
-    pref:SetPoint("TOPLEFT", board, "TOPLEFT", 74, -4)
+    pref:SetPoint("TOPLEFT", board, "TOPLEFT", 102, -4) -- right of the icon and title
 
     -- Whose gear comes first: you (then friends, guild, group), or one member you're helping.
     local function GearChoices()

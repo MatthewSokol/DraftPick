@@ -3,7 +3,7 @@
 -- while the "musthaves" flag is on. A must-have you or your group cover is grayed out.
 local _, ns = ...
 
-ns.MUSTS_HEIGHT = 150
+ns.MUSTS_HEIGHT = 176
 local ROW, COL = 20, 128
 local section, checks, hideCheck, title = nil, {}, nil, nil
 
@@ -51,6 +51,18 @@ function ns.CreateMustsSection(popup, canvas)
     end
     hideCheck = Check(section, 0, -14 - math.ceil(#ns.MUSTS / 2) * ROW - 4, "Hide who'd leave one uncovered")
     hideCheck:SetScript("OnClick", function(self) ns.SetMustHide(self:GetChecked()); ns.RefreshBoard() end)
+    local reset = CreateFrame("Button", nil, section, "UIPanelButtonTemplate")
+    reset:SetSize(130, 20)
+    reset:SetPoint("TOP", section, "TOP", 0, -14 - math.ceil(#ns.MUSTS / 2) * ROW - 30)
+    reset:SetText("Default must-haves")
+    reset:SetScript("OnClick", function()
+        ns.ResetMustHaves(); ns.RefreshMustsSection(); ns.RefreshBoard()
+    end)
+    reset:SetScript("OnEnter", function(self)
+        Tip(self, "Default must-haves", "Clears your ticks for this dungeon: back to none, or to the dungeon's mechanics "
+            .. "while auto-fill is on (Advanced). The hide option and the weights stay as they are.")
+    end)
+    reset:SetScript("OnLeave", function() GameTooltip:Hide() end)
     hideCheck:SetScript("OnEnter", function(self)
         Tip(self, "Hide them", "Off: players and groups who'd leave a must-have uncovered (no seat left for anyone who covers it) "
             .. "drop to 0% and say what's missing in the Why column. On: they're hidden, and the footer counts them.")

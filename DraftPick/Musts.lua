@@ -171,3 +171,9 @@ function ns.MustKey()
     for _, m in ipairs(ns.MUSTS) do if ns.MustHaves()[m.key] then t[#t + 1] = m.key end end
     return table.concat(t, ",")
 end
+
+-- Default must-haves: forget your ticks for the searched dungeon (back to none, or to its
+-- mechanics with auto-fill on).
+function ns.ResetMustHaves()
+    if DB().musts then DB().musts[Dungeon()] = nil end
+end
