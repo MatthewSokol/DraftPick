@@ -15,8 +15,9 @@ local function Edits(where)
     return db[k]
 end
 
--- Items you have: your bags and what you wear (read as they change), your bank (read when
--- you last opened it). Items you passed on in a roll are remembered too.
+-- Items you have or had: gear and recipes Draft Pick has seen in your bags, on you or in your
+-- bank (read when you open it), kept for good: an item you sold or used stays unticked. Items
+-- you passed on in a roll are remembered too.
 local function ReadBags(first, last, into)
     local NumSlots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
     local SlotItem = (C_Container and C_Container.GetContainerItemID) or GetContainerItemID
@@ -29,41 +30,43 @@ local function ReadBags(first, last, into)
     end
 end
 
-local function Same(a, b)
-    for k in pairs(a or {}) do if not (b and b[k]) then return false end end
-    for k in pairs(b or {}) do if not (a and a[k]) then return false end end
-    return true
+local function Keep(id) -- gear and recipes only, so the list stays small
+    local Instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    if not Instant then return true end
+    local _, _, _, slot, _, classID = Instant(id)
+    return classID == 9 or (type(slot) == "string" and slot ~= "")
 end
 
+-- true when an item Draft Pick hadn't seen before turned up.
 local function ScanOwned(bank)
-    local db, have = CharDB(), {}
-    ReadBags(0, NUM_BAG_SLOTS or 4, have)
+    local db, now = CharDB(), {}
+    ReadBags(0, NUM_BAG_SLOTS or 4, now)
     for s = 1, 19 do
         local id = GetInventoryItemID("player", s)
-        if id then have[id] = true end
+        if id then now[id] = true end
     end
-    local changed = not Same(have, db.goalBags)
-    db.goalBags = have
     if bank then
-        local b = {}
-        ReadBags(BANK_CONTAINER or -1, BANK_CONTAINER or -1, b)
+        ReadBags(BANK_CONTAINER or -1, BANK_CONTAINER or -1, now)
         local first = (NUM_BAG_SLOTS or 4) + 1
-        ReadBags(first, first + (NUM_BANKBAGSLOTS or 6) - 1, b)
-        changed = changed or not Same(b, db.goalBank)
-        db.goalBank = b
+        ReadBags(first, first + (NUM_BANKBAGSLOTS or 6) - 1, now)
+    end
+    db.goalSeen = db.goalSeen or {}
+    local changed = false
+    for id in pairs(now) do
+        if not db.goalSeen[id] and Keep(id) then db.goalSeen[id], changed = true, true end
     end
     return changed
 end
 
 function ns.Owned(id)
-    local db = CharDB()
-    return (db.goalBags and db.goalBags[id]) or (db.goalBank and db.goalBank[id]) or false
+    local seen = CharDB().goalSeen
+    return seen ~= nil and seen[id] == true
 end
 
 -- Why an item is ticked by default, or not: want (bool), why (text).
 local function DefaultWant(e, f, mine)
     if not f then return false, "loading" end
-    if ns.Owned(e.id) then return false, "you have it" end
+    if ns.Owned(e.id) then return false, "you have or had it" end
     if CharDB().goalPassed and CharDB().goalPassed[e.id] then return false, "you passed on it" end
     if f.recipe then
         if not mine.professions[f.recipe] then return false, "not your profession" end
@@ -83,6 +86,13 @@ end
 
 local memo = {}
 
+-- The Group Finder's top suggested level for a dungeon you're searching (without Dungeon Journal).
+local function SearchedMax(key)
+    for _, d in ipairs(ns.SearchedDungeons and ns.SearchedDungeons() or {}) do
+        if ns.GoalKeyId(d.name) == ns.GoalKeyId(key) then return d.max end
+    end
+end
+
 -- Your goals in a dungeon (nil for none): { key, xp, quests, items = { [id] = true }, list =
 -- the loot with .want, .default, .why and .edited ("saved" or "session"), xpWhy, questsWhy,
 -- questList (quests to do), xpEdited, questsEdited }.
@@ -99,7 +109,7 @@ function ns.MyGoals(key)
         return default, nil
     end
     local g = { key = key, items = {}, list = {}, questList = {} }
-    local top = ns.GoalTopBossLevel(key) or select(2, ns.GoalDungeonRange(key))
+    local top = ns.GoalTopBossLevel(key) or select(2, ns.GoalDungeonRange(key)) or SearchedMax(key)
     local xpDefault = not (top and top <= level - 3)
     g.xpWhy = xpDefault and "bosses still give you XP" or "every boss is 3 or more levels below you"
     g.xpDefault = xpDefault
