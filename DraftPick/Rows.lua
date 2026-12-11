@@ -1,5 +1,5 @@
 -- Draft Pick: shows each solo player's zone on their row in the Group Browser, and marks
--- blocked players and groups with one (the block lists flag).
+-- favorites, blocked players and groups with one (the favorites and block lists flag).
 -- Only adds a text to Blizzard's rows (hooksecurefunc, never a replaced function), so
 -- Blizzard's own clicks, invites and applications are untouched.
 local _, ns = ...
@@ -18,36 +18,50 @@ local function ZoneText(row)
     return fs
 end
 
--- A blocked player, or a group with one (Blocks.lua): their name and why, or nil.
-local function Blocked(id)
+local STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t "
+
+-- A blocked player, or a group with one (Blocks.lua): their name and why. Else a favorite,
+-- or a group with one: their name alone. nil when neither.
+local function Marked(id)
     if not ns.Feature("blocks") or not id then return nil end
     local info = C_LFGList.GetSearchResultInfo(id)
     local n = type(info) == "table" and ns.Readable(info) and info.numMembers
     if type(n) ~= "number" or not ns.Readable(n) then return nil end
+    local fav
     for i = 1, n do
         local p = C_LFGList.GetSearchResultPlayerInfo(id, i)
         local name = type(p) == "table" and ns.Readable(p) and p.name
-        local why = type(name) == "string" and ns.Readable(name) and ns.BlockedWhy(name)
-        if why then return (name:match("^[^-]+") or name), why end
+        if type(name) == "string" and ns.Readable(name) then
+            local why = ns.BlockedWhy(name)
+            if why then return (name:match("^[^-]+") or name), why end
+            if not fav and ns.IsFavorite(name) then fav = name:match("^[^-]+") or name end
+        end
     end
+    return fav
 end
 
 local function UpdateRow(row)
     if not row or not row.CreateFontString then return end
-    local who, why = Blocked(row.resultID)
-    if who then
+    local who, why = Marked(row.resultID)
+    if why then
         local fs = ZoneText(row)
         fs:SetText(("Blocked: %s (%s)"):format(who, why))
         fs:SetTextColor(1, 0.35, 0.35)
         return
     end
     local solo = row.resultID and ns.ReadSolo(row.resultID)
+    if who and not (solo and solo.zone) then -- a group with a favorite
+        local fs = ZoneText(row)
+        fs:SetText(STAR .. "Favorite: " .. who)
+        fs:SetTextColor(1, 0.82, 0)
+        return
+    end
     if not solo or not solo.zone then
         if row.DraftPickZone then row.DraftPickZone:SetText("") end
         return
     end
     local fs, c = ZoneText(row), ns.IsClose(solo.zone) and HERE or AWAY
-    fs:SetText(solo.zone)
+    fs:SetText((who and STAR or "") .. solo.zone)
     fs:SetTextColor(c[1], c[2], c[3])
 end
 

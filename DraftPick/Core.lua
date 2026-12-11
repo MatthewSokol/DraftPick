@@ -47,9 +47,10 @@ local function PrintHelp()
         print("  /draft wants - show who still wants what again (inside a dungeon)")
     end
     if ns.Feature("blocks") then
+        print("  /draft fav [name] - make a character a favorite (your target without a name); /draft unfav [name] undoes it")
         print("  /draft block [name] - block a character (your target without a name); /draft unblock [name] undoes it")
         print("  /draft blockguild <guild> - block a guild; /draft unblockguild <guild> undoes it")
-        print("  /draft blocks - open the block list")
+        print("  /draft blocks - open your favorites and block lists")
     end
     print("  /draft help - this list")
     print("  /dp works like /draft (turn the shortcut off in the settings)")
@@ -64,10 +65,11 @@ function ns.HandleSlash(msg)
     if cmd == "advanced" then return ns.OpenAdvanced() end
     if cmd == "goals" then return ns.NeedFeature("goals") and ns.OpenGoalsPage() end
     if cmd == "wants" then return ns.ShowWants() end
-    local block = { block = ns.BlockCharacter, unblock = ns.UnblockCharacter, blockguild = ns.BlockGuild, unblockguild = ns.UnblockGuild }
+    local block = { block = ns.BlockCharacter, unblock = ns.UnblockCharacter, blockguild = ns.BlockGuild, unblockguild = ns.UnblockGuild,
+        fav = ns.FavoriteCharacter, unfav = ns.UnfavoriteCharacter }
     if block[cmd] then
         if not ns.NeedFeature("blocks") then return end
-        if rest == "" and UnitIsPlayer("target") and (cmd == "block" or cmd == "unblock") then
+        if rest == "" and UnitIsPlayer("target") and not cmd:find("guild") then
             local name, realm = UnitName("target")
             rest = realm and realm ~= "" and (name .. "-" .. realm) or name
         end

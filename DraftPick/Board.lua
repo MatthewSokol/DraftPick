@@ -39,6 +39,7 @@ local why -- Join: hidden groups by reason ({ xp, seat })
 local proposed, rest, heads = {}, {}, {}
 local done = { msg = {}, inv = {} }
 local CLASS_ICONS = "Interface\\TargetingFrame\\UI-Classes-Circles"
+local STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t " -- a favorite (Blocks.lua)
 
 -- "form", "join" (only while you're not in a group), "merge" (only while you are) or
 -- "goals" (instance goals, while that feature is on).
@@ -128,6 +129,10 @@ local function MakeRow(i)
     row.blockTint:SetAllPoints()
     row.blockTint:SetColorTexture(0.8, 0.1, 0.1, 0.25)
     row.blockTint:Hide()
+    row.favTint = row:CreateTexture(nil, "BACKGROUND") -- a favorite, or a group with one
+    row.favTint:SetAllPoints()
+    row.favTint:SetColorTexture(1, 0.82, 0, 0.12)
+    row.favTint:Hide()
     row.classes = {} -- a group's members, as class icons in the Roles column
     for k = 1, 4 do
         local tex = row:CreateTexture(nil, "OVERLAY")
@@ -247,6 +252,7 @@ local function ShowRow(row, kind, s, slotRole)
     row.msg:SetShown(player); row.inv:SetShown(player and not s.group)
     local blocked = player and s.blocked ~= nil
     row.blockTint:SetShown(blocked)
+    row.favTint:SetShown(player and not blocked and s.favorite ~= nil)
     row.msg:SetEnabled(not blocked); row.inv:SetEnabled(not blocked) -- blocked: nothing to send
     for k = 1, 4 do
         local m = player and s.group and s.members[k]
@@ -268,7 +274,8 @@ local function ShowRow(row, kind, s, slotRole)
     elseif player then
         local c = row.cells
         c[1]:SetText((s.desire or 0) .. "%")
-        c[2]:SetText((s.name or "?") .. (s.group and (" +" .. (s.size - 1)) or "")); c[2]:SetTextColor(ClassColor(s.class))
+        c[2]:SetText((s.favorite and STAR or "") .. (s.name or "?") .. (s.group and (" +" .. (s.size - 1)) or ""))
+        c[2]:SetTextColor(ClassColor(s.class))
         c[3]:SetText(s.levelText or s.level)
         c[4]:SetText(s.zone or "-")
         if s.here then c[4]:SetTextColor(0.4, 1, 0.4) else c[4]:SetTextColor(0.7, 0.7, 0.7) end

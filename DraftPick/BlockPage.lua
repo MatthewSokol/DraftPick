@@ -111,8 +111,8 @@ end
 
 function ns.OpenBlockPage() ns.OpenSettingsPage(handle) end
 
--- The right-click menu: Block or Unblock each of names (a player, or a group's members),
--- and their guild when it's known. One click blocks or unblocks one name.
+-- The right-click menu: Favorite or Unfavorite, Block or Unblock each of names (a player, or a
+-- group's members), and their guild when it's known. One click changes one name.
 local menu, menuNames
 local function Item(text, fn, level)
     local info = UIDropDownMenu_CreateInfo()
@@ -125,6 +125,8 @@ local function MenuInit(_, level)
         local full = ns.FullName(name)
         if full then
             local short = full:match("^[^-]+") or full
+            if ns.IsFavorite(full) then Item("Unfavorite " .. short, function() ns.UnfavoriteCharacter(full) end, level)
+            else Item("Favorite " .. short, function() ns.FavoriteCharacter(full) end, level) end
             if ns.IsBlockedCharacter(full) then Item("Unblock " .. short, function() ns.UnblockCharacter(full) end, level)
             else Item("Block " .. short, function() ns.BlockCharacter(full) end, level) end
             local g = ns.GuildOf(full)
