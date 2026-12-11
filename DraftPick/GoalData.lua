@@ -15,6 +15,7 @@ local function Norm(s)
     s = tostring(s or ""):lower():gsub("^the%s+", ""):gsub("[^%w]", "")
     return s
 end
+ns.GoalKeyId = Norm -- one dungeon's names match: "The Deadmines", "Deadmines"
 
 -- A dungeon's goal key: its Dungeon Journal name ("The Deadmines" for "Deadmines" or "dm"),
 -- else the name as given (the Group Finder's or the instance's).

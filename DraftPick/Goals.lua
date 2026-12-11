@@ -185,15 +185,31 @@ function ns.ResetGoals(key)
     ns.GoalsChanged(true)
 end
 
--- The dungeon goals are about right now: the one you're in, else the one picked or searched
--- in the Group Finder (when it's just one).
+-- The dungeon goals are about right now: the one you're in, else your group's own listing,
+-- else the one picked or searched in the Group Finder (each only when it's just one).
+local function ListedDungeon()
+    local ok, name = pcall(function()
+        if not (C_LFGList.HasActiveEntryInfo and C_LFGList.HasActiveEntryInfo()) then return nil end
+        local entry = C_LFGList.GetActiveEntryInfo()
+        local ids = type(entry) == "table" and ns.Readable(entry) and entry.activityIDs
+        if type(ids) == "table" and ns.Readable(ids) and #ids == 1 then return C_LFGList.GetActivityFullName(ids[1]) end
+    end)
+    return ok and type(name) == "string" and ns.Readable(name) and name or nil
+end
+
+local lastKey, lastAt = nil, -1
 function ns.GoalDungeon()
     if not ns.Feature("goals") then return nil end
-    local here = ns.CurrentDungeonKey()
-    if here then return here end
-    local s = ns.SearchedDungeons and ns.SearchedDungeons() or {}
-    if #s == 1 then return ns.GoalKey(s[1].name) end
+    if GetTime() == lastAt then return lastKey end -- the same frame: ranking asks often
+    local key = ns.CurrentDungeonKey() or (IsInGroup() and ns.GoalKey(ListedDungeon()))
+    if not key then
+        local s = ns.SearchedDungeons and ns.SearchedDungeons() or {}
+        if #s == 1 then key = ns.GoalKey(s[1].name) end
+    end
+    lastKey, lastAt = key, GetTime()
+    return key
 end
+function ns.ForgetGoalDungeon() lastAt = -1 end
 
 -- false when nobody in your group has an XP goal in the dungeon (you, and members whose goals
 -- are known: a member whose goals aren't known counts as wanting XP); nil when it can't be told.

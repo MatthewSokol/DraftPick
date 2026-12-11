@@ -26,6 +26,7 @@ GoalData.lua
 Goals.lua
 GoalsEditor.lua
 GoalsPage.lua
+GoalsComm.lua
 Rank.lua
 Comp.lua
 Desire.lua

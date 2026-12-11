@@ -140,7 +140,11 @@ local function MakeRow(i)
     row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     row:SetScript("OnClick", function(self, button)
         if not self.solo then return end
-        if button ~= "RightButton" then return ToggleSelected(self.solo.id) end
+        if button ~= "RightButton" then
+            ToggleSelected(self.solo.id)
+            if selectedID == self.solo.id then ns.RequestGoals(self.solo.name) end -- one goals request (instance goals)
+            return
+        end
         local names = {} -- right-click: block or unblock this player, or a group's members (block lists flag)
         if self.solo.group then
             for _, m in ipairs(self.solo.members or {}) do if m.name then names[#names + 1] = m.name end end
@@ -333,6 +337,7 @@ end
 
 function ns.RefreshBoard()
     if not board then return end
+    if ns.ForgetGoalDungeon then ns.ForgetGoalDungeon() end -- the dungeon may have just been picked
     local view = ns.BoardView()
     for _, t in ipairs(board.tabs or {}) do
         local usable = t.view == "form" or t.view == "goals" or (t.view == "join") ~= IsInGroup()
