@@ -22,16 +22,11 @@ local EDITED = { saved = " [your choice]", session = " [this session]" }
 
 -- A dungeon for your level: its top boss (else its top level) isn't gray for you, and you're
 -- no more than 2 below its range. One with no known range always counts.
-function ns.DungeonFitsMe(d)
-    if not d.min then return true end
-    local level = UnitLevel("player") or 1
-    if level < d.min - 2 then return false end
-    return ns.GrayLevel(level) < (ns.GoalTopBossLevel(d.key) or d.max or d.min)
-end
+function ns.DungeonFitsMe(d) return ns.LevelFits(d.min, d.max, ns.GoalTopBossLevel(d.key)) end
 
--- "Only dungeons for my level" (on unless unticked): the Dungeon list leaves out the rest,
--- except keep (the one shown).
-local function OnlyMine() return not (DraftPickDB and DraftPickDB.goalsAllDungeons) end
+-- "Only dungeons for my level" (Dungeons.lua, shared with the board's Dungeon list): the
+-- Dungeon list leaves out the rest, except keep (the one shown).
+local OnlyMine = function() return ns.OnlyMyLevel() end
 local function Dungeons(keep)
     local out = {}
     for _, d in ipairs(ns.GoalDungeons()) do
@@ -193,13 +188,12 @@ function ns.CreateGoalsEditor(parent, width, rows)
     onlyText:SetPoint("LEFT", e.only, "RIGHT", 0, 0)
     onlyText:SetText("Only dungeons for my level")
     e.only:SetScript("OnClick", function(self)
-        DraftPickDB.goalsAllDungeons = (not self:GetChecked()) or nil
-        for _, other in ipairs(editors) do Refresh(other) end
+        ns.SetOnlyMyLevel(self:GetChecked())
     end)
     e.only:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText("The Dungeon list leaves out dungeons where even the last boss would be gray for you, "
-            .. "and ones you're more than 2 levels under.", 1, 1, 1, 1, true)
+            .. "and ones you're more than 2 levels under. The board's Dungeon list follows it too.", 1, 1, 1, 1, true)
         GameTooltip:Show()
     end)
     e.only:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -261,4 +255,5 @@ function ns.CreateGoalsEditor(parent, width, rows)
 end
 
 ns.OnGoalsChanged(function() for _, e in ipairs(editors) do Refresh(e) end end)
+ns.OnLevelFilter(function() for _, e in ipairs(editors) do Refresh(e) end end)
 ns.OnFeature(function(key) if key == "goals" then for _, e in ipairs(editors) do Refresh(e) end end end)

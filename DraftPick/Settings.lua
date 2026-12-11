@@ -37,7 +37,7 @@ local function LogChoices()
     return list
 end
 
-local boardCheck, dpCheck, templateBox, msgDropDown, xpDropDown
+local boardCheck, dpCheck, levelCheck, templateBox, msgDropDown, xpDropDown
 
 local MSG_CHOICES = {
     { value = "send", text = "Sends the template", tip = "One click whispers the filled-in template to that player." },
@@ -55,6 +55,7 @@ end
 function ns.RefreshSettings()
     if boardCheck then boardCheck:SetChecked(ns.BoardEnabled()) end
     if dpCheck then dpCheck:SetChecked(ns.ShortcutOn()) end
+    if levelCheck then levelCheck:SetChecked(ns.OnlyMyLevel()) end
     if templateBox and not templateBox:HasFocus() then templateBox:SetText(ns.Template()) end
     if hideDropDown then UIDropDownMenu_SetText(hideDropDown, HIDE_CHOICES[ns.HideOthers() and 2 or 1].text) end
     if xpDropDown then
@@ -103,9 +104,15 @@ function ns.CreateSettings()
     dpLabel:SetPoint("LEFT", dpCheck, "RIGHT", 4, 0)
     dpLabel:SetText("/dp shortcut for /draft (skipped if another addon owns /dp)")
     dpCheck:SetScript("OnClick", function(self) ns.SetShortcut(self:GetChecked()) end)
+    levelCheck = CreateFrame("CheckButton", "DraftPickLevelCheck", panel, "UICheckButtonTemplate")
+    levelCheck:SetPoint("TOPLEFT", dpCheck, "BOTTOMLEFT", 0, -4)
+    local levelLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    levelLabel:SetPoint("LEFT", levelCheck, "RIGHT", 4, 0)
+    levelLabel:SetText("Dungeon lists: only dungeons for my level (none all gray, none over 2 levels above me)")
+    levelCheck:SetScript("OnClick", function(self) ns.SetOnlyMyLevel(self:GetChecked()) end)
     -- The Msg button's message, and whether it sends at once or opens the whisper box.
     local tLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    tLabel:SetPoint("TOPLEFT", dpCheck, "BOTTOMLEFT", 0, -16)
+    tLabel:SetPoint("TOPLEFT", levelCheck, "BOTTOMLEFT", 0, -16)
     tLabel:SetText("Msg button template: {name}, {class}, {level} and {dungeon} are filled in. Enter saves it.")
     templateBox = CreateFrame("EditBox", "DraftPickTemplateBox", panel, "InputBoxTemplate")
     templateBox:SetSize(520, 20)

@@ -41,6 +41,32 @@ function ns.PickedDungeon()
 end
 
 function ns.SetPickedDungeon(id) DB().dungeon = (id and id ~= 0) and id or nil end
+
+-- "Only dungeons for my level" (on unless unticked; the board's Dungeon list and the Goals
+-- tab's): leave out dungeons whose last boss (else top level) is gray for you and ones you're
+-- more than 2 levels under. A dungeon with no known range always counts.
+function ns.OnlyMyLevel() return not (DraftPickDB and DraftPickDB.allDungeons) end
+function ns.LevelFits(min, max, top)
+    if type(min) ~= "number" or min <= 0 then return true end
+    local level = UnitLevel("player") or 1
+    if level < min - 2 then return false end
+    return ns.GrayLevel(level) < (top or max or min)
+end
+local levelListeners = {}
+function ns.OnLevelFilter(fn) levelListeners[#levelListeners + 1] = fn end
+function ns.SetOnlyMyLevel(on)
+    DraftPickDB.allDungeons = (not on) or nil
+    for _, fn in ipairs(levelListeners) do pcall(fn) end
+    if ns.RefreshSettings then ns.RefreshSettings() end
+    if ns.RefreshBoard then ns.RefreshBoard() end
+end
+
+local function Fits(id)
+    local info = C_LFGList.GetActivityInfoTable and C_LFGList.GetActivityInfoTable(id)
+    if type(info) ~= "table" or not ns.Readable(info) then return true end
+    local top = ns.GoalTopBossLevel and ns.GoalKey and ns.GoalTopBossLevel(ns.GoalKey(Name(id)))
+    return ns.LevelFits(info.minLevelSuggestion, info.maxLevelSuggestion, top)
+end
 function ns.OnlyThisDungeon() return DB().onlyDungeon and true or false end
 function ns.SetOnlyThisDungeon(on) DB().onlyDungeon = on and true or nil end
 
@@ -48,7 +74,10 @@ function ns.SetOnlyThisDungeon(on) DB().onlyDungeon = on and true or nil end
 function ns.DungeonChoices()
     local list = { { value = 0, text = "All dungeons", tip = "Everyone in your Group Finder search." } }
     local counts, ids = Counts(), {}
-    for id in pairs(counts) do ids[#ids + 1] = id end
+    local only = ns.OnlyMyLevel()
+    for id in pairs(counts) do
+        if not only or id == DB().dungeon or Fits(id) then ids[#ids + 1] = id end
+    end
     table.sort(ids, function(a, b) return Name(a) < Name(b) end)
     for _, id in ipairs(ids) do
         list[#list + 1] = { value = id, text = ("%s (%d)"):format(Name(id), counts[id]),
