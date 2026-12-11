@@ -31,16 +31,16 @@ end
 -- Slash command (ui.md 3 and 6): bare /draft opens settings, help lists commands.
 local SETTINGS_WORDS = { settings = true, options = true, config = true }
 
--- Draft Pick's icon (the TOC's IconTexture) in a window's top-left corner, and the cog that
--- opens the settings.
-ns.ICON = "Interface\\Icons\\INV_Misc_Note_02"
+-- Draft Pick's icon (media/Icon.tga, the TOC's IconTexture, made from docs/logo.png by
+-- tools/make-icon.ps1) as a round portrait over a window's top-left corner, like the Group
+-- Finder's, and the cog that opens the settings.
+ns.ICON = "Interface\\AddOns\\DraftPick\\media\\Icon"
 ns.COG = "Interface\\Icons\\INV_Misc_Gear_01"
-function ns.AddIcon(frame)
-    local icon = frame:CreateTexture(nil, "OVERLAY")
-    icon:SetSize(24, 24)
-    icon:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -6)
+function ns.AddIcon(frame, size)
+    local icon = frame:CreateTexture(nil, "OVERLAY", nil, 7)
+    icon:SetSize(size or 56, size or 56)
+    icon:SetPoint("CENTER", frame, "TOPLEFT", 16, -14)
     icon:SetTexture(ns.ICON)
-    icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     return icon
 end
 

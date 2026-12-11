@@ -351,7 +351,7 @@ function ns.RefreshBoard()
     if ns.ForgetGoalDungeon then ns.ForgetGoalDungeon() end -- the dungeon may have just been picked
     if ns.RefreshMustsSection then ns.RefreshMustsSection() end -- the dungeon or your group may have changed
     local view = ns.BoardView()
-    local x = 6
+    local x = board.tabsOnTop and 48 or 6 -- tabs on top start clear of the round icon
     for _, t in ipairs(board.tabs or {}) do
         local usable = t.view == "form" or FLAG[t.view] ~= nil or (t.view == "join") ~= IsInGroup()
         t:SetShown(not FLAG[t.view] or ns.Feature(FLAG[t.view]))
@@ -464,7 +464,8 @@ function ns.SetupBoard()
         tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
     board:SetBackdropColor(0, 0, 0, 0.9)
     local title = board:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    title:SetPoint("TOPLEFT", ns.AddIcon(board), "TOPRIGHT", 4, -2)
+    ns.AddIcon(board)
+    title:SetPoint("TOPLEFT", board, "TOPLEFT", 50, -10)
     title:SetText("Draft Pick")
     local head = CreateFrame("Frame", nil, board)
     head:SetSize(WIDTH - 16, ROW_H)
