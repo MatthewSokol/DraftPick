@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- **Demo mode:** `/draft demo` shows made-up players and groups on the board, and made-up favorites and blocks, so you can take screenshots without anyone's real name. Their Inv and Msg do nothing; type it again to stop.
+
 ### Changed
 - **Instance goals (beta):** with goals on, a second of your class costs only what you'd both want from the dungeon's loot, so a player of your class ranks like anyone else once you want nothing they'd want. Best group still weighs a duplicate class for the group's makeup.
 

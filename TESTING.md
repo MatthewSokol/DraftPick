@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 5 units, 2.18 to 2.20, 2.25 and 2.26 (22 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 6 units, 2.18 to 2.20 and 2.25 to 2.27 (25 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -164,3 +164,9 @@ Waiting since the last release (1.0.0): 5 units, 2.18 to 2.20, 2.25 and 2.26 (22
 
 - [ ] 2.26.1 [beta] Goals on, Least competition, one dungeon searched. On the Goals tab untick every item and Save for this session (no /reload): every row's Why says "no gear overlap" (players of your class add "same class"), players of your class climb toward the top, and the strip's picks change right away.
 - [ ] 2.26.2 [beta] Tick only two strength items your class can't use (mail or plate) and Save for this session: warrior and paladin rows lose "no gear overlap" and drop below players of your class. Defaults puts it all back.
+
+### 2.27 Demo mode for screenshots
+
+- [ ] 2.27.1 [beta] Group Finder open, `/draft demo`: Form shows 13 made-up players (Aldren, Brisa, Corvel...) around your level, the footer says 1 hidden, Aldren and Nyssa carry the favorite star and Galwyn is blocked. `/draft demo` again brings the real list back.
+- [ ] 2.27.2 [beta] In demo, Msg and Inv on a row (and Msg next, Inv next) only print "demo player: ...": no whisper, no invite. Hovering Msg shows the filled template. Join lists 4 made-up groups.
+- [ ] 2.27.3 [beta] In demo, the Fav/Block tab shows Aldren and Nyssa, Ember Watch, Galwyn and Gloomhollow; after `/draft demo` again your own lists are back, unchanged.

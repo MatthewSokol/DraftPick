@@ -370,3 +370,15 @@ Each rule only breaks ties left by the rule above it.
   by" on item tooltips.
 - 18.10 Not built: quest drops as gentle competition (BACKLOG 20.2.f); no
   data says which quest items drop for one player only.
+
+## 19 Demo mode (`/draft demo`)
+
+- 19.1 For screenshots with no real player's name: the Form, Join and Merge
+  boards show 14 made-up players and 4 made-up groups, levels and zones
+  around yours (one too high for kill XP), ranked by the real rules.
+- 19.2 Made-up Fav/Block lists (two favorites, a favorite guild, a blocked
+  player and guild), so the tab and the board's marks show too.
+- 19.3 Nothing goes out: Inv and Msg print that it's a demo player, and
+  selecting a row sends no goals request. Off at every login; not saved.
+- 19.4 Not covered: the end-of-run prompt, the whisper panel and Blizzard's
+  own list stay real.

@@ -214,6 +214,7 @@ group** (off by default).
 - `/draft advanced` opens the Advanced settings, where beta features are turned on or off.
 - With favorites and block lists on: `/draft fav [name]` and `/draft block [name]` (your target without a name), `/draft unfav [name]`, `/draft unblock [name]`, `/draft favguild <guild>`, `/draft unfavguild <guild>`, `/draft blockguild <guild>`, `/draft unblockguild <guild>`, and `/draft blocks` for the Favorites and blocks page.
 - With instance goals on: `/draft goals` opens the Goals page; `/draft wants` shows who still wants what again (inside a dungeon).
+- `/draft demo` fills the board with made-up players and groups (and made-up favorites and blocks) for screenshots; their Inv and Msg do nothing. Type it again to stop; it's off after every login.
 - `/draft help` lists the commands.
 - `/dp` works like `/draft`: on by default, off in the settings. If another addon already uses `/dp`, Draft Pick leaves it alone and says so.
 
