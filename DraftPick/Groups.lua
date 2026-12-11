@@ -25,7 +25,7 @@ function ns.ReadGroup(id)
     local n = Field(info, "numMembers", "number")
     if not n or n < 2 or n > 4 or Field(info, "isDelisted", "boolean") then return nil end
     local g = { id = id, group = true, size = n, members = {}, counts = { TANK = 0, HEALER = 0, DAMAGER = 0 } }
-    local total, assigned = 0, false
+    local assigned = false
     for i = 1, n do
         local p = C_LFGList.GetSearchResultPlayerInfo(id, i)
         local class, level = Field(p, "classFilename", "string"), Field(p, "level", "number")
@@ -36,13 +36,27 @@ function ns.ReadGroup(id)
                 name = Field(p, "name", "string") }
             m.kinds = ns.Kinds(class, role)
             g.members[#g.members + 1] = m
-            total = total + level
             if Field(p, "isLeader", "boolean") or i == 1 then
                 g.name, g.class, g.zone = Field(p, "name", "string"), class, m.zone
             end
         end
     end
     if #g.members == 0 then return nil end
+    g.rolesKnown = assigned
+    ns.SummarizeGroup(g)
+    g.activities = ns.ReadActivities(info)
+    local ids = Field(info, "activityIDs", "table")
+    local act = ids and ns.Readable(ids) and ids[1]
+    local a = act and C_LFGList.GetActivityInfoTable(act)
+    g.minLevel = Field(a, "minLevelSuggestion", "number")
+    g.maxLevel = Field(a, "maxLevelSuggestion", "number")
+    return g
+end
+
+-- A group's level (average, and min-max as text), top level and closeness, from its members.
+function ns.SummarizeGroup(g)
+    local total = 0
+    for _, m in ipairs(g.members) do total = total + m.level end
     g.level = math.floor(total / #g.members + 0.5)
     local lo, hi, here, near = 99, 0, 0, 0
     local origin = ns.DistanceOrigin()
@@ -56,14 +70,6 @@ function ns.ReadGroup(id)
     g.top = hi
     g.here, g.distanceFit = here > 0, near / #g.members
     if here > 0 then g.zone = ("%d/%d %s"):format(here, #g.members, origin.mine and "in your zone" or "near") end
-    g.rolesKnown = assigned
-    g.activities = ns.ReadActivities(info)
-    local ids = Field(info, "activityIDs", "table")
-    local act = ids and ns.Readable(ids) and ids[1]
-    local a = act and C_LFGList.GetActivityInfoTable(act)
-    g.minLevel = Field(a, "minLevelSuggestion", "number")
-    g.maxLevel = Field(a, "maxLevelSuggestion", "number")
-    return g
 end
 
 function ns.ReadAllGroups()

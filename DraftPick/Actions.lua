@@ -14,7 +14,7 @@ local function Leader(id)
 end
 
 local function Dungeon(info)
-    local ids = ns.Readable(info) and info.activityIDs
+    local ids = type(info) == "table" and ns.Readable(info) and info.activityIDs
     local first = type(ids) == "table" and ns.Readable(ids) and ids[1]
     if not first or not ns.Readable(first) then return "a dungeon" end
     local name = C_LFGList.GetActivityFullName and C_LFGList.GetActivityFullName(first)
