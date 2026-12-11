@@ -9,10 +9,19 @@ local LINES, LINE_H, WIDTH = 7, 38, 620
 local CHOICES = { { "fav", "Favorite" }, { "none", "No change" }, { "block", "Block" } }
 local frame, players, offset = nil, {}, 0
 
+-- Their own entry, the one the radio buttons change (a guild's isn't touched).
 local function Status(full)
-    if ns.IsFavorite(full) then return "fav" end
+    if ns.IsFavoriteCharacter(full) then return "fav" end
     if ns.IsBlockedCharacter(full) then return "block" end
     return "none"
+end
+
+-- Where they stood before the question, whatever the entry (Blocks.lua ns.ListStatus).
+local function Standing(full)
+    local kind, why = ns.ListStatus(full)
+    if kind == "fav" then return "  |cffffd100(" .. (why == "favorite" and "favorite" or ("favorite " .. why)) .. ")|r" end
+    if kind == "block" then return "  |cffff6060(" .. ((why == "blocked" or why == "ignored") and why or ("blocked " .. why)) .. ")|r" end
+    return ""
 end
 
 -- Puts a player where the choice says; No change: back to how they were.
@@ -34,8 +43,7 @@ local function Refresh()
         row:SetShown(p ~= nil)
         if p then
             local class = p.class and LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[p.class] or p.class or ""
-            local was = p.was == "fav" and "  |cffffd100(favorite)|r" or (p.was == "block" and "  |cffff6060(blocked)|r" or "")
-            row.name:SetText(("%s  |cffbbbbbb%s %s|r%s"):format(ns.DisplayName(p.name), p.level or "", class, was))
+            row.name:SetText(("%s  |cffbbbbbb%s %s|r%s"):format(ns.DisplayName(p.name), p.level or "", class, p.standing))
             local c = p.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[p.class]
             row.name:SetTextColor(c and c.r or 1, c and c.g or 1, c and c.b or 1)
             row.info:SetText(p.line ~= "" and p.line or "no stats from your addons")
@@ -127,7 +135,7 @@ function ns.ShowRunPrompt(run)
         local info = ns.RunInfo(run)
         for _, key in ipairs(run.order) do
             local m = run.met[key]
-            players[#players + 1] = { key = key, name = m.name, class = m.class, level = m.level, was = Status(m.name),
+            players[#players + 1] = { key = key, name = m.name, class = m.class, level = m.level, was = Status(m.name), standing = Standing(m.name),
                 choice = "none", line = ns.RunLine(info, run, key) }
         end
         frame.summary:SetText(ns.RunSummary(info, run))

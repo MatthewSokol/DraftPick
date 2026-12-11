@@ -49,6 +49,7 @@ local function PrintHelp()
     if ns.Feature("blocks") then
         print("  /draft fav [name] - make a character a favorite (your target without a name); /draft unfav [name] undoes it")
         print("  /draft block [name] - block a character (your target without a name); /draft unblock [name] undoes it")
+        print("  /draft favguild <guild> - make a guild a favorite; /draft unfavguild <guild> undoes it")
         print("  /draft blockguild <guild> - block a guild; /draft unblockguild <guild> undoes it")
         print("  /draft blocks - open your favorites and block lists")
     end
@@ -66,7 +67,7 @@ function ns.HandleSlash(msg)
     if cmd == "goals" then return ns.NeedFeature("goals") and ns.OpenGoalsPage() end
     if cmd == "wants" then return ns.ShowWants() end
     local block = { block = ns.BlockCharacter, unblock = ns.UnblockCharacter, blockguild = ns.BlockGuild, unblockguild = ns.UnblockGuild,
-        fav = ns.FavoriteCharacter, unfav = ns.UnfavoriteCharacter }
+        fav = ns.FavoriteCharacter, unfav = ns.UnfavoriteCharacter, favguild = ns.FavoriteGuild, unfavguild = ns.UnfavoriteGuild }
     if block[cmd] then
         if not ns.NeedFeature("blocks") then return end
         if rest == "" and UnitIsPlayer("target") and not cmd:find("guild") then
