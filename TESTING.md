@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 6 units, 2.18 to 2.20 and 2.25 to 2.27 (25 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 7 units, 2.18 to 2.20 and 2.25 to 2.28 (27 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -170,3 +170,8 @@ Waiting since the last release (1.0.0): 6 units, 2.18 to 2.20 and 2.25 to 2.27 (
 - [ ] 2.27.1 [beta] Group Finder open, `/draft demo`: Form shows 13 made-up players (Aldren, Brisa, Corvel...) around your level, the footer says 1 hidden, Aldren and Nyssa carry the favorite star and Galwyn is blocked. `/draft demo` again brings the real list back.
 - [ ] 2.27.2 [beta] In demo, Msg and Inv on a row (and Msg next, Inv next) only print "demo player: ...": no whisper, no invite. Hovering Msg shows the filled template. Join lists 4 made-up groups.
 - [ ] 2.27.3 [beta] In demo, the Fav/Block tab shows Aldren and Nyssa, Ember Watch, Galwyn and Gloomhollow; after `/draft demo` again your own lists are back, unchanged.
+
+### 2.28 Goals tab: a starting dungeon, only dungeons for your level
+
+- [ ] 2.28.1 [beta] Restart the game, open the board's Goals tab first thing (no dungeon searched): it shows a dungeon for your level with its loot, no blank page and no text over the Dungeon dropdown.
+- [ ] 2.28.2 [beta] "Only dungeons for my level" is ticked: the Dungeon list has no dungeon whose last boss is gray for you and none more than 2 levels above you. Untick it: every dungeon is back. The Goals settings page shows the same tick.

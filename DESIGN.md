@@ -348,6 +348,10 @@ Each rule only breaks ties left by the rule above it.
   Quests once none of its quests for your faction, class and level is left.
 - 18.5 Which dungeon: the one you're in; else, in a group, your group's
   listing when it's for one dungeon; else the one dungeon picked or searched.
+  The editor opens on that one, else the dungeon for your level whose range
+  is centred nearest it. "Only dungeons for my level" (on by default) leaves
+  out of its list dungeons whose last boss (else top level) is gray for you
+  and ones you're more than 2 levels under; one with no known range stays.
 - 18.6 Sharing: in a group, over the addon channel (party or raid), when
   goals change, someone joins or a member asks; at most once per 2 seconds.
   Outside the group: selecting a row sends that one player one request (at

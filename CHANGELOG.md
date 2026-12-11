@@ -12,6 +12,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ### Fixed
 - **Instance goals (beta):** the target group's picks under the board follow a goals change right away, not after a /reload.
+- **Instance goals (beta):** the Goals tab no longer opens blank: it starts on the dungeon you're likely to run, and its Dungeon list shows only dungeons for your level (untick "Only dungeons for my level" for all of them).
 
 ## [1.1.0] - 2026-12-11
 
