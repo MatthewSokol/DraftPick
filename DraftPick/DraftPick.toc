@@ -31,6 +31,7 @@ GoalsUse.lua
 GoalsFrame.lua
 RunTrack.lua
 RunInfo.lua
+RunPrompt.lua
 Rank.lua
 Comp.lua
 Desire.lua
