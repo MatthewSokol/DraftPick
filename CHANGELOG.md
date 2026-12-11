@@ -4,6 +4,13 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- **Board:** Draft Pick's icon in the top-left corner of the board and the Weights window, and a cog on the board that opens the settings.
+
+### Changed
+- **`/dp` (and `/draft`) opens the board:** the Group Finder opens with the board beside it. `/dp settings`, `/dp options` and `/dp config` open the settings.
+- **Two resets in Weights:** Default weights resets the radar; the new Default must-haves resets this dungeon's must-haves.
+
 ### Fixed
 - **Demo mode:** hovering a made-up player or group (or its Msg button) no longer raises a Lua error.
 - **Demo mode:** made-up players have a surname too, like Forever's real characters.

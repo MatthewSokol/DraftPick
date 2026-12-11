@@ -142,7 +142,8 @@ forming groups, find and invite you.
    whole group, level, how many are near you, and what they add.
 3. **Msg** whispers their leader; agree between you who invites whom.
 
-`/draft` opens the settings.
+`/draft` (or `/dp`) opens the Group Finder with the board beside it; the
+board's cog, or `/draft settings`, opens the settings.
 
 ## Beta features (off until you turn them on)
 
@@ -214,7 +215,8 @@ group** (off by default).
 
 ## Commands
 
-- `/draft` opens the settings (`/draft settings` and `/draft options` too).
+- `/draft` (or `/dp`) opens the Group Finder with the board beside it.
+- `/draft settings` opens the settings (`/draft options` and `/draft config` too), as does the cog on the board.
 - `/draft board` shows or hides the board beside the Group Finder.
 - `/draft template <text>` sets the Msg button's message; `{name}`, `{class}`, `{level}` and `{dungeon}` are filled in.
 - `/draft scan` counts the solo players in the current search.

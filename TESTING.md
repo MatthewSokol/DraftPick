@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 11 units, 2.18 to 2.20 and 2.25 to 2.32 (39 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 12 units, 2.18 to 2.20 and 2.25 to 2.33 (43 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -199,3 +199,10 @@ Waiting since the last release (1.0.0): 11 units, 2.18 to 2.20 and 2.25 to 2.32 
 
 - [ ] 2.32.1 [beta] `/draft demo`, open the Group Finder: hover several made-up players on Form, a group on Join, and a row's Msg button. Draft Pick's tooltip shows, and BugSack gets no new "GetSearchResultInfo" error. `/draft demo` again, then hover a real player: Blizzard's listing tooltip still appears beside the row.
 - [ ] 2.32.2 [beta] `/draft demo`: every made-up player and group leader shows a first name and a surname (Aldren Ashmoor, Brisa Thornvale...), like the real rows. Favorite marks still show on Aldren Ashmoor, Nyssa Willowsong and Dunmara Fernhollow (guild), and Galwyn Cindermark is blocked; the Fav/Block tab lists the full names.
+
+### 2.33 Board icon, cog, /dp and the two resets
+
+- [ ] 2.33.1 [beta] Open the board: Draft Pick's icon sits in its top-left corner with the title beside it, and the damage and Gear dropdowns don't overlap the title. The Weights window has the icon too.
+- [ ] 2.33.2 [beta] Click the cog left of Weights: Draft Pick's settings open.
+- [ ] 2.33.3 [beta] With the Group Finder closed, type `/dp`: it opens on its Browse tab with the board beside it. Then `/dp settings`, `/dp options` and `/dp config` each open the settings. (If the Group Finder doesn't open, chat says how; tell me.)
+- [ ] 2.33.4 [beta] Weights: tick a must-have, move a weight. Default must-haves clears the ticks (or puts back the dungeon's mechanics with auto-fill on) and leaves the weights; Default weights resets the radar and leaves the ticks.

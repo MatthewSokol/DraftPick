@@ -153,6 +153,18 @@ Each rule only breaks ties left by the rule above it.
   lowest weighted ranks wins. With one weight at 0 the picks are that side's
   alone. The strip's label shows the two shares.
 
+## 10a Board window
+
+- 10a.1 Draft Pick's icon (the TOC's) sits in the top-left corner of the
+  board and of the Weights window; the board's title follows it.
+- 10a.2 A cog beside Weights opens the settings.
+- 10a.3 `/draft` or `/dp` with nothing after it opens the Group Finder's
+  Browse tab, with the board beside it (turning the board on if it was off);
+  `settings`, `options` or `config` after it open the settings.
+- 10a.4 The Weights window has two resets: Default weights (the radar) and,
+  in the must-haves section, Default must-haves (this dungeon's ticks: none,
+  or its mechanics with auto-fill on).
+
 ## 10 Board rows
 
 - 10.1 Click a row to select it (blue), again to clear. The same listing is
