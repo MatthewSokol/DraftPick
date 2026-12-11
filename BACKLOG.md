@@ -143,3 +143,19 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
     - 21.2.e To confirm before building: that the blurb's line and the
       automatic answer sit within the game's terms of use (CLAUDE.md: unclear
       features wait for the user), and the line's exact wording.
+- 22 Weights instead of modes: after the polish series, or once 1.1.0 is
+  promoted (it changes the board's core order; not during the Beta's soak).
+  - 22.1 Drop the Least competition / Best group mode. Its two scores
+    become two radar weights beside Level, Distance and Utility, replacing
+    Group comp: Loot (least competition with you, friends and guild; the
+    tier order of whose gear counts stays inside it) and Group makeup
+    (needs, damage type, utility, no duplicate classes).
+  - 22.2 The target group's picks (strip, Proposed slots): the two raw
+    scores don't share a scale (loot tiers are 25 times apart), so rank
+    each, weight the ranks and search on that.
+  - 22.3 Join and Merge move over the same way. "Gear for" and the Why
+    column stay; Why shows both kinds of reasons.
+  - 22.4 Saved settings: Mode goes away; the migration sets the weights
+    from it (Least competition: Loot 100, Group makeup 20; Best group the
+    reverse).
+  - 22.5 Size: about 150 to 250 lines, two or three stacked PRs.
