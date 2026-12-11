@@ -4,9 +4,13 @@
 -- while the flag is off (Advanced.lua).
 local _, ns = ...
 
-local ROWS, ROW_H = 12, 18
+local ROWS, ROW_H, TOP = 12, 18, 50 -- TOP: room above the lists for the two dropdowns
 local page, handle, body, offNote, cover
-local lists = {}
+local lists, modes, made = {}, {}, 0
+
+local function ModeText(kind)
+    for _, c in ipairs(ns.LIST_MODES[kind]) do if c.value == ns.ListMode(kind) then return c.text end end
+end
 
 local function RefreshList(box)
     local entries = ns.BlockList()[box.kind]
@@ -27,14 +31,16 @@ end
 local function Refresh()
     local on = ns.Feature("blocks")
     if page then body:SetShown(on); offNote:SetShown(not on) end
-    if on then for _, box in ipairs(lists) do RefreshList(box) end end
+    if not on then return end
+    for _, box in ipairs(lists) do RefreshList(box) end
+    for _, m in ipairs(modes) do UIDropDownMenu_SetText(m.dd, ModeText(m.kind)) end
 end
 
 -- One list (kind: favs, chars or guilds) at x in parent, w wide with n rows, each row with a
 -- button that takes that entry off the list.
 local function List(parent, x, w, n, kind, label, remove)
     local box = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    box:SetPoint("TOPLEFT", parent, "TOPLEFT", x, 0)
+    box:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -TOP)
     box:SetSize(w, 30 + n * ROW_H)
     box:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
@@ -73,9 +79,21 @@ local function List(parent, x, w, n, kind, label, remove)
 end
 
 -- Favorites, blocked players and blocked guilds side by side in parent (width wide, n rows
--- each), and under them one box to add a player or a guild.
+-- each): above them, how favorites and blocked players show on the board; under them, one
+-- box to add a player or a guild.
 local function Lists(parent, width, n)
     local w = math.floor((width - 20) / 3)
+    for i, kind in ipairs({ "favs", "blocks" }) do
+        local label = parent:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+        label:SetPoint("TOPLEFT", parent, "TOPLEFT", (i - 1) * (w + 10), 0)
+        label:SetText(kind == "favs" and "Favorites on the board:" or "Blocked on the board:")
+        made = made + 1
+        local dd = ns.ChoiceDropDown("DraftPickListMode" .. made, parent, math.min(170, w - 30),
+            function() return ns.LIST_MODES[kind] end, function() return ns.ListMode(kind) end,
+            function(v) ns.SetListMode(kind, v) end)
+        dd:SetPoint("TOPLEFT", label, "BOTTOMLEFT", -16, -2)
+        modes[#modes + 1] = { dd = dd, kind = kind }
+    end
     local first = List(parent, 0, w, n, "favs", "Favorites", ns.UnfavoriteCharacter)
     List(parent, w + 10, w, n, "chars", "Blocked players", ns.UnblockCharacter)
     List(parent, 2 * (w + 10), w, n, "guilds", "Blocked guilds", ns.UnblockGuild)
@@ -103,10 +121,12 @@ local function Lists(parent, width, n)
     end
 end
 
-local ABOUT = "Favorites are players you'd group with again: a star on the board and in the Group Finder, "
-    .. "and they rank higher. Blocked players and guilds are marked red and never proposed, and their whispers "
-    .. "get no Inv or Reply; players on your ignore list count too. Kept on this computer for all your characters "
-    .. "and never sent to anyone."
+local ABOUT = "Favorites are players you'd group with again; blocked players and guilds, ones you won't "
+    .. "(players on your ignore list count too). The dropdowns set how each shows on the board and in the Group "
+    .. "Finder: hidden (or only favorites shown), bumped by the Fav/Block weight in Weights, last (or first) in "
+    .. "the list, or only in the tooltip. Blocked players' whispers get no Inv or Reply. When your group splits up "
+    .. "after a dungeon, Draft Pick asks about the players you ran with. Kept on this computer for all your "
+    .. "characters and never sent to anyone."
 local HOW = "Right-click a row on Form, Join or Merge, or in the whisper panel, to favorite or block that player "
     .. "or block their guild. A guild is known once you've seen one of its members (target, mouseover, /who)."
 
@@ -125,7 +145,7 @@ function ns.CreateBlockPage()
     offNote:SetText("Favorites and block lists are off: turn them on in the Advanced page (/draft advanced).")
     body = CreateFrame("Frame", nil, page)
     body:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -14)
-    body:SetSize(600, 300)
+    body:SetSize(600, 360)
     Lists(body, 600, ROWS)
     page:SetScript("OnShow", Refresh)
     ns.OnBlocksChanged(Refresh)
@@ -151,7 +171,7 @@ function ns.ShowBoardLists(board, show)
         local holder = CreateFrame("Frame", nil, cover)
         holder:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -10)
         holder:SetSize(board:GetWidth() - 28, 10)
-        Lists(holder, board:GetWidth() - 28, math.max(6, math.floor((board:GetHeight() - 160) / ROW_H)))
+        Lists(holder, board:GetWidth() - 28, math.max(6, math.floor((board:GetHeight() - 160 - TOP) / ROW_H)))
     end
     cover:Show()
     Refresh()
