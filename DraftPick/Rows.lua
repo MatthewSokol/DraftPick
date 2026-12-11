@@ -20,39 +20,37 @@ end
 
 local STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t "
 
--- A blocked player, or a group with one (Blocks.lua): their name and why. Else a favorite,
--- or a group with one: their name alone. nil when neither. Third: whether it's a group.
+-- A listing's players against your lists (Blocks.lua ns.ListsOf): the entry that decides ({
+-- kind, why, who }, nil when nobody's listed), a tooltip line for each listed player, and
+-- whether it's a group.
 local function Marked(id)
     if not ns.Feature("blocks") or not id then return nil end
     local info = C_LFGList.GetSearchResultInfo(id)
     local n = type(info) == "table" and ns.Readable(info) and info.numMembers
     if type(n) ~= "number" or not ns.Readable(n) then return nil end
-    local fav
+    local names = {}
     for i = 1, n do
         local p = C_LFGList.GetSearchResultPlayerInfo(id, i)
         local name = type(p) == "table" and ns.Readable(p) and p.name
-        if type(name) == "string" and ns.Readable(name) then
-            local why = ns.BlockedWhy(name)
-            if why then return (name:match("^[^-]+") or name), why, n > 1 end
-            if not fav and ns.IsFavorite(name) then fav = name:match("^[^-]+") or name end
-        end
+        if type(name) == "string" and ns.Readable(name) then names[#names + 1] = name end
     end
-    return fav, nil, n > 1
+    local best, lines = ns.ListsOf(names, n > 1)
+    return best, lines, n > 1
 end
 
 -- Draft Pick's line under Blizzard's tooltip for a row with a blocked player or a favorite,
 -- in every mode (the only mark in the tooltip-only ones).
 local tipRow
 local function RowEnter(row)
-    local who, why, group = Marked(row.resultID)
-    if not who then return end
+    local best, lines = Marked(row.resultID)
+    if not best then return end
     local above = LFGBrowseSearchEntryTooltip
     GameTooltip:SetOwner(row, "ANCHOR_NONE")
     GameTooltip:ClearAllPoints()
     if above and above:IsShown() then GameTooltip:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -2)
     else GameTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", 12, 0) end
     GameTooltip:SetText("Draft Pick", 1, 0.82, 0)
-    ns.ListTooltipLine(GameTooltip, why and { blockNote = ns.BlockNote(who, why, group) } or { favNote = ns.FavNote(who, group) })
+    ns.ListTooltipLines(GameTooltip, lines)
     GameTooltip:Show()
     tipRow = row
 end
@@ -65,13 +63,13 @@ local function UpdateRow(row)
         row:HookScript("OnEnter", RowEnter)
         row:HookScript("OnLeave", RowLeave)
     end
-    local who, why = Marked(row.resultID)
+    local best = Marked(row.resultID)
     -- Set to the tooltip only: no mark on the row.
-    if why and ns.ListMode("blocks") == "tooltip" then who, why = nil, nil end
-    if who and not why and ns.ListMode("favs") == "tooltip" then who = nil end
-    if why then
+    if best and ns.ListMode(best.kind == "block" and "blocks" or "favs") == "tooltip" then best = nil end
+    local who = best and best.kind == "fav" and best.who -- a favorite, or a group with one
+    if best and best.kind == "block" then
         local fs = ZoneText(row)
-        fs:SetText(("Blocked: %s (%s)"):format(who, why))
+        fs:SetText(("Blocked: %s (%s)"):format(best.who, best.why))
         fs:SetTextColor(1, 0.35, 0.35)
         return
     end

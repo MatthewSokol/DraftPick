@@ -311,35 +311,35 @@ function ns.ListsWeighted()
     return ns.Feature("blocks") and (ns.ListMode("blocks") == "bump" or ns.ListMode("favs") == "bump")
 end
 
--- Marks blocked players and groups with a blocked member, and favorites and groups with one,
--- as their modes say; returns the list without the ones those modes hide (counted in its
--- hiddenBlocked and hiddenOthers). Each gets blockNote or favNote (its tooltip line, every
--- mode) and, unless its mode is the tooltip only: blocked (why) or favorite (their name), a
--- tag first in its text, and pin (1 first, -1 last, whatever the sort: ns.ByPin). shunned
--- (blocked, at the bottom): never proposed, no Msg or Inv. Nothing while the flag is off.
+-- Marks blocked players and favorites, and groups by the member whose entry decides
+-- (ns.ListsOf), as their modes say; returns the list without the ones those modes hide
+-- (counted in its hiddenBlocked and hiddenOthers). Each gets listLines (its tooltip lines,
+-- every mode) and, unless its mode is the tooltip only: blocked (why) or favorite (their
+-- name), a tag first in its text, and pin (1 first, -1 last, whatever the sort: ns.ByPin).
+-- shunned (blocked, at the bottom): never proposed, no Msg or Inv. Nothing while the flag is
+-- off.
 function ns.MarkLists(list)
     if not ns.Feature("blocks") then return list end
     local bmode, fmode = ns.ListMode("blocks"), ns.ListMode("favs")
     local bump = math.floor((ns.Weights().lists or 0) / 2 + 0.5)
     local out = { hiddenBlocked = 0, hiddenOthers = 0 }
     for _, s in ipairs(list) do
-        local why, fav, note
-        for _, m in ipairs(s.group and (s.members or {}) or { s }) do
-            local w = m.name and ns.BlockedWhy(m.name)
-            local short = m.name and (m.name:match("^[^-]+") or m.name)
-            if w then why, note = s.group and (short .. ": " .. w) or w, ns.BlockNote(short, w, s.group); break end
-            if not fav and m.name and ns.IsFavorite(m.name) then fav = short end
-        end
-        if why then fav = nil end
-        s.blocked, s.favorite, s.shunned, s.pin = nil, nil, nil, nil
-        s.blockNote, s.favNote = note, fav and ns.FavNote(fav, s.group)
+        local names = {}
+        for _, m in ipairs(s.group and (s.members or {}) or { s }) do names[#names + 1] = m.name end
+        local best, lines = ns.ListsOf(names, s.group)
+        local why = best and best.kind == "block" and (s.group and (best.who .. ": " .. best.why) or best.why)
+        local fav = best and best.kind == "fav" and best.who
+        s.blocked, s.favorite, s.shunned, s.pin, s.listLines = nil, nil, nil, nil, lines
         local tag
         if why and bmode ~= "tooltip" then
             s.blocked, tag = why, "BLOCKED (" .. why .. ")"
             if bmode == "bump" then s.desire = math.max(0, (s.desire or 0) - bump)
             elseif bmode == "bottom" then s.pin, s.shunned = -1, true end
         elseif fav and fmode ~= "tooltip" then
-            s.favorite, tag = fav, s.group and ("FAVORITE (" .. fav .. ")") or "FAVORITE"
+            local by = best.why ~= "favorite" and best.why -- a favorite guild's
+            s.favorite = fav
+            if s.group then tag = "FAVORITE (" .. fav .. (by and (": " .. by) or "") .. ")"
+            else tag = by and ("FAVORITE (" .. by .. ")") or "FAVORITE" end
             if fmode == "bump" then s.desire = math.min(100, (s.desire or 0) + bump)
             elseif fmode == "top" then s.pin = 1 end
         end
@@ -363,17 +363,43 @@ function ns.ListsFooter(list)
     return t
 end
 
--- Tooltip lines: who's blocked and why ("blocked", "guild X", "ignored"), or a favorite. who:
--- the member's name, for a group.
-function ns.BlockNote(who, why, group)
-    if group then return ("Blocked: %s (%s)"):format(who, why) end
-    return why == "blocked" and "Blocked" or ("Blocked (" .. why .. ")")
+-- A tooltip line about one listed player (ns.ListStatus's kind and why). who: their name, for
+-- a group's member.
+function ns.ListNote(kind, why, who, group)
+    if kind == "block" then
+        if group then return ("Blocked: %s (%s)"):format(who, why) end
+        return why == "blocked" and "Blocked" or ("Blocked (" .. why .. ")")
+    end
+    local by = why ~= "favorite" and (" (" .. why .. ")") or ""
+    if group then return "Favorite in this group: " .. who .. by end
+    return why == "favorite" and "One of your favorites" or ("A favorite" .. by)
 end
-function ns.FavNote(who, group) return group and ("Favorite in this group: " .. who) or "One of your favorites" end
+
+local RANK = { block = { player = 4, guild = 2 }, fav = { player = 3, guild = 1 } }
+-- Players (one, or a group's members, by name) against your lists: the entry that decides for
+-- them all, the highest of a blocked player > a favorite player > a blocked guild > a
+-- favorite guild ({ kind, why, who }, or nil), and a tooltip line for each listed player, the
+-- deciding one first ({ { kind, text } }).
+function ns.ListsOf(names, group)
+    local best, top, lines = nil, 0, {}
+    for _, name in ipairs(names) do
+        local kind, why, by = ns.ListStatus(name)
+        if kind then
+            local who = name:match("^[^-]+") or name
+            local rank = RANK[kind][by]
+            if rank > top then best, top = { kind = kind, why = why, who = who }, rank end
+            lines[#lines + 1] = { kind = kind, rank = rank, at = #lines, text = ns.ListNote(kind, why, who, group) }
+        end
+    end
+    table.sort(lines, function(a, b) return a.rank > b.rank or (a.rank == b.rank and a.at < b.at) end)
+    return best, lines
+end
 
 local STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t "
--- A tooltip's line about your lists, in every mode: s.blockNote or s.favNote (MarkLists).
-function ns.ListTooltipLine(tip, s)
-    if s.blockNote then tip:AddLine(s.blockNote, 1, 0.4, 0.4, true)
-    elseif s.favNote then tip:AddLine(STAR .. s.favNote, 1, 0.82, 0, true) end
+-- A tooltip's lines about your lists, in every mode (MarkLists' listLines, or ns.ListsOf's).
+function ns.ListTooltipLines(tip, lines)
+    for _, l in ipairs(lines or {}) do
+        if l.kind == "block" then tip:AddLine(l.text, 1, 0.4, 0.4, true)
+        else tip:AddLine(STAR .. l.text, 1, 0.82, 0, true) end
+    end
 end

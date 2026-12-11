@@ -107,14 +107,14 @@ end
 -- goals); none, no tooltip.
 function ns.PlayerTooltip(row, s)
     local goals = ns.Feature("goals") and ns.GoalDungeon()
-    if not goals and not (s.blockNote or s.favNote) then return end
+    if not goals and not (s.listLines and #s.listLines > 0) then return end
     local above = LFGBrowseSearchEntryTooltip
     GameTooltip:SetOwner(row, "ANCHOR_NONE")
     GameTooltip:ClearAllPoints()
     if above and above:IsShown() then GameTooltip:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -2)
     else GameTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", 12, 0) end
     GameTooltip:SetText("Draft Pick", 1, 0.82, 0)
-    ns.ListTooltipLine(GameTooltip, s)
+    ns.ListTooltipLines(GameTooltip, s.listLines)
     local k = goals and Known(s)
     if k then GameTooltip:AddLine("Goals: " .. Summary(k), 0.6, 1, 0.6, true) end
     ns.GoalTooltipHint(GameTooltip, { s })

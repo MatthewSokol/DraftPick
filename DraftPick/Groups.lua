@@ -342,7 +342,7 @@ function ns.GroupTooltip(row, g)
     if above and above:IsShown() then GameTooltip:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -2)
     else GameTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", 12, 0) end
     GameTooltip:SetText(("Draft Pick: %d%%"):format(g.desire or 0), 1, 0.82, 0)
-    ns.ListTooltipLine(GameTooltip, g)
+    ns.ListTooltipLines(GameTooltip, g.listLines)
     for _, m in ipairs(g.members) do
         local col = RAID_CLASS_COLORS and RAID_CLASS_COLORS[m.class]
         local class = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[m.class]) or m.class
