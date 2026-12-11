@@ -1,0 +1,214 @@
+-- Draft Pick: what an item is, for instance goals. Its slot, armor or weapon type, main stats
+-- and item level, and from its tooltip whether it's a class item, has a Use: effect, belongs
+-- to a set or binds on pickup. How much a class wants it (by how it plays, Data.lua's GEAR),
+-- which narrows gear competition to the items players still want, and whether it's an
+-- upgrade for you.
+local _, ns = ...
+
+local Info = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+local Instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+local Stats = (C_Item and C_Item.GetItemStats) or GetItemStats
+
+local WEAPON = { [0] = "axe", [1] = "axe", [2] = "bow", [3] = "gun", [4] = "mace", [5] = "mace", [6] = "polearm",
+    [7] = "sword", [8] = "sword", [10] = "staff", [13] = "fist", [15] = "dagger", [16] = "thrown", [18] = "crossbow", [19] = "wand" }
+local ARMOR = { [1] = "cloth", [2] = "leather", [3] = "mail", [4] = "plate", [6] = "shield", [7] = "libram", [8] = "idol", [9] = "totem" }
+local STAT = { ITEM_MOD_STRENGTH_SHORT = "STR", ITEM_MOD_AGILITY_SHORT = "AGI", ITEM_MOD_INTELLECT_SHORT = "INT",
+    ITEM_MOD_SPIRIT_SHORT = "SPI", ITEM_MOD_STAMINA_SHORT = "STA" }
+
+function ns.IsRecipe(id)
+    if type(id) ~= "number" or not Instant then return false end
+    return select(6, Instant(id)) == 9
+end
+
+-- One of the game's format strings ("Classes: %s") as a pattern.
+local function Pattern(fmt)
+    if type(fmt) ~= "string" then return nil end
+    fmt = fmt:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%s", "(.+)"):gsub("%%d", "(%%d+)")
+    return "^" .. fmt .. "$"
+end
+ns.FormatPattern = Pattern
+local CLASSES, SET = Pattern(ITEM_CLASSES_ALLOWED), Pattern(ITEM_SET_NAME)
+local USE, BOP, KNOWN = ITEM_SPELL_TRIGGER_ONUSE, ITEM_BIND_ON_PICKUP, ITEM_SPELL_KNOWN
+
+local function ClassTokens(text)
+    local names, out = {}, {}
+    for _, t in ipairs({ LOCALIZED_CLASS_NAMES_MALE, LOCALIZED_CLASS_NAMES_FEMALE }) do
+        for token, name in pairs(type(t) == "table" and t or {}) do names[name] = token end
+    end
+    for part in tostring(text):gmatch("[^,]+") do
+        local token = names[(part:gsub("^%s+", ""):gsub("%s+$", ""))]
+        if token then out[token] = true end
+    end
+    return next(out) and out or nil
+end
+
+local scan
+local function TipLines(id)
+    scan = scan or CreateFrame("GameTooltip", "DraftPickScanTip", nil, "GameTooltipTemplate")
+    scan:SetOwner(WorldFrame, "ANCHOR_NONE")
+    scan:ClearLines()
+    scan:SetHyperlink("item:" .. id)
+    local out = {}
+    for i = 1, scan:NumLines() do
+        local fs = _G["DraftPickScanTipTextLeft" .. i]
+        local t = fs and fs:GetText()
+        if type(t) == "string" and ns.Readable(t) then out[#out + 1] = t end
+    end
+    scan:Hide()
+    return out
+end
+
+local cache, pending, loaded = {}, {}, {}
+
+-- { id, name, link, quality, ilvl, minLevel, slot (equip location), icon, weapon ("sword"...),
+-- armor ("cloth"... "shield", "libram"...), stats { STR, AGI, INT, SPI, STA }, recipe (its
+-- profession), classes ({ MAGE = true } for a class item), use, set, bop }. nil until the game
+-- has the item: it's asked for then, and ns.OnItemsLoaded's functions run when it comes.
+function ns.ItemFacts(id)
+    if type(id) ~= "number" or not Info then return nil end
+    if cache[id] then return cache[id] end
+    local name, link, quality, ilvl, minLevel, _, _, _, slot, icon, _, classID, subclassID = Info(id)
+    if not name then
+        pending[id] = true
+        if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+        return nil
+    end
+    local f = { id = id, name = name, link = link, quality = quality, ilvl = ilvl, minLevel = minLevel, slot = slot,
+        icon = icon, stats = {} }
+    if classID == 2 then f.weapon = WEAPON[subclassID] or "other"
+    elseif classID == 4 then f.armor = ARMOR[subclassID] -- nil for rings, necks, trinkets and held off-hands
+    elseif classID == 9 then f.recipe = Instant and select(3, Instant(id)) or "?" end
+    local s = Stats and link and Stats(link)
+    for k, v in pairs(type(s) == "table" and s or {}) do if STAT[k] then f.stats[STAT[k]] = v end end
+    for _, line in ipairs(TipLines(id)) do
+        local classes = CLASSES and line:match(CLASSES)
+        if classes then f.classes = ClassTokens(classes) end
+        if USE and line:sub(1, #USE) == USE then f.use = true end
+        if SET and line:match(SET) then f.set = true end
+        if BOP and line == BOP then f.bop = true end
+    end
+    cache[id] = f
+    return f
+end
+
+function ns.OnItemsLoaded(fn) loaded[#loaded + 1] = fn end
+
+local waiting = false
+local ev = CreateFrame("Frame")
+ev:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+ev:SetScript("OnEvent", function(_, _, id)
+    if not pending[id] then return end
+    pending[id] = nil
+    if waiting then return end
+    waiting = true -- one refresh for a burst of items
+    C_Timer.After(0.5, function()
+        waiting = false
+        for _, fn in ipairs(loaded) do fn() end
+    end)
+end)
+
+function ns.RecipeKnown(id)
+    if not KNOWN then return false end
+    for _, line in ipairs(TipLines(id)) do if line == KNOWN then return true end end
+    return false
+end
+
+-- Your professions and secondary skills by name, as recipes name them ("Leatherworking").
+function ns.MyProfessions()
+    local out = {}
+    pcall(function()
+        for i = 1, GetNumSkillLines() do
+            local name, header = GetSkillLineInfo(i)
+            if type(name) == "string" and not header then out[name] = true end
+        end
+    end)
+    return out
+end
+
+local SHIELD = { WARRIOR = true, PALADIN = true, SHAMAN = true }
+local RELIC = { libram = "PALADIN", idol = "DRUID", totem = "SHAMAN" }
+local RANGED_SLOT = { WARRIOR = true, ROGUE = true } -- bows, guns, crossbows and thrown, for their stats
+local NOT_GEAR = { [""] = true, INVTYPE_BAG = true, INVTYPE_BODY = true, INVTYPE_TABARD = true, INVTYPE_QUIVER = true, INVTYPE_AMMO = true }
+
+-- How well an item's main stats suit a way of playing (0 to 1); 0.5 without main stats.
+local function StatFit(stats, want)
+    local total = (stats.STR or 0) + (stats.AGI or 0) + (stats.INT or 0)
+    if total == 0 then
+        if (stats.SPI or 0) > 0 then return want.INT and 1 or 0 end
+        return 0.5
+    end
+    local fit = 0
+    for stat, w in pairs(want) do fit = fit + math.min(w, (stats[stat] or 0) / total) end
+    return math.min(fit, 1)
+end
+
+-- How much a player of a class wants an item, 0 to 1. kinds: how they play ({ melee = 0.5,
+-- caster = 0.5 }); nil or empty for the best of their ways. nil for recipes (up to professions).
+function ns.ClassWants(class, level, kinds, f)
+    local gear = ns.GEAR[class]
+    if not gear or type(f) ~= "table" then return 0 end
+    if f.recipe then return nil end
+    if f.classes then return f.classes[class] and 1 or 0 end
+    if NOT_GEAR[f.slot or ""] then return 0 end
+    if f.armor == "shield" and not SHIELD[class] then return 0 end
+    if RELIC[f.armor or ""] then return RELIC[f.armor] == class and 1 or 0 end
+    local anyArmor = f.slot == "INVTYPE_CLOAK" or f.armor == "shield" or f.armor == nil
+    if not anyArmor and f.armor ~= ns.Armor(class, level) then return 0 end
+    local byKind = type(kinds) == "table" and next(kinds) ~= nil
+    local total, best = 0, 0
+    for kind, g in pairs(gear) do
+        local fit = StatFit(f.stats or {}, g.stats)
+        if f.weapon then
+            local ranged = f.weapon == "bow" or f.weapon == "gun" or f.weapon == "crossbow" or f.weapon == "thrown"
+            if not (g.weapons[f.weapon] or (ranged and RANGED_SLOT[class])) then fit = 0 end
+        end
+        if byKind then total = total + (kinds[kind] or 0) * fit else best = math.max(best, fit) end
+    end
+    return byKind and math.min(total, 1) or best
+end
+
+local SLOTS = { INVTYPE_HEAD = { 1 }, INVTYPE_NECK = { 2 }, INVTYPE_SHOULDER = { 3 }, INVTYPE_CHEST = { 5 }, INVTYPE_ROBE = { 5 },
+    INVTYPE_WAIST = { 6 }, INVTYPE_LEGS = { 7 }, INVTYPE_FEET = { 8 }, INVTYPE_WRIST = { 9 }, INVTYPE_HAND = { 10 },
+    INVTYPE_FINGER = { 11, 12 }, INVTYPE_TRINKET = { 13, 14 }, INVTYPE_CLOAK = { 15 }, INVTYPE_WEAPON = { 16, 17 },
+    INVTYPE_2HWEAPON = { 16 }, INVTYPE_WEAPONMAINHAND = { 16 }, INVTYPE_WEAPONOFFHAND = { 17 }, INVTYPE_SHIELD = { 17 },
+    INVTYPE_HOLDABLE = { 17 }, INVTYPE_RANGED = { 18 }, INVTYPE_RANGEDRIGHT = { 18 }, INVTYPE_THROWN = { 18 }, INVTYPE_RELIC = { 18 } }
+
+-- The lowest item level you wear in those slots (0 for an empty one).
+local function WornLevel(slots)
+    local low
+    for _, s in ipairs(slots) do
+        local link = GetInventoryItemLink("player", s)
+        local lvl = link and select(4, Info(link)) or 0
+        low = math.min(low or lvl, lvl)
+    end
+    return low or 0
+end
+
+-- Whether an item would be an upgrade for you: Forever Leveling BiS (any spec line, wearable
+-- now or later) or Pawn when installed; else a fit for your class (any spec) with a higher
+-- item level than what you wear in that slot.
+function ns.IsUpgradeForMe(f)
+    if type(f) ~= "table" or not f.link or NOT_GEAR[f.slot or ""] then return false end
+    local judged = false
+    local flb = ForeverLevelingBiS_API
+    if type(flb) == "table" and (flb.version or 1) >= 4 and flb.GetGain then
+        judged = true
+        local lines = flb.GetSpecLines and flb.GetSpecLines() or {}
+        for i = 1, math.max(1, #lines) do
+            for _, opts in ipairs({ false, { later = true } }) do
+                local ok, gain = pcall(flb.GetGain, f.link, i, opts or nil)
+                if ok and type(gain) == "number" and gain >= (flb.UPGRADE_GAIN or 0.05) then return true end
+            end
+        end
+    end
+    if PawnIsInitialized and PawnShouldItemLinkHaveUpgradeArrow then
+        judged = true
+        local ok, up = pcall(PawnShouldItemLinkHaveUpgradeArrow, f.link, false)
+        if ok and up then return true end
+    end
+    if judged then return false end
+    local _, class = UnitClass("player")
+    if (ns.ClassWants(class, UnitLevel("player"), nil, f) or 0) < 0.5 then return false end
+    local slots = SLOTS[f.slot or ""]
+    return slots ~= nil and (f.ilvl or 0) > WornLevel(slots)
+end

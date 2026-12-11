@@ -21,6 +21,7 @@ Data.lua
 Distance.lua
 Party.lua
 Blocks.lua
+Items.lua
 Rank.lua
 Comp.lua
 Desire.lua

@@ -34,6 +34,7 @@ local GEAR = {
     MAGE = { caster = { stats = { INT = 1 }, weapons = { staff = 1, dagger = 1, sword = 1, wand = 1 } } },
     WARLOCK = { caster = { stats = { INT = 1 }, weapons = { staff = 1, dagger = 1, sword = 1, wand = 1 } } },
 }
+ns.GEAR = GEAR
 
 -- How a class plays a role: { kind = likelihood }. Healers are casters, tanks melee, paladin
 -- damage is melee (retribution). Druid and shaman damage can be melee (feral, enhancement)
