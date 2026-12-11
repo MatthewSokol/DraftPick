@@ -347,11 +347,12 @@ function ns.GroupTooltip(row, g)
         local class = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[m.class]) or m.class
         GameTooltip:AddDoubleLine(("%s %d %s%s"):format(class, m.level, m.role and ROLE_SHORT[m.role] or "", m.zone and (", " .. m.zone) or ""),
             m.match and (m.match .. "% match") or "", col and col.r or 1, col and col.g or 1, col and col.b or 1, 1, 1, 1)
+        ns.MemberGoalLine(GameTooltip, m)
     end
     if g.fits and g.role then GameTooltip:AddLine("Your seat: " .. ROLE_TEXT[g.role], 0.8, 0.8, 0.8) end
     if g.fill then GameTooltip:AddLine(("Fill: %d%%%s"):format(math.floor(g.fill * 100 + 0.5), g.fillTag and (" (" .. g.fillTag .. ")") or ""), 0.8, 0.8, 0.8) end
     if g.tags then GameTooltip:AddLine(g.tags, 0.6, 0.8, 1, true) end
-    ns.GoalTooltipLines(GameTooltip, g.members)
+    ns.GoalTooltipHint(GameTooltip, g.members)
     GameTooltip:AddLine("Match: gear overlap with you (half), level and closeness.", 0.5, 0.5, 0.5, true)
     GameTooltip:Show()
 end

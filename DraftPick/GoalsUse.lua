@@ -85,20 +85,22 @@ local function Summary(k)
     return #parts > 0 and table.concat(parts, ", ") or "nothing"
 end
 
--- Goal lines for a tooltip about players (a group's members, or one player).
-function ns.GoalTooltipLines(tip, players)
-    if not ns.Feature("goals") then return end
-    local key = ns.GoalDungeon()
-    if not key then return end
-    local any = false
-    for _, m in ipairs(players) do
-        local k = m.name and ns.KnownGoals(m.name, key)
-        if k then
-            any = true
-            tip:AddLine(("Goals, %s: %s"):format(m.name:match("^[^-]+") or m.name, Summary(k)), 0.6, 1, 0.6, true)
-        end
-    end
-    if not any then tip:AddLine("Goals: select this row to ask for them (answered if they share).", 0.5, 0.5, 0.5, true) end
+local function Known(m)
+    local key = ns.Feature("goals") and ns.GoalDungeon()
+    return key and m.name and ns.KnownGoals(m.name, key) or nil
+end
+
+-- A member's goals, under their line in a group's tooltip (once shared).
+function ns.MemberGoalLine(tip, m)
+    local k = Known(m)
+    if k then tip:AddLine("    goals: " .. Summary(k), 0.6, 1, 0.6, true) end
+end
+
+-- Under a tooltip about players: how to get their goals, while none are known.
+function ns.GoalTooltipHint(tip, players)
+    if not ns.Feature("goals") or not ns.GoalDungeon() then return end
+    for _, m in ipairs(players) do if Known(m) then return end end
+    tip:AddLine("Goals: select this row to ask for them (answered if they share).", 0.5, 0.5, 0.5, true)
 end
 
 -- A solo player's row: their goals under Blizzard's listing tooltip.
@@ -110,6 +112,8 @@ function ns.ShowPlayerGoals(row, s)
     if above and above:IsShown() then GameTooltip:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -2)
     else GameTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", 12, 0) end
     GameTooltip:SetText("Draft Pick", 1, 0.82, 0)
-    ns.GoalTooltipLines(GameTooltip, { s })
+    local k = Known(s)
+    if k then GameTooltip:AddLine("Goals: " .. Summary(k), 0.6, 1, 0.6, true) end
+    ns.GoalTooltipHint(GameTooltip, { s })
     GameTooltip:Show()
 end
