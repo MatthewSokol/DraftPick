@@ -10,6 +10,12 @@ dungeon.
 
 ## What makes Draft Pick different
 
+- **You choose what matters:** drag the Weights chart to say how much level,
+  distance, utility, loot competition and group makeup count, and every
+  player's % follows. Each axis shows its share, and the board re-ranks as
+  you drag.
+- **Must-haves:** tick what the dungeon needs (a disease cure, lockpicking,
+  portals...), and anyone who'd leave it uncovered drops to 0% or is hidden.
 - **Distance tiers for solo players:** same zone first, then within a travel
   time you choose, then same continent, measured from you or the dungeon
   entrance.
