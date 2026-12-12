@@ -77,6 +77,7 @@ end
 function ns.CreateSettings()
     panel = CreateFrame("Frame")
     panel.name = "Draft Pick"
+    ns.DemoMark(panel, "TOPRIGHT", "TOPRIGHT", -16, -16)
 
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
@@ -163,6 +164,7 @@ end
 
 -- A page under Draft Pick in the settings. Returns a handle for ns.OpenSettingsPage.
 function ns.AddSettingsPage(frame, name)
+    ns.DemoMark(frame, "TOPRIGHT", "TOPRIGHT", -16, -16)
     frame.name = name
     if category and Settings and Settings.RegisterCanvasLayoutSubcategory then
         return Settings.RegisterCanvasLayoutSubcategory(category, frame, name)

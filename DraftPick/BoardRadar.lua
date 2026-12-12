@@ -158,19 +158,24 @@ local function Create(board)
 end
 
 -- The Weights button at the board's top right, which opens the radar beside it.
+-- show: true opens the radar beside the board, false closes it (the demo tour's Weights step).
+function ns.ShowWeights(show)
+    local board = DraftPickBoard
+    if not show then if popup then popup:Hide() end return end
+    if not board then return end
+    if not popup then Create(board); ns.DemoMark(popup, "BOTTOMLEFT", "TOPLEFT", 12, 2) end
+    popup:ClearAllPoints()
+    popup:SetPoint("TOPLEFT", board, "TOPRIGHT", 4, 0)
+    popup:Show()
+    ns.RefreshRadar()
+end
+
 function ns.CreateRadar(board)
     local b = CreateFrame("Button", nil, board, "UIPanelButtonTemplate")
     b:SetSize(70, 20)
     b:SetPoint("TOPRIGHT", board, "TOPRIGHT", -10, -8)
     b:SetText("Weights")
-    b:SetScript("OnClick", function()
-        if not popup then Create(board) end
-        if popup:IsShown() then popup:Hide() return end
-        popup:ClearAllPoints()
-        popup:SetPoint("TOPLEFT", board, "TOPRIGHT", 4, 0)
-        popup:Show()
-        ns.RefreshRadar()
-    end)
+    b:SetScript("OnClick", function() ns.ShowWeights(not (popup and popup:IsShown())) end)
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText("How much level, distance, utility, loot and group makeup count toward each player's % "

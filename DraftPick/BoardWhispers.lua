@@ -69,6 +69,7 @@ function ns.CreateWhisperPanel(board)
         row:SetScript("OnLeave", function() GameTooltip:Hide() end)
         rows[i] = row
     end
+    ns.DemoMark(panel, "BOTTOMRIGHT", "TOPRIGHT", -8, 2)
     panel:Hide()
 end
 

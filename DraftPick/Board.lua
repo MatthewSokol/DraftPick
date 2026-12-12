@@ -504,6 +504,7 @@ function ns.SetupBoard()
     end)
     cog:SetScript("OnLeave", function() GameTooltip:Hide() end)
     ns.CreateWhisperPanel(board)
+    ns.DemoMark(board, "BOTTOMRIGHT", "TOPRIGHT", -12, 2) -- above the top edge, right of the tabs
     -- The tabs, on the board's top edge (also /draft form, /draft join, /draft merge).
     board.tabs = {}
     local TIPS = { form = "Rank solo players to fill your group's open seats.",
