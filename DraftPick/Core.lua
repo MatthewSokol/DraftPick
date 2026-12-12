@@ -38,15 +38,16 @@ function ns.DemoBlocks(what, quiet)
 end
 
 -- The DEMO marker on each Draft Pick frame: shown while the demo is on, hidden only by the
--- dev-only screenshot mode (DemoShots.lua). point, x, y: where on the frame (default top centre).
+-- dev-only screenshot mode (DemoShots.lua). The mark's point sits on the frame's relPoint (default
+-- just above its top right corner, clear of its own controls).
 local marks = {}
 local function MarkShown() return (ns.IsDemo and ns.IsDemo() and not ns.demoShots) and true or false end
-function ns.DemoMark(frame, point, x, y)
+function ns.DemoMark(frame, point, relPoint, x, y)
     local holder = CreateFrame("Frame", nil, frame) -- above the frame's own pages and rows
     holder:SetAllPoints()
     holder:SetFrameLevel(frame:GetFrameLevel() + 70)
     local mark = holder:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    mark:SetPoint(point or "TOP", frame, point or "TOP", x or 0, y or -8)
+    mark:SetPoint(point or "BOTTOMRIGHT", frame, relPoint or "TOPRIGHT", x or -12, y or 2)
     mark:SetText("|cffff3333DEMO|r")
     mark:SetShown(MarkShown())
     marks[#marks + 1] = mark
@@ -97,8 +98,8 @@ local function PrintHelp()
         print("  /draft favguild <guild> - make a guild a favorite; /draft unfavguild <guild> undoes it")
         print("  /draft blockguild <guild> - block a guild; /draft unblockguild <guild> undoes it")
         print("  /draft blocks - open your favorites and block lists")
-        print("  /draft demo - made-up players and groups on the board, for screenshots; again to stop")
     end
+    print("  /draft demo - a two-minute tour of every feature, with made-up players (next, back, off, list)")
     print("  /draft help - this list")
     print("  /dp works like /draft (turn the shortcut off in the settings)")
 end
@@ -113,7 +114,7 @@ function ns.HandleSlash(msg)
     if cmd == "advanced" then return ns.OpenAdvanced() end
     if cmd == "goals" then return ns.NeedFeature("goals") and ns.OpenGoalsPage() end
     if cmd == "wants" then return ns.ShowWants() end
-    if cmd == "demo" then return ns.ToggleDemo(rest) end
+    if cmd == "demo" then return ns.DemoCommand(rest) end
     local block = { block = ns.BlockCharacter, unblock = ns.UnblockCharacter, blockguild = ns.BlockGuild, unblockguild = ns.UnblockGuild,
         fav = ns.FavoriteCharacter, unfav = ns.UnfavoriteCharacter, favguild = ns.FavoriteGuild, unfavguild = ns.UnfavoriteGuild }
     if block[cmd] then
