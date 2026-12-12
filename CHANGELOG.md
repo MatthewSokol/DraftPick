@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- **Demo mode:** the Dungeon list shows a dungeon for your level instead of Pick Dungeons first.
+
 ## [1.3.0] - 2026-12-11
 
 ### Added

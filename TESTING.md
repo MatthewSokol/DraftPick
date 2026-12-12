@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 12 units, 2.18 to 2.20 and 2.25 to 2.33 (46 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 13 units, 2.18 to 2.20 and 2.25 to 2.34 (47 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -209,3 +209,7 @@ Waiting since the last release (1.0.0): 12 units, 2.18 to 2.20 and 2.25 to 2.33 
 - [ ] 2.33.5 [beta] Goals and Fav/Block tabs: the page is solid black, with none of the board's rows, dropdowns, cog or footer showing through, and the round icon still on top. Weights: Default weights sits right under the chart, above the must-haves.
 - [ ] 2.33.6 [beta] Open the Group Finder before picking a Category: the board's Dungeon list says "Pick Dungeons first" in orange, and its tooltip says to set Category to Dungeons. Pick Dungeons: the list fills with All dungeons and each dungeon.
 - [ ] 2.33.7 [beta] Goals: "Dungeon" sits right of the round icon. Fav/Block: the four lists and the add box fit inside the page, none running off the right edge.
+
+### 2.34 Demo mode's Dungeon list
+
+- [ ] 2.34.1 [beta] `/draft demo` with the Group Finder's Category not picked: the board's Dungeon list shows All dungeons and a dungeon for your level (with a count), not "Pick Dungeons first". Pick that dungeon: the demo rows stay. `/draft demo` again to turn it off: the warning is back until you pick Dungeons.
