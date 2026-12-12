@@ -220,7 +220,7 @@ Restart the game fully first (not /reload): the game only loads new files after 
 
 - [ ] 2.35.1 [beta] After the restart, about 6 seconds after login: the What's new popup (Draft Pick 1.4.0, two lines, Take the tour and Close, the round icon). Close it and `/reload`: it doesn't come back. `/draft whatsnew` shows it again; Escape closes it.
 - [ ] 2.35.2 [beta] Take the tour (or `/draft demo`): the Group Finder opens with the board, a red DEMO above its top right, and the tour panel beside it at 1/10, its lines repeated in chat. Next through all 10 steps: Weights opens at 3, Join (Merge in a group) at 5, the whisper panel at 6, Fav/Block at 8, Goals at 9; Back goes back. Drag the panel: it stays where you put it.
-- [ ] 2.35.3 [beta] During the tour nothing reaches anyone: click a row's Inv and Msg, Inv next, Msg next, and a whisper row's Inv and Reply. Each says "Not in demo mode" in chat, and nobody gets an invite or a whisper.
+- [ ] 2.35.3 [beta] During the tour nothing reaches anyone: click a row's Inv and Msg, Inv next, Msg next, and a whisper row's Inv and Reply. Each says "Not during the tour" in chat, and nobody gets an invite or a whisper.
 - [ ] 2.35.4 [beta] In the tour, move a weight, tick a Need box and change the damage preference; then End tour. The board shows your real Group Finder again, with your own weights, Need boxes, tab and Advanced features. `/reload`: still yours. Start the tour again and `/reload` mid-way: it's gone, nothing changed.
 - [ ] 2.35.5 [beta] `/draft test`: "self-test: N passed, 0 failed. All good." `/draft help` lists demo, whatsnew and test.
 - [ ] 2.35.6 [release] Clean install (no saved Draft Pick data): the Welcome popup shows once after login; Take the tour starts the tour.

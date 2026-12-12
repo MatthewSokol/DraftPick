@@ -33,7 +33,7 @@ end
 -- quiet: refuse without a chat line (background messages).
 function ns.DemoBlocks(what, quiet)
     if not (ns.IsDemo and ns.IsDemo()) then return false end
-    if not quiet then ns.Print("Not in demo mode: " .. (what or "that") .. ". The tour never invites or whispers anyone.") end
+    if not quiet then ns.Print("Not during the tour: " .. (what or "nothing sent") .. ". The tour never invites or whispers anyone.") end
     return true
 end
 
