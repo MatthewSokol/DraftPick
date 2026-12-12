@@ -36,3 +36,4 @@ Upload in this order; the first is featured. Demo mode (`/draft demo`) only: eve
 5. docs/screenshots/goals.png: Goals: tick the loot you want; players and groups headed for it rank higher.
 6. docs/screenshots/fav-block.png: Favorites and blocks for players and guilds, across your characters.
 7. docs/screenshots/msg-template.png: Settings: your Msg template, the /dp shortcut and how whispers are shown.
+8. docs/screenshots/demo.gif: Drag the weights and watch the board re-rank as you go.
