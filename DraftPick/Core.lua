@@ -100,6 +100,8 @@ local function PrintHelp()
         print("  /draft blocks - open your favorites and block lists")
     end
     print("  /draft demo - a two-minute tour of every feature, with made-up players (next, back, off, list)")
+    print("  /draft whatsnew - what's new in this version")
+    print("  /draft test - run Draft Pick's self-test (it changes nothing)")
     print("  /draft help - this list")
     print("  /dp works like /draft (turn the shortcut off in the settings)")
 end
@@ -115,6 +117,8 @@ function ns.HandleSlash(msg)
     if cmd == "goals" then return ns.NeedFeature("goals") and ns.OpenGoalsPage() end
     if cmd == "wants" then return ns.ShowWants() end
     if cmd == "demo" then return ns.DemoCommand(rest) end
+    if cmd == "whatsnew" then return ns.WhatsNewCommand() end
+    if cmd == "test" then return ns.RunTests() end
     local block = { block = ns.BlockCharacter, unblock = ns.UnblockCharacter, blockguild = ns.BlockGuild, unblockguild = ns.UnblockGuild,
         fav = ns.FavoriteCharacter, unfav = ns.UnfavoriteCharacter, favguild = ns.FavoriteGuild, unfavguild = ns.UnfavoriteGuild }
     if block[cmd] then
@@ -189,6 +193,7 @@ loader:SetScript("OnEvent", function(self, event, name)
     if event == "PLAYER_LOGIN" then return ns.ApplyShortcut() end
     if name ~= ADDON_NAME then return end
     self:UnregisterEvent("ADDON_LOADED")
+    ns.freshInstall = DraftPickDB == nil and DraftPickCharDB == nil -- the Welcome popup (WhatsNew.lua)
     DraftPickDB = DraftPickDB or {}
     if ns.CreateSettings then ns.CreateSettings() end
     ns.Log("basic", "loaded. /draft help lists the commands.")

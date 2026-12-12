@@ -42,6 +42,8 @@ Whispers.lua
 Actions.lua
 Demo.lua
 DemoTour.lua
+WhatsNew.lua
+Tests.lua
 Board.lua
 BoardControls.lua
 BoardComp.lua
