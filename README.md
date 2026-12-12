@@ -145,9 +145,9 @@ forming groups, find and invite you.
 `/draft` (or `/dp`) opens the Group Finder with the board beside it; the
 board's cog, or `/draft settings`, opens the settings.
 
-## Beta features (off until you turn them on)
+## Advanced features (off until you turn them on)
 
-New features ship turned off. Turn each one on in **Settings → Draft Pick →
+Extra features for players who want more control. Turn each one on in **Settings → Draft Pick →
 Advanced** (`/draft advanced`); while one is off it does nothing at all.
 
 **Favorites and block lists:** favorites are players and guilds you'd group
@@ -170,7 +170,7 @@ member. Two dropdowns set how each shows on the board:
 
 Unless set to the tooltip only, favorites get a gold star and blocked players
 turn red, on the board and on Blizzard's Group Finder rows; hovering a row says
-so in every mode. A favorite in your group (a member of a favorite guild
+so on every tab. A favorite in your group (a member of a favorite guild
 too) counts like a friend for gear.
 Blocked players' whispers get no Inv or Reply, and one joining your group
 prints a warning. Players on your ignore list count as blocked. The Group
@@ -221,7 +221,7 @@ group** (off by default).
 - `/draft template <text>` sets the Msg button's message; `{name}`, `{class}`, `{level}` and `{dungeon}` are filled in.
 - `/draft scan` counts the solo players in the current search.
 - `/draft log off|basic|verbose` sets how much Draft Pick says in chat.
-- `/draft advanced` opens the Advanced settings, where beta features are turned on or off.
+- `/draft advanced` opens the Advanced settings, where the advanced features are turned on or off.
 - With favorites and block lists on: `/draft fav [name]` and `/draft block [name]` (your target without a name), `/draft unfav [name]`, `/draft unblock [name]`, `/draft favguild <guild>`, `/draft unfavguild <guild>`, `/draft blockguild <guild>`, `/draft unblockguild <guild>`, and `/draft blocks` for the Favorites and blocks page.
 - With instance goals on: `/draft goals` opens the Goals page; `/draft wants` shows who still wants what again (inside a dungeon).
 - `/draft demo` fills the board with made-up players and groups (and made-up favorites and blocks) for screenshots; their Inv and Msg do nothing. Type it again to stop; it's off after every login.
