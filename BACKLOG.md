@@ -169,12 +169,21 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
   to it are fine.
   - 25.1 What they get: they'd be the only one of their class or archetype
     (only plate wearer, only caster, only one who can use the cloth or
-    leather that drops), so the loot isn't contested.
+    leather that drops). Said as a fact ("you'd be our only caster"), not
+    as a loot promise; a loot claim follows 25.3.
   - 25.2 What they bring: something the group has none of: a role ("we need
     a tank"), a cure or dispel ("we need a decurser"), lockpicking, portals,
     summons, water, a must-have (DESIGN 20) only they cover.
-  - 25.3 Never distance, level or gear score ("you're close" isn't a
-    reason). Those still rank them; they just aren't said.
+  - 25.3 Never distance or level ("you're close" isn't a reason). Those
+    still rank them; they just aren't said. Don't make it about gear by
+    default either. A gear reason ("nobody here needs your loot") is
+    allowed only when both hold:
+    - 25.3.a The group's goal lists confirm it: every member's goals were
+      read (item 21's addon messages) and none wants what this player
+      would; a member without Draft Pick, or goals not shared, means no.
+    - 25.3.b You approve that whisper: it's shown to you with the gear
+      reason and sent only on your click (one click, one whisper);
+      otherwise the next reason, or the bare slot, is used.
   - 25.4 Nothing unique: fall back to the bare slot: "need a DPS", "need a
     healer", "need an OT".
   - 25.5 Pick one reason, what they bring first when it covers a missing
