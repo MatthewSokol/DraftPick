@@ -4,7 +4,7 @@ Standing list of everything the next release needs. Each unit of work adds its
 group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
 Release. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 13 units, 2.18 to 2.20 and 2.25 to 2.34 (47 rows). Sections 2.1 to
+Waiting since the last release (1.0.0): 14 units, 2.18 to 2.20 and 2.25 to 2.35 (53 rows). Sections 2.1 to
 2.14 shipped in 1.0.0 and stay until they're cleared.
 
 ## 1 Standing rows
@@ -198,7 +198,7 @@ Waiting since the last release (1.0.0): 13 units, 2.18 to 2.20 and 2.25 to 2.34 
 ### 2.32 Demo rows' tooltips (1.2.1)
 
 - [ ] 2.32.1 [beta] `/draft demo`, open the Group Finder: hover several made-up players on Form, a group on Join, and a row's Msg button. Draft Pick's tooltip shows, and BugSack gets no new "GetSearchResultInfo" error. `/draft demo` again, then hover a real player: Blizzard's listing tooltip still appears beside the row.
-- [ ] 2.32.2 [beta] `/draft demo`: every made-up player and group leader shows a first name and a surname (Aldren Ashmoor, Brisa Thornvale...), like the real rows. Favorite marks still show on Aldren Ashmoor, Nyssa Willowsong and Dunmara Fernhollow (guild), and Galwyn Cindermark is blocked; the Fav/Block tab lists the full names.
+- [ ] 2.32.2 [beta] `/draft demo`: every made-up player and group leader shows two plainly fake words (Demo Warrior, Sample Priest...), like the real rows' first name and surname. Favorite marks show on Demo Warrior, Sample Druid and Demo Druid (guild), and Demo Warlock is blocked; the Fav/Block tab lists the full names.
 
 ### 2.33 Board icon, cog, /dp and the two resets
 
@@ -213,3 +213,14 @@ Waiting since the last release (1.0.0): 13 units, 2.18 to 2.20 and 2.25 to 2.34 
 ### 2.34 Demo mode's Dungeon list
 
 - [ ] 2.34.1 [beta] `/draft demo` with the Group Finder's Category not picked: the board's Dungeon list shows All dungeons and a dungeon for your level (with a count), not "Pick Dungeons first". Pick that dungeon: the demo rows stay. `/draft demo` again to turn it off: the warning is back until you pick Dungeons.
+
+### 2.35 Demo tour and What's new (1.4.0)
+
+Restart the game fully first (not /reload): the game only loads new files after a restart.
+
+- [ ] 2.35.1 [beta] After the restart, about 6 seconds after login: the What's new popup (Draft Pick 1.4.0, two lines, Take the tour and Close, the round icon). Close it and `/reload`: it doesn't come back. `/draft whatsnew` shows it again; Escape closes it.
+- [ ] 2.35.2 [beta] Take the tour (or `/draft demo`): the Group Finder opens with the board, a red DEMO above its top right, and the tour panel beside it at 1/10, its lines repeated in chat. Next through all 10 steps: Weights opens at 3, Join (Merge in a group) at 5, the whisper panel at 6, Fav/Block at 8, Goals at 9; Back goes back. Drag the panel: it stays where you put it.
+- [ ] 2.35.3 [beta] During the tour nothing reaches anyone: click a row's Inv and Msg, Inv next, Msg next, and a whisper row's Inv and Reply. Each says "Not in demo mode" in chat, and nobody gets an invite or a whisper.
+- [ ] 2.35.4 [beta] In the tour, move a weight, tick a Need box and change the damage preference; then End tour. The board shows your real Group Finder again, with your own weights, Need boxes, tab and Advanced features. `/reload`: still yours. Start the tour again and `/reload` mid-way: it's gone, nothing changed.
+- [ ] 2.35.5 [beta] `/draft test`: "self-test: N passed, 0 failed. All good." `/draft help` lists demo, whatsnew and test.
+- [ ] 2.35.6 [release] Clean install (no saved Draft Pick data): the Welcome popup shows once after login; Take the tour starts the tour.

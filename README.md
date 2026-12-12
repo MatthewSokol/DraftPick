@@ -5,6 +5,9 @@ leveling group fills its last seats fast: players near you first, the classes
 your group wants next, then the highest level that still gets kill XP from the
 dungeon.
 
+**New here?** Type `/draft demo` for a two-minute tour of every feature, with
+made-up players and groups on the real board.
+
 > Draft Pick is in early development. Forming, joining and merging groups
 > work today; the items marked *planned* are coming.
 
@@ -230,7 +233,9 @@ group** (off by default).
 - `/draft advanced` opens the Advanced settings, where the advanced features are turned on or off.
 - With favorites and block lists on: `/draft fav [name]` and `/draft block [name]` (your target without a name), `/draft unfav [name]`, `/draft unblock [name]`, `/draft favguild <guild>`, `/draft unfavguild <guild>`, `/draft blockguild <guild>`, `/draft unblockguild <guild>`, and `/draft blocks` for the Favorites and blocks page.
 - With instance goals on: `/draft goals` opens the Goals page; `/draft wants` shows who still wants what again (inside a dungeon).
-- `/draft demo` fills the board with made-up players and groups (and made-up favorites and blocks) for screenshots; their Inv and Msg do nothing. Type it again to stop; it's off after every login.
+- `/draft demo` starts a two-minute tour of every feature: made-up players, groups and whispers on the real board, marked DEMO. Back, Next and End tour step through it (or `/draft demo next`, `back`, `off`; `list` names the steps). Nothing is invited, whispered or saved during it.
+- `/draft whatsnew` shows what's new in this version.
+- `/draft test` runs Draft Pick's self-test.
 - `/draft help` lists the commands.
 - `/dp` works like `/draft`: on by default, off in the settings. If another addon already uses `/dp`, Draft Pick leaves it alone and says so.
 

@@ -4,6 +4,13 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- **Tour:** `/draft demo` walks you through every feature in two minutes, on the real board with made-up players, groups and whispers, marked DEMO. A small panel steps through it (Back, Next, End tour). It never invites or whispers anyone and saves nothing.
+- **Welcome and What's new:** a short popup after you install Draft Pick or update it, with a button for the tour. `/draft whatsnew` shows it again.
+
+### Changed
+- **Demo mode is the tour:** `/draft demo` starts the tour instead of switching the board to made-up players, and the made-up names are plainly fake (Demo Warrior, Sample Priest).
+
 ### Fixed
 - **Demo mode:** the Dungeon list shows a dungeon for your level instead of Pick Dungeons first.
 

@@ -11,3 +11,20 @@ Follow the `wow-mod-dev` skill after every edit. Pipeline: `.devroutine/pipeline
 - One click, one action: every Inv, Msg, Reply and Full button (a row's, the Proposed section's Inv next and Msg next, or the whisper panel's) invites or whispers exactly one player per click. Nothing invites, whispers or applies on its own (no loops, timers or batches). A feature whose terms-of-use status is unclear is not built until the user confirms it.
 - Group Finder player info (`C_LFGList.GetSearchResultPlayerInfo`) can hold secret values: check fields with `issecretvalue` where it exists.
 - Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill. Release checklist: `TESTING.md`.
+
+## Demo
+
+`/draft demo` is the public tour (wow-mod-dev `references/demo.md`): `Demo.lua` holds the made-up Group Finder and the settings swap (in-memory copies of `DraftPickDB` and `DraftPickCharDB`, every Advanced feature on, real tables back at the end or at logout); `DemoTour.lua` holds the steps and the panel. The guard is `ns.DemoBlocks` (Core.lua), first line of every invite, whisper and addon message; `tools/check-demo.js` and `/draft test` check it. `/draft demo shots` (dev only, `DemoShots.lua`) hides the DEMO marks and the panel. Names are plainly fake (Demo Warrior, Test Guild).
+
+| Step | What it shows | Screenshot |
+|---|---|---|
+| form | Form tab: made-up players ranked, Proposed, Inv next / Msg next | form-board.png |
+| target | The target group strip, Need, damage preference, Gear for | form-board.png |
+| weights | The Weights radar and Must-haves | weights.png, demo.gif |
+| dungeon | The Dungeon list (a dungeon for your level), distance colours, kill XP | musts-board.png |
+| join | Join (solo) or Merge (in a group): made-up groups | join-board.png |
+| whispers | The whisper panel with four made-up whispers (a fit, too high, far, blocked) | - |
+| listing | Explains Draft Pick comment on the listing tab (not opened: Blizzard's tab) | - |
+| lists | Fav/Block tab: made-up favorites and blocks | fav-block.png |
+| goals | Goals tab (your own goals, in the copy) | goals.png |
+| start | How to start for real, how to replay | - |
