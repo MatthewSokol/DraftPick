@@ -41,6 +41,7 @@ ListingHelp.lua
 Whispers.lua
 Actions.lua
 Demo.lua
+DemoTour.lua
 Board.lua
 BoardControls.lua
 BoardComp.lua
@@ -48,3 +49,6 @@ BoardRadar.lua
 BoardMusts.lua
 BoardWhispers.lua
 Rows.lua
+#@do-not-package@
+DemoShots.lua
+#@end-do-not-package@

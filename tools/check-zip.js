@@ -45,6 +45,9 @@ else {
 
 const dev = /(^|\/)(tools|docs|dist|\.devroutine|\.git[^/]*|CLAUDE\.md|BACKLOG\.md|TESTING\.md|install\.ps1|package\.ps1)(\/|$)/;
 for (const e of files) if (dev.test(e.slice(ADDON.length + 1))) problems.push(`dev file in the zip: ${e}`);
+// The demo's screenshot mode is dev only (DemoShots.lua, the TOC's #@do-not-package@ block).
+const tocText = files.includes(tocName) ? read(tocName) : "";
+if (files.some((f) => /DemoShots/.test(f)) || /do-not-package|DemoShots/.test(tocText)) problems.push("demo screenshot mode (dev only) shipped");
 
 console.log(`${path.basename(zip)}: ${files.length} files`);
 for (const p of problems) console.log("  FAIL " + p);
