@@ -15,6 +15,7 @@ local known, asked, answered, roster = {}, {}, {}, {}
 local lastSent, nextSend, waiting = nil, 0, false
 
 local function SendMsg(text, channel, target)
+    if ns.DemoBlocks(nil, true) then return end -- the demo tour sends nothing
     local send = (C_ChatInfo and C_ChatInfo.SendAddonMessage) or SendAddonMessage
     if send then pcall(send, PREFIX, text, channel, target) end
 end

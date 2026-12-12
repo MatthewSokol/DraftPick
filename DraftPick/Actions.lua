@@ -57,6 +57,7 @@ end
 function ns.MsgMode() return (DraftPickDB and DraftPickDB.msgMode) or "send" end
 
 function ns.Invite(s)
+    if ns.DemoBlocks("nobody invited") then return end
     local _, invite = LFGBrowseUtil_GetInviteActionForResult(s.id)
     if not invite then
         return ns.Print("can't invite: the listing is gone, or you aren't the group's leader or assistant.")
@@ -66,6 +67,7 @@ function ns.Invite(s)
 end
 
 function ns.Message(s)
+    if ns.DemoBlocks("nothing whispered") then return end
     local name, info = Leader(s.id)
     if not name then return ns.Print("can't message: the listing is gone.") end
     local text = ns.FillTemplate(s, info)
@@ -82,6 +84,7 @@ end
 
 -- One whisper to a player by name (the whisper panel's Reply), as the Msg mode says.
 function ns.Whisper(name, text)
+    if ns.DemoBlocks("nothing whispered") then return end
     if ns.MsgMode() == "edit" then
         local tell = (ChatFrameUtil and ChatFrameUtil.SendTell) or ChatFrame_SendTell
         tell(name)
@@ -94,6 +97,7 @@ end
 
 -- One invite to a player by name (the whisper panel's Inv).
 function ns.InviteName(name)
+    if ns.DemoBlocks("nobody invited") then return end
     local invite = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
     invite(name)
     ns.Log("basic", "invited " .. name .. ".")

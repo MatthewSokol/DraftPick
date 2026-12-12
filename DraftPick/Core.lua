@@ -28,6 +28,34 @@ function ns.Log(level, msg)
     if LEVEL[ns.ChatLevel()] >= LEVEL[level] then ns.Print(msg) end
 end
 
+-- The demo tour (Demo.lua). While it's on, ns.DemoBlocks is the one guard every action that
+-- reaches another player passes first (invite, whisper, addon message): it refuses them all.
+-- quiet: refuse without a chat line (background messages).
+function ns.DemoBlocks(what, quiet)
+    if not (ns.IsDemo and ns.IsDemo()) then return false end
+    if not quiet then ns.Print("Not in demo mode: " .. (what or "that") .. ". The tour never invites or whispers anyone.") end
+    return true
+end
+
+-- The DEMO marker on each Draft Pick frame: shown while the demo is on, hidden only by the
+-- dev-only screenshot mode (DemoShots.lua). point, x, y: where on the frame (default top centre).
+local marks = {}
+local function MarkShown() return (ns.IsDemo and ns.IsDemo() and not ns.demoShots) and true or false end
+function ns.DemoMark(frame, point, x, y)
+    local holder = CreateFrame("Frame", nil, frame) -- above the frame's own pages and rows
+    holder:SetAllPoints()
+    holder:SetFrameLevel(frame:GetFrameLevel() + 70)
+    local mark = holder:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    mark:SetPoint(point or "TOP", frame, point or "TOP", x or 0, y or -8)
+    mark:SetText("|cffff3333DEMO|r")
+    mark:SetShown(MarkShown())
+    marks[#marks + 1] = mark
+    return mark
+end
+function ns.RefreshDemoMarks()
+    for _, mark in ipairs(marks) do mark:SetShown(MarkShown()) end
+end
+
 -- Slash command (ui.md 3 and 6): bare /draft opens settings, help lists commands.
 local SETTINGS_WORDS = { settings = true, options = true, config = true }
 

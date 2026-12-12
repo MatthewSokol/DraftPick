@@ -133,6 +133,7 @@ function ns.FindWhisper(name)
 end
 
 function ns.OnWhisper(text, name, flags, guid)
+    if ns.IsDemo and ns.IsDemo() then return end -- paused: the demo's panel holds made-up whispers
     if not ns.Readable(name) or type(name) ~= "string" or name == "" or flags == "GM" then return end
     if not ns.Listed() or not Stranger(name, guid) then return end
     local w = ns.FindWhisper(name)

@@ -128,7 +128,7 @@ local function Create()
 end
 
 function ns.ShowRunPrompt(run)
-    if not ns.Feature("blocks") or not run then return end
+    if not ns.Feature("blocks") or not run or (ns.IsDemo and ns.IsDemo()) then return end -- paused in the demo
     if not frame then Create() end
     if frame.run ~= run then -- a new question
         frame.run, offset, players = run, 0, {}

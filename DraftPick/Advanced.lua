@@ -19,10 +19,15 @@ function ns.Feature(key)
     return type(f) == "table" and f[key] == true
 end
 
+-- Runs the hooks for a flag's current value (also when the demo tour swaps the settings).
+function ns.RunFeatureHooks(key)
+    for _, fn in ipairs(hooks) do fn(key, ns.Feature(key)) end
+end
+
 function ns.SetFeature(key, on)
     DraftPickDB.features = DraftPickDB.features or {}
     DraftPickDB.features[key] = on and true or nil
-    for _, fn in ipairs(hooks) do fn(key, on and true or false) end
+    ns.RunFeatureHooks(key)
     if ns.RefreshBoard then ns.RefreshBoard() end
 end
 
