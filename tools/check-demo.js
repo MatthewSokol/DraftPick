@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+// Offline checks for the demo tour and What's new (the in-game /draft test checks the same):
+// 1. Every action that reaches another player starts with the demo guard (ns.DemoBlocks), and
+//    nothing else calls the game's invite, whisper or addon-message functions.
+// 2. WhatsNew.lua: versions X.Y.Z, newest first, lines of 90 characters at most, and the newest
+//    not newer than CHANGELOG.md's newest version (or its Unreleased section).
+// 3. The screenshot mode (DemoShots.lua) loads only from the TOC's #@do-not-package@ block.
+// Usage: node tools/check-demo.js [AddonFolder]   (default DraftPick)
+const fs = require("fs"), path = require("path");
+const dir = process.argv[2] || "DraftPick";
+const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
+const problems = [];
+
+const GUARDED = { "Actions.lua": ["ns.Invite", "ns.Message", "ns.Whisper", "ns.InviteName"], "GoalsComm.lua": ["SendMsg"] };
+for (const [file, fns] of Object.entries(GUARDED)) {
+  const lines = read(file).split(/\r?\n/);
+  for (const fn of fns) {
+    const i = lines.findIndex((l) => new RegExp(`^(local )?function ${fn.replace(".", "\\.")}\\(`).test(l));
+    if (i < 0) problems.push(`${file}: ${fn} not found`);
+    else if (!/ns\.DemoBlocks\(/.test(lines[i + 1] || "")) problems.push(`${file}: ${fn} doesn't start with ns.DemoBlocks`);
+  }
+}
+const CALLS = /\b(SendChatMessage|SendAddonMessage|InviteUnit|LFGBrowseUtil_GetInviteActionForResult|ApplyToGroup)\b/;
+for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".lua"))) {
+  if (GUARDED[f]) continue;
+  read(f).split(/\r?\n/).forEach((l, i) => {
+    if (CALLS.test(l.replace(/--.*$/, ""))) problems.push(`${f}:${i + 1}: an invite or message outside the guarded actions`);
+  });
+}
+
+const ver = (v) => v.split(".").map(Number);
+const newer = (a, b) => { const x = ver(a), y = ver(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+const wn = read("WhatsNew.lua");
+const entries = [...wn.matchAll(/\{\s*v\s*=\s*"([^"]*)",([\s\S]*?)\}/g)].map((m) => ({ v: m[1], lines: [...m[2].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((x) => x[1]) }));
+if (!entries.length) problems.push("WhatsNew.lua: no entries");
+entries.forEach((e, i) => {
+  if (!/^\d+\.\d+\.\d+$/.test(e.v)) problems.push(`WhatsNew.lua: version ${e.v} isn't X.Y.Z`);
+  if (i && !newer(entries[i - 1].v, e.v)) problems.push(`WhatsNew.lua: ${e.v} isn't older than ${entries[i - 1].v}`);
+  e.lines.forEach((l) => { if (l.length > 90) problems.push(`WhatsNew.lua ${e.v}: line over 90 characters: ${l}`); });
+});
+const changelog = fs.readFileSync(path.join(dir, "..", "CHANGELOG.md"), "utf8");
+const released = (changelog.match(/^## \[(\d+\.\d+\.\d+)\]/m) || [])[1];
+const unreleased = /^## \[Unreleased\]\s*\n\s*###/m.test(changelog);
+if (entries[0] && released && newer(entries[0].v, released) && !unreleased)
+  problems.push(`WhatsNew.lua: ${entries[0].v} is newer than the changelog's ${released} and nothing is unreleased`);
+
+const toc = read(path.basename(path.resolve(dir)) + ".toc");
+const outside = toc.replace(/#@do-not-package@[\s\S]*?#@end-do-not-package@/g, "");
+if (/DemoShots/.test(outside)) problems.push("TOC: DemoShots.lua outside the #@do-not-package@ block");
+
+for (const p of problems) console.log("FAIL " + p);
+console.log(problems.length ? "check-demo: NOT OK" : `check-demo: OK (${Object.values(GUARDED).flat().length} guarded actions, ${entries.length} What's new entries)`);
+process.exit(problems.length ? 1 : 0);
