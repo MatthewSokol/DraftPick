@@ -162,3 +162,23 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
 - 24 Must-haves: done behind a flag (DESIGN 20). Next: more of Forever's own
   dungeons in the mechanics list (which need what), and checking the item
   IDs and spell levels in game.
+- 25 Msg template: {reason} instead of {class} in the default. The new
+  default reads like "Hi {name}! We're heading to {dungeon} and {reason}.
+  Want an invite?", where {reason} is the one standout that made them the
+  pick. This touches the same message as 21 (the goals blurb); two changes
+  to it are fine.
+  - 25.1 What they get: they'd be the only one of their class or archetype
+    (only plate wearer, only caster, only one who can use the cloth or
+    leather that drops), so the loot isn't contested.
+  - 25.2 What they bring: something the group has none of: a role ("we need
+    a tank"), a cure or dispel ("we need a decurser"), lockpicking, portals,
+    summons, water, a must-have (DESIGN 20) only they cover.
+  - 25.3 Never distance, level or gear score ("you're close" isn't a
+    reason). Those still rank them; they just aren't said.
+  - 25.4 Nothing unique: fall back to the bare slot: "need a DPS", "need a
+    healer", "need an OT".
+  - 25.5 Pick one reason, what they bring first when it covers a missing
+    role or must-have, else what they get; keep it short enough for one
+    whisper. {class} still works in custom templates.
+  - 25.6 Saved templates: only players still on the old default move to the
+    new one; a template someone wrote stays as it is.
