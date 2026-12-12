@@ -24,6 +24,8 @@ end
 -- How many listings in the current results include each dungeon: { [id] = count }.
 local function Counts()
     local n = {}
+    local demo = ns.IsDemo and ns.IsDemo() and ns.DemoDungeon()
+    if demo then n[demo] = ns.DemoListings(); return n end
     local results = LFGBrowseFrame and LFGBrowseFrame.results
     if type(results) ~= "table" or not ns.Readable(results) then return n end
     for _, rid in ipairs(results) do
@@ -76,7 +78,7 @@ local NO_CATEGORY_TIP = "Nothing in the Group Finder's search is listed for a du
 -- The dropdown's choices: all, then each dungeon in the results with how many listed for it.
 function ns.DungeonChoices()
     local counts, ids = Counts(), {}
-    if not next(counts) then -- nothing listed for a dungeon: usually no Group Finder category yet
+    if not next(counts) and not (ns.IsDemo and ns.IsDemo()) then -- nothing listed for a dungeon: usually no category yet
         return { { value = 0, text = NO_CATEGORY, tip = NO_CATEGORY_TIP } }
     end
     local list = { { value = 0, text = "All dungeons", tip = "Everyone in your Group Finder search." } }
@@ -95,7 +97,7 @@ end
 function ns.PickedDungeonText()
     local id = ns.PickedDungeon()
     if id then return Name(id) end
-    return next(Counts()) and "All dungeons" or NO_CATEGORY
+    return (next(Counts()) or (ns.IsDemo and ns.IsDemo())) and "All dungeons" or NO_CATEGORY
 end
 
 -- Whether a listing (its activity ids) is for dungeon id.

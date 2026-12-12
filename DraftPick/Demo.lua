@@ -34,7 +34,27 @@ local function Zone(i)
     return ({ nil, "The Barrens", "Stormwind City", "Orgrimmar" })[i]
 end
 local function Level(d) return math.max(1, math.min(60, (UnitLevel("player") or 1) + d)) end
-local function Activities() local id = ns.PickedDungeon(); return id and { id } or {} end
+-- Demo listings' dungeon: the one you picked if it suits your level, else the first of the
+-- Group Finder's dungeons that does (its own list, no search needed), else none.
+local DUNGEONS_CATEGORY = 2
+function ns.DemoDungeon()
+    local get = C_LFGList.GetAvailableActivities
+    if not (on and get) then return nil end
+    local ok, ids = pcall(get, DUNGEONS_CATEGORY)
+    if not ok or type(ids) ~= "table" or not ns.Readable(ids) then return nil end
+    local saved, first = DraftPickCharDB and DraftPickCharDB.dungeon, nil
+    for _, id in ipairs(ids) do
+        local info = ns.Readable(id) and C_LFGList.GetActivityInfoTable and C_LFGList.GetActivityInfoTable(id)
+        if type(info) == "table" and ns.Readable(info)
+            and ns.LevelFits(info.minLevelSuggestion, info.maxLevelSuggestion) then
+            if id == saved then return id end
+            first = first or id
+        end
+    end
+    return first
+end
+function ns.DemoListings() return #PLAYERS + #GROUPS end
+local function Activities() local id = ns.DemoDungeon(); return id and { id } or {} end
 
 local function Players()
     local out = {}
