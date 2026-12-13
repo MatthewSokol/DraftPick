@@ -12,6 +12,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Demo mode is the tour:** `/draft demo` starts the tour instead of switching the board to made-up players, and the made-up names are plainly fake (Demo Warrior, Sample Priest).
 
 ### Fixed
+- **Blocked players:** their tag reads BLOCKED, not "BLOCKED (blocked)".
 - **Demo mode:** the Dungeon list shows a dungeon for your level instead of Pick Dungeons first.
 
 ## [1.3.0] - 2026-12-11

@@ -224,3 +224,7 @@ Restart the game fully first (not /reload): the game only loads new files after 
 - [ ] 2.35.4 [beta] In the tour, move a weight, tick a Need box and change the damage preference; then End tour. The board shows your real Group Finder again, with your own weights, Need boxes, tab and Advanced features. `/reload`: still yours. Start the tour again and `/reload` mid-way: it's gone, nothing changed.
 - [ ] 2.35.5 [beta] `/draft test`: "self-test: N passed, 0 failed. All good." `/draft help` lists demo, whatsnew and test.
 - [ ] 2.35.6 [release] Clean install (no saved Draft Pick data): the Welcome popup shows once after login; Take the tour starts the tour.
+
+### 2.36 Tour panel spot, blocked tag
+
+- [ ] 2.36.1 [beta] `/draft demo`, then `/draft demo weights`: the tour panel sits under the board, not over your buffs at the top right, and stays on screen. A blocked demo player's Why starts "BLOCKED," with no "(blocked)" after it.
