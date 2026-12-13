@@ -100,12 +100,11 @@ end
 
 local function Place()
     if not panel or panel.dragged then return end
-    local host
-    for _, f in ipairs({ DraftPickBoard, DraftPickWhispers, DraftPickWeights }) do
-        if f and f:IsVisible() and (not host or (f:GetRight() or 0) > (host:GetRight() or 0)) then host = f end
-    end
+    -- Under the board, left-aligned: to its right it covered the buffs at the screen's top right.
     panel:ClearAllPoints()
-    if host then panel:SetPoint("TOPLEFT", host, "TOPRIGHT", 4, 0)
+    panel:SetClampedToScreen(true)
+    if DraftPickBoard and DraftPickBoard:IsVisible() then
+        panel:SetPoint("TOPLEFT", DraftPickBoard, "BOTTOMLEFT", 0, -4)
     else panel:SetPoint("TOP", UIParent, "TOP", 0, -80) end
 end
 

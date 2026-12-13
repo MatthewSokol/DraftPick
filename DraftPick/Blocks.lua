@@ -332,7 +332,7 @@ function ns.MarkLists(list)
         s.blocked, s.favorite, s.shunned, s.pin, s.listLines = nil, nil, nil, nil, lines
         local tag
         if why and bmode ~= "tooltip" then
-            s.blocked, tag = why, "BLOCKED (" .. why .. ")"
+            s.blocked, tag = why, why == "blocked" and "BLOCKED" or ("BLOCKED (" .. why .. ")")
             if bmode == "bump" then s.desire = math.max(0, (s.desire or 0) - bump)
             elseif bmode == "bottom" then s.pin, s.shunned = -1, true end
         elseif fav and fmode ~= "tooltip" then
