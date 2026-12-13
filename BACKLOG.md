@@ -191,3 +191,25 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
     whisper. {class} still works in custom templates.
   - 25.6 Saved templates: only players still on the old default move to the
     new one; a template someone wrote stays as it is.
+- 26 Gaps against other Group Finder addons (from their CurseForge pages,
+  2026-12-13; none tried in game). Mainly LFG Forever (Artefius, the most
+  downloaded); also LFGForever (Pinta365) and LFG – How It Should Be.
+  - 26.1 Other languages: Blizzard's search only returns your game's
+    language; LFG Forever finds groups and players in others. Check first
+    whether Forever's API lets an addon search other languages.
+  - 26.2 Translations: Draft Pick is English only; LFG Forever has nine
+    language packs. Needs every chat line and label routed through one
+    strings table first.
+  - 26.3 Hard filters: show only a class, a level range or a playstyle,
+    next to the ranking (Draft Pick only hides for kill XP, must-haves and
+    blocks). Playstyle needs Forever's listing field.
+  - 26.4 Friends and guildmates first in the list: item 6 counts them for
+    gear only; add a "friends and guild first" choice like favorites'.
+  - 26.5 Display, as LFGForever does it: the listing comment on the row,
+    real zone names instead of "12 activities" coloured by your level,
+    and class icons and level colours in the Who list.
+  - 26.6 Gamepad support (LFG – How It Should Be, in beta there).
+  - 26.7 Raids (LFG Forever's raid planner: loot rules, raid placement, role
+    assignment, templates): out of scope until Draft Pick covers raids.
+    Its automatic replies stay out for good: nothing invites or whispers
+    on its own (CLAUDE.md).
