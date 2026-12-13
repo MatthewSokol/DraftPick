@@ -62,7 +62,7 @@ local function BuildPanel()
     f:SetFrameStrata("DIALOG")
     f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
-    f:SetBackdropColor(0.03, 0.03, 0.03, 0.97)
+    f:SetBackdropColor(0.03, 0.03, 0.03, 1)
     f:EnableMouse(true)
     f:SetMovable(true)
     f:SetClampedToScreen(true)

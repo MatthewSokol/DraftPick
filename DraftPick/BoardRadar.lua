@@ -90,7 +90,7 @@ local function Create(board)
     popup:SetFrameStrata("DIALOG")
     popup:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
-    popup:SetBackdropColor(0.03, 0.03, 0.03, 0.97)
+    popup:SetBackdropColor(0.03, 0.03, 0.03, 1)
     popup:EnableMouse(true)
     popup:Hide()
     local title = popup:CreateFontString(nil, "OVERLAY", "GameFontNormal")

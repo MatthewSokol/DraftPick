@@ -463,7 +463,7 @@ function ns.SetupBoard()
     end)
     board:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
-    board:SetBackdropColor(0.03, 0.03, 0.03, 0.97) -- solid: the tooltip background let the world show through
+    board:SetBackdropColor(0.03, 0.03, 0.03, 1) -- solid: the tooltip background let the world show through
     local title = board:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     ns.AddIcon(board)
     title:SetPoint("TOPLEFT", board, "TOPLEFT", 50, -10)

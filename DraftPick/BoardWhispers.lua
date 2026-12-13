@@ -41,7 +41,7 @@ function ns.CreateWhisperPanel(board)
     panel:SetPoint("TOPLEFT", board, "TOPRIGHT", 4, 0)
     panel:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-    panel:SetBackdropColor(0.03, 0.03, 0.03, 0.97)
+    panel:SetBackdropColor(0.03, 0.03, 0.03, 1)
     panel.title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     panel.title:SetPoint("TOPLEFT", 10, -9)
     for i = 1, ROWS do
