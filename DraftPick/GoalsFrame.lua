@@ -58,9 +58,9 @@ local function Create()
     frame:SetSize(300, 60)
     local pos = DraftPickDB.wantsPos
     frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", pos and pos[1] or 20, pos and pos[2] or -200)
-    frame:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+    frame:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-    frame:SetBackdropColor(0, 0, 0, 0.8)
+    frame:SetBackdropColor(0.03, 0.03, 0.03, 0.97)
     frame:SetMovable(true)
     frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")

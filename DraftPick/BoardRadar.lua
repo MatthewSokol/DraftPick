@@ -88,9 +88,9 @@ local function Create(board)
     popup = CreateFrame("Frame", "DraftPickWeights", board, "BackdropTemplate")
     popup:SetSize(SIZE + 60, SIZE + 84 + (ns.Feature("musthaves") and ns.MUSTS_HEIGHT or 0))
     popup:SetFrameStrata("DIALOG")
-    popup:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+    popup:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
-    popup:SetBackdropColor(0, 0, 0, 0.95)
+    popup:SetBackdropColor(0.03, 0.03, 0.03, 0.97)
     popup:EnableMouse(true)
     popup:Hide()
     local title = popup:CreateFontString(nil, "OVERLAY", "GameFontNormal")

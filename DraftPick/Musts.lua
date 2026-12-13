@@ -157,7 +157,9 @@ function ns.ApplyMusts(list)
         else
             if e.mustMissing then
                 e.desire = math.floor((e.desire or 0) * (1 - p) + 0.5)
-                e.tags = (e.tags ~= "" and e.tags .. ", " or "") .. "no " .. table.concat(e.mustMissing, ", no ")
+                -- First, so a narrow Why column still shows it.
+                local miss = "no " .. table.concat(e.mustMissing, ", no ")
+                e.tags = miss .. ((e.tags and e.tags ~= "") and (", " .. e.tags) or "")
             end
             out[#out + 1] = e
         end
