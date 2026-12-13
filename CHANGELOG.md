@@ -17,6 +17,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Blocked players:** their tag reads BLOCKED, not "BLOCKED (blocked)".
 - **Demo mode:** the Dungeon list shows a dungeon for your level instead of Pick Dungeons first.
 
+### Known issues
+- **Welcome popup:** not yet tested on a clean install (no saved Draft Pick data). The What's new popup after an update is tested.
+
 ## [1.3.0] - 2026-12-11
 
 ### Added
