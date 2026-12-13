@@ -4,6 +4,8 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-13
+
 ### Added
 - **Tour:** `/draft demo` walks you through every feature in two minutes, on the real board with made-up players, groups and whispers, marked DEMO. A small panel steps through it (Back, Next, End tour). It never invites or whispers anyone and saves nothing.
 - **Welcome and What's new:** a short popup after you install Draft Pick or update it, with a button for the tour. `/draft whatsnew` shows it again.
