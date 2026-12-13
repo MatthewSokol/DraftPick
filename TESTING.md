@@ -228,3 +228,5 @@ Restart the game fully first (not /reload): the game only loads new files after 
 ### 2.36 Tour panel spot, blocked tag
 
 - [ ] 2.36.1 [beta] `/draft demo`, then `/draft demo weights`: the tour panel sits under the board, not over your buffs at the top right, and stays on screen. A blocked demo player's Why starts "BLOCKED," with no "(blocked)" after it.
+- [ ] 2.36.2 [beta] Stand near an NPC with its nameplate and health showing, open the board and Weights: nothing from the world (nameplates, health numbers, HUD icons) shows through either window, the whisper panel or the tour panel.
+- [ ] 2.36.3 [beta] `/draft demo join`, open Weights, tick Lockpicking: the Trial group at 0% reads "no lockpicking, ..." at the start of Why.
