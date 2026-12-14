@@ -231,3 +231,5 @@ Restart the game fully first (not /reload): the game only loads new files after 
 - [ ] 2.36.2 [beta] Stand near an NPC with its nameplate and health showing, open the board and Weights: nothing from the world (nameplates, health numbers, HUD icons) shows through either window, the whisper panel or the tour panel.
 - [ ] 2.36.3 [beta] `/draft demo join`, open Weights, tick Lockpicking: the Trial group at 0% reads "no lockpicking, ..." at the start of Why.
 - [ ] 2.36.4 [beta] `/draft demo join`: the four-member Trial group's class icons all sit inside the Roles column, clear of its Why text.
+- [ ] 2.36.6 [beta] `/draft demo weights`: Disease cure and Lockpicking are ticked under the chart (unless your class covers one: then it's grey); on Join the Trial group drops to 0% with "no lockpicking" first. End the tour: your own must-have ticks are as before.
+- [ ] 2.36.7 [beta] Open the settings (`/dp settings`): the Msg template box shows the template, not an empty box.

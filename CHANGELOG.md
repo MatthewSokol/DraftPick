@@ -17,7 +17,8 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Join and Merge:** a group of four's class icons no longer run into the Why text.
 - **See-through windows:** the board, Weights, the whisper panel and the wants list are solid, so the game world no longer shows through.
 - **Must-haves:** a missing one ("no lockpicking") comes first in Why, so it isn't cut off.
-- **Blocked players:** their tag reads BLOCKED, not "BLOCKED (blocked)".
+- **Blocked players:** their tag reads BLOCKED, not "BLOCKED (blocked)", on the board and in the whisper panel.
+- **Settings:** the Msg template box shows the template instead of opening empty.
 - **Demo mode:** the Dungeon list shows a dungeon for your level instead of Pick Dungeons first.
 
 ### Known issues
