@@ -196,6 +196,7 @@ function ns.Rank(list, comp)
             if least then s.loot, s.makeup = s.score, other else s.loot, s.makeup = other, s.score end
             local tags = {}
             if s.fits and anyNeed then tags[#tags + 1] = "needed role" end
+            if not s.fits then tags[#tags + 1] = "no open seat for their role" end
             if wl > 0 then
                 for _, t in ipairs(LeastTags(s.x, comp.fixed)) do tags[#tags + 1] = t end
             end

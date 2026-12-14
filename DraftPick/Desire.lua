@@ -121,7 +121,9 @@ function ns.Desire(list, comp)
             for k, v in pairs(f) do d = d + v * w[k] end
             d = d / total
         end
-        if not s.fits then d = d * 0.5 end
+        -- None of their roles has an open seat (a tank when yours is filled): a tenth, so they
+        -- sit well under everyone who fits (it was half, which left a strong one at 30%).
+        if not s.fits then d = d * 0.1 end
         s.factors, s.desire = f, math.floor(d * 100 + 0.5)
     end
 end
