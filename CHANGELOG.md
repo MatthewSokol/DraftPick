@@ -14,6 +14,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Demo mode is the tour:** `/draft demo` starts the tour instead of switching the board to made-up players, and the made-up names are plainly fake (Demo Warrior, Sample Priest).
 
 ### Fixed
+- **Join and Merge:** a group of four's class icons no longer run into the Why text.
 - **See-through windows:** the board, Weights, the whisper panel and the wants list are solid, so the game world no longer shows through.
 - **Must-haves:** a missing one ("no lockpicking") comes first in Why, so it isn't cut off.
 - **Blocked players:** their tag reads BLOCKED, not "BLOCKED (blocked)".
