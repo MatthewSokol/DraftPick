@@ -139,8 +139,8 @@ local function MakeRow(i)
     row.classes = {} -- a group's members, as class icons in the Roles column
     for k = 1, 4 do
         local tex = row:CreateTexture(nil, "OVERLAY")
-        tex:SetSize(13, 13)
-        tex:SetPoint("LEFT", row, "LEFT", COLS[5][2] + (k - 1) * 13, 0)
+        tex:SetSize(11, 11) -- four fit the Roles column (46): at 13 the fourth ran into Why
+        tex:SetPoint("LEFT", row, "LEFT", COLS[5][2] + (k - 1) * 11, 0)
         tex:SetTexture(CLASS_ICONS)
         tex:Hide()
         row.classes[k] = tex
