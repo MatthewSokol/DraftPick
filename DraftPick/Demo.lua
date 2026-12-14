@@ -144,6 +144,13 @@ function ns.DemoStart()
     DraftPickDB.features = {}
     for _, f in ipairs(ns.FEATURES) do DraftPickDB.features[f.key] = true end
     DraftPickDB.board, DraftPickCharDB.view = nil, nil
+    -- Every dungeon starts with two must-haves ticked (in the copy), so the tour shows them at
+    -- work; Default must-haves puts these back.
+    DraftPickDB.musts = setmetatable({}, { __index = function(t, d)
+        local v = { disease = true, lockpick = true }
+        rawset(t, d, v)
+        return v
+    end })
     ns.whispers = {}
     on = true
 end

@@ -125,6 +125,10 @@ function ns.CreateSettings()
         self:ClearFocus()
     end)
     templateBox:SetScript("OnEscapePressed", function(self) self:ClearFocus(); ns.RefreshSettings() end)
+    -- Filled when it shows (an edit box given its text while hidden can show up empty).
+    templateBox:SetScript("OnShow", function(self)
+        if not self:HasFocus() then self:SetText(ns.Template()); self:SetCursorPosition(0) end
+    end)
 
     local mLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     mLabel:SetPoint("TOPLEFT", templateBox, "BOTTOMLEFT", -6, -16)

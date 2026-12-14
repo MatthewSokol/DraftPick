@@ -92,7 +92,7 @@ local SHORT = { blocked = "blocked", dungeon = "listed for other dungeons", full
 
 function ns.WhisperReason(j)
     if j.ideal then return j.far and ("fits (" .. ROLE_TEXT[j.role] .. "), in " .. j.far) or ("fits (" .. ROLE_TEXT[j.role] .. ")") end
-    if j.reason == "blocked" then return "blocked (" .. j.blocked .. ")" end
+    if j.reason == "blocked" then return j.blocked == "blocked" and "blocked" or ("blocked (" .. j.blocked .. ")") end
     return SHORT[j.reason] or "?"
 end
 
