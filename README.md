@@ -33,6 +33,23 @@ made-up players and groups on the real board.
   time the same characters group together.
 - **Dungeon profiles:** for example a rogue for Dire Maul's locked doors.
 
+<!-- screenshots: GitHub only; CurseForge shows its own gallery, so leave this section out of its description -->
+## Screenshots
+
+All from the tour (`/draft demo`): every name is made up.
+
+| | |
+|---|---|
+| ![The board on the Form tab: the best player for each open slot, with why](docs/screenshots/form-board.png) | ![Dragging the weights re-ranks the board as you go](docs/screenshots/demo.gif) |
+| **Form:** the best player for each open slot, with why. | **Weights:** drag a factor and the board re-ranks. |
+| ![The Weights chart with its shares, and must-haves under it](docs/screenshots/weights.png) | ![A group with no lockpicker drops to 0% when Lockpicking is a must-have](docs/screenshots/musts-board.png) |
+| **Weights and must-haves:** the shares add up to 100%. | **Must-haves:** a group with no lockpicker drops to 0%. |
+| ![The Join tab: the group where you fit best, with your seat](docs/screenshots/join-board.png) | ![The Goals tab: the loot you want from a dungeon](docs/screenshots/goals.png) |
+| **Join:** the group where you fit best, with your seat. | **Goals:** tick the loot you want. |
+| ![Favorites and blocks for players and guilds](docs/screenshots/fav-block.png) | ![Settings: the Msg template and the /dp shortcut](docs/screenshots/msg-template.png) |
+| **Favorites and blocks,** across your characters. | **Settings:** your Msg template and how whispers show. |
+<!-- /screenshots -->
+
 ## Features
 
 - Sorts Blizzard's own Group Finder list; it doesn't replace the window.
