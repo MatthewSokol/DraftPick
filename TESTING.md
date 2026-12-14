@@ -233,3 +233,4 @@ Restart the game fully first (not /reload): the game only loads new files after 
 - [ ] 2.36.4 [beta] `/draft demo join`: the four-member Trial group's class icons all sit inside the Roles column, clear of its Why text.
 - [ ] 2.36.6 [beta] `/draft demo weights`: Disease cure and Lockpicking are ticked under the chart (unless your class covers one: then it's grey); on Join the Trial group drops to 0% with "no lockpicking" first. End the tour: your own must-have ticks are as before.
 - [ ] 2.36.7 [beta] Open the settings (`/dp settings`): the Msg template box shows the template, not an empty box.
+- [ ] 2.36.5 [beta] In a group with a tank and a healer (or Need: only Damage ticked), Form: tanks and healers who don't offer damage show a few % at most, below everyone who fits, with "no open seat for their role" in Why. Tank/damage or healer/damage players still rank as damage.

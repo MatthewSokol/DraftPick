@@ -181,8 +181,9 @@ Each rule only breaks ties left by the rule above it.
   they bring that your group lacks: dungeon needs, water and portals,
   summons, help against its creatures, its damage preference), loot (how
   they rank on Loot's cost among the players shown) and group makeup (how
-  they rank on Group makeup's). Players who don't offer a needed role count
-  half. The Why column gives the reasons of each side with a weight.
+  they rank on Group makeup's). Players who don't offer a needed role (no open
+  seat for any role they listed) count a tenth, with "no open seat for their
+  role" in Why. The Why column gives the reasons of each side with a weight.
 - 11.2 Weights: a radar chart (board, Weights), one axis per factor, each 0
   to 100%; drag a handle along its axis or scroll over it. Defaults: level
   60, distance 80, utility 40, loot 100, group makeup 20.

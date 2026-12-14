@@ -8,6 +8,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Tour:** every dungeon starts with Disease cure and Lockpicking ticked, so the must-haves show at work. Your own ticks are untouched.
 
 ### Fixed
+- **Form:** a tank or healer you have no seat for (your tank and healer are in, and they don't offer damage) drops to a few %, and Why says "no open seat for their role".
 - **Join and Merge:** a group of four's class icons no longer run into the Why text.
 - **See-through windows:** the board, Weights, the whisper panel and the wants list are solid, so the game world no longer shows through.
 - **Must-haves:** a missing one ("no lockpicking") comes first in Why, so it isn't cut off.
