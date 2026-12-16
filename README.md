@@ -40,8 +40,8 @@ All from the tour (`/draft demo`): every name is made up.
 
 | | |
 |---|---|
-| ![The board on the Form tab: the best player for each open slot, with why](docs/screenshots/form-board.png) | ![Dragging the weights re-ranks the board as you go](docs/screenshots/demo.gif) |
-| **Form:** the best player for each open slot, with why. | **Weights:** drag a factor and the board re-ranks. |
+| ![The board on the Form tab: the best player for each open slot, with why](docs/screenshots/form-board.png) | ![The board's tabs in turn: Form, Join, Fav/Block and Goals](docs/screenshots/demo.gif) |
+| **Form:** the best player for each open slot, with why. | **The tour:** Form, Join, Fav/Block and Goals in turn. |
 | ![The Weights chart with its shares, and must-haves under it](docs/screenshots/weights.png) | ![A group with no lockpicker drops to 0% when Lockpicking is a must-have](docs/screenshots/musts-board.png) |
 | **Weights and must-haves:** the shares add up to 100%. | **Must-haves:** a group with no lockpicker drops to 0%. |
 | ![The Join tab: the group where you fit best, with your seat](docs/screenshots/join-board.png) | ![The Goals tab: the loot you want from a dungeon](docs/screenshots/goals.png) |
