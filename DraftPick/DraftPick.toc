@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Draft Pick (Group Finder Sorter)
 ## Notes: Sorts solo players in the Group Finder by distance, class preference and level, so your leveling party fills fast.
-## Author: MatthewSokol
+## Author: ViperXpyro
 ## Version: @project-version@
 ## SavedVariables: DraftPickDB
 ## SavedVariablesPerCharacter: DraftPickCharDB
