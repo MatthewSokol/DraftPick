@@ -4,6 +4,16 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- **Tour:** every dungeon starts with Disease cure and Lockpicking ticked, so the must-haves show at work. Your own ticks are untouched.
+
+### Fixed
+- **Join and Merge:** a group of four's class icons no longer run into the Why text.
+- **See-through windows:** the board, Weights, the whisper panel and the wants list are solid, so the game world no longer shows through.
+- **Must-haves:** a missing one ("no lockpicking") comes first in Why, so it isn't cut off.
+- **Settings:** the Msg template box shows the template instead of opening empty.
+- **Whisper panel:** a player you blocked reads "blocked", not "blocked (blocked)".
+
 ## [1.4.0] - 2026-12-13
 
 ### Added
@@ -14,11 +24,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Demo mode is the tour:** `/draft demo` starts the tour instead of switching the board to made-up players, and the made-up names are plainly fake (Demo Warrior, Sample Priest).
 
 ### Fixed
-- **Join and Merge:** a group of four's class icons no longer run into the Why text.
-- **See-through windows:** the board, Weights, the whisper panel and the wants list are solid, so the game world no longer shows through.
-- **Must-haves:** a missing one ("no lockpicking") comes first in Why, so it isn't cut off.
-- **Blocked players:** their tag reads BLOCKED, not "BLOCKED (blocked)", on the board and in the whisper panel.
-- **Settings:** the Msg template box shows the template instead of opening empty.
+- **Blocked players:** their tag reads BLOCKED, not "BLOCKED (blocked)".
 - **Demo mode:** the Dungeon list shows a dungeon for your level instead of Pick Dungeons first.
 
 ### Known issues
