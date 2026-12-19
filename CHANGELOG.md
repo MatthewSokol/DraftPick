@@ -4,6 +4,8 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-19
+
 ### Changed
 - **Tour:** every dungeon starts with Disease cure and Lockpicking ticked, so the must-haves show at work. Your own ticks are untouched.
 
