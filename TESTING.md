@@ -1,236 +1,238 @@
 # Next-release checklist
 
 Standing list of everything the next release needs. Each unit of work adds its
-group under 2. Tags: `[beta]` must pass before a Beta, `[release]` before a
-Release. Rows are ticked by the user in game unless marked auto.
+group under 2. Tags: `[beta]` must pass before a Beta (the minimum bar: clean install,
+upgrade, one core row, the new features), `[release]` before a Release, `[backlog]`
+is offered by Mod Todo while you play. Rows are ticked by the user in game unless marked auto.
 
-Waiting since the last release (1.0.0): 14 units, 2.18 to 2.20 and 2.25 to 2.35 (53 rows). Sections 2.1 to
-2.14 shipped in 1.0.0 and stay until they're cleared.
+Next: 1.4.1 (section 2.36). Its Beta needs the 5 `[beta]` rows; its Release the 5 `[release]`
+rows too. Every other row is `[backlog]`: shipped already, offered by Mod Todo.
 
 ## 1 Standing rows
 
 - [ ] 1.1 [beta] Clean install loads with no Lua errors (`/console scriptErrors 1`).
-- [ ] 1.2 [beta] Bare command and help: `/draft` opens the settings; `/draft help` lists the commands; `/draft xyz` says "Unknown command".
-- [ ] 1.3 [beta] `/draft settings` and `/draft options` both open the settings.
-- [ ] 1.4 [beta] Chat logging: the dropdown shows Off by default on a fresh install; `/draft log basic` changes it and the dropdown follows; the choice survives `/reload`.
+- [ ] 1.2 [backlog] Bare command and help: `/draft` opens the settings; `/draft help` lists the commands; `/draft xyz` says "Unknown command".
+- [ ] 1.3 [backlog] `/draft settings` and `/draft options` both open the settings.
+- [ ] 1.5 [beta] Upgrade from 1.4.0 (install over it, restart the game): your weights, must-haves, favorites and goals are kept, no Lua errors, and the What's new popup shows 1.4.1's highlight with Take the tour.
+- [ ] 1.4 [backlog] Chat logging: the dropdown shows Off by default on a fresh install; `/draft log basic` changes it and the dropdown follows; the choice survives `/reload`.
 
 ## 2 Units of work
 
 ### 2.1 Skeleton (TOC, settings panel, /draft)
 
-- [ ] 2.1.1 [beta] Esc > Options > AddOns lists Draft Pick with a Chat logging dropdown.
-- [ ] 2.1.2 [beta] Rows 1.1 to 1.4 pass on this build.
+- [ ] 2.1.1 [backlog] Esc > Options > AddOns lists Draft Pick with a Chat logging dropdown.
+- [ ] 2.1.2 [backlog] Rows 1.1 to 1.4 pass on this build.
 
 ### 2.2 Solo players' zones in the Group Finder
 
-- [x] 2.2.1 [beta] Open the Group Finder and search for a dungeon: solo players' rows show their zone at the right, green for players in your zone.
-- [ ] 2.2.2 [beta] The zone text doesn't cover the row's name, level or role icons.
+- [x] 2.2.1 [backlog] Open the Group Finder and search for a dungeon: solo players' rows show their zone at the right, green for players in your zone.
+- [ ] 2.2.2 [backlog] The zone text doesn't cover the row's name, level or role icons.
   - Problem: "Hillsbrad Foothills" runs into the role icon (screenshot, 2026-12-09).
   - [ ] 2.2.2.a Fix: zone text moved to the bottom-right corner of the row. `auto executed`
   - [ ] 2.2.2.b Re-test: long zone names stay clear of the role icons.
-- [ ] 2.2.3 [beta] `/draft scan` prints how many solo players there are and how many are in your zone, matching the list.
-- [ ] 2.2.4 [beta] Blizzard's own buttons on the Group Finder (select, invite, apply) still work, with no "blocked" or "interface action failed" message.
+- [ ] 2.2.3 [backlog] `/draft scan` prints how many solo players there are and how many are in your zone, matching the list.
+- [ ] 2.2.4 [backlog] Blizzard's own buttons on the Group Finder (select, invite, apply) still work, with no "blocked" or "interface action failed" message.
 
 ### 2.3 The Draft Pick board
 
 - [ ] 2.3.1 [beta] Search in the Group Finder: the Draft Pick board shows beside it, listing every solo player with name (class colour), level, zone, roles and why they stand out; your zone's players first, then highest level.
-- [ ] 2.3.2 [beta] The mouse wheel scrolls the board; the footer counts match the list.
-- [ ] 2.3.3 [beta] Hovering a board row shows Blizzard's listing tooltip beside it.
-- [ ] 2.3.4 [beta] Clicking a board row selects that player in Blizzard's list; Group Invite then invites them, with no "blocked" or "interface action failed" message.
-- [ ] 2.3.5 [beta] `/draft board` and the settings checkbox both turn the board off and on, and the choice survives `/reload`.
-- [ ] 2.3.6 [beta] The board closes with the Group Finder and hides on its Listing tab.
-- [ ] 2.3.7 [beta] No other addon's buttons cover the board's left edge; role icons show instead of T/H/D; dragging the top edge moves the board and `/draft board reset` puts it back.
+- [ ] 2.3.2 [backlog] The mouse wheel scrolls the board; the footer counts match the list.
+- [ ] 2.3.3 [backlog] Hovering a board row shows Blizzard's listing tooltip beside it.
+- [ ] 2.3.4 [backlog] Clicking a board row selects that player in Blizzard's list; Group Invite then invites them, with no "blocked" or "interface action failed" message.
+- [ ] 2.3.5 [backlog] `/draft board` and the settings checkbox both turn the board off and on, and the choice survives `/reload`.
+- [ ] 2.3.6 [backlog] The board closes with the Group Finder and hides on its Listing tab.
+- [ ] 2.3.7 [backlog] No other addon's buttons cover the board's left edge; role icons show instead of T/H/D; dragging the top edge moves the board and `/draft board reset` puts it back.
 
 ### 2.4 Msg and Inv buttons, message template
 
-- [ ] 2.4.1 [beta] Hover a board row's Msg button: the tooltip shows the filled-in template ({name}, {class}, {level}, {dungeon} replaced).
-- [ ] 2.4.2 [beta] Click Msg once: exactly one whisper goes to that player, with the filled-in template; the button greys out briefly.
-- [ ] 2.4.3 [beta] Switch the settings' Msg button dropdown to "Opens the whisper box": Msg now opens a whisper to that player with the template in it, unsent.
-- [ ] 2.4.4 [beta] Click Inv once: that player gets one group invite. Not leader: a "can't invite" line instead, no error.
-- [ ] 2.4.5 [beta] Change the template in the settings (Enter saves) and with `/draft template <text>`; `/draft template reset` restores the default; the change survives `/reload`.
+- [ ] 2.4.1 [backlog] Hover a board row's Msg button: the tooltip shows the filled-in template ({name}, {class}, {level}, {dungeon} replaced).
+- [ ] 2.4.2 [backlog] Click Msg once: exactly one whisper goes to that player, with the filled-in template; the button greys out briefly.
+- [ ] 2.4.3 [backlog] Switch the settings' Msg button dropdown to "Opens the whisper box": Msg now opens a whisper to that player with the template in it, unsent.
+- [ ] 2.4.4 [backlog] Click Inv once: that player gets one group invite. Not leader: a "can't invite" line instead, no error.
+- [ ] 2.4.5 [backlog] Change the template in the settings (Enter saves) and with `/draft template <text>`; `/draft template reset` restores the default; the change survives `/reload`.
 
 ### 2.5 Modes: least competition and best group
 
-- [ ] 2.5.1 [beta] The board's mode dropdown switches between Least competition and Best group; the order and the Why column change; the choice is per character and survives `/reload`.
-- [ ] 2.5.2 [beta] Least competition: classes sharing your armor type and main stat rank lower, with "wants your gear"; cloth casters for a leather wearer show "no gear overlap".
-- [ ] 2.5.3 [beta] Need: with group roles assigned, the Tank/Healer/Damage boxes tick themselves ("automatic"); ticking one yourself says "set by you" and moves that role's players to the top; Auto goes back.
-- [ ] 2.5.4 [beta] Best group: set the dungeon's damage preference to Physical: warriors, rogues and hunters move up ("physical"); Caster moves mages and warlocks up; the choice is remembered for that dungeon.
-- [ ] 2.5.5 [beta] Best group in an undead dungeon (Stratholme, Scholomance, Razorfen Downs): priests and paladins show "vs undead"; in Dire Maul a rogue shows "for the locked doors" unless your group has one.
-- [ ] 2.5.6 [beta] Kill XP filter: players far above the dungeon disappear and the footer counts them as hidden; the settings dropdown (gray trash, gray bosses, off) changes how many.
-- [ ] 2.5.7 [beta] Someone joining or leaving your group re-ranks the board.
+- [ ] 2.5.1 [backlog] The board's mode dropdown switches between Least competition and Best group; the order and the Why column change; the choice is per character and survives `/reload`.
+- [ ] 2.5.2 [backlog] Least competition: classes sharing your armor type and main stat rank lower, with "wants your gear"; cloth casters for a leather wearer show "no gear overlap".
+- [ ] 2.5.3 [backlog] Need: with group roles assigned, the Tank/Healer/Damage boxes tick themselves ("automatic"); ticking one yourself says "set by you" and moves that role's players to the top; Auto goes back.
+- [ ] 2.5.4 [backlog] Best group: set the dungeon's damage preference to Physical: warriors, rogues and hunters move up ("physical"); Caster moves mages and warlocks up; the choice is remembered for that dungeon.
+- [ ] 2.5.5 [backlog] Best group in an undead dungeon (Stratholme, Scholomance, Razorfen Downs): priests and paladins show "vs undead"; in Dire Maul a rogue shows "for the locked doors" unless your group has one.
+- [ ] 2.5.6 [backlog] Kill XP filter: players far above the dungeon disappear and the footer counts them as hidden; the settings dropdown (gray trash, gray bosses, off) changes how many.
+- [ ] 2.5.7 [backlog] Someone joining or leaving your group re-ranks the board.
 
 ### 2.6 Target group strip
 
-- [ ] 2.6.1 [beta] Under the board's list, five slots (tank, healer, three damage) show role icons, class icons and "N here"; the label says which mode and how many are filled.
-- [ ] 2.6.2 [beta] In a group with assigned roles, each member's slot is ticked with their class and "(you)", "(friend)", "(guild)" or "(group)".
-- [ ] 2.6.3 [beta] Best group: a member who isn't the dungeon's ideal class for their slot keeps it, with the ideal class faded and a red X beside them; hovering explains it.
-- [ ] 2.6.4 [beta] Open slots change with the mode and with the group (e.g. no second mage once one joins); hovering one says what to look for and how many on the board offer it.
+- [ ] 2.6.1 [backlog] Under the board's list, five slots (tank, healer, three damage) show role icons, class icons and "N here"; the label says which mode and how many are filled.
+- [ ] 2.6.2 [backlog] In a group with assigned roles, each member's slot is ticked with their class and "(you)", "(friend)", "(guild)" or "(group)".
+- [ ] 2.6.3 [backlog] Best group: a member who isn't the dungeon's ideal class for their slot keeps it, with the ideal class faded and a red X beside them; hovering explains it.
+- [ ] 2.6.4 [backlog] Open slots change with the mode and with the group (e.g. no second mage once one joins); hovering one says what to look for and how many on the board offer it.
 
 ### 2.7 Selectable rows, least competition order, Gear for
 
-- [ ] 2.7.1 [beta] Click a board row: it turns blue (and is selected in Blizzard's list); click it again: cleared. Selecting a solo player in Blizzard's list turns their board row blue.
-- [ ] 2.7.2 [beta] In your group with no roles assigned (bear druid, shaman, you): the strip puts the druid at tank and the shaman at healer, and Need ticks Damage by itself ("automatic").
-- [ ] 2.7.3 [beta] Least competition: players tagged "wants your gear" sort below those tagged "wants a friend's gear" or "no gear overlap"; a second of your own class sorts near the bottom ("same class").
-- [ ] 2.7.4 [beta] Gear for (beside the mode in Least competition): pick a group member; it reads "Gear: <name> first" and players who want their gear drop; back to "you first" when they leave the group.
-- [ ] 2.7.5 [beta] The strip's open damage slots show different classes unless nothing else fits.
+- [ ] 2.7.1 [backlog] Click a board row: it turns blue (and is selected in Blizzard's list); click it again: cleared. Selecting a solo player in Blizzard's list turns their board row blue.
+- [ ] 2.7.2 [backlog] In your group with no roles assigned (bear druid, shaman, you): the strip puts the druid at tank and the shaman at healer, and Need ticks Damage by itself ("automatic").
+- [ ] 2.7.3 [backlog] Least competition: players tagged "wants your gear" sort below those tagged "wants a friend's gear" or "no gear overlap"; a second of your own class sorts near the bottom ("same class").
+- [ ] 2.7.4 [backlog] Gear for (beside the mode in Least competition): pick a group member; it reads "Gear: <name> first" and players who want their gear drop; back to "you first" when they leave the group.
+- [ ] 2.7.5 [backlog] The strip's open damage slots show different classes unless nothing else fits.
 
 ### 2.8 Desirability, radar weights, Proposed section
 
-- [ ] 2.8.1 [beta] The board's first column shows a % per player; the list below "Everyone else" is sorted by it, highest first.
-- [ ] 2.8.2 [beta] Solo: the Proposed section at the top shows four players, one per open slot (tank, healer, two damage... as the strip needs); in a group of three, two.
-- [ ] 2.8.3 [beta] Inv next invites one proposed player per click, in order (the tooltip names who's next); Msg next whispers one per click; neither ever acts on two players from one click.
-- [ ] 2.8.4 [beta] Weights opens the radar beside the board: dragging a handle along its axis (or scrolling over it) changes its % (0 to 100), and the order changes when you let go; Defaults resets it; the weights survive `/reload`.
-- [ ] 2.8.5 [beta] Clicking %, Name, Lvl or Zone sorts the list below (clicking again reverses it); the Proposed rows stay pinned.
+- [ ] 2.8.1 [backlog] The board's first column shows a % per player; the list below "Everyone else" is sorted by it, highest first.
+- [ ] 2.8.2 [backlog] Solo: the Proposed section at the top shows four players, one per open slot (tank, healer, two damage... as the strip needs); in a group of three, two.
+- [ ] 2.8.3 [backlog] Inv next invites one proposed player per click, in order (the tooltip names who's next); Msg next whispers one per click; neither ever acts on two players from one click.
+- [ ] 2.8.4 [backlog] Weights opens the radar beside the board: dragging a handle along its axis (or scrolling over it) changes its % (0 to 100), and the order changes when you let go; Defaults resets it; the weights survive `/reload`.
+- [ ] 2.8.5 [backlog] Clicking %, Name, Lvl or Zone sorts the list below (clicking again reverses it); the Proposed rows stay pinned.
 
 ### 2.9 Form, Join and Merge tabs
 
-- [ ] 2.9.1 [beta] Three tabs sit on the board's top edge; Join is greyed while you're in a group, Merge while you're solo; /draft join, merge and form switch too.
-- [ ] 2.9.2 [beta] Join (solo): group listings show the leader "+N", the members' level range, class icons and "N/M in your zone"; tags say which seat they'd give you.
-- [ ] 2.9.3 [beta] Join: Msg whispers the leader your join template with your class, level and role; there's no Inv on group rows.
-- [ ] 2.9.4 [beta] Merge (in a group with open seats): only groups that fit your open seats show; a spare tank or healer is tagged "would deal damage"; too-big groups are counted as hidden.
-- [ ] 2.9.5 [beta] On Join and Merge, the Need row and the target strip are hidden; back on Form they return.
+- [ ] 2.9.1 [backlog] Three tabs sit on the board's top edge; Join is greyed while you're in a group, Merge while you're solo; /draft join, merge and form switch too.
+- [ ] 2.9.2 [backlog] Join (solo): group listings show the leader "+N", the members' level range, class icons and "N/M in your zone"; tags say which seat they'd give you.
+- [ ] 2.9.3 [backlog] Join: Msg whispers the leader your join template with your class, level and role; there's no Inv on group rows.
+- [ ] 2.9.4 [backlog] Merge (in a group with open seats): only groups that fit your open seats show; a spare tank or healer is tagged "would deal damage"; too-big groups are counted as hidden.
+- [ ] 2.9.5 [backlog] On Join and Merge, the Need row and the target strip are hidden; back on Form they return.
 
 ### 2.10 Listing comment and whisper panel
 
-- [ ] 2.10.1 [beta] Group Finder's listing tab: "Draft Pick comment" above the comment box opens a copy box with "LF<n>M <dungeon>: ..."; Ctrl+C, Ctrl+V into the comment and listing works with no error.
-- [ ] 2.10.2 [beta] While listed, a whisper from a non-friend (a second character or a helper) shows in the panel beside the board with a reason; hover shows their whisper and the reply.
-- [ ] 2.10.3 [beta] Reply whispers the tailored line once and the button goes; Inv on a fit invites once; x removes the row.
-- [ ] 2.10.4 [beta] With the group full, rows show Full, which whispers "we just filled up" once each.
-- [ ] 2.10.5 [beta] Setting "Only in the whisper panel": a non-fit's whisper doesn't show in chat but is in the panel; a friend's whisper still shows.
+- [ ] 2.10.1 [backlog] Group Finder's listing tab: "Draft Pick comment" above the comment box opens a copy box with "LF<n>M <dungeon>: ..."; Ctrl+C, Ctrl+V into the comment and listing works with no error.
+- [ ] 2.10.2 [backlog] While listed, a whisper from a non-friend (a second character or a helper) shows in the panel beside the board with a reason; hover shows their whisper and the reply.
+- [ ] 2.10.3 [backlog] Reply whispers the tailored line once and the button goes; Inv on a fit invites once; x removes the row.
+- [ ] 2.10.4 [backlog] With the group full, rows show Full, which whispers "we just filled up" once each.
+- [ ] 2.10.5 [backlog] Setting "Only in the whisper panel": a non-fit's whisper doesn't show in chat but is in the panel; a friend's whisper still shows.
 
 ### 2.11 Distance from the dungeon
 
-- [ ] 2.11.1 [beta] Search a dungeon away from you: players in its entrance zone are green and rank higher; the footer says "near <dungeon>".
-- [ ] 2.11.2 [beta] Clear the dungeon selection: the footer says "in your zone" and your own zone is green again.
-- [ ] 2.11.3 [beta] With a warlock in your group (or on a warlock), "Summons: ignore distance" appears; ticking it makes every zone close and the footer says distance is ignored. Without a warlock it's hidden.
+- [ ] 2.11.1 [backlog] Search a dungeon away from you: players in its entrance zone are green and rank higher; the footer says "near <dungeon>".
+- [ ] 2.11.2 [backlog] Clear the dungeon selection: the footer says "in your zone" and your own zone is green again.
+- [ ] 2.11.3 [backlog] With a warlock in your group (or on a warlock), "Summons: ignore distance" appears; ticking it makes every zone close and the footer says distance is ignored. Without a warlock it's hidden.
 
 ### 2.12 Real tabs, best group, fill
 
-- [ ] 2.12.1 [beta] Form, Join and Merge look like Blizzard tabs on the board's top edge: the current one raised, the unusable one greyed.
-- [ ] 2.12.2 [beta] Join (solo): one group above the line ("Best group to join") with a Msg button; the rest below.
-- [ ] 2.12.3 [beta] Join: a group still needing a role nobody is looking for is tagged "still needs a <role> (0 looking)" and ranks low; a tank+healer group says "fills fast".
-- [ ] 2.12.4 [beta] Join and Merge group rows show class icons and the full level range (e.g. 31-34); hovering a group adds a Draft Pick tooltip under Blizzard's, with each member's match %, your seat and the fill.
-- [ ] 2.12.5 [beta] Solo, the Merge tab is greyed; clicking it says Merge is for groups. No Lua error when switching tabs.
-- [ ] 2.12.6 [beta] Join as damage only: a 4/5 group of three damage dealers and a healer is not listed, and the footer's hidden count includes it ("no kill XP, or no seat for your roles").
+- [ ] 2.12.1 [backlog] Form, Join and Merge look like Blizzard tabs on the board's top edge: the current one raised, the unusable one greyed.
+- [ ] 2.12.2 [backlog] Join (solo): one group above the line ("Best group to join") with a Msg button; the rest below.
+- [ ] 2.12.3 [backlog] Join: a group still needing a role nobody is looking for is tagged "still needs a <role> (0 looking)" and ranks low; a tank+healer group says "fills fast".
+- [ ] 2.12.4 [backlog] Join and Merge group rows show class icons and the full level range (e.g. 31-34); hovering a group adds a Draft Pick tooltip under Blizzard's, with each member's match %, your seat and the fill.
+- [ ] 2.12.5 [backlog] Solo, the Merge tab is greyed; clicking it says Merge is for groups. No Lua error when switching tabs.
+- [ ] 2.12.6 [backlog] Join as damage only: a 4/5 group of three damage dealers and a healer is not listed, and the footer's hidden count includes it ("no kill XP, or no seat for your roles").
 
 ### 2.13 Dungeon selector
 
-- [ ] 2.13.1 [beta] Search several dungeons (or the whole category): the board's Dungeon dropdown lists each one with a count; picking one leaves only players and groups listed for it, and the footer says how many are "listed for other dungeons".
-- [ ] 2.13.2 [beta] With a dungeon picked, tick "Only listed for just this one": players also listed for other dungeons drop out. Untick: they're back.
-- [ ] 2.13.3 [beta] Picked dungeon: kill XP, distance ("near <dungeon>") and the Msg template's dungeon follow the pick. All dungeons: back to the search.
-- [ ] 2.13.4 [beta] Join and Merge tabs follow the pick too; no Lua error switching tabs or picks; the board's rows sit below the new Dungeon row without overlap.
-- [ ] 2.13.5 [beta] Join a few levels above a dungeon's minimum (e.g. 24 for Wailing Caverns): its groups are listed, not hidden for kill XP; the footer gives separate counts for "too high for kill XP" and "no seat for your roles".
-- [ ] 2.13.6 [beta] On a character too high for the dungeon (its mobs gray for you): nothing is hidden for kill XP on Form or Join.
-- [ ] 2.13.7 [beta] On a character under the dungeon's suggested level: higher players and groups rank first; a group with a member high enough to make the mobs gray is hidden.
+- [ ] 2.13.1 [backlog] Search several dungeons (or the whole category): the board's Dungeon dropdown lists each one with a count; picking one leaves only players and groups listed for it, and the footer says how many are "listed for other dungeons".
+- [ ] 2.13.2 [backlog] With a dungeon picked, tick "Only listed for just this one": players also listed for other dungeons drop out. Untick: they're back.
+- [ ] 2.13.3 [backlog] Picked dungeon: kill XP, distance ("near <dungeon>") and the Msg template's dungeon follow the pick. All dungeons: back to the search.
+- [ ] 2.13.4 [backlog] Join and Merge tabs follow the pick too; no Lua error switching tabs or picks; the board's rows sit below the new Dungeon row without overlap.
+- [ ] 2.13.5 [backlog] Join a few levels above a dungeon's minimum (e.g. 24 for Wailing Caverns): its groups are listed, not hidden for kill XP; the footer gives separate counts for "too high for kill XP" and "no seat for your roles".
+- [ ] 2.13.6 [backlog] On a character too high for the dungeon (its mobs gray for you): nothing is hidden for kill XP on Form or Join.
+- [ ] 2.13.7 [backlog] On a character under the dungeon's suggested level: higher players and groups rank first; a group with a member high enough to make the mobs gray is hidden.
 
 ### 2.14 /dp shortcut
 
-- [ ] 2.14.1 [beta] `/dp help` lists the commands, like `/draft help`.
-- [ ] 2.14.2 [beta] Untick "/dp shortcut" in the settings: `/dp` is no longer a command; tick it: `/dp` works again, also after /reload.
+- [ ] 2.14.1 [backlog] `/dp help` lists the commands, like `/draft help`.
+- [ ] 2.14.2 [backlog] Untick "/dp shortcut" in the settings: `/dp` is no longer a command; tick it: `/dp` works again, also after /reload.
 
 ### 2.18 Advanced page and feature flags (#18)
 
-- [ ] 2.18.1 [beta] Upgrade from 1.0.0 (your own saved settings): no Lua error at login; the board, Msg template and chat log level are as before. Settings → Draft Pick → Advanced lists "Instance goals (beta)" and "Favorites and block lists (beta)", both unticked; `/draft advanced` opens it.
-- [ ] 2.18.2 [beta] With both off: the board has only Form, Join and Merge; `/draft goals` and `/draft block` say the feature is off and where to turn it on.
+- [ ] 2.18.1 [backlog] Upgrade from 1.0.0 (your own saved settings): no Lua error at login; the board, Msg template and chat log level are as before. Settings → Draft Pick → Advanced lists "Instance goals (beta)" and "Favorites and block lists (beta)", both unticked; `/draft advanced` opens it.
+- [ ] 2.18.2 [backlog] With both off: the board has only Form, Join and Merge; `/draft goals` and `/draft block` say the feature is off and where to turn it on.
 
 ### 2.19 Favorites and block lists (#19, #26 to #30)
 
-- [ ] 2.19.1 [beta] Tick "Favorites and block lists" (Advanced). Right-click a player's row on the board, Block: the row turns red with "BLOCKED (blocked)" in Why and moves to the bottom, Msg and Inv are greyed, they leave Proposed, and their Group Finder row says "Blocked: <name> (blocked)". Right-click, Unblock: back to normal.
-- [ ] 2.19.2 [release] Mouse over a guilded player, then `/draft blockguild <their guild>`: their rows, and any group they're in, say "guild <name>"; Join's best group skips a group with a blocked member.
-- [ ] 2.19.3 [release] Settings → Favorites and blocks: the four lists show their entries, each with an X; typing a name and Block adds one; the X takes it off. A player on your ignore list is marked "ignored".
-- [ ] 2.19.4 [release] A blocked player whispers you while you're listed: the whisper panel says "blocked (...)" in red, with no Inv or Reply. A blocked player joining your group prints a red warning once.
-- [ ] 2.19.5 [beta] Right-click a player's row, Favorite: a gold star and tint, "FAVORITE" first in Why, 15% more, and their Group Finder row has a star before their zone; hovering the row says "One of your favorites". Unfavorite: back to normal.
-- [ ] 2.19.6 [beta] The board's Fav/Block tab sits beside Goals: Favorite players, Favorite guilds, Blocked players and Blocked guilds side by side, each entry with an X (hover one for its whole name and guild), a box to add one, and a dropdown above each pair ("Favorites on the board", "Blocked on the board"), the same as on Settings → Favorites and blocks and kept in step.
-- [ ] 2.19.7 [beta] With a favorite and a blocked player in a search, try each "Blocked on the board" choice: Hide (gone, counted in the footer), Bump down (their % drops; Weights shows a fifth axis, Fav/Block), Bottom of the list (last, whichever column you sort by, either direction), Warn in the tooltip only (no red; hovering says "Blocked"). Then each favorites choice: Show only favorites, Bump up, Top of the list, Mark in the tooltip only.
-- [ ] 2.19.8 [beta] Run a dungeon with a pickup group (Details! on), then leave the group: a window lists the players you ran with (not friends or guildmates), each with a line (place among the damage dealers, healing or damage taken, deaths) and the run's summary (time inside if NovaInstanceTracker is on, bosses, wipes, deaths). Favorite or Block saves at once (chat says so) and No change undoes it; /reload before closing brings the window back, and Close ends it.
-- [ ] 2.19.9 [release] A player who left mid-run and was replaced is listed with "left early"; a /reload inside the dungeon doesn't bring up the window.
-- [ ] 2.19.10 [beta] Mouse over a guilded player who's listed, then on the Fav/Block tab type their guild and click Fav guild: it's under Favorite guilds, their row gets a star and "FAVORITE (guild <name>)", and hovering says "A favorite (guild <name>)". Right-click them, Block: red, "BLOCKED (blocked)" (a blocked player beats a favorite guild). Unblock them, then Block guild with the same name: it moves to Blocked guilds (chat: "no longer a favorite") and their row says "BLOCKED (guild <name>)". Right-click them, Favorite: a star and "FAVORITE" (a favorite player beats a blocked guild).
+- [ ] 2.19.1 [backlog] Tick "Favorites and block lists" (Advanced). Right-click a player's row on the board, Block: the row turns red with "BLOCKED (blocked)" in Why and moves to the bottom, Msg and Inv are greyed, they leave Proposed, and their Group Finder row says "Blocked: <name> (blocked)". Right-click, Unblock: back to normal.
+- [ ] 2.19.2 [backlog] Mouse over a guilded player, then `/draft blockguild <their guild>`: their rows, and any group they're in, say "guild <name>"; Join's best group skips a group with a blocked member.
+- [ ] 2.19.3 [backlog] Settings → Favorites and blocks: the four lists show their entries, each with an X; typing a name and Block adds one; the X takes it off. A player on your ignore list is marked "ignored".
+- [ ] 2.19.4 [backlog] A blocked player whispers you while you're listed: the whisper panel says "blocked (...)" in red, with no Inv or Reply. A blocked player joining your group prints a red warning once.
+- [ ] 2.19.5 [backlog] Right-click a player's row, Favorite: a gold star and tint, "FAVORITE" first in Why, 15% more, and their Group Finder row has a star before their zone; hovering the row says "One of your favorites". Unfavorite: back to normal.
+- [ ] 2.19.6 [backlog] The board's Fav/Block tab sits beside Goals: Favorite players, Favorite guilds, Blocked players and Blocked guilds side by side, each entry with an X (hover one for its whole name and guild), a box to add one, and a dropdown above each pair ("Favorites on the board", "Blocked on the board"), the same as on Settings → Favorites and blocks and kept in step.
+- [ ] 2.19.7 [backlog] With a favorite and a blocked player in a search, try each "Blocked on the board" choice: Hide (gone, counted in the footer), Bump down (their % drops; Weights shows a fifth axis, Fav/Block), Bottom of the list (last, whichever column you sort by, either direction), Warn in the tooltip only (no red; hovering says "Blocked"). Then each favorites choice: Show only favorites, Bump up, Top of the list, Mark in the tooltip only.
+- [ ] 2.19.8 [backlog] Run a dungeon with a pickup group (Details! on), then leave the group: a window lists the players you ran with (not friends or guildmates), each with a line (place among the damage dealers, healing or damage taken, deaths) and the run's summary (time inside if NovaInstanceTracker is on, bosses, wipes, deaths). Favorite or Block saves at once (chat says so) and No change undoes it; /reload before closing brings the window back, and Close ends it.
+- [ ] 2.19.9 [backlog] A player who left mid-run and was replaced is listed with "left early"; a /reload inside the dungeon doesn't bring up the window.
+- [ ] 2.19.10 [backlog] Mouse over a guilded player who's listed, then on the Fav/Block tab type their guild and click Fav guild: it's under Favorite guilds, their row gets a star and "FAVORITE (guild <name>)", and hovering says "A favorite (guild <name>)". Right-click them, Block: red, "BLOCKED (blocked)" (a blocked player beats a favorite guild). Unblock them, then Block guild with the same name: it moves to Blocked guilds (chat: "no longer a favorite") and their row says "BLOCKED (guild <name>)". Right-click them, Favorite: a star and "FAVORITE" (a favorite player beats a blocked guild).
 
 ### 2.20 Instance goals (#20)
 
-- [ ] 2.20.1 [beta] Tick "Instance goals" (Advanced): the board gets a Goals tab with "Draft Pick: your goals (this character)", a Dungeon dropdown (each with its level range), XP and Quests ticks with a reason, and the dungeon's loot, each with a tick and a reason (hover for the item). Settings → Draft Pick → Goals (`/draft goals`) shows the same, plus "Answer goal requests from players outside my group", unticked.
-- [ ] 2.20.2 [beta] Change two ticks: "2 unsaved changes". Save for this session: they read "[this session]"; change another and Save: "[your choice]". Undo drops unsaved ticks; Defaults clears both. After /reload both kinds stay; after logging out and in, the session ones are gone.
-- [ ] 2.20.3 [beta] Search one dungeon on Form and hover a player's row: "Goals: select this row to ask for them (answered if they share)". Selecting rows and switching tabs with goals on gives no Lua error; unticking the flag removes the Goals tab.
-- [ ] 2.20.4 [beta] Enter a dungeon (solo is fine): a "Who still wants what" list shows your XP and Quests goals and the items you want, each with "you"; their item tooltips say "Draft Pick: wanted by you". Its X hides it for that dungeon; `/draft wants` brings it back.
-- [ ] 2.20.5 [release] With another Draft Pick user (goals on) in your group: their goals show under their line in a group's tooltip, in the who-wants-what list and on item tooltips.
-- [ ] 2.20.6 [release] A Draft Pick user outside your group with "Answer goal requests…" on: selecting their row shows their goals in the row tooltip within a few seconds; with it off, nothing comes back.
-- [ ] 2.20.7 [release] Loot an item you wanted, or pass on one: it unticks ("you have or had it", "you passed on it"). On a character whose level is 3 or more above every boss, XP unticks by itself; with nobody in the group wanting XP, nobody is hidden for kill XP.
+- [ ] 2.20.1 [backlog] Tick "Instance goals" (Advanced): the board gets a Goals tab with "Draft Pick: your goals (this character)", a Dungeon dropdown (each with its level range), XP and Quests ticks with a reason, and the dungeon's loot, each with a tick and a reason (hover for the item). Settings → Draft Pick → Goals (`/draft goals`) shows the same, plus "Answer goal requests from players outside my group", unticked.
+- [ ] 2.20.2 [backlog] Change two ticks: "2 unsaved changes". Save for this session: they read "[this session]"; change another and Save: "[your choice]". Undo drops unsaved ticks; Defaults clears both. After /reload both kinds stay; after logging out and in, the session ones are gone.
+- [ ] 2.20.3 [backlog] Search one dungeon on Form and hover a player's row: "Goals: select this row to ask for them (answered if they share)". Selecting rows and switching tabs with goals on gives no Lua error; unticking the flag removes the Goals tab.
+- [ ] 2.20.4 [backlog] Enter a dungeon (solo is fine): a "Who still wants what" list shows your XP and Quests goals and the items you want, each with "you"; their item tooltips say "Draft Pick: wanted by you". Its X hides it for that dungeon; `/draft wants` brings it back.
+- [ ] 2.20.5 [backlog] With another Draft Pick user (goals on) in your group: their goals show under their line in a group's tooltip, in the who-wants-what list and on item tooltips.
+- [ ] 2.20.6 [backlog] A Draft Pick user outside your group with "Answer goal requests…" on: selecting their row shows their goals in the row tooltip within a few seconds; with it off, nothing comes back.
+- [ ] 2.20.7 [backlog] Loot an item you wanted, or pass on one: it unticks ("you have or had it", "you passed on it"). On a character whose level is 3 or more above every boss, XP unticks by itself; with nobody in the group wanting XP, nobody is hidden for kill XP.
 
 ### 2.25 Listing comment copy box (#25)
 
-- [ ] 2.25.1 [beta] Group Finder, creating a listing: click "Draft Pick comment" beside the comment box: the copy box has a dark background and a border, with the suggested comment selected.
+- [ ] 2.25.1 [backlog] Group Finder, creating a listing: click "Draft Pick comment" beside the comment box: the copy box has a dark background and a border, with the suggested comment selected.
 
 ### 2.26 Goals: duplicates cost only loot, picks follow goals
 
-- [ ] 2.26.1 [beta] Goals on, Least competition, one dungeon searched. On the Goals tab untick every item and Save for this session (no /reload): every row's Why says "no gear overlap" (players of your class add "same class"), players of your class climb toward the top, and the strip's picks change right away.
-- [ ] 2.26.2 [beta] Tick only two strength items your class can't use (mail or plate) and Save for this session: warrior and paladin rows lose "no gear overlap" and drop below players of your class. Defaults puts it all back.
+- [ ] 2.26.1 [backlog] Goals on, Least competition, one dungeon searched. On the Goals tab untick every item and Save for this session (no /reload): every row's Why says "no gear overlap" (players of your class add "same class"), players of your class climb toward the top, and the strip's picks change right away.
+- [ ] 2.26.2 [backlog] Tick only two strength items your class can't use (mail or plate) and Save for this session: warrior and paladin rows lose "no gear overlap" and drop below players of your class. Defaults puts it all back.
 
 ### 2.27 Demo mode for screenshots
 
-- [ ] 2.27.1 [beta] Group Finder open, `/draft demo`: Form shows 13 made-up players (Aldren, Brisa, Corvel...) around your level, the footer says 1 hidden, Aldren and Nyssa carry the favorite star and Galwyn is blocked. `/draft demo` again brings the real list back.
-- [ ] 2.27.2 [beta] In demo, Msg and Inv on a row (and Msg next, Inv next) only print "demo player: ...": no whisper, no invite. Hovering Msg shows the filled template. Join lists 4 made-up groups.
-- [ ] 2.27.3 [beta] In demo, the Fav/Block tab shows Aldren and Nyssa, Ember Watch, Galwyn and Gloomhollow; after `/draft demo` again your own lists are back, unchanged.
+- [ ] 2.27.1 [backlog] Group Finder open, `/draft demo`: Form shows 13 made-up players (Aldren, Brisa, Corvel...) around your level, the footer says 1 hidden, Aldren and Nyssa carry the favorite star and Galwyn is blocked. `/draft demo` again brings the real list back.
+- [ ] 2.27.2 [backlog] In demo, Msg and Inv on a row (and Msg next, Inv next) only print "demo player: ...": no whisper, no invite. Hovering Msg shows the filled template. Join lists 4 made-up groups.
+- [ ] 2.27.3 [backlog] In demo, the Fav/Block tab shows Aldren and Nyssa, Ember Watch, Galwyn and Gloomhollow; after `/draft demo` again your own lists are back, unchanged.
 
 ### 2.28 Goals tab: a starting dungeon, only dungeons for your level
 
-- [ ] 2.28.1 [beta] Restart the game, open the board's Goals tab first thing (no dungeon searched): it shows a dungeon for your level with its loot, no blank page and no text over the Dungeon dropdown.
-- [ ] 2.28.2 [beta] "Only dungeons for my level" is ticked: the Dungeon list has no dungeon whose last boss is gray for you and none more than 2 levels above you. Untick it: every dungeon is back. The Goals settings page shows the same tick.
-- [ ] 2.28.3 [beta] Search several dungeons around your level: the board's Dungeon dropdown leaves out the ones all gray for you or more than 2 levels above you (a picked one stays). Settings → Draft Pick has "Dungeon lists: only dungeons for my level", ticked; unticking it there (or on the Goals tab) brings them back in both lists.
+- [ ] 2.28.1 [backlog] Restart the game, open the board's Goals tab first thing (no dungeon searched): it shows a dungeon for your level with its loot, no blank page and no text over the Dungeon dropdown.
+- [ ] 2.28.2 [backlog] "Only dungeons for my level" is ticked: the Dungeon list has no dungeon whose last boss is gray for you and none more than 2 levels above you. Untick it: every dungeon is back. The Goals settings page shows the same tick.
+- [ ] 2.28.3 [backlog] Search several dungeons around your level: the board's Dungeon dropdown leaves out the ones all gray for you or more than 2 levels above you (a picked one stays). Settings → Draft Pick has "Dungeon lists: only dungeons for my level", ticked; unticking it there (or on the Goals tab) brings them back in both lists.
 
 ### 2.29 Weights as shares of 100%
 
-- [ ] 2.29.1 [beta] Open Weights: with the defaults the axes read Level 20%, Distance 27%, Utility 13%, Loot 33%, Group makeup 7% (100% together). Drag one out: its % rises and the others fall, always adding to 100%. Drag all five to the centre: the last one stays above 0. With favorites or blocks set to Bump, Fav/Block reads "+/-15" and hovering it says how many points it moves. Defaults puts them back.
+- [ ] 2.29.1 [backlog] Open Weights: with the defaults the axes read Level 20%, Distance 27%, Utility 13%, Loot 33%, Group makeup 7% (100% together). Drag one out: its % rises and the others fall, always adding to 100%. Drag all five to the centre: the last one stays above 0. With favorites or blocks set to Bump, Fav/Block reads "+/-15" and hovering it says how many points it moves. Defaults puts them back.
 
 ### 2.30 Loot and Group makeup weights (no mode dropdown)
 
-- [ ] 2.30.1 [beta] Upgrade: before /reload, note your mode (top left of the board). After: no mode dropdown; the damage dropdown and Gear for sit side by side there. Weights shows Loot and Group makeup instead of Group comp: Least competition before → Loot large, Group makeup a fifth of it; Best group → the reverse.
-- [ ] 2.30.2 [beta] Solo, a dungeon picked: drag Group makeup to the centre: the strip's label reads Group makeup 0% and its picks avoid your gear (as Least competition did). Drag Loot to the centre and Group makeup out: picks follow the dungeon (as Best group did; a red X beside a member who isn't the dungeon's best class). In between, the picks and the Why column mix both kinds of reasons (wants your gear, water, summons).
-- [ ] 2.30.3 [beta] Join and Merge tabs: moving Loot or Group makeup changes the groups' order. Defaults puts the weights back (Loot 100, Group makeup 20).
+- [ ] 2.30.1 [backlog] Upgrade: before /reload, note your mode (top left of the board). After: no mode dropdown; the damage dropdown and Gear for sit side by side there. Weights shows Loot and Group makeup instead of Group comp: Least competition before → Loot large, Group makeup a fifth of it; Best group → the reverse.
+- [ ] 2.30.2 [backlog] Solo, a dungeon picked: drag Group makeup to the centre: the strip's label reads Group makeup 0% and its picks avoid your gear (as Least competition did). Drag Loot to the centre and Group makeup out: picks follow the dungeon (as Best group did; a red X beside a member who isn't the dungeon's best class). In between, the picks and the Why column mix both kinds of reasons (wants your gear, water, summons).
+- [ ] 2.30.3 [backlog] Join and Merge tabs: moving Loot or Group makeup changes the groups' order. Defaults puts the weights back (Loot 100, Group makeup 20).
 
 ### 2.31 Must-haves
 
-- [ ] 2.31.1 [beta] Advanced page: turn on Must-haves. The penalty slider and the auto-fill box appear under it. Open Weights: a Must-haves section sits under the chart, with 8 boxes and "Hide who'd leave one uncovered". Ones your class and level cover are grayed (a level 30 priest: Disease cure, Magic dispel); hover one: "Covered by you".
-- [ ] 2.31.2 [beta] Form, with 4 in your group and none who cures disease: tick Disease cure. Everyone who can't cure it drops to 0% with "no disease cure" in Why; priests, paladins and shamans stay. The target group's open slot shows a class that cures it. Tick Hide: they disappear and the footer counts them. Untick: back.
-- [ ] 2.31.3 [beta] Join and Merge: with a must-have ticked that you don't cover, a group with no seat left after you (or after merging) and nobody who covers it drops to 0% (Hide: hidden, footer says "missing a must-have").
-- [ ] 2.31.4 [beta] Bags: with a Jungle Remedy, anti-venom or Purification Potion in your bags, the matching box grays out ("Covered by your <item>"). Tell me if an item that should count doesn't (item IDs to check).
-- [ ] 2.31.5 [beta] Advanced: set the penalty to 50%: the 0% rows show half their %. Tick auto-fill and pick a dungeon you haven't set (Stratholme or Ruins of Lordaeron): Disease cure comes ticked. Turn the flag off: the section is gone and nothing drops.
+- [ ] 2.31.1 [backlog] Advanced page: turn on Must-haves. The penalty slider and the auto-fill box appear under it. Open Weights: a Must-haves section sits under the chart, with 8 boxes and "Hide who'd leave one uncovered". Ones your class and level cover are grayed (a level 30 priest: Disease cure, Magic dispel); hover one: "Covered by you".
+- [ ] 2.31.2 [backlog] Form, with 4 in your group and none who cures disease: tick Disease cure. Everyone who can't cure it drops to 0% with "no disease cure" in Why; priests, paladins and shamans stay. The target group's open slot shows a class that cures it. Tick Hide: they disappear and the footer counts them. Untick: back.
+- [ ] 2.31.3 [backlog] Join and Merge: with a must-have ticked that you don't cover, a group with no seat left after you (or after merging) and nobody who covers it drops to 0% (Hide: hidden, footer says "missing a must-have").
+- [ ] 2.31.4 [backlog] Bags: with a Jungle Remedy, anti-venom or Purification Potion in your bags, the matching box grays out ("Covered by your <item>"). Tell me if an item that should count doesn't (item IDs to check).
+- [ ] 2.31.5 [backlog] Advanced: set the penalty to 50%: the 0% rows show half their %. Tick auto-fill and pick a dungeon you haven't set (Stratholme or Ruins of Lordaeron): Disease cure comes ticked. Turn the flag off: the section is gone and nothing drops.
 
 ### 2.32 Demo rows' tooltips (1.2.1)
 
-- [ ] 2.32.1 [beta] `/draft demo`, open the Group Finder: hover several made-up players on Form, a group on Join, and a row's Msg button. Draft Pick's tooltip shows, and BugSack gets no new "GetSearchResultInfo" error. `/draft demo` again, then hover a real player: Blizzard's listing tooltip still appears beside the row.
-- [ ] 2.32.2 [beta] `/draft demo`: every made-up player and group leader shows two plainly fake words (Demo Warrior, Sample Priest...), like the real rows' first name and surname. Favorite marks show on Demo Warrior, Sample Druid and Demo Druid (guild), and Demo Warlock is blocked; the Fav/Block tab lists the full names.
+- [ ] 2.32.1 [backlog] `/draft demo`, open the Group Finder: hover several made-up players on Form, a group on Join, and a row's Msg button. Draft Pick's tooltip shows, and BugSack gets no new "GetSearchResultInfo" error. `/draft demo` again, then hover a real player: Blizzard's listing tooltip still appears beside the row.
+- [ ] 2.32.2 [backlog] `/draft demo`: every made-up player and group leader shows two plainly fake words (Demo Warrior, Sample Priest...), like the real rows' first name and surname. Favorite marks show on Demo Warrior, Sample Druid and Demo Druid (guild), and Demo Warlock is blocked; the Fav/Block tab lists the full names.
 
 ### 2.33 Board icon, cog, /dp and the two resets
 
-- [ ] 2.33.1 [beta] Open the board: the Draft Pick logo, round with a gold ring, sits over its top-left corner like the Group Finder's eye, with the title beside it; no tab or dropdown is covered (tabs on top too). The Weights window has a smaller one. The addon list shows the same logo.
-- [ ] 2.33.2 [beta] Click the cog left of Weights: Draft Pick's settings open.
-- [ ] 2.33.3 [beta] Right after logging in, and again in demo mode, with the Group Finder closed: type `/dp`. No Lua error; the Group Finder opens with the board beside it (on the Listing tab, chat says to click Browse). Then `/dp settings`, `/dp options` and `/dp config` each open the settings. (If the Group Finder doesn't open, chat says how; tell me.)
-- [ ] 2.33.4 [beta] Weights: tick a must-have, move a weight. Default must-haves clears the ticks (or puts back the dungeon's mechanics with auto-fill on) and leaves the weights; Default weights resets the radar and leaves the ticks.
-- [ ] 2.33.5 [beta] Goals and Fav/Block tabs: the page is solid black, with none of the board's rows, dropdowns, cog or footer showing through, and the round icon still on top. Weights: Default weights sits right under the chart, above the must-haves.
-- [ ] 2.33.6 [beta] Open the Group Finder before picking a Category: the board's Dungeon list says "Pick Dungeons first" in orange, and its tooltip says to set Category to Dungeons. Pick Dungeons: the list fills with All dungeons and each dungeon.
-- [ ] 2.33.7 [beta] Goals: "Dungeon" sits right of the round icon. Fav/Block: the four lists and the add box fit inside the page, none running off the right edge.
+- [ ] 2.33.1 [backlog] Open the board: the Draft Pick logo, round with a gold ring, sits over its top-left corner like the Group Finder's eye, with the title beside it; no tab or dropdown is covered (tabs on top too). The Weights window has a smaller one. The addon list shows the same logo.
+- [ ] 2.33.2 [backlog] Click the cog left of Weights: Draft Pick's settings open.
+- [ ] 2.33.3 [backlog] Right after logging in, and again in demo mode, with the Group Finder closed: type `/dp`. No Lua error; the Group Finder opens with the board beside it (on the Listing tab, chat says to click Browse). Then `/dp settings`, `/dp options` and `/dp config` each open the settings. (If the Group Finder doesn't open, chat says how; tell me.)
+- [ ] 2.33.4 [backlog] Weights: tick a must-have, move a weight. Default must-haves clears the ticks (or puts back the dungeon's mechanics with auto-fill on) and leaves the weights; Default weights resets the radar and leaves the ticks.
+- [ ] 2.33.5 [backlog] Goals and Fav/Block tabs: the page is solid black, with none of the board's rows, dropdowns, cog or footer showing through, and the round icon still on top. Weights: Default weights sits right under the chart, above the must-haves.
+- [ ] 2.33.6 [backlog] Open the Group Finder before picking a Category: the board's Dungeon list says "Pick Dungeons first" in orange, and its tooltip says to set Category to Dungeons. Pick Dungeons: the list fills with All dungeons and each dungeon.
+- [ ] 2.33.7 [backlog] Goals: "Dungeon" sits right of the round icon. Fav/Block: the four lists and the add box fit inside the page, none running off the right edge.
 
 ### 2.34 Demo mode's Dungeon list
 
-- [ ] 2.34.1 [beta] `/draft demo` with the Group Finder's Category not picked: the board's Dungeon list shows All dungeons and a dungeon for your level (with a count), not "Pick Dungeons first". Pick that dungeon: the demo rows stay. `/draft demo` again to turn it off: the warning is back until you pick Dungeons.
+- [ ] 2.34.1 [backlog] `/draft demo` with the Group Finder's Category not picked: the board's Dungeon list shows All dungeons and a dungeon for your level (with a count), not "Pick Dungeons first". Pick that dungeon: the demo rows stay. `/draft demo` again to turn it off: the warning is back until you pick Dungeons.
 
 ### 2.35 Demo tour and What's new (1.4.0)
 
 Restart the game fully first (not /reload): the game only loads new files after a restart.
 
-- [ ] 2.35.1 [beta] After the restart, about 6 seconds after login: the What's new popup (Draft Pick 1.4.0, two lines, Take the tour and Close, the round icon). Close it and `/reload`: it doesn't come back. `/draft whatsnew` shows it again; Escape closes it.
-- [ ] 2.35.2 [beta] Take the tour (or `/draft demo`): the Group Finder opens with the board, a red DEMO above its top right, and the tour panel beside it at 1/10, its lines repeated in chat. Next through all 10 steps: Weights opens at 3, Join (Merge in a group) at 5, the whisper panel at 6, Fav/Block at 8, Goals at 9; Back goes back. Drag the panel: it stays where you put it.
-- [ ] 2.35.3 [beta] During the tour nothing reaches anyone: click a row's Inv and Msg, Inv next, Msg next, and a whisper row's Inv and Reply. Each says "Not during the tour" in chat, and nobody gets an invite or a whisper.
-- [ ] 2.35.4 [beta] In the tour, move a weight, tick a Need box and change the damage preference; then End tour. The board shows your real Group Finder again, with your own weights, Need boxes, tab and Advanced features. `/reload`: still yours. Start the tour again and `/reload` mid-way: it's gone, nothing changed.
-- [ ] 2.35.5 [beta] `/draft test`: "self-test: N passed, 0 failed. All good." `/draft help` lists demo, whatsnew and test.
+- [ ] 2.35.1 [backlog] After the restart, about 6 seconds after login: the What's new popup (Draft Pick 1.4.0, two lines, Take the tour and Close, the round icon). Close it and `/reload`: it doesn't come back. `/draft whatsnew` shows it again; Escape closes it.
+- [ ] 2.35.2 [backlog] Take the tour (or `/draft demo`): the Group Finder opens with the board, a red DEMO above its top right, and the tour panel beside it at 1/10, its lines repeated in chat. Next through all 10 steps: Weights opens at 3, Join (Merge in a group) at 5, the whisper panel at 6, Fav/Block at 8, Goals at 9; Back goes back. Drag the panel: it stays where you put it.
+- [ ] 2.35.3 [backlog] During the tour nothing reaches anyone: click a row's Inv and Msg, Inv next, Msg next, and a whisper row's Inv and Reply. Each says "Not during the tour" in chat, and nobody gets an invite or a whisper.
+- [ ] 2.35.4 [backlog] In the tour, move a weight, tick a Need box and change the damage preference; then End tour. The board shows your real Group Finder again, with your own weights, Need boxes, tab and Advanced features. `/reload`: still yours. Start the tour again and `/reload` mid-way: it's gone, nothing changed.
+- [ ] 2.35.5 [backlog] `/draft test`: "self-test: N passed, 0 failed. All good." `/draft help` lists demo, whatsnew and test.
 - [ ] 2.35.6 [release] Clean install (no saved Draft Pick data): the Welcome popup shows once after login; Take the tour starts the tour.
 
 ### 2.36 Tour panel spot, blocked tag
 
-- [ ] 2.36.1 [beta] `/draft demo`, then `/draft demo weights`: the tour panel sits under the board, not over your buffs at the top right, and stays on screen. A blocked demo player's Why starts "BLOCKED," with no "(blocked)" after it.
-- [ ] 2.36.2 [beta] Stand near an NPC with its nameplate and health showing, open the board and Weights: nothing from the world (nameplates, health numbers, HUD icons) shows through either window, the whisper panel or the tour panel.
-- [ ] 2.36.3 [beta] `/draft demo join`, open Weights, tick Lockpicking: the Trial group at 0% reads "no lockpicking, ..." at the start of Why.
-- [ ] 2.36.4 [beta] `/draft demo join`: the four-member Trial group's class icons all sit inside the Roles column, clear of its Why text.
+- [ ] 2.36.1 [backlog] `/draft demo`, then `/draft demo weights`: the tour panel sits under the board, not over your buffs at the top right, and stays on screen. A blocked demo player's Why starts "BLOCKED," with no "(blocked)" after it.
+- [ ] 2.36.2 [release] Stand near an NPC with its nameplate and health showing, open the board and Weights: nothing from the world (nameplates, health numbers, HUD icons) shows through either window, the whisper panel or the tour panel.
+- [ ] 2.36.3 [release] `/draft demo join`, open Weights, tick Lockpicking: the Trial group at 0% reads "no lockpicking, ..." at the start of Why.
+- [ ] 2.36.4 [release] `/draft demo join`: the four-member Trial group's class icons all sit inside the Roles column, clear of its Why text.
 - [ ] 2.36.6 [beta] `/draft demo weights`: Disease cure and Lockpicking are ticked under the chart (unless your class covers one: then it's grey); on Join the Trial group drops to 0% with "no lockpicking" first. End the tour: your own must-have ticks are as before.
-- [ ] 2.36.7 [beta] Open the settings (`/dp settings`): the Msg template box shows the template, not an empty box.
+- [ ] 2.36.7 [release] Open the settings (`/dp settings`): the Msg template box shows the template, not an empty box.
 - [ ] 2.36.5 [beta] In a group with a tank and a healer (or Need: only Damage ticked), Form: tanks and healers who don't offer damage show a few % at most, below everyone who fits, with "no open seat for their role" in Why. Tank/damage or healer/damage players still rank as damage.
