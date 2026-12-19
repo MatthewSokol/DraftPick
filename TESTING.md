@@ -5,15 +5,15 @@ group under 2. Tags: `[beta]` must pass before a Beta (the minimum bar: clean in
 upgrade, one core row, the new features), `[release]` before a Release, `[backlog]`
 is offered by Mod Todo while you play. Rows are ticked by the user in game unless marked auto.
 
-Next: 1.4.1 (section 2.36). Its Beta needs the 5 `[beta]` rows; its Release the 5 `[release]`
-rows too. Every other row is `[backlog]`: shipped already, offered by Mod Todo.
+1.4.1 shipped as a Release before its rows were played (the user's call): they are known issues
+in its notes and moved to `[backlog]`, offered by Mod Todo. Every row is `[backlog]` until the next unit of work.
 
 ## 1 Standing rows
 
-- [ ] 1.1 [beta] Clean install loads with no Lua errors (`/console scriptErrors 1`).
+- [ ] 1.1 [backlog] Clean install loads with no Lua errors (`/console scriptErrors 1`).
 - [ ] 1.2 [backlog] Bare command and help: `/draft` opens the settings; `/draft help` lists the commands; `/draft xyz` says "Unknown command".
 - [ ] 1.3 [backlog] `/draft settings` and `/draft options` both open the settings.
-- [ ] 1.5 [beta] Upgrade from 1.4.0 (install over it, restart the game): your weights, must-haves, favorites and goals are kept, no Lua errors, and the What's new popup shows 1.4.1's highlight with Take the tour.
+- [ ] 1.5 [backlog] Upgrade from 1.4.0 (install over it, restart the game): your weights, must-haves, favorites and goals are kept, no Lua errors, and the What's new popup shows 1.4.1's highlight with Take the tour.
 - [ ] 1.4 [backlog] Chat logging: the dropdown shows Off by default on a fresh install; `/draft log basic` changes it and the dropdown follows; the choice survives `/reload`.
 
 ## 2 Units of work
@@ -35,7 +35,7 @@ rows too. Every other row is `[backlog]`: shipped already, offered by Mod Todo.
 
 ### 2.3 The Draft Pick board
 
-- [ ] 2.3.1 [beta] Search in the Group Finder: the Draft Pick board shows beside it, listing every solo player with name (class colour), level, zone, roles and why they stand out; your zone's players first, then highest level.
+- [ ] 2.3.1 [backlog] Search in the Group Finder: the Draft Pick board shows beside it, listing every solo player with name (class colour), level, zone, roles and why they stand out; your zone's players first, then highest level.
 - [ ] 2.3.2 [backlog] The mouse wheel scrolls the board; the footer counts match the list.
 - [ ] 2.3.3 [backlog] Hovering a board row shows Blizzard's listing tooltip beside it.
 - [ ] 2.3.4 [backlog] Clicking a board row selects that player in Blizzard's list; Group Invite then invites them, with no "blocked" or "interface action failed" message.
@@ -225,14 +225,14 @@ Restart the game fully first (not /reload): the game only loads new files after 
 - [ ] 2.35.3 [backlog] During the tour nothing reaches anyone: click a row's Inv and Msg, Inv next, Msg next, and a whisper row's Inv and Reply. Each says "Not during the tour" in chat, and nobody gets an invite or a whisper.
 - [ ] 2.35.4 [backlog] In the tour, move a weight, tick a Need box and change the damage preference; then End tour. The board shows your real Group Finder again, with your own weights, Need boxes, tab and Advanced features. `/reload`: still yours. Start the tour again and `/reload` mid-way: it's gone, nothing changed.
 - [ ] 2.35.5 [backlog] `/draft test`: "self-test: N passed, 0 failed. All good." `/draft help` lists demo, whatsnew and test.
-- [ ] 2.35.6 [release] Clean install (no saved Draft Pick data): the Welcome popup shows once after login; Take the tour starts the tour.
+- [ ] 2.35.6 [backlog] Clean install (no saved Draft Pick data): the Welcome popup shows once after login; Take the tour starts the tour.
 
 ### 2.36 Tour panel spot, blocked tag
 
 - [ ] 2.36.1 [backlog] `/draft demo`, then `/draft demo weights`: the tour panel sits under the board, not over your buffs at the top right, and stays on screen. A blocked demo player's Why starts "BLOCKED," with no "(blocked)" after it.
-- [ ] 2.36.2 [release] Stand near an NPC with its nameplate and health showing, open the board and Weights: nothing from the world (nameplates, health numbers, HUD icons) shows through either window, the whisper panel or the tour panel.
-- [ ] 2.36.3 [release] `/draft demo join`, open Weights, tick Lockpicking: the Trial group at 0% reads "no lockpicking, ..." at the start of Why.
-- [ ] 2.36.4 [release] `/draft demo join`: the four-member Trial group's class icons all sit inside the Roles column, clear of its Why text.
-- [ ] 2.36.6 [beta] `/draft demo weights`: Disease cure and Lockpicking are ticked under the chart (unless your class covers one: then it's grey); on Join the Trial group drops to 0% with "no lockpicking" first. End the tour: your own must-have ticks are as before.
-- [ ] 2.36.7 [release] Open the settings (`/dp settings`): the Msg template box shows the template, not an empty box.
-- [ ] 2.36.5 [beta] In a group with a tank and a healer (or Need: only Damage ticked), Form: tanks and healers who don't offer damage show a few % at most, below everyone who fits, with "no open seat for their role" in Why. Tank/damage or healer/damage players still rank as damage.
+- [ ] 2.36.2 [backlog] Stand near an NPC with its nameplate and health showing, open the board and Weights: nothing from the world (nameplates, health numbers, HUD icons) shows through either window, the whisper panel or the tour panel.
+- [ ] 2.36.3 [backlog] `/draft demo join`, open Weights, tick Lockpicking: the Trial group at 0% reads "no lockpicking, ..." at the start of Why.
+- [ ] 2.36.4 [backlog] `/draft demo join`: the four-member Trial group's class icons all sit inside the Roles column, clear of its Why text.
+- [ ] 2.36.6 [backlog] `/draft demo weights`: Disease cure and Lockpicking are ticked under the chart (unless your class covers one: then it's grey); on Join the Trial group drops to 0% with "no lockpicking" first. End the tour: your own must-have ticks are as before.
+- [ ] 2.36.7 [backlog] Open the settings (`/dp settings`): the Msg template box shows the template, not an empty box.
+- [ ] 2.36.5 [backlog] In a group with a tank and a healer (or Need: only Damage ticked), Form: tanks and healers who don't offer damage show a few % at most, below everyone who fits, with "no open seat for their role" in Why. Tank/damage or healer/damage players still rank as damage.
