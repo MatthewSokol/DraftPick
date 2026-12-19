@@ -6,6 +6,8 @@
 local ADDON, ns = ...
 
 ns.WhatsNew = {
+    { v = "1.4.1",
+        "Tour: every dungeon starts with two must-haves ticked, so you see them at work." },
     { v = "1.4.0",
         "New: /draft demo, a two-minute tour of every feature with made-up players.",
         "This popup: what's new after each update, with a button for the tour." },
