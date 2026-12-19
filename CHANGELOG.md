@@ -15,6 +15,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Settings:** the Msg template box shows the template instead of opening empty.
 - **Whisper panel:** a player you blocked reads "blocked", not "blocked (blocked)".
 
+### Known issues
+- **Not yet played in game:** these fixes passed the automated checks but were released before their in-game test: solid windows, must-have reason first, class icons in the Roles column, the tour's two pre-ticked must-haves, the template box, and the no-seat drop. Also untested: upgrading from 1.4.0, and the Welcome popup on a clean install.
+
 ## [1.4.0] - 2026-12-13
 
 ### Added
