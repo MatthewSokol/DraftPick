@@ -1,0 +1,70 @@
+{
+  "project": 1862177,
+  "readAt": "2026-12-19T19:33:49.039Z",
+  "source": "author pages (read only): description editor, media gallery, relations, general settings",
+  "gallery": [
+    {
+      "title": "Build your group",
+      "caption": "Draft Pick sorts solo players in the Group Finder and proposes the best one for each open slot, with the reasons in the Why column. Msg next and Inv next contact one player per click.",
+      "featured": true,
+      "file": "gallery/form-board-png.png",
+      "url": "https://media.forgecdn.net/attachments/2382/105/form-board-png.png"
+    },
+    {
+      "title": "Re-rank as you drag",
+      "caption": "Drag the weights and watch the board re-rank as you go.",
+      "featured": true,
+      "file": "gallery/demo-gif.gif",
+      "url": "https://media.forgecdn.net/attachments/2382/175/demo-gif.gif"
+    },
+    {
+      "title": "Choose what matters",
+      "caption": "Drag each factor on the chart (level, distance, utility, loot, group makeup, favorites) to set how players are ranked. The shares add up to 100%. Default weights resets them.",
+      "featured": true,
+      "file": "gallery/weights-png.png",
+      "url": "https://media.forgecdn.net/attachments/2382/110/weights-png.png"
+    },
+    {
+      "title": "Must-haves",
+      "caption": "Tick what the dungeon needs (lockpicking, cures, portals, summons, water). Groups that would leave a need uncovered drop to 0%, or are hidden if you choose. You can't tick a need you already cover.",
+      "featured": false,
+      "file": "gallery/musts-board-png.png",
+      "url": "https://media.forgecdn.net/attachments/2382/109/musts-board-png.png"
+    },
+    {
+      "title": "Find a group to join",
+      "caption": "Join ranks listed groups by how well you'd fit: the seat you'd take, how fast they'll fill, and how close they are. Msg whispers the leader.",
+      "featured": false,
+      "file": "gallery/join-board-png.png",
+      "url": "https://media.forgecdn.net/attachments/2382/107/join-board-png.png"
+    },
+    {
+      "title": "Loot and goals",
+      "caption": "Tick the dungeon loot you want and whether you're after XP or quests. Players and groups heading the same way rank higher.",
+      "featured": false,
+      "file": "gallery/goals-png.png",
+      "url": "https://media.forgecdn.net/attachments/2382/106/goals-png.png"
+    },
+    {
+      "title": "Favorites and blocks",
+      "caption": "Favorite or block players and guilds across all your characters. Favorites move up the list and blocked players are never proposed. Right-click any row to add one.",
+      "featured": false,
+      "file": "gallery/fav-block-png.png",
+      "url": "https://media.forgecdn.net/attachments/2382/104/fav-block-png.png"
+    },
+    {
+      "title": "Settings",
+      "caption": "Write your whisper template with {name}, {class}, {level} and {dungeon}, turn on the /dp shortcut, and choose how whispers from players who don't fit are shown.",
+      "featured": false,
+      "file": "gallery/msg-template-png.png",
+      "url": "https://media.forgecdn.net/attachments/2382/108/msg-template-png.png"
+    }
+  ],
+  "relations": [],
+  "general": {
+    "name": "Draft Pick (Group Finder Sorter)",
+    "slug": "draft-pick-group-finder-sorter",
+    "summary": "Sorts solo players in the Group Finder by distance, class preference and level, so your leveling party fills fast. (Forever)",
+    "mainCategory": "Quests & Leveling"
+  }
+}

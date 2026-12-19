@@ -1,0 +1,33 @@
+# CurseForge audit
+
+Every change made to this project's CurseForge pages through the browser: the plan, the backup, the approvals, what was done and the review. Append only; entries are kept at least 2 weeks (wow-mod-seo `references/curseforge-ui.md` §5).
+
+## 2026-12-19: gallery, description and listing settings (plan section 7)
+
+- **Plan:** CurseForge update plan page, section 7 (project 1862177):
+  - 7.1.1 delete gallery image `form-board-png.png`
+  - 7.1.2 delete gallery image `demo-gif.gif`
+  - 7.1.3 delete gallery image `weights-png.png`
+  - 7.1.4 delete gallery image `musts-board-png.png`
+  - 7.1.5 delete gallery image `join-board-png.png`
+  - 7.1.6 delete gallery image `goals-png.png`
+  - 7.1.7 delete gallery image `fav-block-png.png`
+  - 7.1.8 delete gallery image `msg-template-png.png`
+  - 7.2.1 upload `01 - form-board.png`: title "Form: the best player for each slot", caption "Draft Pick sorts solo players in the Group Finder and proposes the best one for each open slot, with the reasons in the Why column. Msg next and Inv next contact one player per click.", featured
+  - 7.2.2 upload `02 - demo.gif`: title "The tour: the board's tabs", caption "The board's tabs in turn: Form, Join, Fav/Block and Goals, from the built-in tour (/draft demo) with made-up players."
+  - 7.2.3 upload `03 - weights.png`: title "Weights: you choose what matters", caption "Drag each factor on the chart (level, distance, utility, loot, group makeup, favorites) to set how players are ranked. The shares add up to 100%. Default weights resets them."
+  - 7.2.4 upload `04 - musts-board.png`: title "Must-haves: lockpicking, cures, water", caption "Tick what the dungeon needs (lockpicking, cures, portals, summons, water). Groups that would leave a need uncovered drop to 0%, or are hidden if you choose. You can't tick a need you already cover."
+  - 7.2.5 upload `05 - join-board.png`: title "Join: the group where you fit best", caption "Join ranks listed groups by how well you'd fit: the seat you'd take, how fast they'll fill, and how close they are. Msg whispers the leader."
+  - 7.2.6 upload `06 - goals.png`: title "Goals: the loot you want", caption "Tick the dungeon loot you want and whether you're after XP or quests. Players and groups heading the same way rank higher. Loot lists come from the Dungeon Journal addon when it's installed."
+  - 7.2.7 upload `07 - fav-block.png`: title "Favorites and blocks", caption "Favorite or block players and guilds across all your characters. Favorites move up the list and blocked players are never proposed. Right-click any row to add one."
+  - 7.2.8 upload `08 - msg-template.png`: title "Settings: Msg template and /dp", caption "Write your whisper template with {name}, {class}, {level} and {dungeon}, turn on the /dp shortcut, and choose how whispers from players who don't fit are shown."
+  - 7.3.1 replace the description with the approved text (23,276 characters; shown as a diff against the live text)
+- **Approved:** 17 of 17 rows ticked on the plan page and "Proceed with UI driven update" clicked 2026-12-19 18:53 UTC (ticked content matched each row's hash). Then every row of sections 3-15 was approved in chat: "Ok all are approved, run them all then give me the validation page".
+- **Backup:** `docs/curseforge-backup/2026-12-19/`: the live description, gallery (images, titles, captions, featured), relations and general settings as read at 19:33 UTC, before any change.
+- **Done (20:10 UTC):** signed in and on project 1862177 checked first; then:
+  - 7.1.1-7.1.8 deleted 8
+  - 7.2.1-7.2.8 uploaded 8 (02 - demo.gif went through only on a retry and landed last; moved to place 2 with Reorder gallery); titles, captions, featured read back
+  - 7.3.1 description saved; words match after reload
+- **Not done:** nothing skipped.
+- **Note:** Pre-existing: the text says "We're only doing <dungeon> right now." outside backticks; CurseForge treats <dungeon> as an HTML tag and adds </dungeon>, so the public page likely drops the word. It was the same before this update. Fix in the repo source (backticks or &lt;dungeon&gt;) and approve it as its own row.
+- **Validation:** pending: the validation page, checked in incognito.
