@@ -260,6 +260,42 @@ group** (off by default).
 
 WoW Forever.
 
+<!-- feature-status:start -->
+## Feature status
+
+### Released
+
+- **Tour:** `/draft demo` walks you through every feature in two minutes, on the real board with made-up players, groups and whispers, marked DEMO. A small panel steps through it (Back, Next, End tour). It never invites or whispers anyone and saves nothing.
+- **Welcome and What's new:** a short popup after you install Draft Pick or update it, with a button for the tour. `/draft whatsnew` shows it again.
+- **Board:** Draft Pick's own icon, round, over the top-left corner of the board and the Weights window (and in the addon list), and a cog on the board that opens the settings.
+- **Must-haves (Advanced):** tick what a dungeon needs under the Weights chart (water, portals, curse, poison, disease or magic cures, summons, lockpicking). Players and groups who'd leave one uncovered drop to 0% or are hidden, and the target group covers them. One you cover (your class and level, or a cure in your bags) is grayed out. Advanced: how much a missing must-have costs, and filling them from the dungeon's mechanics.
+- **Demo mode:** `/draft demo` shows made-up players and groups on the board, and made-up favorites and blocks, so you can take screenshots without anyone's real name. Their Inv and Msg do nothing; type it again to stop.
+- **Only dungeons for my level:** the board's Dungeon dropdown and the Goals tab's leave out dungeons that would be all gray for you or that you're more than 2 levels under. On by default; untick it on the settings page or the Goals tab to list them all.
+- **Advanced settings page:** beta features each get a toggle there (`/draft advanced`), off until you turn them on.
+- **Favorites and block lists (beta):** favorites are players and guilds you'd group with again; blocked players and guilds, ones you won't (right-click a row, the board's Fav/Block tab, the settings page, or `/draft fav`, `/draft favguild`, `/draft block` and `/draft blockguild`). When entries disagree about a player, a blocked player beats a favorite player, who beats a blocked guild, which beats a favorite guild. Two dropdowns set how they show on the board: blocked players hidden, bumped down by a weight, at the bottom (the default) or only warned of in the tooltip; favorites shown alone, bumped up (the default), at the top or only marked in the tooltip. Blocked players' whispers get no Inv or Reply, and your ignore list counts too. When your group splits up after a dungeon, Draft Pick asks whether to favorite or block each player you ran with, with what Details! and NovaInstanceTracker know about their run. Kept on your computer, never sent.
+- **Instance goals (beta):** each character's goals per dungeon: XP, quests and a loot checklist, ticked by default from your gear addon, class, professions and what you have or had. Change them on the board's Goals tab or the Goals settings page, saved or for this session. Gear competition then counts only the items players still want, nobody is hidden for kill XP once your group has no XP goal, and Draft Pick users in a group share their goals (group and item tooltips, and a who-wants-what list in the dungeon). Selecting a player asks for theirs; players outside your group get an answer only if you turn that on.
+- **/dp:** a shortcut for `/draft`, on unless you turn it off in the settings. If another addon already owns `/dp`, Draft Pick leaves it alone.
+- **Dungeon selector:** pick one dungeon on the board and only players and groups listed for it are shown and ranked for it (kill XP, levels, distance). Optionally leave out anyone also listed for other dungeons. Whispers from players listed only for other dungeons get a reply naming your dungeon.
+- **Zones in the Group Finder:** each solo player's zone shows in the corner of their row, green when they're in your zone.
+- **The Draft Pick board:** a compact list of every solo player in your Group Finder search, docked beside it: name, level, zone, roles and why they stand out (same zone, water, portals, summons), players in your zone first, then highest level. Hover a row for the listing details; click it to select that player for Group Invite. `/draft board` or the settings checkbox turns it off.
+- **Board layout:** role icons instead of letters, a wider Why column, and the board sits clear of other addons' buttons beside the Group Finder; drag its edge to move it (`/draft board reset` puts it back).
+- **Distance from the dungeon:** distance is measured from the searched dungeon's entrance (same zone, neighbouring zone, same continent), or from you when none is selected. With a warlock in your group, "Summons: ignore distance" counts everyone as close.
+- **Listing and whispers:** a "Draft Pick comment" button suggests your listing's comment from the target group. While you're listed, a whisper panel beside the board lists who whispered you and why they fit or don't, with one-click Inv, a Reply tailored to the reason (class, role, level, distance), Full once your group fills, and dismiss. Optionally keep non-fits out of your chat window.
+- **Form, Join and Merge tabs:** Join (while solo) ranks group listings by how well you'd fit them: a seat for your role, gear competition, level, how many members are near you, what you'd add. Merge (while grouped) ranks groups whose members would fill your open seats. Group rows show the members' level range, class icons and how many are in your zone. Msg whispers the leader (`/draft jointemplate` for the join whisper).
+- **Desirability:** every player gets a % from level, distance, utility and group comp (with a bonus for fitting both modes). Set how much each counts on a radar chart (Weights button): drag or scroll each axis, 0 to 100%.
+- **Proposed section:** your top pick for each open slot, pinned at the top of the board (four when you're solo, two in a group of three), with **Msg next** and **Inv next** to whisper or invite them one click each, in order.
+- **Sortable columns:** click %, Name, Lvl or Zone to sort the list below (again to reverse); % is the default.
+- **Least competition, sharper:** gear is judged by how each class plays its role (a resto and a feral druid don't compete; a feral tank and a feral damage dealer do), and in a strict order: yours, then friends' (Battle.net friends too), guildmates', the rest of the group's, then the players still to come. A **Gear for** dropdown puts one member first when you're helping them. A second of a class is taken only when every other class is clearly worse.
+- **Smarter target group:** open slots are searched together, every combination, and group members without assigned roles get the slots that suit them (the bear druid tanks, the shaman heals). The board scores each player as if they joined that group.
+- **Selectable rows:** click a board row to select it (blue), again to clear; it follows Blizzard's list both ways.
+- **Target group strip:** under the board, five slots (tank, healer, three damage) for the current mode, ticked as your group fills them. Your group's members stay as fixed points; in Best group, a slot whose member isn't the dungeon's ideal class shows that ideal faded with a red X, and the open slots are picked around who you have.
+- **Two modes on the board:** *Least competition* ranks players who want different gear from you, your friends and your guildmates first; *Best group* ranks for the dungeon: its needs (a rogue for Dire Maul's doors), its damage type (set per dungeon: physical or caster), its creature types (priests and paladins against undead, crowd control against humanoids), then water, portals and summons. Both put players for a role you need first, and hide players too high for kill XP (settings: gray trash, gray bosses or off).
+- **Msg and Inv buttons:** every board row gets one-click Msg (whispers your template, or opens the whisper box with it) and Inv (invites that player). Set the template in the settings or with `/draft template`.
+- **`/draft scan`:** counts the solo players in the current search and how many are in your zone.
+- **Settings and `/draft`:** a Draft Pick page in the game's Options with a chat logging dropdown (off by default), and `/draft`, `/draft help`, `/draft log off|basic|verbose`.
+
+<!-- feature-status:end -->
+
 ## Support
 
 Report bugs and ideas in the CurseForge comments.
