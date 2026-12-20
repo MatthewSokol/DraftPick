@@ -1,6 +1,8 @@
 # Backlog
 
 Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
+Open items carry a priority (P0 to P5, the user's scale); 1 to 9, 18, 20 and 22 are done.
+Item 20.2.f (quest drops counted gently) stays unbuilt: P5.
 
 - 1 Skeleton: TOC, settings panel, `/draft` commands, logging dropdown
 - 2 Read solo players from the Group Finder: class, level, zone
@@ -15,7 +17,7 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
 
 ## Nice to have (not needed for the first release)
 
-- 10 Seen history: a selected row shows where and when you've seen that
+- 10 P3 Seen history: a selected row shows where and when you've seen that
   player, and the dungeons you ran with them (recorded locally, never logged).
 - 11 No-fly list: mark players you won't group with; the mark shows on their
   row without selecting it (Blizzard's ignore list counts too). Built as
@@ -23,7 +25,7 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
   on the board, and a question when a group splits up) behind the Advanced
   flag (DESIGN 17);
   11.1's player behind the characters stays out (11.2.c).
-  - 11.1 Block a character, a whole guild, or (ideally) the player behind them
+  - 11.1 P5 Block a character, a whole guild, or (ideally) the player behind them
     (their Battle.net account, so their alts too).
   - 11.2 Feasibility notes (from Blizzard's UI code and API, not yet tried
     in game):
@@ -45,23 +47,23 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
       friend's account in Blizzard's own friends list.
     - 11.2.d Never shared: block lists stay in your saved variables; Draft
       Pick doesn't send them to anyone.
-- 12 Hybrid damage dealers' spec: read the listing comment (feral, cat,
+- 12 P3 Hybrid damage dealers' spec: read the listing comment (feral, cat,
   boomkin, enhancement, elemental, shadow) or inspect when nearby, instead of
   half melee and half caster; same for friends' talents.
-- 13 Least competition and weak role picks: decide whether a class that plays
+- 13 P4 Least competition and weak role picks: decide whether a class that plays
   a role poorly (a paladin tank) should lose to a better one (a warrior) when
   the gear difference is small. Today role fit only breaks gear ties.
-- 14 Target strip: when the best class for a slot has nobody listed, also show
+- 14 P4 Target strip: when the best class for a slot has nobody listed, also show
   the best class that is listed.
-- 15 Best group duplicates that pay off (two mages for area pulls): a dungeon
+- 15 P4 Best group duplicates that pay off (two mages for area pulls): a dungeon
   or profile trait that lifts the variety rule.
-- 16 Gear model: class-only items (tier sets, class quest rewards) between two
+- 16 P4 Gear model: class-only items (tier sets, class quest rewards) between two
   of a class in different specs; spell versus melee daggers and maces in
   detail; weights per expansion.
-- 17 Joining and merging: done (Join and Merge tabs). Next: a merge template
+- 17 P4 Joining and merging: done (Join and Merge tabs). Next: a merge template
   of its own, friends and guildmates in a listed group.
 - 18 Listing comment: done as a copy box (addons can't write the comment).
-- 19 Whisper triage: done (whisper panel). Next: Inv for a whisperer who fits
+- 19 P4 Whisper triage: done (whisper panel). Next: Inv for a whisperer who fits
   but isn't listed relies on their class alone; maybe ask their level.
 - 20 Instance goals, per character (built behind the Advanced flag, DESIGN 18;
   the user's notes, verbatim, then an interpretation).
@@ -118,7 +120,7 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
     message in the group, opt-in, never shared outside it); where dungeon
     loot and quest lists come from (bundled data per expansion, or another
     addon's); which BiS or gear-scoring addons to read.
-- 21 Goals blurb in whispers: next once instance goals (20) ships (the
+- 21 P2 Goals blurb in whispers: next once instance goals (20) ships (the
   user's words, verbatim, then an interpretation).
   - 21.1 The user's words:
 
@@ -159,10 +161,10 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
     from it (Least competition: Loot 100, Group makeup 20; Best group the
     reverse).
   - 22.5 Size: about 150 to 250 lines, two or three stacked PRs.
-- 24 Must-haves: done behind a flag (DESIGN 20). Next: more of Forever's own
+- 24 P3 Must-haves: done behind a flag (DESIGN 20). Next: more of Forever's own
   dungeons in the mechanics list (which need what), and checking the item
   IDs and spell levels in game.
-- 25 Msg template: {reason} instead of {class} in the default. The new
+- 25 P3 Msg template: {reason} instead of {class} in the default. The new
   default reads like "Hi {name}! We're heading to {dungeon} and {reason}.
   Want an invite?", where {reason} is the one standout that made them the
   pick. This touches the same message as 21 (the goals blurb); two changes
@@ -191,25 +193,25 @@ Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
     whisper. {class} still works in custom templates.
   - 25.6 Saved templates: only players still on the old default move to the
     new one; a template someone wrote stays as it is.
-- 26 Gaps against other Group Finder addons (from their CurseForge pages,
+- 26 P3 Gaps against other Group Finder addons (from their CurseForge pages,
   2026-12-13; none tried in game). Mainly LFG Forever (Artefius, the most
   downloaded); also LFGForever (Pinta365) and LFG – How It Should Be.
-  - 26.1 Other languages: Blizzard's search only returns your game's
+  - 26.1 P4 Other languages: Blizzard's search only returns your game's
     language; LFG Forever finds groups and players in others. Check first
     whether Forever's API lets an addon search other languages.
-  - 26.2 Translations: Draft Pick is English only; LFG Forever has nine
+  - 26.2 P4 Translations: Draft Pick is English only; LFG Forever has nine
     language packs. Needs every chat line and label routed through one
     strings table first.
-  - 26.3 Hard filters: show only a class, a level range or a playstyle,
+  - 26.3 P3 Hard filters: show only a class, a level range or a playstyle,
     next to the ranking (Draft Pick only hides for kill XP, must-haves and
     blocks). Playstyle needs Forever's listing field.
-  - 26.4 Friends and guildmates first in the list: item 6 counts them for
+  - 26.4 P3 Friends and guildmates first in the list: item 6 counts them for
     gear only; add a "friends and guild first" choice like favorites'.
-  - 26.5 Display, as LFGForever does it: the listing comment on the row,
+  - 26.5 P3 Display, as LFGForever does it: the listing comment on the row,
     real zone names instead of "12 activities" coloured by your level,
     and class icons and level colours in the Who list.
-  - 26.6 Gamepad support (LFG – How It Should Be, in beta there).
-  - 26.7 Raids (LFG Forever's raid planner: loot rules, raid placement, role
+  - 26.6 P5 Gamepad support (LFG – How It Should Be, in beta there).
+  - 26.7 P5 Raids (LFG Forever's raid planner: loot rules, raid placement, role
     assignment, templates): out of scope until Draft Pick covers raids.
     Its automatic replies stay out for good: nothing invites or whispers
     on its own (CLAUDE.md).
