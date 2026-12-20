@@ -1,8 +1,10 @@
 # Backlog
 
 Units of work, in order. Each becomes one candidate version. See `DESIGN.md`.
-Open items carry a priority (P0 to P5, the user's scale); 1 to 9, 18, 20 and 22 are done.
-Item 20.2.f (quest drops counted gently) stays unbuilt: P5.
+Open items carry a priority (P0 to P5, the user's scale). Finished items are under Done. 11 and 20 are
+built; their P5 is for what is left (11.1, the player behind a character; 20.2.f, quest drops).
+
+## Done
 
 - 1 Skeleton: TOC, settings panel, `/draft` commands, logging dropdown
 - 2 Read solo players from the Group Finder: class, level, zone
@@ -14,12 +16,29 @@ Item 20.2.f (quest drops counted gently) stays unbuilt: P5.
 - 7 Settings remembered per group roster
 - 8 Profiles: built-in loot profiles, then dungeon profiles (Dire Maul first)
 - 9 CurseForge listing, screenshots with names hidden, first Beta
+- 18 Listing comment: done as a copy box (addons can't write the comment).
+- 22 Weights instead of modes: done (Loot and Group makeup weights; DESIGN 8,
+  9.5). Asked for during the polish series, so it ships with the next Beta.
+  - 22.1 Drop the Least competition / Best group mode. Its two scores
+    become two radar weights beside Level, Distance and Utility, replacing
+    Group comp: Loot (least competition with you, friends and guild; the
+    tier order of whose gear counts stays inside it) and Group makeup
+    (needs, damage type, utility, no duplicate classes).
+  - 22.2 The target group's picks (strip, Proposed slots): the two raw
+    scores don't share a scale (loot tiers are 25 times apart), so rank
+    each, weight the ranks and search on that.
+  - 22.3 Join and Merge move over the same way. "Gear for" and the Why
+    column stay; Why shows both kinds of reasons.
+  - 22.4 Saved settings: Mode goes away; the migration sets the weights
+    from it (Least competition: Loot 100, Group makeup 20; Best group the
+    reverse).
+  - 22.5 Size: about 150 to 250 lines, two or three stacked PRs.
 
 ## Nice to have (not needed for the first release)
 
 - 10 P3 Seen history: a selected row shows where and when you've seen that
   player, and the dungeons you ran with them (recorded locally, never logged).
-- 11 No-fly list: mark players you won't group with; the mark shows on their
+- 11 P5 No-fly list: mark players you won't group with; the mark shows on their
   row without selecting it (Blizzard's ignore list counts too). Built as
   Favorites and block lists (characters and guilds, four ways each to show
   on the board, and a question when a group splits up) behind the Advanced
@@ -62,10 +81,9 @@ Item 20.2.f (quest drops counted gently) stays unbuilt: P5.
   detail; weights per expansion.
 - 17 P4 Joining and merging: done (Join and Merge tabs). Next: a merge template
   of its own, friends and guildmates in a listed group.
-- 18 Listing comment: done as a copy box (addons can't write the comment).
 - 19 P4 Whisper triage: done (whisper panel). Next: Inv for a whisperer who fits
   but isn't listed relies on their class alone; maybe ask their level.
-- 20 Instance goals, per character (built behind the Advanced flag, DESIGN 18;
+- 20 P5 Instance goals, per character (built behind the Advanced flag, DESIGN 18;
   the user's notes, verbatim, then an interpretation).
   - 20.0 Built: 20.2.a to 20.2.e, 20.4 and 20.5. Not built: 20.2.f, since no
     data says which quest items drop for one player only. 20.3 answered:
@@ -145,22 +163,6 @@ Item 20.2.f (quest drops counted gently) stays unbuilt: P5.
     - 21.2.e To confirm before building: that the blurb's line and the
       automatic answer sit within the game's terms of use (CLAUDE.md: unclear
       features wait for the user), and the line's exact wording.
-- 22 Weights instead of modes: done (Loot and Group makeup weights; DESIGN 8,
-  9.5). Asked for during the polish series, so it ships with the next Beta.
-  - 22.1 Drop the Least competition / Best group mode. Its two scores
-    become two radar weights beside Level, Distance and Utility, replacing
-    Group comp: Loot (least competition with you, friends and guild; the
-    tier order of whose gear counts stays inside it) and Group makeup
-    (needs, damage type, utility, no duplicate classes).
-  - 22.2 The target group's picks (strip, Proposed slots): the two raw
-    scores don't share a scale (loot tiers are 25 times apart), so rank
-    each, weight the ranks and search on that.
-  - 22.3 Join and Merge move over the same way. "Gear for" and the Why
-    column stay; Why shows both kinds of reasons.
-  - 22.4 Saved settings: Mode goes away; the migration sets the weights
-    from it (Least competition: Loot 100, Group makeup 20; Best group the
-    reverse).
-  - 22.5 Size: about 150 to 250 lines, two or three stacked PRs.
 - 24 P3 Must-haves: done behind a flag (DESIGN 20). Next: more of Forever's own
   dungeons in the mechanics list (which need what), and checking the item
   IDs and spell levels in game.
