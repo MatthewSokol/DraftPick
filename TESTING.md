@@ -29,7 +29,7 @@ in its notes and moved to `[backlog]`, offered by Mod Todo. Every row is `[backl
 - [ ] 2.2.2 [backlog] [P3] The zone text doesn't cover the row's name, level or role icons.
   - Problem [P2]: "Hillsbrad Foothills" runs into the role icon (screenshot, 2026-12-09).
   - [ ] 2.2.2.a Fix: zone text moved to the bottom-right corner of the row. `auto executed`
-  - [ ] 2.2.2.b Re-test: long zone names stay clear of the role icons.
+  - [ ] 2.2.2.b [backlog] [P2] Re-test: long zone names stay clear of the role icons.
 - [ ] 2.2.3 [backlog] [P3] `/draft scan` prints how many solo players there are and how many are in your zone, matching the list.
 - [ ] 2.2.4 [backlog] [P3] Blizzard's own buttons on the Group Finder (select, invite, apply) still work, with no "blocked" or "interface action failed" message.
 
