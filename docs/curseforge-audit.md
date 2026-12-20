@@ -31,3 +31,12 @@ Every change made to this project's CurseForge pages through the browser: the pl
 - **Not done:** nothing skipped.
 - **Note:** Pre-existing: the text says "We're only doing <dungeon> right now." outside backticks; CurseForge treats <dungeon> as an HTML tag and adds </dungeon>, so the public page likely drops the word. It was the same before this update. Fix in the repo source (backticks or &lt;dungeon&gt;) and approve it as its own row.
 - **Validation:** pending: the validation page, checked in incognito.
+
+## 2026-12-20: GitHub social link and source (plan section 16)
+
+- **Plan:** CurseForge update plan page, section 16 "GitHub links" (project 1862177): General → Social Links → Add Socials → Github: https://github.com/MatthewSokol/DraftPick; Source → Source Code: GitHub, https://github.com/MatthewSokol/DraftPick; Automatic Packaging stays "No automatic packaging". The repo was private; it was made public 2026-12-20 on the user's go-ahead in chat ("Yes, make public"), after a privacy scan of its files, full history, issues, PRs and every committed image (Windows OCR) found no real names, emails, paths or secrets.
+- **Approved:** all 15 rows of section 16 ticked and "Proceed with UI driven update" clicked 2026-12-20 17:58 UTC (ticked content matched each row's hash).
+- **Backup:** `docs/curseforge-backup/2026-12-20/links.json`: social links and source settings as read at 17:58 UTC, before the change (no social links; source not public).
+- **Done (2026-12-20, finished by 18:07 UTC):** sign-in checked first; social link added and General saved ("Changes saved successfully"); source set to GitHub with the repo URL and saved. Read back: social link GitHub (type 13) https://github.com/MatthewSokol/DraftPick; source host GitHub, https://github.com/MatthewSokol/DraftPick, no automatic packaging.
+- **Not done:** nothing.
+- **Validation:** pending: the validation page, checked in incognito.
