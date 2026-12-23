@@ -22,7 +22,7 @@ local ITEMS = {
   [6474] = { "Pattern: Deviate Scale Cloak", 9, 9, 1 }, -- a recipe
 }
 ITEM_LINES[6460] = { "Cobrahn's Grasp", ITEM_BIND_ON_PICKUP }
-ITEM_LINES[6473] = { "Armor of the Fang", "Classes: Druid", ITEM_BIND_ON_PICKUP }
+ITEM_LINES[6473] = { "Armor of the Fang", "Classes: |cffff7c0aDruid|r", ITEM_BIND_ON_PICKUP } -- colored, as the game may show it
 ITEM_LINES[6474] = { "Pattern: Deviate Scale Cloak", ITEM_SPELL_KNOWN }
 C_Item = {
   GetItemInfo = function(id)
@@ -36,15 +36,20 @@ C_Item = {
   GetItemStats = function() return {} end,
 }
 
-local ns = setmetatable({}, { __index = function() return function() end end })
-ns.Feature, ns.NeedFeature, ns.Readable = function() return true end, function() return true end, function() return true end
-ns.CurrentDungeonKey = function() return "WC" end
-ns.GoalKey = function() return "WC" end
-ns.GoalLoot = function() return { { id = 6460, boss = "Cobrahn" }, { id = 6473, boss = "Mutanus" }, { id = 6474, boss = "Trash" } } end
-ns.GoalQuests = function() return {} end
-ns.GroupNames = function() return {} end
-ns.GEAR = {} -- Data.lua's: no class fits gear, so only class items, recipes and Use: items are wanted
-LOAD_FILES({ "Items.lua", "Goals.lua", "GoalsFrame.lua" }, ns)
+local SECRET = {} -- stands for a secret value: ns.Readable says no
+local function NewNS()
+  local ns = setmetatable({}, { __index = function() return function() end end })
+  ns.Feature, ns.NeedFeature = function() return true end, function() return true end
+  ns.CurrentDungeonKey = function() return "WC" end
+  ns.GoalKey = function() return "WC" end
+  ns.GoalLoot = function() return { { id = 6460, boss = "Cobrahn" }, { id = 6473, boss = "Mutanus" }, { id = 6474, boss = "Trash" } } end
+  ns.GoalQuests = function() return {} end
+  ns.GroupNames = function() return {} end
+  ns.GEAR = {} -- Data.lua's: no class fits gear, so only class items, recipes and Use: items are wanted
+  ns.Readable = function(v) return v ~= SECRET end
+  return LOAD_FILES({ "Items.lua", "Goals.lua", "GoalsFrame.lua" }, ns)
+end
+local ns = NewNS()
 
 -- Count WhoWantsWhat calls and the deepest nesting.
 local calls, depth, deepest = 0, 0, 0
@@ -96,3 +101,29 @@ PawnShouldItemLinkHaveUpgradeArrow = function(link) PawnPrivateTooltip1:SetHyper
 FIRE("GROUP_ROSTER_UPDATE"); ns.GoalsChanged(true); RUN_TIMERS()
 Reset(); GameTooltip:SetHyperlink("item:6460")
 EXPECT("4 with Pawn: no error, not nested", #ERRORS == 0 and deepest <= 1, (ERRORS[1] or "") .. " depth " .. deepest)
+
+-- 5 With the tooltip data API (C_TooltipInfo): facts are read without filling any tooltip, a secret line is
+-- skipped, an API error is handled. A fresh load, so no item facts are cached yet.
+local fills = 0
+local scanFill = DraftPickScanTip.SetHyperlink
+rawset(DraftPickScanTip, "SetHyperlink", function(...) fills = fills + 1; return scanFill(...) end)
+C_TooltipInfo = { GetHyperlink = function(link)
+  local id = tonumber(link:match("item:(%d+)"))
+  if id == 6460 then error("no data") end
+  local lines = {}
+  for _, t in ipairs(ITEM_LINES[id] or {}) do lines[#lines + 1] = { leftText = t } end
+  lines[#lines + 1] = SECRET
+  lines[#lines + 1] = { leftText = SECRET }
+  return { lines = lines }
+end }
+PawnIsInitialized, PawnShouldItemLinkHaveUpgradeArrow = nil, nil
+local ns2 = NewNS()
+Reset()
+FIRE("PLAYER_ENTERING_WORLD"); RUN_TIMERS()
+local g2, why2 = ns2.MyGoals("WC"), {}
+for _, it in ipairs(g2 and g2.list or {}) do why2[it.id] = it.why end
+EXPECT("5.1 no error with the data API", #ERRORS == 0, ERRORS[1])
+EXPECT("5.2 class item read from data", why2[6473] == "a class item", why2[6473])
+EXPECT("5.3 known recipe read from data", why2[6474] == "you know it", why2[6474])
+EXPECT("5.4 an API error leaves the item judged", why2[6460] == "not an upgrade", why2[6460])
+EXPECT("5.5 no hidden tooltip filled", fills == 0, fills)

@@ -35,7 +35,8 @@ local function ClassTokens(text)
     for _, t in ipairs({ LOCALIZED_CLASS_NAMES_MALE, LOCALIZED_CLASS_NAMES_FEMALE }) do
         for token, name in pairs(type(t) == "table" and t or {}) do names[name] = token end
     end
-    for part in tostring(text):gmatch("[^,]+") do
+    text = tostring(text):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") -- class names may come colored
+    for part in text:gmatch("[^,]+") do
         local token = names[(part:gsub("^%s+", ""):gsub("%s+$", ""))]
         if token then out[token] = true end
     end
@@ -43,7 +44,25 @@ local function ClassTokens(text)
 end
 
 local scan
+-- An item's tooltip lines, readable ones only. The tooltip data API is read without a frame, so no
+-- addon's item post-calls run on these scans; the hidden scan tooltip is only for clients without it.
 local function TipLines(id)
+    local API = C_TooltipInfo and C_TooltipInfo.GetHyperlink
+    if API then
+        local out = {}
+        local ok, data = pcall(API, "item:" .. id)
+        local lines = ok and type(data) == "table" and ns.Readable(data) and data.lines
+        if type(lines) ~= "table" or not ns.Readable(lines) then return out end
+        local Surface = TooltipUtil and TooltipUtil.SurfaceArgs
+        for _, line in ipairs(lines) do
+            if type(line) == "table" and ns.Readable(line) then
+                if Surface and line.leftText == nil and line.args then pcall(Surface, line) end
+                local t = line.leftText
+                if type(t) == "string" and ns.Readable(t) then out[#out + 1] = t end
+            end
+        end
+        return out
+    end
     scan = scan or CreateFrame("GameTooltip", "DraftPickScanTip", nil, "GameTooltipTemplate")
     scan:SetOwner(WorldFrame, "ANCHOR_NONE")
     scan:ClearLines()
