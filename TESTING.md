@@ -157,6 +157,7 @@ in its notes and moved to `[backlog]`, offered by Mod Todo. Every row is `[backl
 - [ ] 2.20.5 [backlog] [P4] With another Draft Pick user (goals on) in your group: their goals show under their line in a group's tooltip, in the who-wants-what list and on item tooltips.
 - [ ] 2.20.6 [backlog] [P4] A Draft Pick user outside your group with "Answer goal requests…" on: selecting their row shows their goals in the row tooltip within a few seconds; with it off, nothing comes back.
 - [ ] 2.20.7 [backlog] [P3] Loot an item you wanted, or pass on one: it unticks ("you have or had it", "you passed on it"). On a character whose level is 3 or more above every boss, XP unticks by itself; with nobody in the group wanting XP, nobody is hidden for kill XP.
+- [ ] 2.20.8.retest [beta] [P1] Re-test (1.4.2 fix): turn Instance goals on, /reload just outside Wailing Caverns, then enter it: no new Draft Pick Lua error (no "C stack overflow", nothing from GameTooltip.lua). Hover one of its items in your bags: "Draft Pick: wanted by you" shows once. Then /reload so LagLens saves its log.
 
 ### 2.25 Listing comment copy box (#25)
 
