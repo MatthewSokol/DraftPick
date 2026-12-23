@@ -4,6 +4,8 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-23
+
 ### Fixed
 - **Instance goals:** entering a dungeon with Instance goals on no longer overflows the C stack (Lua errors, and a long frame on entering). Item facts are read from tooltip data, without filling a hidden tooltip, and class items whose class names show coloured are recognised.
 
