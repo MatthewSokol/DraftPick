@@ -227,3 +227,17 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     assignment, templates): out of scope until Draft Pick covers raids.
     Its automatic replies stay out for good: nothing invites or whispers
     on its own (CLAUDE.md).
+- 29 P3 Listing audit (CurseForge SEO, 2026-12-21: 61 downloads, not in the
+  top 20 for "group finder"). CurseForge changes go through the approval
+  checklist; the TOC and docs changes ride a patch.
+  - 29.1 P3 Name "Draft Pick: LFG Group Finder Sorter" (slug stays draft-pick)
+    and the same ## Title.
+  - 29.2 P3 Summary and ## Notes: "Sorts solo players in the Group Finder
+    (LFG) by distance, class and level, so your leveling group fills fast."
+  - 29.3 P3 docs/listing.md screenshots as "- path | caption" lines, so the
+    listing lint sees them (a lint error now).
+  - 29.4 P3 The "different" section: the best 6 of its 8 bullets.
+  - 29.5 P3 TOC ## Category "Quests" (a Blizzard name) instead of "Quests &
+    Leveling". Ask first: "Quests & Leveling" was set on purpose in 1.4.1.
+  - 29.6 P3 A "More by ViperXpyro" footer.
+  - 29.7 P4 Wago and WoWInterface listings.
