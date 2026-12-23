@@ -34,6 +34,12 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     reverse).
   - 22.5 Size: about 150 to 250 lines, two or three stacked PRs.
 
+## Fixes
+
+- 27 P1 Instance goals: C stack overflow on entering a goal dungeon (1.4.1;
+  the item tooltip hook answered hidden scans and re-entered itself). Fixed
+  on fix/tooltip-reentry; waits for the in-game test, then a patch Beta.
+
 ## Nice to have (not needed for the first release)
 
 - 10 P3 Seen history: a selected row shows where and when you've seen that
