@@ -6,6 +6,8 @@
 local ADDON, ns = ...
 
 ns.WhatsNew = {
+    { v = "1.4.2",
+        "Fixed: entering a dungeon with Instance goals on no longer causes Lua errors or a hitch." },
     { v = "1.4.1",
         "Tour: every dungeon starts with two must-haves ticked, so you see them at work." },
     { v = "1.4.0",
