@@ -9,13 +9,16 @@
   },
   "versionFiles": [],
   "stages": {
-    "setup": [],
+    "setup": [
+      "npm --prefix tools install --silent"
+    ],
     "check": [
       "node \"{skills}/wow-mod-dev/scripts/check-brackets.js\" DraftPick"
     ],
     "test": [
       "node tools/check-toc.js DraftPick",
-      "node tools/check-demo.js DraftPick"
+      "node tools/check-demo.js DraftPick",
+      "node tools/harness.js tools/smoke-tooltip-reentry.lua"
     ],
     "tryout": [
       "node \"{skills}/wow-mod-dev/scripts/install.js\" --flavor _forever_ DraftPick"
@@ -26,7 +29,8 @@
     "changeTests": [
       "node \"{skills}/wow-mod-dev/scripts/check-brackets.js\" DraftPick",
       "node tools/check-toc.js DraftPick",
-      "node tools/check-demo.js DraftPick"
+      "node tools/check-demo.js DraftPick",
+      "node tools/harness.js tools/smoke-tooltip-reentry.lua"
     ],
     "package": [
       "powershell -ExecutionPolicy Bypass -File package.ps1 -Version {version}"

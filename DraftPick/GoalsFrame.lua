@@ -110,6 +110,9 @@ ns.OnFeature(function(key) if key == "goals" then Refresh() end end)
 
 -- Item tooltips: who in your group wants this item (in the dungeon goals are about).
 local function OnItem(tip)
+    -- Only the tooltips players see. Hidden scans (Draft Pick's own, Pawn's...) run every item post-call
+    -- too, and answering them re-entered this hook through MyGoals until the C stack overflowed.
+    if tip ~= GameTooltip and tip ~= ItemRefTooltip and tip ~= AtlasLootTooltip then return end
     if not ns.Feature("goals") or not tip or not tip.GetItem then return end
     local _, link = tip:GetItem()
     local id = type(link) == "string" and ns.Readable(link) and tonumber(link:match("item:(%d+)"))
