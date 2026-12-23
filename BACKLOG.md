@@ -39,6 +39,10 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
 - 27 P1 Instance goals: C stack overflow on entering a goal dungeon (1.4.1;
   the item tooltip hook answered hidden scans and re-entered itself). Fixed
   on fix/tooltip-reentry; waits for the in-game test, then a patch Beta.
+- 28 P3 LagLens integration (its API.md; a patch after 27 ships): OptionalDeps
+  LagLens; Count and Time only in the item tooltip post-call and the item scans;
+  the ranking board and goal state through Provide (read only at a snapshot or
+  /laglens api). Guard every call; no names in keys or values.
 
 ## Nice to have (not needed for the first release)
 
