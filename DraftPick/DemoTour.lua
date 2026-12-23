@@ -18,7 +18,7 @@ local STEPS = {
         "Under the list: the class to look for in each open seat, worked out around the players you already have.",
         "Steer it with the damage preference, Gear for and the Need boxes at the top of the board.",
         "Hover a slot to see what it's looking for and how many on the board offer it." } },
-    { key = "weights", title = "Weights", stage = function() ns.SetView("form"); ns.ShowWeights(true) end, lines = {
+    { key = "weights", title = "Weights", weights = true, stage = function() ns.SetView("form"); ns.ShowWeights(true) end, lines = {
         "Drag a handle on the radar (or scroll over it) to change how much level, distance, utility, loot and group makeup count.",
         "The five always add up to 100%. Under the chart, Must-haves: tick what the dungeon needs (water, a disease cure...).",
         "Whatever you change in the tour is the tour's own: your weights come back when it ends." } },
@@ -30,6 +30,11 @@ local STEPS = {
         "Join (while you're solo): made-up groups you could join, the best one above the line. Msg whispers the leader your join template.",
         "Merge (while you're in a group): groups whose members would fill your open seats.",
         "Groups can only be whispered: the Group Finder has no invite or apply for them." } },
+    { key = "musts", title = "Must-haves", weights = true,
+      stage = function() ns.SetView(IsInGroup() and "merge" or "join"); ns.ShowWeights(true) end, lines = {
+        "An Advanced feature, on for the tour: Disease cure and Lockpicking are ticked for this dungeon, under the Weights chart.",
+        "A group that would leave one uncovered, with no seat left for someone who covers it, drops to 0%; Why says what's missing.",
+        "Tick Hide who'd leave one uncovered to take them off the list; Default must-haves clears the ticks." } },
     { key = "whispers", title = "The whisper panel", stage = function() ns.DemoWhispers(); ns.SetView("form") end, lines = {
         "While you're listed, whispers from players outside your group, friends and guild show here, with why they fit or don't.",
         "Hover a row for the whisper and the reply. Inv for a fit, Reply for a line tailored to the reason, x to dismiss.",
@@ -45,7 +50,11 @@ local STEPS = {
     { key = "goals", title = "Instance goals", stage = View("goals"), lines = {
         "Another Advanced feature: what you still want from a dungeon (XP, quests and a loot checklist).",
         "Goals narrow gear competition to items someone still wants, and Draft Pick users in a group share them.",
-        "This tab shows your own goals; changes made in the tour aren't saved." } },
+        "These goals for The Deadmines are made up; hover an item for what it is. Ticks changed in the tour aren't saved." } },
+    { key = "settings", title = "Settings", stage = function() ns.OpenSettings() end, lines = {
+        "Draft Pick's settings (the cog on the board, or /draft settings): chat logging, the board and the /dp shortcut.",
+        "The Msg template ({name}, {class}, {level} and {dungeon} are filled in), and whether Msg sends it or opens the whisper box.",
+        "Also how high is too high for kill XP, and whether whispers from players who don't fit show in chat." } },
     { key = "start", title = "Your turn", stage = View("form"), lines = {
         "That's the tour. Search for your dungeon on the Group Finder's Browse tab: the board opens beside it (/dp opens it too).",
         "Turn on the Advanced features in /draft advanced; /draft help lists the commands.",
@@ -114,6 +123,8 @@ local function Refresh()
     if ns.RefreshSettings then ns.RefreshSettings() end
     if ns.RefreshBoard then ns.RefreshBoard() end
     if ns.RefreshWhispers then ns.RefreshWhispers() end
+    ns.GoalsChanged(true) -- the tour's made-up goals in, or yours back
+    if ns.ResetGoalEditors then ns.ResetGoalEditors() end
 end
 
 function ns.DemoGo(i)
@@ -134,7 +145,7 @@ function ns.DemoGo(i)
     panel.back:SetEnabled(i > 1)
     panel.next:SetEnabled(i < #STEPS)
     panel:SetShown(not ns.demoShots)
-    if s.key ~= "weights" then ns.ShowWeights(false) end
+    if not s.weights then ns.ShowWeights(false) end
     Say("|cffffffff" .. i .. "/" .. #STEPS .. " " .. s.title .. "|r")
     for _, line in ipairs(s.lines) do Say(line) end
     Place()
@@ -170,6 +181,6 @@ function ns.DemoCommand(arg)
         for i, s in ipairs(STEPS) do
             if s.key == arg then return ns.DemoGo(i) end
         end
-        ns.Print("/draft demo, then next, back, off, list, or a step: form, target, weights, dungeon, join, whispers, listing, lists, goals, start.")
+        ns.Print("/draft demo, then next, back, off, list, or a step: form, target, weights, dungeon, join, musts, whispers, listing, lists, goals, settings, start.")
     end
 end

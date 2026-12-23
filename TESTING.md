@@ -237,3 +237,12 @@ Restart the game fully first (not /reload): the game only loads new files after 
 - [ ] 2.36.6 [backlog] [P2] `/draft demo weights`: Disease cure and Lockpicking are ticked under the chart (unless your class covers one: then it's grey); on Join the Trial group drops to 0% with "no lockpicking" first. End the tour: your own must-have ticks are as before.
 - [ ] 2.36.7 [backlog] [P2] Open the settings (`/dp settings`): the Msg template box shows the template, not an empty box.
 - [ ] 2.36.5 [backlog] [P2] In a group with a tank and a healer (or Need: only Damage ticked), Form: tanks and healers who don't offer damage show a few % at most, below everyone who fits, with "no open seat for their role" in Why. Tank/damage or healer/damage players still rank as damage.
+
+### 2.37 Tour: made-up goals, Must-haves and Settings steps
+
+Any character can play these (no items, profession or level needed). Restart the game fully first.
+
+- [ ] 2.37.1 [beta] `/draft demo goals`: the Goals tab shows The Deadmines with 19 items (Rockslicer to Cruel Barb), 6 ticked, and XP and Quests ticked (2 to do). Hover an item: its name in blue, its slot and "Dropped by <boss>", and nothing from other addons (no character names, prices or "you have" lines). Tick one, Save, End tour: your own goals are as they were.
+- [ ] 2.37.2 [beta] `/draft demo musts`: Join (Merge in a group) with Weights open beside it, Disease cure and Lockpicking ticked, and at least one group at 0% with "no lockpicking" in Why.
+- [ ] 2.37.3 [beta] `/draft demo settings`: Draft Pick's settings open with a red DEMO at their top right; Next goes on to Your turn, step 12/12.
+- [ ] 2.37.4 [beta] `/draft test`: "self-test: N passed, 0 failed. All good."

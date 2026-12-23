@@ -20,7 +20,20 @@ function ns.RunTests()
         local on, blocks, copy = ns.IsDemo(), ns.DemoBlocks(nil, true), DraftPickDB
         DraftPickDB.selfTestWrite = true
         local featuresOn = ns.Feature("blocks") and ns.Feature("goals") and ns.Feature("musthaves")
+        -- No demo tooltip holds a real item: each made-up goal's tooltip, drawn into a fake
+        -- tooltip, only gets text (no SetHyperlink, SetItemByID or SetBagItem), and no goal has a link.
+        local goals, itemCalls, linked = ns.MyGoals(ns.GoalDungeon()), 0, 0
+        local fake = setmetatable({}, { __index = function(_, method)
+            return function() if method == "SetHyperlink" or method == "SetItemByID" or method == "SetBagItem" then itemCalls = itemCalls + 1 end end
+        end })
+        for _, item in ipairs(goals and goals.list or {}) do
+            if item.link then linked = linked + 1 end
+            ns.GoalItemTooltip(fake, item)
+        end
         ns.DemoStop()
+        Eq("demo on: made-up goals to show", goals and #goals.list or 0, #ns.DEMO_GOAL_LOOT)
+        Eq("demo on: no made-up goal holds a real item link", linked, 0)
+        Eq("demo on: no demo tooltip shows a real item", itemCalls, 0)
         Eq("demo on", on, true)
         Eq("demo on: the guard refuses invites, whispers and messages", blocks, true)
         Eq("demo on: settings are an in-memory copy", copy ~= db, true)
