@@ -18,6 +18,19 @@ local function QualityColor(q)
     return 1, 1, 1
 end
 
+-- A loot row's tooltip. A demo item (the tour's made-up goals, Demo.lua) is written line by line
+-- from its own name, quality and slot: never through the game's item tooltip, where other addons
+-- add your own character's data.
+function ns.GoalItemTooltip(tip, item)
+    if item.link and not item.demo then tip:SetHyperlink(item.link)
+    else
+        tip:SetText(item.name, QualityColor(item.quality))
+        for _, line in ipairs(item.lines or {}) do tip:AddLine(line, 1, 1, 1) end
+    end
+    tip:AddLine("Draft Pick: " .. (item.default and "ticked by default (" or "not ticked by default (")
+        .. item.why .. ")", 0.4, 0.8, 1, true)
+end
+
 local EDITED = { saved = " [your choice]", session = " [this session]" }
 
 -- A dungeon for your level: its top boss (else its top level) isn't gray for you, and you're
@@ -149,9 +162,7 @@ local function Row(e, i, width)
     row:SetScript("OnEnter", function(self)
         if not self.item then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        if self.item.link then GameTooltip:SetHyperlink(self.item.link) else GameTooltip:SetText(self.item.name) end
-        GameTooltip:AddLine("Draft Pick: " .. (self.item.default and "ticked by default (" or "not ticked by default (")
-            .. self.item.why .. ")", 0.4, 0.8, 1, true)
+        ns.GoalItemTooltip(GameTooltip, self.item)
         GameTooltip:Show()
     end)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -253,6 +264,11 @@ function ns.CreateGoalsEditor(parent, width, rows)
     e.key = FirstDungeon()
     Refresh(e) -- made while its parent is shown: no OnShow comes
     return e
+end
+
+-- The demo tour swaps in its own dungeon and goals: every editor starts over on the first dungeon.
+function ns.ResetGoalEditors()
+    for _, e in ipairs(editors) do e.key, e.offset, e.pending = nil, 0, { items = {} }; e.key = FirstDungeon(); Refresh(e) end
 end
 
 ns.OnGoalsChanged(function() for _, e in ipairs(editors) do Refresh(e) end end)
