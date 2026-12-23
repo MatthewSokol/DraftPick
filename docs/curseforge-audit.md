@@ -40,3 +40,13 @@ Every change made to this project's CurseForge pages through the browser: the pl
 - **Done (2026-12-20, finished by 18:07 UTC):** sign-in checked first; social link added and General saved ("Changes saved successfully"); source set to GitHub with the repo URL and saved. Read back: social link GitHub (type 13) https://github.com/MatthewSokol/DraftPick; source host GitHub, https://github.com/MatthewSokol/DraftPick, no automatic packaging.
 - **Not done:** nothing.
 - **Validation:** pending: the validation page, checked in incognito.
+
+## 2026-12-22: slug to the brand alone (project 1862177)
+
+- **Plan:** one row, approved in chat. 1.1 General settings: Slug `draft-pick-group-finder-sorter` -> `draft-pick` (checked free first: 404 on www.curseforge.com/wow/addons/draft-pick and on cfwidget). 1.2 Links: none to update. The TOC's X-Website is https://www.curseforge.com/projects/1862177, which doesn't depend on the slug; no README, description or other repo links the old URL (only this audit's backup does).
+- **Approved:** the user picked "Proceed with 1.1" in chat, 2026-12-23 01:04 UTC (UTC date; the user's local date was 2026-12-22).
+- **Backup:** `docs/curseforge-backup/2026-12-22/general.json`: name, slug, summary, main category and wiki URL, read at 01:04:54 UTC, before the change.
+- **Done:** signed in, on project 1862177, checked first. Only the slug field changed; General saved at 01:05:15 UTC ("Changes saved successfully"). After a reload: name, summary and category unchanged; slug `draft-pick`; the Project Page link points at /wow/addons/draft-pick.
+- **Old URL:** https://www.curseforge.com/wow/addons/draft-pick-group-finder-sorter redirects to https://www.curseforge.com/wow/addons/draft-pick, which serves the project page.
+- **Not done:** nothing.
+- **Validation:** pending: the "Draft Pick CurseForge slug: check" page, checked in incognito.
