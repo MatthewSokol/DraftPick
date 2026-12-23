@@ -234,8 +234,6 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     and the same ## Title.
   - 29.2 P3 Summary and ## Notes: "Sorts solo players in the Group Finder
     (LFG) by distance, class and level, so your leveling group fills fast."
-  - 29.3 P3 docs/listing.md screenshots as "- path | caption" lines, so the
-    listing lint sees them (a lint error now).
   - 29.4 P3 The "different" section: the best 6 of its 8 bullets.
   - 29.5 P3 TOC ## Category "Quests" (a Blizzard name) instead of "Quests &
     Leveling". Ask first: "Quests & Leveling" was set on purpose in 1.4.1.
