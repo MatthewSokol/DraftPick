@@ -5,6 +5,7 @@
 // 2. WhatsNew.lua: versions X.Y.Z, newest first, lines of 90 characters at most, and the newest
 //    not newer than CHANGELOG.md's newest version (or its Unreleased section).
 // 3. The screenshot mode (DemoShots.lua) loads only from the TOC's #@do-not-package@ block.
+// 4. Demo items' tooltips are written line by line, never through the game's item tooltip.
 // Usage: node tools/check-demo.js [AddonFolder]   (default DraftPick)
 const fs = require("fs"), path = require("path");
 const dir = process.argv[2] || "DraftPick";
@@ -44,6 +45,16 @@ const unreleased = /^## \[Unreleased\]\s*\n\s*###/m.test(changelog);
 if (entries[0] && released && newer(entries[0].v, released) && !unreleased)
   problems.push(`WhatsNew.lua: ${entries[0].v} is newer than the changelog's ${released} and nothing is unreleased`);
 
+// 4. Demo items never reach the game's item tooltip (other addons add the player's own data there):
+//    the demo files call no item-tooltip setter, and the goals' tooltip skips SetHyperlink for demo items.
+const ITEM_TIP = /:(SetHyperlink|SetItemByID|SetBagItem)\(/;
+for (const f of ["Demo.lua", "DemoTour.lua"]) {
+  read(f).split(/\r?\n/).forEach((l, i) => {
+    if (ITEM_TIP.test(l.replace(/--.*$/, ""))) problems.push(`${f}:${i + 1}: a demo tooltip through the game's item tooltip`);
+  });
+}
+const goalTip = (read("GoalsEditor.lua").match(/function ns\.GoalItemTooltip[\s\S]*?\nend/) || [""])[0];
+if (!/not item\.demo/.test(goalTip)) problems.push("GoalsEditor.lua: ns.GoalItemTooltip must write demo items itself (no SetHyperlink)");
 const toc = read(path.basename(path.resolve(dir)) + ".toc");
 const outside = toc.replace(/#@do-not-package@[\s\S]*?#@end-do-not-package@/g, "");
 if (/DemoShots/.test(outside)) problems.push("TOC: DemoShots.lua outside the #@do-not-package@ block");
