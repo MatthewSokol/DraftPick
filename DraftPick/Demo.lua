@@ -128,6 +128,68 @@ function ns.BlockList()
     return out
 end
 
+-- Made-up instance goals for the Goals step: The Deadmines' real loot (names, slots and quality
+-- as ForeverDungeonJournal lists them; icons from the game's item database, which needs no item
+-- cached or owned), with made-up ticks. Their tooltips are written line by line
+-- (ns.GoalItemTooltip), never through the game's item tooltip, where other addons add your own
+-- character's data. Ticks changed in the tour stay in the tour.
+local GOAL_DUNGEON = "The Deadmines"
+-- id, name, slot and type, boss, ticked
+local GOAL_LOOT = {
+    { 872, "Rockslicer", "Two-Hand, Axe", "Rhahk'Zor" }, { 5187, "Rhahk'Zor's Hammer", "Two-Hand, Mace", "Rhahk'Zor" },
+    { 273289, "Ogre Loincloth", "Legs, Cloth", "Rhahk'Zor" }, { 5443, "Gold-plated Buckler", "Off Hand, Shield", "Miner Johnson" },
+    { 5444, "Miner's Cape", "Back, Cloth", "Miner Johnson", true }, { 1937, "Buzz Saw", "One-Hand, Sword", "Sneed's Shredder" },
+    { 2169, "Buzzer Blade", "Main Hand, Dagger", "Sneed's Shredder", true }, { 5194, "Taskmaster Axe", "Two-Hand, Axe", "Sneed" },
+    { 5195, "Gold-flecked Gloves", "Hands, Cloth", "Sneed" }, { 1156, "Lavishly Jeweled Ring", "Finger", "Gilnid", true },
+    { 5199, "Smelting Pants", "Legs, Leather", "Gilnid", true }, { 7230, "Smite's Mighty Hammer", "Two-Hand, Mace", "Mr. Smite" },
+    { 5192, "Thief's Blade", "One-Hand, Sword", "Mr. Smite" }, { 5196, "Smite's Reaver", "One-Hand, Axe", "Mr. Smite" },
+    { 10403, "Blackened Defias Belt", "Waist, Leather", "Captain Greenskin", true }, { 5200, "Impaling Harpoon", "Two-Hand, Polearm", "Captain Greenskin" },
+    { 5193, "Cape of the Brotherhood", "Back, Cloth", "Edwin VanCleef" }, { 10399, "Blackened Defias Armor", "Chest, Leather", "Edwin VanCleef", true },
+    { 5191, "Cruel Barb", "One-Hand, Sword", "Edwin VanCleef" },
+}
+local GOAL_QUESTS = { { name = "The Defias Brotherhood" }, { name = "Red Silk Bandanas" } }
+local goalEdits -- the tour's own ticks: { xp, quests, items = { [id] = bool } }, each with where = "saved" or "session"
+ns.DEMO_GOAL_LOOT = GOAL_LOOT
+
+local function Icon(id)
+    local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    local icon = instant and select(5, instant(id))
+    return icon or "Interface\\Icons\\INV_Misc_QuestionMark"
+end
+local function DemoGoals()
+    local e = goalEdits or { items = {} }
+    local g = { key = GOAL_DUNGEON, demo = true, items = {}, list = {}, questList = GOAL_QUESTS,
+        xpDefault = true, xpWhy = "bosses still give you XP", questsDefault = true, questsWhy = #GOAL_QUESTS .. " to do" }
+    g.xp, g.xpEdited = e.xp == nil and true or e.xp, e.xp ~= nil and e.where or nil
+    g.quests, g.questsEdited = e.quests == nil and true or e.quests, e.quests ~= nil and e.where or nil
+    for _, l in ipairs(GOAL_LOOT) do
+        local default = l[5] == true
+        local item = { id = l[1], demo = true, name = l[2], quality = 3, icon = Icon(l[1]), boss = l[4],
+            lines = { l[3], "Dropped by " .. l[4] }, default = default, why = default and "an upgrade" or "not an upgrade" }
+        if e.items[l[1]] ~= nil then item.want, item.edited = e.items[l[1]], e.where else item.want = default end
+        if item.want then g.items[l[1]] = true end
+        g.list[#g.list + 1] = item
+    end
+    return g
+end
+
+local myGoals, goalDungeons, goalDungeon, goalJournal = ns.MyGoals, ns.GoalDungeons, ns.GoalDungeon, ns.GoalJournal
+local saveGoals, resetGoals = ns.SaveGoals, ns.ResetGoals
+function ns.MyGoals(key) if not on then return myGoals(key) end return key == GOAL_DUNGEON and DemoGoals() or nil end
+function ns.GoalDungeons() if not on then return goalDungeons() end return { { key = GOAL_DUNGEON, min = 17, max = 26 } } end
+function ns.GoalDungeon() if not on then return goalDungeon() end return GOAL_DUNGEON end
+function ns.GoalJournal() if not on then return goalJournal() end return true end
+function ns.SaveGoals(key, changes, where)
+    if not on then return saveGoals(key, changes, where) end
+    goalEdits = goalEdits or { items = {} }
+    goalEdits.where = where
+    if changes.xp ~= nil then goalEdits.xp = changes.xp end
+    if changes.quests ~= nil then goalEdits.quests = changes.quests end
+    for id, v in pairs(changes.items or {}) do goalEdits.items[id] = v end
+    ns.GoalsChanged(true)
+end
+function ns.ResetGoals(key) if not on then return resetGoals(key) end goalEdits = nil; ns.GoalsChanged(true) end
+
 -- The settings swap. Start: in-memory copies with every Advanced feature on and the board
 -- shown; Stop: the real tables back. Neither refreshes any frame (DemoTour.lua does).
 local real
@@ -152,6 +214,7 @@ function ns.DemoStart()
         return v
     end })
     ns.whispers = {}
+    goalEdits = nil
     on = true
 end
 function ns.DemoStop()
