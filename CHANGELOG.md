@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- **Tour:** the Goals step shows made-up goals for The Deadmines on any character, instead of your own; hover an item to see what it is. Two new steps: Must-haves at work on the Join tab, and the settings (Msg template, the /dp shortcut, how whispers show).
+
 ## [1.4.2] - 2026-12-23
 
 ### Fixed
