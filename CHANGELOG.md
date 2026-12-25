@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- **Right-click menu:** right-click a player on the board for Whisper (opens the conversation, nothing sent), Invite and Send message (your template; hover it to read it first). On Join and Merge it whispers or messages the group's leader; in the whisper panel, Send message is the tailored reply. Favorite and Block stay below when that feature is on.
+
 ### Changed
 - **Msg:** the default message names what your group really lacks: "we need a Mage" only when they'd be your only one, else their role ("a healer"), else their kind of damage ("a caster DPS"), else "another DPS". It's `{need}` in templates; a template you wrote stays as it is, and `{class}` still works.
 

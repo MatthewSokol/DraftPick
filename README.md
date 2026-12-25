@@ -86,7 +86,8 @@ the reply offered is "We're only doing <dungeon> right now."
    you're solo, two in a group of three). **Inv next** and **Msg next** work
    through them, one player per click; hover to see who's next.
 3. **Everyone else** below, by desirability % (or click a header: Name, Lvl,
-   Zone). Each row has its own Msg and Inv.
+   Zone). Each row has its own Msg and Inv; right-click it to whisper, invite
+   or message that player.
 4. **The target group** under the list shows which class to look for in each
    open seat, and ticks the seats your group fills.
 5. Steer it: the damage preference for the dungeon, **Gear for** (put a

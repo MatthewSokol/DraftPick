@@ -20,6 +20,9 @@ local function Leader(id)
     return name, info
 end
 
+-- Who a whisper to a listing goes to (with their realm, when it has one).
+function ns.WhisperTarget(s) return Leader(s.id) or s.name end
+
 local function Dungeon(info)
     local ids = type(info) == "table" and ns.Readable(info) and info.activityIDs
     local first = type(ids) == "table" and ns.Readable(ids) and ids[1]
@@ -56,6 +59,16 @@ end
 -- template at once; "edit" opens the whisper box with it, for you to change and send.
 function ns.MsgMode() return (DraftPickDB and DraftPickDB.msgMode) or "send" end
 
+-- Opens the whisper box to a player (as the game's own Whisper does), with text in it if
+-- given. Sends nothing.
+function ns.OpenWhisper(name, text)
+    if ns.DemoBlocks("no whisper opened") then return end
+    local tell = (ChatFrameUtil and ChatFrameUtil.SendTell) or ChatFrame_SendTell
+    tell(name)
+    local box = text and ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
+    if box then box:Insert(text) end
+end
+
 function ns.Invite(s)
     if ns.DemoBlocks("nobody invited") then return end
     local _, invite = LFGBrowseUtil_GetInviteActionForResult(s.id)
@@ -71,27 +84,14 @@ function ns.Message(s)
     local name, info = Leader(s.id)
     if not name then return ns.Print("can't message: the listing is gone.") end
     local text = ns.FillTemplate(s, info)
-    if ns.MsgMode() == "edit" then
-        local tell = (ChatFrameUtil and ChatFrameUtil.SendTell) or ChatFrame_SendTell
-        tell(name)
-        local box = ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
-        if box then box:Insert(text) end
-        return
-    end
+    if ns.MsgMode() == "edit" then return ns.OpenWhisper(name, text) end
     SendChatMessage(text, "WHISPER", nil, name)
 end
-
 
 -- One whisper to a player by name (the whisper panel's Reply), as the Msg mode says.
 function ns.Whisper(name, text)
     if ns.DemoBlocks("nothing whispered") then return end
-    if ns.MsgMode() == "edit" then
-        local tell = (ChatFrameUtil and ChatFrameUtil.SendTell) or ChatFrame_SendTell
-        tell(name)
-        local box = ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
-        if box then box:Insert(text) end
-        return
-    end
+    if ns.MsgMode() == "edit" then return ns.OpenWhisper(name, text) end
     SendChatMessage(text, "WHISPER", nil, name)
 end
 

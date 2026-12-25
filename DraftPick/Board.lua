@@ -153,11 +153,17 @@ local function MakeRow(i)
             if selectedID == self.solo.id then ns.RequestGoals(self.solo.name) end -- one goals request (instance goals)
             return
         end
-        local names = {} -- right-click: block or unblock this player, or a group's members (block lists flag)
-        if self.solo.group then
-            for _, m in ipairs(self.solo.members or {}) do if m.name then names[#names + 1] = m.name end end
-        elseif self.solo.name then names[1] = self.solo.name end
-        ns.ShowBlockMenu(names)
+        -- Right-click: whisper, invite or message this player (a group: its leader; it can't be
+        -- invited), and favorite or block them or the group's members (RowMenu.lua).
+        local s, names = self.solo, nil
+        if s.group then
+            names = {}
+            for _, m in ipairs(s.members or {}) do if m.name then names[#names + 1] = m.name end end
+        end
+        ns.ShowRowMenu({ name = ns.WhisperTarget(s), names = names, off = s.shunned and true or nil,
+            text = ns.FillTemplate(s, ns.SearchInfo(s.id)),
+            message = function() ns.Message(s); done.msg[s.id] = true end,
+            invite = not s.group and function() ns.Invite(s); done.inv[s.id] = true end or nil })
     end)
     -- One click, one action: Msg whispers the template, Inv invites. A short lockout stops a double click.
     local function Act(label, x, fn, tip)
