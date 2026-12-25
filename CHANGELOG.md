@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- **Msg:** the default message names what your group really lacks: "we need a Mage" only when they'd be your only one, else their role ("a healer"), else their kind of damage ("a caster DPS"), else "another DPS". It's `{need}` in templates; a template you wrote stays as it is, and `{class}` still works.
+
 ## [1.4.2] - 2026-12-23
 
 ### Fixed

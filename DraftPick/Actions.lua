@@ -3,7 +3,7 @@
 -- invite action for that listing) or one whisper. Nothing repeats, queues or runs on its own.
 local _, ns = ...
 
-ns.DEFAULT_TEMPLATE = "Hi {name}! We're heading to {dungeon} and could use a {class}. Want an invite?"
+ns.DEFAULT_TEMPLATE = "Hi {name}! We're heading to {dungeon} and we need {need}. Want an invite?"
 
 -- A real Group Finder listing's info, or nil (demo rows have ids below 1, which the game's
 -- API rejects with an error).
@@ -34,18 +34,18 @@ ns.DEFAULT_JOIN_TEMPLATE = "Hi {name}! {mylevel} {myclass} here, I can {role} fo
 function ns.JoinTemplate() return (DraftPickDB and DraftPickDB.joinTemplate) or ns.DEFAULT_JOIN_TEMPLATE end
 local ROLE_WORD = { TANK = "tank", HEALER = "heal", DAMAGER = "DPS" }
 
--- Fill {name}, {class}, {level} and {dungeon} for one listing (a group: its leader), and
+-- Fill {name}, {need} (Need.lua), {class}, {level} and {dungeon} for one listing (a group: its leader), and
 -- for the join template also {myclass}, {mylevel} and {role} (the seat you would take).
 function ns.FillTemplate(s, info)
     local short = (s.name or ""):match("^[^-]+") or "there"
-    local class = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[s.class]) or s.class:lower()
     local _, myClass = UnitClass("player")
     local out = (s.group and ns.JoinTemplate() or ns.Template()):gsub("{(%a+)}", function(k)
-        if k == "myclass" then return (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[myClass]) or tostring(myClass) end
+        if k == "myclass" then return ns.ClassWord(myClass) end
         if k == "mylevel" then return tostring(UnitLevel("player")) end
         if k == "role" then return ROLE_WORD[s.role or ""] or "join" end
         if k == "name" then return short end
-        if k == "class" then return class end
+        if k == "class" then return ns.ClassWord(s.class) end
+        if k == "need" and not s.group then return ns.NeedText(s) end
         if k == "level" then return tostring(s.level) end
         if k == "dungeon" then return Dungeon(info) end
     end)

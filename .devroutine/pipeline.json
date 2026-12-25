@@ -18,7 +18,7 @@
     "test": [
       "node tools/check-toc.js DraftPick",
       "node tools/check-demo.js DraftPick",
-      "node tools/harness.js tools/smoke-tooltip-reentry.lua"
+      "node tools/harness.js tools/smoke-tooltip-reentry.lua tools/smoke-need.lua"
     ],
     "tryout": [
       "node \"{skills}/wow-mod-dev/scripts/install.js\" --flavor _forever_ DraftPick"
@@ -30,7 +30,7 @@
       "node \"{skills}/wow-mod-dev/scripts/check-brackets.js\" DraftPick",
       "node tools/check-toc.js DraftPick",
       "node tools/check-demo.js DraftPick",
-      "node tools/harness.js tools/smoke-tooltip-reentry.lua"
+      "node tools/harness.js tools/smoke-tooltip-reentry.lua tools/smoke-need.lua"
     ],
     "package": [
       "powershell -ExecutionPolicy Bypass -File package.ps1 -Version {version}"

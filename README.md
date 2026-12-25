@@ -244,7 +244,7 @@ group** (off by default).
 - `/draft` (or `/dp`) opens the Group Finder with the board beside it.
 - `/draft settings` opens the settings (`/draft options` and `/draft config` too), as does the cog on the board.
 - `/draft board` shows or hides the board beside the Group Finder.
-- `/draft template <text>` sets the Msg button's message; `{name}`, `{class}`, `{level}` and `{dungeon}` are filled in.
+- `/draft template <text>` sets the Msg button's message; `{name}`, `{need}`, `{class}`, `{level}` and `{dungeon}` are filled in. `{need}` is what they'd be the only one of in your group: their class ("a Mage"), else their role ("a healer"), else their kind of damage ("a caster DPS"); otherwise "another DPS".
 - `/draft scan` counts the solo players in the current search.
 - `/draft log off|basic|verbose` sets how much Draft Pick says in chat.
 - `/draft advanced` opens the Advanced settings, where the advanced features are turned on or off.
