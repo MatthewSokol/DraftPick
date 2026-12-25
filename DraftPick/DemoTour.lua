@@ -13,7 +13,7 @@ local STEPS = {
     { key = "form", title = "Form: fill your group", stage = View("form"), lines = {
         "Made-up solo players, ranked by the real rules for your level and zone. The % is how well each fits.",
         "Proposed, at the top: your best pick for each open seat. Inv next and Msg next work through them, one player per click.",
-        "Every Inv and Msg acts on one player when you click it. In the tour they do nothing." } },
+        "Inv and Msg act on one player per click; right-click a row to whisper, invite or message too. In the tour they do nothing." } },
     { key = "target", title = "The target group", stage = View("form"), lines = {
         "Under the list: the class to look for in each open seat, worked out around the players you already have.",
         "Steer it with the damage preference, Gear for and the Need boxes at the top of the board.",

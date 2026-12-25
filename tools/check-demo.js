@@ -11,7 +11,7 @@ const dir = process.argv[2] || "DraftPick";
 const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 const problems = [];
 
-const GUARDED = { "Actions.lua": ["ns.Invite", "ns.Message", "ns.Whisper", "ns.InviteName"], "GoalsComm.lua": ["SendMsg"] };
+const GUARDED = { "Actions.lua": ["ns.OpenWhisper", "ns.Invite", "ns.Message", "ns.Whisper", "ns.InviteName"], "GoalsComm.lua": ["SendMsg"] };
 for (const [file, fns] of Object.entries(GUARDED)) {
   const lines = read(file).split(/\r?\n/);
   for (const fn of fns) {
@@ -20,7 +20,7 @@ for (const [file, fns] of Object.entries(GUARDED)) {
     else if (!/ns\.DemoBlocks\(/.test(lines[i + 1] || "")) problems.push(`${file}: ${fn} doesn't start with ns.DemoBlocks`);
   }
 }
-const CALLS = /\b(SendChatMessage|SendAddonMessage|InviteUnit|LFGBrowseUtil_GetInviteActionForResult|ApplyToGroup)\b/;
+const CALLS = /\b(SendChatMessage|SendAddonMessage|InviteUnit|LFGBrowseUtil_GetInviteActionForResult|ApplyToGroup|SendTell|ChatFrame_SendTell)\b/;
 for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".lua"))) {
   if (GUARDED[f]) continue;
   read(f).split(/\r?\n/).forEach((l, i) => {

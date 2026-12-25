@@ -45,6 +45,7 @@ Demo.lua
 DemoTour.lua
 WhatsNew.lua
 Tests.lua
+RowMenu.lua
 Board.lua
 BoardControls.lua
 BoardComp.lua

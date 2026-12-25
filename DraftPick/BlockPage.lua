@@ -1,5 +1,5 @@
 -- Draft Pick: the favorites and block lists (the "blocks" feature flag): a settings page
--- (/draft blocks), the board's Fav/Block tab, and the right-click menu on board and whisper
+-- (/draft blocks), the board's Fav/Block tab, and (RowMenu.lua) the right-click menu on board and whisper
 -- rows (Favorite or Block the player, or their guild once Draft Pick has seen it). All do nothing
 -- while the flag is off (Advanced.lua).
 local _, ns = ...
@@ -192,42 +192,4 @@ function ns.ShowBoardLists(board, show)
     end
     cover:Show()
     Refresh()
-end
-
--- The right-click menu: Favorite or Unfavorite, Block or Unblock each of names (a player, or a
--- group's members), and the same for their guild when it's known. One click changes one name.
-local menu, menuNames
-local function Item(text, fn, level)
-    local info = UIDropDownMenu_CreateInfo()
-    info.text, info.notCheckable, info.func = text, true, fn
-    UIDropDownMenu_AddButton(info, level)
-end
-
-local function MenuInit(_, level)
-    for _, name in ipairs(menuNames or {}) do
-        local full = ns.FullName(name)
-        if full then
-            local short = full:match("^[^-]+") or full
-            if ns.IsFavoriteCharacter(full) then Item("Unfavorite " .. short, function() ns.UnfavoriteCharacter(full) end, level)
-            else Item("Favorite " .. short, function() ns.FavoriteCharacter(full) end, level) end
-            if ns.IsBlockedCharacter(full) then Item("Unblock " .. short, function() ns.UnblockCharacter(full) end, level)
-            else Item("Block " .. short, function() ns.BlockCharacter(full) end, level) end
-            local g = ns.GuildOf(full)
-            if g then
-                if ns.IsFavoriteGuild(g) then Item("Unfavorite guild <" .. g .. ">", function() ns.UnfavoriteGuild(g) end, level)
-                else Item("Favorite guild <" .. g .. ">", function() ns.FavoriteGuild(g) end, level) end
-                if ns.IsBlockedGuild(g) then Item("Unblock guild <" .. g .. ">", function() ns.UnblockGuild(g) end, level)
-                else Item("Block guild <" .. g .. ">", function() ns.BlockGuild(g) end, level) end
-            end
-        end
-    end
-    Item(CANCEL or "Cancel", function() CloseDropDownMenus() end, level)
-end
-
-function ns.ShowBlockMenu(names)
-    if not ns.Feature("blocks") or not names or #names == 0 then return end
-    menu = menu or CreateFrame("Frame", "DraftPickBlockMenu", UIParent, "UIDropDownMenuTemplate")
-    menuNames = names
-    UIDropDownMenu_Initialize(menu, MenuInit, "MENU")
-    ToggleDropDownMenu(1, nil, menu, "cursor", 0, 0)
 end

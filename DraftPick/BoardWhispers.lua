@@ -22,6 +22,15 @@ local function Button(row, text, x, w, onClick)
     return b
 end
 
+local function Invite(w)
+    ns.InviteName(w.name); w.status = "invited"; ns.RefreshWhispers()
+end
+local function Reply(w, j)
+    ns.Whisper(w.name, ns.WhisperReply(w, j))
+    w.status = j.reason == "full" and "full sent" or "replied"
+    ns.RefreshWhispers()
+end
+
 local function Tip(row)
     if not row.w then return end
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
@@ -53,17 +62,16 @@ function ns.CreateWhisperPanel(board)
         row.name:SetPoint("LEFT", 0, 0); row.name:SetWidth(84); row.name:SetJustifyH("LEFT")
         row.why = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         row.why:SetPoint("LEFT", 86, 0); row.why:SetWidth(112); row.why:SetJustifyH("LEFT")
-        row.inv = Button(row, "Inv", 200, 34, function(w)
-            ns.InviteName(w.name); w.status = "invited"; ns.RefreshWhispers()
-        end)
-        row.reply = Button(row, "Reply", 236, 52, function(w, j)
-            ns.Whisper(w.name, ns.WhisperReply(w, j))
-            w.status = j.reason == "full" and "full sent" or "replied"
-            ns.RefreshWhispers()
-        end)
+        row.inv = Button(row, "Inv", 200, 34, Invite)
+        row.reply = Button(row, "Reply", 236, 52, Reply)
         row.x = Button(row, "x", 290, 22, function(w) w.status = "dismissed"; ns.RefreshWhispers() end)
-        row:SetScript("OnMouseUp", function(self, button) -- right-click: block or unblock them (block lists flag)
-            if button == "RightButton" and self.w then ns.ShowBlockMenu({ self.w.name }) end
+        row:SetScript("OnMouseUp", function(self, button) -- right-click: whisper, invite or reply; your lists (RowMenu.lua)
+            local w, j = self.w, self.j
+            if button ~= "RightButton" or not w then return end
+            local reply = self.reply:IsShown()
+            ns.ShowRowMenu({ name = w.name, off = j.reason == "blocked" or nil,
+                invite = function() Invite(w) end,
+                message = reply and function() Reply(w, j) end or nil, text = reply and ns.WhisperReply(w, j) or nil })
         end)
         row:SetScript("OnEnter", Tip)
         row:SetScript("OnLeave", function() GameTooltip:Hide() end)
