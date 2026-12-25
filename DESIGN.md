@@ -365,6 +365,13 @@ Each rule only breaks ties left by the rule above it.
   they healed more than they hit, tank if they took the most damage. Body
   pulls and similar fumbles aren't recorded by either addon.
 
+## 17b Right-click menu
+
+A board or whisper panel row's right-click menu (RowMenu.lua), always on: Whisper (the game's
+own whisper box, nothing sent), Invite (not for groups), Send message (the template, or the
+whisper panel's tailored reply), then the favorites and block entries when that feature is on.
+Blizzard's own Group Browser rows keep Blizzard's menu.
+
 ## 18 Instance goals (flag: Instance goals)
 
 - 18.1 Per character and dungeon: XP, Quests and Loot (a checklist). Saved

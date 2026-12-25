@@ -237,3 +237,14 @@ Restart the game fully first (not /reload): the game only loads new files after 
 - [ ] 2.36.6 [backlog] [P2] `/draft demo weights`: Disease cure and Lockpicking are ticked under the chart (unless your class covers one: then it's grey); on Join the Trial group drops to 0% with "no lockpicking" first. End the tour: your own must-have ticks are as before.
 - [ ] 2.36.7 [backlog] [P2] Open the settings (`/dp settings`): the Msg template box shows the template, not an empty box.
 - [ ] 2.36.5 [backlog] [P2] In a group with a tank and a healer (or Need: only Damage ticked), Form: tanks and healers who don't offer damage show a few % at most, below everyone who fits, with "no open seat for their role" in Why. Tank/damage or healer/damage players still rank as damage.
+
+### 2.37 Right-click menu and the need text (1.5.0)
+
+- [ ] 2.37.1 [beta] [P1] On Form, right-click a player: the menu has their name, Whisper, Invite, Send message (hover: the text) and Cancel, plus Favorite and Block when that feature is on. No Lua errors.
+- [ ] 2.37.2 [beta] [P1] Whisper opens the whisper box to that player with nothing in it, and sends nothing.
+- [ ] 2.37.3 [beta] [P1] Send message whispers the text its tooltip showed, once; Invite invites that player once.
+- [ ] 2.37.4 [release] [P2] The message names a class nobody in your group has ("we need a Mage"). For a class you already have, it says the role if nobody fills it ("a healer"), else "a caster DPS" or "a melee DPS" if they'd be the only one, else "another DPS".
+- [ ] 2.37.5 [backlog] [P3] Right-click a group on Join or Merge: Whisper and Send message (to the leader), no Invite.
+- [ ] 2.37.6 [backlog] [P3] Right-click a row in the whisper panel: Whisper and Invite, and Send message (the tailored reply) when its Reply button shows.
+- [ ] 2.37.7 [backlog] [P3] A blocked player at the bottom of the list: Whisper, Invite and Send message are greyed; Unblock works.
+- [ ] 2.37.8 [backlog] [P3] `/draft demo`, right-click a made-up player, Whisper: chat says it's the demo and no whisper box opens.
