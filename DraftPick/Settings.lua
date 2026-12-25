@@ -114,7 +114,7 @@ function ns.CreateSettings()
     -- The Msg button's message, and whether it sends at once or opens the whisper box.
     local tLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     tLabel:SetPoint("TOPLEFT", levelCheck, "BOTTOMLEFT", 0, -16)
-    tLabel:SetText("Msg button template: {name}, {class}, {level} and {dungeon} are filled in. Enter saves it.")
+    tLabel:SetText("Msg button template: {name}, {need}, {class}, {level} and {dungeon} are filled in. Enter saves it.")
     templateBox = CreateFrame("EditBox", "DraftPickTemplateBox", panel, "InputBoxTemplate")
     templateBox:SetSize(520, 20)
     templateBox:SetPoint("TOPLEFT", tLabel, "BOTTOMLEFT", 6, -6)

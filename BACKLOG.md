@@ -205,6 +205,9 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     whisper. {class} still works in custom templates.
   - 25.6 Saved templates: only players still on the old default move to the
     new one; a template someone wrote stays as it is.
+  - 25.7 Built first, by the user's rules: {need} in the default (Need.lua),
+    the only one of their class, else role, else kind of damage. Left: 25.2's
+    extras (a cure, lockpicking...) and 25.3's gear reasons.
 - 26 P3 Gaps against other Group Finder addons (from their CurseForge pages,
   2026-12-13; none tried in game). Mainly LFG Forever (Artefius, the most
   downloaded); also LFGForever (Pinta365) and LFG – How It Should Be.
