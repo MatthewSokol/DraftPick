@@ -21,6 +21,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Msg:** the default message names what your group really lacks: "we need a Mage" only when they'd be your only one, else their role ("a healer"), else their kind of damage ("a caster DPS"), else "another DPS". It's `{need}` in templates; a template you wrote stays as it is, and `{class}` still works.
 - **Tour:** the Goals step shows made-up goals for The Deadmines on any character, instead of your own; hover an item to see what it is. Two new steps: Must-haves at work on the Join tab, and the settings (Msg template, the /dp shortcut, how whispers show).
 
+### Fixed
+- **Board:** picking a dungeon, or switching tabs with one picked, no longer freezes the game for up to a second when there are many listings.
+
 ## [1.4.2] - 2026-12-23
 
 ### Fixed

@@ -279,3 +279,10 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
 - 33 P3 Streamline the wishlist handshake: see what a Draft Pick user wants
   without selecting their row first (the user: "can come later").
 - 34 P4 AtlasBIStooltips' lists as a wishlist source at level 60.
+- 35 P2 Freeze on picking a dungeon with many listings: each listing was read
+  hundreds of times per refresh. Fixed for 1.5.0 (the count is kept for the
+  frame), not yet played.
+- 36 P3 Rank once per frame: opening the window ranks at least twice, and zone
+  and group events rank while the board is hidden. Mark the board as needing a
+  refresh and do it once from its own OnUpdate; keep the picks that whisper
+  advice reads (`BoardProposed`) fresh.
