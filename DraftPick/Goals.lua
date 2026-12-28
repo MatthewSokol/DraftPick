@@ -1,8 +1,9 @@
 -- Draft Pick: instance goals (BACKLOG 20; the "goals" feature flag). For each dungeon each
 -- character has goals: XP, Quests and a loot checklist. The defaults follow what the dungeon
 -- offers and what you have (GoalData.lua, Items.lua); your edits are kept as Save (until you
--- change them) or Save for this session (until you log out; kept through /reload). Only the
--- differences from the defaults are kept, so an item you get drops off your list.
+-- change them) or Save for this session (until you log out; kept through /reload). XP and Quests
+-- keep only the differences from the defaults. The loot is a wishlist with a tier per item
+-- (Wishlist.lua): automatic, or manual once you save a pick. An item you get drops off it.
 local _, ns = ...
 
 local function CharDB()
@@ -63,25 +64,10 @@ function ns.Owned(id)
     return seen ~= nil and seen[id] == true
 end
 
--- Why an item is ticked by default, or not: want (bool), why (text).
-local function DefaultWant(e, f, mine)
-    if not f then return false, "loading" end
-    if ns.Owned(e.id) then return false, "you have or had it" end
-    if CharDB().goalPassed and CharDB().goalPassed[e.id] then return false, "you passed on it" end
-    if f.recipe then
-        if not mine.professions[f.recipe] then return false, "not your profession" end
-        if ns.RecipeKnown(e.id) then return false, "you know it" end
-        return true, "for your " .. f.recipe
-    end
-    if f.classes then
-        if f.classes[mine.class] then return true, "a class item" end
-        return false, "for other classes"
-    end
-    if ns.IsUpgradeForMe(f) then return true, "an upgrade" end
-    if (f.use or f.set) and (ns.ClassWants(mine.class, mine.level, nil, f) or 0) > 0 then
-        return true, f.set and "a set piece" or "has a Use: effect"
-    end
-    return false, "not an upgrade"
+-- A saved pick as a tier (older versions kept ticks: wanted or not).
+local function Pick6(v)
+    if v == true then return 2 elseif v == false then return 5 end
+    return v
 end
 
 local memo = {}
@@ -93,15 +79,14 @@ local function SearchedMax(key)
     end
 end
 
--- Your goals in a dungeon (nil for none): { key, xp, quests, items = { [id] = true }, list =
--- the loot with .want, .default, .why and .edited ("saved" or "session"), xpWhy, questsWhy,
--- questList (quests to do), xpEdited, questsEdited }.
+-- Your goals in a dungeon (nil for none): { key, xp, quests, items = { [id] = tier } for what you
+-- want (tiers 1 to 4), mode and modeOwn (Wishlist.lua), list = the loot with .tier, .auto (the
+-- automatic tier), .want, .why and .edited ("saved" or "session"), xpWhy, questsWhy, questList
+-- (quests to do), xpEdited, questsEdited }.
 function ns.MyGoals(key)
     if not key or not ns.Feature("goals") then return nil end
     if memo[key] then return memo[key] end
-    local _, class = UnitClass("player")
-    local level = UnitLevel("player") or 1
-    local mine = { class = class, level = level, professions = ns.MyProfessions() }
+    local level, professions = UnitLevel("player") or 1, ns.MyProfessions()
     local saved, session = Edits("saved")[key] or {}, Edits("session")[key] or {}
     local function Pick(field, default) -- the value, and "session" or "saved" when it's your edit
         if session[field] ~= nil then return session[field], "session" end
@@ -121,15 +106,22 @@ function ns.MyGoals(key)
     g.questsDefault = #g.questList > 0
     g.quests, g.questsEdited = Pick("quests", g.questsDefault)
     local si, vi = session.items or {}, saved.items or {}
+    g.mode, g.modeOwn = ns.WishMode(key)
     for _, e in ipairs(ns.GoalLoot(key)) do
         local f = ns.ItemFacts(e.id)
-        local want, why = DefaultWant(e, f, mine)
+        local auto, why = ns.AutoTier(e.id, f, professions)
         local item = { id = e.id, name = (f and f.name) or e.name or ("item " .. e.id), boss = e.boss, quality = (f and f.quality) or e.quality,
-            icon = f and f.icon, link = f and f.link, default = want, why = why }
-        if si[e.id] ~= nil then item.want, item.edited = si[e.id], "session"
-        elseif vi[e.id] ~= nil then item.want, item.edited = vi[e.id], "saved"
-        else item.want = want end
-        if item.want then g.items[e.id] = true end
+            icon = f and f.icon, link = f and f.link, auto = auto, why = why }
+        local pick = Pick6(vi[e.id])
+        if g.mode == "manual" then
+            item.base, item.edited = pick or (auto == 6 and 6 or 5), pick and "saved" or nil
+            if pick and pick <= 4 and ns.Owned(e.id) and not (saved.again and saved.again[e.id]) then item.base = 5 end
+        elseif type(vi[e.id]) == "boolean" then item.base, item.edited = pick, "saved" -- ticked before wishlists had tiers
+        else item.base = g.mode == "bis" and ns.BisOnly(auto) or auto end
+        item.tier = item.base
+        if si[e.id] ~= nil then item.tier, item.edited = Pick6(si[e.id]), "session" end
+        item.want = item.tier <= 4
+        if item.want then g.items[e.id] = item.tier end
         g.list[#g.list + 1] = item
     end
     memo[key] = g
@@ -152,10 +144,11 @@ function ns.GoalsChanged(now)
     if ns.RefreshBoard then ns.RefreshBoard() end
 end
 
--- changes = { xp = bool, quests = bool, items = { [id] = bool } }; where = "saved" or
--- "session". A saved choice that matches the default isn't kept (the default follows the
--- game); a session choice is measured against the saved one. Saving for good clears the same
--- session edits.
+-- changes = { xp = bool, quests = bool, items = { [id] = tier } }; where = "saved" or
+-- "session". A saved XP or Quests choice that matches the default isn't kept (the default
+-- follows the game); a session choice is measured against the saved one. Saving a loot pick
+-- for good makes the dungeon's list manual, starting from the list as it was. Saving for
+-- good clears the same session edits.
 function ns.SaveGoals(key, changes, where)
     local g = key and ns.MyGoals(key)
     if not g then return end
@@ -176,11 +169,24 @@ function ns.SaveGoals(key, changes, where)
     end
     local byId = {}
     for _, item in ipairs(g.list) do byId[item.id] = item end
-    for id, want in pairs(changes.items or {}) do
+    if where ~= "session" and next(changes.items or {}) and g.mode ~= "manual" then
+        t.items, t.again = {}, nil
+        for _, item in ipairs(g.list) do if item.base <= 4 then t.items[item.id] = item.base end end
+    end
+    if where ~= "session" and next(changes.items or {}) then
+        local db = CharDB()
+        db.wishModes = db.wishModes or {}
+        db.wishModes[key] = "manual"
+    end
+    for id, tier in pairs(changes.items or {}) do
         local item = byId[id]
         if item then
             t.items = t.items or {}
-            if want == Base(item.default, saved.items and saved.items[id]) then t.items[id] = nil else t.items[id] = want end
+            if where == "session" and tier == item.base then t.items[id] = nil else t.items[id] = tier end
+            if where ~= "session" and ns.Owned(id) then -- you have one and want another
+                t.again = t.again or {}
+                t.again[id] = tier <= 4 or nil
+            end
             if session and session.items then session.items[id] = nil end
         end
     end
@@ -189,8 +195,9 @@ function ns.SaveGoals(key, changes, where)
     ns.GoalsChanged(true)
 end
 
--- Back to the defaults in a dungeon (saved and session edits both).
+-- Back to the defaults in a dungeon (saved and session edits both, and the default mode).
 function ns.ResetGoals(key)
+    if CharDB().wishModes then CharDB().wishModes[key] = nil end
     Edits("saved")[key], Edits("session")[key] = nil, nil
     ns.GoalsChanged(true)
 end
@@ -247,13 +254,14 @@ end
 local f = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED", "BANKFRAME_OPENED",
     "PLAYERBANKSLOTS_CHANGED", "PLAYER_LEVEL_UP", "QUEST_TURNED_IN", "SKILL_LINES_CHANGED", "NEW_RECIPE_LEARNED",
-    "CHAT_MSG_LOOT", "ZONE_CHANGED_NEW_AREA" }) do
+    "CHAT_MSG_LOOT", "ZONE_CHANGED_NEW_AREA", "PLAYER_TALENT_UPDATE", "CHARACTER_POINTS_CHANGED" }) do
     pcall(f.RegisterEvent, f, e)
 end
 local bankOpen = false
 local SCAN = { PLAYER_ENTERING_WORLD = true, BAG_UPDATE_DELAYED = true, PLAYER_EQUIPMENT_CHANGED = true,
     BANKFRAME_OPENED = true, PLAYERBANKSLOTS_CHANGED = true }
-f:SetScript("OnEvent", function(_, event, a1)
+local JUDGE = { PLAYER_EQUIPMENT_CHANGED = true, PLAYER_LEVEL_UP = true, PLAYER_TALENT_UPDATE = true, CHARACTER_POINTS_CHANGED = true }
+f:SetScript("OnEvent", function(_, event, a1, a2)
     if event == "PLAYER_ENTERING_WORLD" and a1 then CharDB().goalSession = nil end -- a new login: session edits end
     if not ns.Feature("goals") then return end
     if event == "BANKFRAME_OPENED" then bankOpen = true end
@@ -271,6 +279,8 @@ f:SetScript("OnEvent", function(_, event, a1)
         end
         return
     end
+    if JUDGE[event] then ns.WishStale() end
+    if event == "PLAYER_ENTERING_WORLD" and (a1 or a2) then C_Timer.After(5, ns.WishStale) end -- talents and other addons are ready by then
     if SCAN[event] and not ScanOwned(bankOpen) and event ~= "PLAYER_ENTERING_WORLD" then return end -- nothing new
     ns.GoalsChanged()
 end)
@@ -280,5 +290,5 @@ closed:SetScript("OnEvent", function() bankOpen = false end)
 ns.OnItemsLoaded(function() if ns.Feature("goals") then ns.GoalsChanged() end end)
 ns.OnFeature(function(key) if key == "goals" then ScanOwned(false); ns.GoalsChanged(true) end end)
 if ForeverLevelingBiS_API and ForeverLevelingBiS_API.OnChanged then
-    pcall(ForeverLevelingBiS_API.OnChanged, function() if ns.Feature("goals") then ns.GoalsChanged() end end)
+    pcall(ForeverLevelingBiS_API.OnChanged, function() if ns.Feature("goals") then ns.WishStale() end end)
 end

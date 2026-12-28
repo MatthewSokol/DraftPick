@@ -130,25 +130,25 @@ end
 
 -- Made-up instance goals for the Goals step: The Deadmines' real loot (names, slots and quality
 -- as ForeverDungeonJournal lists them; icons from the game's item database, which needs no item
--- cached or owned), with made-up ticks. Their tooltips are written line by line
+-- cached or owned), with made-up tiers. Their tooltips are written line by line
 -- (ns.GoalItemTooltip), never through the game's item tooltip, where other addons add your own
--- character's data. Ticks changed in the tour stay in the tour.
+-- character's data. Picks changed in the tour stay in the tour.
 local GOAL_DUNGEON = "The Deadmines"
--- id, name, slot and type, boss, ticked
+-- id, name, slot and type, boss, tier (Wishlist.lua; don't care without one)
 local GOAL_LOOT = {
     { 872, "Rockslicer", "Two-Hand, Axe", "Rhahk'Zor" }, { 5187, "Rhahk'Zor's Hammer", "Two-Hand, Mace", "Rhahk'Zor" },
     { 273289, "Ogre Loincloth", "Legs, Cloth", "Rhahk'Zor" }, { 5443, "Gold-plated Buckler", "Off Hand, Shield", "Miner Johnson" },
-    { 5444, "Miner's Cape", "Back, Cloth", "Miner Johnson", true }, { 1937, "Buzz Saw", "One-Hand, Sword", "Sneed's Shredder" },
-    { 2169, "Buzzer Blade", "Main Hand, Dagger", "Sneed's Shredder", true }, { 5194, "Taskmaster Axe", "Two-Hand, Axe", "Sneed" },
-    { 5195, "Gold-flecked Gloves", "Hands, Cloth", "Sneed" }, { 1156, "Lavishly Jeweled Ring", "Finger", "Gilnid", true },
-    { 5199, "Smelting Pants", "Legs, Leather", "Gilnid", true }, { 7230, "Smite's Mighty Hammer", "Two-Hand, Mace", "Mr. Smite" },
+    { 5444, "Miner's Cape", "Back, Cloth", "Miner Johnson", 2 }, { 1937, "Buzz Saw", "One-Hand, Sword", "Sneed's Shredder" },
+    { 2169, "Buzzer Blade", "Main Hand, Dagger", "Sneed's Shredder", 1 }, { 5194, "Taskmaster Axe", "Two-Hand, Axe", "Sneed" },
+    { 5195, "Gold-flecked Gloves", "Hands, Cloth", "Sneed" }, { 1156, "Lavishly Jeweled Ring", "Finger", "Gilnid", 1 },
+    { 5199, "Smelting Pants", "Legs, Leather", "Gilnid", 4 }, { 7230, "Smite's Mighty Hammer", "Two-Hand, Mace", "Mr. Smite" },
     { 5192, "Thief's Blade", "One-Hand, Sword", "Mr. Smite" }, { 5196, "Smite's Reaver", "One-Hand, Axe", "Mr. Smite" },
-    { 10403, "Blackened Defias Belt", "Waist, Leather", "Captain Greenskin", true }, { 5200, "Impaling Harpoon", "Two-Hand, Polearm", "Captain Greenskin" },
-    { 5193, "Cape of the Brotherhood", "Back, Cloth", "Edwin VanCleef" }, { 10399, "Blackened Defias Armor", "Chest, Leather", "Edwin VanCleef", true },
+    { 10403, "Blackened Defias Belt", "Waist, Leather", "Captain Greenskin", 2 }, { 5200, "Impaling Harpoon", "Two-Hand, Polearm", "Captain Greenskin" },
+    { 5193, "Cape of the Brotherhood", "Back, Cloth", "Edwin VanCleef" }, { 10399, "Blackened Defias Armor", "Chest, Leather", "Edwin VanCleef", 3 },
     { 5191, "Cruel Barb", "One-Hand, Sword", "Edwin VanCleef" },
 }
 local GOAL_QUESTS = { { name = "The Defias Brotherhood" }, { name = "Red Silk Bandanas" } }
-local goalEdits -- the tour's own ticks: { xp, quests, items = { [id] = bool } }, each with where = "saved" or "session"
+local goalEdits -- the tour's own picks: { xp, quests, items = { [id] = tier } }, each with where = "saved" or "session"
 ns.DEMO_GOAL_LOOT = GOAL_LOOT
 
 local function Icon(id)
@@ -156,18 +156,23 @@ local function Icon(id)
     local icon = instant and select(5, instant(id))
     return icon or "Interface\\Icons\\INV_Misc_QuestionMark"
 end
+local WHY = { "best for its slot", "an upgrade", "off spec: best for its slot", "off spec: an upgrade", "not an upgrade" }
 local function DemoGoals()
     local e = goalEdits or { items = {} }
     local g = { key = GOAL_DUNGEON, demo = true, items = {}, list = {}, questList = GOAL_QUESTS,
         xpDefault = true, xpWhy = "bosses still give you XP", questsDefault = true, questsWhy = #GOAL_QUESTS .. " to do" }
+    g.mode, g.modeOwn = ns.WishMode(GOAL_DUNGEON)
     g.xp, g.xpEdited = e.xp == nil and true or e.xp, e.xp ~= nil and e.where or nil
     g.quests, g.questsEdited = e.quests == nil and true or e.quests, e.quests ~= nil and e.where or nil
     for _, l in ipairs(GOAL_LOOT) do
-        local default = l[5] == true
+        local auto = l[5] or 5
         local item = { id = l[1], demo = true, name = l[2], quality = 3, icon = Icon(l[1]), boss = l[4],
-            lines = { l[3], "Dropped by " .. l[4] }, default = default, why = default and "an upgrade" or "not an upgrade" }
-        if e.items[l[1]] ~= nil then item.want, item.edited = e.items[l[1]], e.where else item.want = default end
-        if item.want then g.items[l[1]] = true end
+            lines = { l[3], "Dropped by " .. l[4] }, auto = auto, why = WHY[auto] }
+        item.base = g.mode == "bis" and ns.BisOnly(auto) or auto
+        item.tier = item.base
+        if e.items[l[1]] ~= nil and g.mode == "manual" then item.tier, item.edited = e.items[l[1]], e.where end
+        item.want = item.tier <= 4
+        if item.want then g.items[l[1]] = item.tier end
         g.list[#g.list + 1] = item
     end
     return g
@@ -185,10 +190,13 @@ function ns.SaveGoals(key, changes, where)
     goalEdits.where = where
     if changes.xp ~= nil then goalEdits.xp = changes.xp end
     if changes.quests ~= nil then goalEdits.quests = changes.quests end
-    for id, v in pairs(changes.items or {}) do goalEdits.items[id] = v end
+    for id, v in pairs(changes.items or {}) do
+        goalEdits.items[id] = v
+        DraftPickCharDB.wishModes = { [key] = "manual" }
+    end
     ns.GoalsChanged(true)
 end
-function ns.ResetGoals(key) if not on then return resetGoals(key) end goalEdits = nil; ns.GoalsChanged(true) end
+function ns.ResetGoals(key) if not on then return resetGoals(key) end goalEdits, DraftPickCharDB.wishModes = nil, nil; ns.GoalsChanged(true) end
 
 -- The settings swap. Start: in-memory copies with every Advanced feature on and the board
 -- shown; Stop: the real tables back. Neither refreshes any frame (DemoTour.lua does).
@@ -206,6 +214,7 @@ function ns.DemoStart()
     DraftPickDB.features = {}
     for _, f in ipairs(ns.FEATURES) do DraftPickDB.features[f.key] = true end
     DraftPickDB.board, DraftPickCharDB.view = nil, nil
+    DraftPickDB.wishDefault, DraftPickCharDB.wishModes = nil, nil
     -- Every dungeon starts with two must-haves ticked (in the copy), so the tour shows them at
     -- work; Default must-haves puts these back.
     DraftPickDB.musts = setmetatable({}, { __index = function(t, d)

@@ -45,9 +45,11 @@ local function NewNS()
   ns.GoalLoot = function() return { { id = 6460, boss = "Cobrahn" }, { id = 6473, boss = "Mutanus" }, { id = 6474, boss = "Trash" } } end
   ns.GoalQuests = function() return {} end
   ns.GroupNames = function() return {} end
+  ns.Me = function() return { class = "DRUID", level = 20, kind = "melee", roles = {} } end
+  ns.GoalDungeons = function() return {} end
   ns.GEAR = {} -- Data.lua's: no class fits gear, so only class items, recipes and Use: items are wanted
   ns.Readable = function(v) return v ~= SECRET end
-  return LOAD_FILES({ "Items.lua", "Goals.lua", "GoalsFrame.lua" }, ns)
+  return LOAD_FILES({ "Items.lua", "Wishlist.lua", "Goals.lua", "GoalsFrame.lua" }, ns)
 end
 local ns = NewNS()
 

@@ -4,8 +4,6 @@
 local _, ns = ...
 
 ns.FEATURES = {
-    { key = "goals", text = "Instance goals",
-      tip = "Per-dungeon goals for each character: XP, Quests and a loot checklist. Narrows gear competition to the items you still want, shares goals with your group, and lists who still wants what inside a dungeon." },
     { key = "blocks", text = "Favorites and block lists",
       tip = "Favorites (players you'd group with again) get a star and rank higher. Blocked characters and guilds are marked on the board and in the Group Finder, never proposed, and their whispers are flagged." },
     { key = "musthaves", text = "Must-haves",
@@ -14,7 +12,9 @@ ns.FEATURES = {
 
 local hooks = {} -- functions called when a flag changes: fn(key, on)
 
+-- Instance goals started as an Advanced feature; they're on for everyone since 1.5.0.
 function ns.Feature(key)
+    if key == "goals" then return true end
     local f = DraftPickDB and DraftPickDB.features
     return type(f) == "table" and f[key] == true
 end

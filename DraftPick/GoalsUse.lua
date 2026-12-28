@@ -23,7 +23,8 @@ end
 local memo = {}
 ns.OnGoalsChanged(function() memo = {} end)
 
--- 0 (no item both want) to 4: 1.5 per item both would want.
+-- 0 (no item both want) to 4: 1.5 per item both would want, less for upgrades than for best in
+-- slot, and hardly anything for off spec items (Wishlist.lua's tier weights).
 local function ItemsCompetition(a, b, key)
     local wa, ga = Wants(a, key)
     local wb, gb = Wants(b, key)
@@ -33,7 +34,7 @@ local function ItemsCompetition(a, b, key)
         for id in pairs(wa) do
             if wb[id] then
                 local f = ns.ItemFacts(id)
-                shared = shared + ((f and f.classes) and 2 or 1)
+                shared = shared + math.min(ns.TierWeight(wa[id]), ns.TierWeight(wb[id])) * ((f and f.classes) and 2 or 1)
             end
         end
     else
@@ -41,10 +42,10 @@ local function ItemsCompetition(a, b, key)
         local kinds = other.kinds or {}
         local sig = table.concat({ key, tostring(list), other.class or "?", other.level or 0, kinds.melee or 0, kinds.caster or 0, kinds.ranged or 0 }, "|")
         if memo[sig] then return memo[sig] end
-        for id in pairs(list) do
+        for id, tier in pairs(list) do
             local f = ns.ItemFacts(id)
             local want = f and ns.ClassWants(other.class, other.level, other.kinds, f)
-            shared = shared + (want or 0) * ((f and f.classes) and 2 or 1)
+            shared = shared + (want or 0) * ns.TierWeight(tier) * ((f and f.classes) and 2 or 1)
         end
         memo[sig] = math.min(4, 1.5 * shared)
         return memo[sig]

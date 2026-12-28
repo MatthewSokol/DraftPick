@@ -11,7 +11,8 @@ C_Item = { GetItemInfoInstant = function(id) return id, "Weapon", "Sword", "INVT
 DraftPickDB, DraftPickCharDB = { features = {} }, {}
 
 local ns = setmetatable({}, { __index = function() return function() end end })
-LOAD_FILES({ "Core.lua", "Advanced.lua", "GoalsEditor.lua", "Demo.lua", "WhatsNew.lua", "Tests.lua" }, ns)
+ns.OnItemsLoaded = function() end
+LOAD_FILES({ "Core.lua", "Advanced.lua", "Wishlist.lua", "GoalsEditor.lua", "Demo.lua", "WhatsNew.lua", "Tests.lua" }, ns)
 
 -- 1 Demo off: goals come from the real code (here a stub), not the made-up ones.
 EXPECT("1 demo off: no made-up goals", ns.MyGoals("The Deadmines") == nil)
@@ -44,10 +45,11 @@ for _, item in ipairs(g.list) do
 end
 
 -- 4 Ticks changed in the tour stay in the tour.
-ns.SaveGoals(key, { items = { [g.list[1].id] = true } }, "saved")
+ns.SaveGoals(key, { items = { [g.list[1].id] = 1 } }, "saved")
 EXPECT("4.1 a saved tick shows in the tour", ns.MyGoals(key).list[1].want == true)
-EXPECT("4.2 nothing written to the saved goals", DraftPickCharDB.goals == nil and next(DraftPickCharDB) == nil)
+EXPECT("4.2 a pick makes the tour's list manual", ns.MyGoals(key).mode == "manual")
 ns.DemoStop()
+EXPECT("4.2 nothing written to the saved goals", next(DraftPickCharDB) == nil)
 ns.DemoStart()
 EXPECT("4.3 a new tour starts on the made-up ticks", ns.MyGoals(key).list[1].want == false)
 ns.DemoStop()
