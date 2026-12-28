@@ -1,0 +1,62 @@
+-- The wishlist screens (GoalsEditor.lua, WishPage.lua) build and answer clicks without a Lua error: the tier menu,
+-- list mode, Refresh with BiS, Undo, Save, and the panel beside the Group Finder's listing tab.
+
+local menus, labels = {}, {}
+UIDropDownMenu_SetWidth = function() end
+UIDropDownMenu_Initialize = function(dd, fn) menus[dd] = fn end
+UIDropDownMenu_CreateInfo = function() return {} end
+UIDropDownMenu_SetText = function(dd, t) labels[dd] = t end
+local items = {}
+UIDropDownMenu_AddButton = function(info) items[#items + 1] = info end
+CloseDropDownMenus, ToggleDropDownMenu = function() end, function() end
+hooksecurefunc = function(t, k, fn) local o = t[k]; rawset(t, k, function(...) o(...); fn(...) end) end
+local function Open(dd) items = {}; menus[dd](dd, 1); return items end
+local function Pick(dd, text) for _, i in ipairs(Open(dd)) do if (i.text or ""):find(text, 1, true) then i.func(i, i.arg1); return true end end end
+UnitClass = function() return "Rogue", "ROGUE" end
+UnitLevel = function() return 20 end
+C_Item = { GetItemInfoInstant = function(id) return id, "W", "S", "INVTYPE_WEAPON", 1 end }
+C_LFGList = { GetActivityFullName = function(id) return id == 7 and "The Deadmines" or nil end }
+DraftPickDB, DraftPickCharDB = { features = {} }, {}
+local ns = setmetatable({}, { __index = function(_, k) return function() end end })
+ns.OnItemsLoaded = function() end
+ns.Readable = function() return true end
+LOAD_FILES({ "Settings.lua", "Advanced.lua", "Wishlist.lua", "GoalsEditor.lua", "WishPage.lua", "Demo.lua" }, ns)
+ns.AddSettingsPage = function() end
+ns.WISH_OPTIONS[1][3]()
+ns.GoalKey = function(n) return n end
+ns.BoardEnabled = function() return true end
+ns.LevelFits = function() return true end
+ns.GoalsChanged = function() end
+ns.DemoStart() -- the made-up Deadmines goals
+
+local CF, last = CreateFrame, nil
+CreateFrame = function(...) local f = CF(...); rawset(f, "__shown", true); return f end
+local e = ns.CreateGoalsEditor(UIParent, 532, 14)
+EXPECT("1.1 the editor shows the dungeon's items", e.rows[1].item ~= nil and e.key == "The Deadmines", e.key)
+EXPECT("1.2 each with its tier", e.rows[5].tier:GetText():find("MS upgrade") ~= nil, e.rows[5].tier:GetText())
+e.rows[1]:GetScript("OnMouseUp")(e.rows[1])
+EXPECT("1.3 clicking a row offers the six tiers", #Open(DraftPickTierMenu) == 6, #items)
+Pick(DraftPickTierMenu, "MS BiS")
+EXPECT("1.4 the pick shows, unsaved", e.rows[1].tier:GetText():find("MS BiS") and e.pending.items[872] == 1)
+e.undo:GetScript("OnClick")()
+EXPECT("1.5 Undo", next(e.pending.items) == nil)
+Pick(DraftPickTierMenu, "OS BiS"); e.save:GetScript("OnClick")()
+EXPECT("1.6 Save makes the list manual", ns.MyGoals(e.key).mode == "manual" and ns.MyGoals(e.key).list[1].tier == 3)
+e.bis:GetScript("OnClick")()
+EXPECT("1.7 Refresh with BiS: picks off, upgrades off, BiS kept", e.pending.items[872] == 5 and e.pending.items[5444] == 5 and e.pending.items[2169] == nil)
+e.undo:GetScript("OnClick")(); e.all:GetScript("OnClick")()
+EXPECT("1.8 Refresh with BiS + upgrades keeps the upgrades", e.pending.items[872] == 5 and e.pending.items[5444] == nil)
+Pick(e.mode, "Auto: BiS only")
+EXPECT("1.9 back to an automatic list", ns.MyGoals(e.key).mode == "bis" and ns.MyGoals(e.key).list[5].tier == 5)
+EXPECT("1.10 the source list has Item level", Pick(e.source, "Item level") and DraftPickDB.wishSource == "ilvl")
+
+ns.CreateWishPage()
+EXPECT("2 the settings page builds", true)
+CreateFrame = CF
+LFGListingFrame = CreateFrame("Frame", "LFGListingFrame"); LFGListingFrame:Show()
+rawset(LFGListingFrame, "activities", { [7] = true, [8] = false })
+CreateFrame = function(...) local f = CF(...); rawset(f, "__shown", true); return f end
+FIRE("PLAYER_LOGIN"); ns.UpdateListingWishlist()
+EXPECT("3.1 a dungeon ticked to list for: its wishlist beside it", DraftPickListingWishlist and DraftPickListingWishlist.editor.key == "The Deadmines")
+rawset(LFGListingFrame, "activities", {}); ns.UpdateListingWishlist()
+EXPECT("3.2 nothing ticked: hidden", not DraftPickListingWishlist:IsShown())
