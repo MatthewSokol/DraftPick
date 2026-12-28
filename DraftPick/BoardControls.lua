@@ -1,7 +1,7 @@
 -- Draft Pick: the board's control row. Group makeup's damage preference for the searched
 -- dungeon (saved per dungeon), Loot's "Gear for" (whose gear comes first; per character),
 -- and the roles your group needs (automatic from the target group's open slots, or set by
--- hand). How much each of Loot and Group makeup counts: the Weights radar.
+-- hand); on Join, My role. How much each of Loot and Group makeup counts: the Weights radar.
 local _, ns = ...
 
 local PREFS = {
@@ -81,6 +81,42 @@ function ns.CreateBoardControls(board, controls)
     needParts[#needParts + 1], needParts[#needParts + 2] = auto, state
     state:SetPoint("LEFT", auto, "RIGHT", 6, 0)
 
+    -- My role (Join): the Group Finder's own role boxes, shown and changed here too.
+    local mine, myBoxes, mx = {}, {}, 64
+    local myLabel = board:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    myLabel:SetPoint("TOPLEFT", board, "TOPLEFT", 14, -40)
+    myLabel:SetText("My role:")
+    mine[1] = myLabel
+    for _, r in ipairs(ROLES) do
+        local cb = CreateFrame("CheckButton", nil, board, "UICheckButtonTemplate")
+        cb:SetSize(20, 20)
+        cb:SetPoint("LEFT", myLabel, "LEFT", mx - 14, 0)
+        local label = board:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        label:SetPoint("LEFT", cb, "RIGHT", 0, 0)
+        label:SetText(r[2])
+        cb:SetScript("OnClick", function(self)
+            if not ns.SetListedRole(r[1], self:GetChecked()) then
+                ns.Print("the game didn't change your role. Try it on the Group Finder's listing tab.")
+            end
+            ns.RefreshBoard() -- shows what the game has now
+        end)
+        cb:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText("The roles you'd take, the same as the Group Finder's own: changing one changes the other. Groups with no seat for any of them go to the bottom at 0%.", 1, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        cb:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        myBoxes[r[1]] = cb
+        mine[#mine + 1], mine[#mine + 2] = cb, label
+        mx = mx + 66
+    end
+    local myState = board:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    myState:SetPoint("LEFT", myLabel, "LEFT", mx - 10, 0)
+    mine[#mine + 1] = myState
+    local roleEvents = CreateFrame("Frame") -- changed in the Group Finder: follow it
+    pcall(roleEvents.RegisterEvent, roleEvents, "LFG_LIST_ROLE_UPDATE")
+    roleEvents:SetScript("OnEvent", function() if board:IsVisible() then ns.RefreshBoard() end end)
+
     -- Summons: with a warlock in your group, distance can be ignored (every tab).
     local summon = CreateFrame("CheckButton", nil, board, "UICheckButtonTemplate")
     summon:SetSize(20, 20)
@@ -131,6 +167,14 @@ function ns.CreateBoardControls(board, controls)
         summon:SetChecked(ns.IgnoreDistance())
         local form = not ns.BoardView or ns.BoardView() == "form"
         for _, p in ipairs(needParts) do p:SetShown(form) end
+        local join = not form and ns.BoardView() == "join"
+        for _, p in ipairs(mine) do p:SetShown(join) end
+        if join then
+            local roles = ns.ListedRoles()
+            for k, cb in pairs(myBoxes) do cb:SetChecked(roles ~= nil and roles[k]); cb:SetEnabled(roles ~= nil) end
+            local any = roles and (roles.tank or roles.healer or roles.dps)
+            myState:SetText(any and "" or "none: going by your talents")
+        end
         UIDropDownMenu_SetText(pref, TextOf(PREFS, ns.DungeonPref(ns.SearchedDungeon()) or "none"))
         local text = "Gear: you first"
         for _, m in ipairs(ns.lastComp and ns.lastComp.fixed or {}) do

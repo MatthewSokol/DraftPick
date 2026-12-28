@@ -133,7 +133,9 @@ invites count as botting under Blizzard's terms.
 
 ## Joining a group (you're solo)
 
-1. Search for your dungeon, then pick the board's **Join** tab.
+1. Search for your dungeon, then pick the board's **Join** tab. Set **My
+   role** there: it's the Group Finder's own role setting, so changing either
+   one changes the other.
 2. **Best group to join**, above the line: the one group to whisper first.
    Below it, the rest. They're ranked by how fast each group will fill and
    by desirability. A group with a tank and a healer fills fast; one still

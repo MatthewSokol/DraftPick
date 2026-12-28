@@ -30,10 +30,32 @@ local function AssignedRole(unit)
     return (r == "TANK" or r == "HEALER" or r == "DAMAGER") and r or nil
 end
 
+-- The roles ticked in the Group Finder ({ tank, healer, dps }: the game's own setting, which
+-- the Join tab's My role boxes show and change), or nil. The tour keeps its own copy.
+function ns.ListedRoles()
+    if ns.IsDemo and ns.IsDemo() and DraftPickCharDB.demoRoles then return DraftPickCharDB.demoRoles end
+    local ok, roles = pcall(function() return C_LFGListRoles and C_LFGListRoles.GetRoles() end)
+    if not ok or type(roles) ~= "table" or not ns.Readable(roles) then return nil end
+    local out = {}
+    for _, k in ipairs({ "tank", "healer", "dps" }) do out[k] = ns.Readable(roles[k]) and roles[k] == true end
+    return out
+end
+
+-- Ticks or clears one of them, as clicking the Group Finder's own box does. false if the game refused.
+function ns.SetListedRole(key, on)
+    local roles = ns.ListedRoles()
+    if not roles then return false end
+    roles = { tank = roles.tank, healer = roles.healer, dps = roles.dps }
+    roles[key] = on and true or false
+    if ns.IsDemo and ns.IsDemo() then DraftPickCharDB.demoRoles = roles; return true end
+    local ok, done = pcall(C_LFGListRoles.SetRoles, roles)
+    return ok and done ~= false
+end
+
 -- The one role ticked in your Group Finder listing, if exactly one.
 local function ListedRole()
-    local ok, roles = pcall(function() return C_LFGListRoles and C_LFGListRoles.GetRoles() end)
-    if not ok or type(roles) ~= "table" then return nil end
+    local roles = ns.ListedRoles()
+    if not roles then return nil end
     local role, n = nil, 0
     if roles.tank then role, n = "TANK", n + 1 end
     if roles.healer then role, n = "HEALER", n + 1 end
@@ -118,9 +140,9 @@ function ns.Me()
     local me = { class = class, level = UnitLevel("player") or 1, roles = {} }
     local talentRoles, kind = SelfSpec(class)
     me.kind = kind
-    local ok, listed = pcall(function() return C_LFGListRoles and C_LFGListRoles.GetRoles() end)
+    local listed = ns.ListedRoles()
     local want = {}
-    if ok and type(listed) == "table" then
+    if listed then
         if listed.tank then want[#want + 1] = "TANK" end
         if listed.healer then want[#want + 1] = "HEALER" end
         if listed.dps then want[#want + 1] = "DAMAGER" end

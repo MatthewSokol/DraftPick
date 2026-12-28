@@ -207,7 +207,8 @@ Each rule only breaks ties left by the rule above it.
 - 12.2 Group rows sum up their members: level is the average (shown as the
   range), distance the share of members in your zone, the leader's zone or
   "2/3 in your zone". Sorting by Lvl uses the average.
-- 12.3 Join: your roles (Group Finder roles, else talents, else what your
+- 12.3 Join: your roles (My role on the board, which reads and sets the Group
+  Finder's own through C_LFGListRoles and follows LFG_LIST_ROLE_UPDATE; else talents, else what your
   class plays). Open seats: a tank and a healer if they have none, damage
   while there's a seat beyond those; nobody's role assigned: any. Loot: what
   their members want of your gear, plus 1.5 per member of your class. Group

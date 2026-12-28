@@ -5,6 +5,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ## [Unreleased]
 
 ### Added
+- **My role on Join:** Tank, Healer and Damage boxes on the board, in step both ways with the Group Finder's own role boxes.
 - **Right-click menu:** right-click a player on the board for Whisper (opens the conversation, nothing sent), Invite and Send message (your template; hover it to read it first). On Join and Merge it whispers or messages the group's leader; in the whisper panel, Send message is the tailored reply. Favorite and Block stay below when that feature is on.
 
 ### Changed

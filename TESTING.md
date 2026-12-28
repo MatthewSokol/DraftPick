@@ -253,3 +253,7 @@ Restart the game fully first (not /reload): the game only loads new files after 
 
 - [ ] 2.38.1 [beta] [P1] Solo, on Join with only Healer ticked: groups that already have a healer are at the bottom at 0%, Why starts "no healer seat", and none of them is "Best group to join". No Lua errors.
 - [ ] 2.38.2 [release] [P2] The same with only Tank, then only Damage: the 0% groups are those with a tank, then those with their damage seats full.
+- [ ] 2.38.3 [beta] [P1] On Join, tick and untick Tank, Healer and Damage under My role: the list re-ranks at once, and the Group Finder's listing tab shows the same boxes ticked. No Lua errors.
+- [ ] 2.38.4 [beta] [P1] Change a role on the Group Finder's listing tab, go back to Browse: My role on Join shows it.
+- [ ] 2.38.5 [backlog] [P3] After /reload My role is as you left it. With none ticked it says "none: going by your talents".
+- [ ] 2.38.6 [backlog] [P3] `/draft demo join`: change My role, then end the tour: your own Group Finder roles are unchanged.

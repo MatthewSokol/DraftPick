@@ -28,6 +28,7 @@ local STEPS = {
         "Players so high the dungeon gives them no kill XP are hidden; the footer counts them." } },
     { key = "join", title = "Join and Merge", stage = function() ns.SetView(IsInGroup() and "merge" or "join") end, lines = {
         "Join (while you're solo): made-up groups you could join, the best one above the line. Msg whispers the leader your join template.",
+        "My role is the Group Finder's own setting (a copy, in the tour). Groups with no seat for you sink to the bottom at 0%.",
         "Merge (while you're in a group): groups whose members would fill your open seats.",
         "Groups can only be whispered: the Group Finder has no invite or apply for them." } },
     { key = "whispers", title = "The whisper panel", stage = function() ns.DemoWhispers(); ns.SetView("form") end, lines = {
