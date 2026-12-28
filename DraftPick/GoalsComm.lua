@@ -131,7 +131,7 @@ function ns.RequestGoals(name)
     local a = asked[full]
     if a and a.key == key and GetTime() - a.at < 300 then return end
     asked[full] = { key = key, at = GetTime() }
-    SendMsg("Q;" .. key, "WHISPER", full)
+    SendMsg("Q;" .. key, "WHISPER", name)
     ns.Log("verbose", "asked " .. full .. " for their goals in " .. key .. ".")
 end
 
@@ -180,7 +180,7 @@ f:SetScript("OnEvent", function(_, event, prefix, text, channel, sender)
         if channel ~= "WHISPER" or DraftPickDB.goalsShareOutside ~= true or ns.IsBlocked(from) then return end
         if answered[from] and GetTime() - answered[from] < 30 then return end
         answered[from] = GetTime()
-        return AnswerOutside(from, rest)
+        return AnswerOutside(sender, rest)
     elseif kind == "R" then
         if roster[from] and ns.RollReason then ns.RollReason(from, rest) end
     elseif kind == "G" or kind == "T" then

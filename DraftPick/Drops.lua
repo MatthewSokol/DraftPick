@@ -174,7 +174,7 @@ function ns.LootWon(name, link)
     local unit = UnitOf(full)
     if ns.GratsMode() == "others" and unit and ns.UnitRelation(unit) == "friend" then return end
     asked[full .. id] = GetTime()
-    ns.ShowGrats({ name = full, link = link, tier = tier })
+    ns.ShowGrats({ name = name, link = link, tier = tier })
 end
 
 local WON = ns.FormatPattern(LOOT_ROLL_WON)
