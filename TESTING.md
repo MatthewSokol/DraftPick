@@ -113,7 +113,7 @@ in its notes and moved to `[backlog]`, offered by Mod Todo. Every row is `[backl
 - [ ] 2.12.3 [backlog] [P3] Join: a group still needing a role nobody is looking for is tagged "still needs a <role> (0 looking)" and ranks low; a tank+healer group says "fills fast".
 - [ ] 2.12.4 [backlog] [P3] Join and Merge group rows show class icons and the full level range (e.g. 31-34); hovering a group adds a Draft Pick tooltip under Blizzard's, with each member's match %, your seat and the fill.
 - [ ] 2.12.5 [backlog] [P3] Solo, the Merge tab is greyed; clicking it says Merge is for groups. No Lua error when switching tabs.
-- [ ] 2.12.6 [backlog] [P3] Join as damage only: a 4/5 group of three damage dealers and a healer is not listed, and the footer's hidden count includes it ("no kill XP, or no seat for your roles").
+- [ ] 2.12.6 [backlog] [P3] Join as damage only: a 4/5 group of three damage dealers and a healer is at the bottom at 0% with "no damage seat", and the footer counts it ("with no seat for your role, at the bottom").
 
 ### 2.13 Dungeon selector
 
@@ -121,7 +121,7 @@ in its notes and moved to `[backlog]`, offered by Mod Todo. Every row is `[backl
 - [ ] 2.13.2 [backlog] [P3] With a dungeon picked, tick "Only listed for just this one": players also listed for other dungeons drop out. Untick: they're back.
 - [ ] 2.13.3 [backlog] [P3] Picked dungeon: kill XP, distance ("near <dungeon>") and the Msg template's dungeon follow the pick. All dungeons: back to the search.
 - [ ] 2.13.4 [backlog] [P3] Join and Merge tabs follow the pick too; no Lua error switching tabs or picks; the board's rows sit below the new Dungeon row without overlap.
-- [ ] 2.13.5 [backlog] [P3] Join a few levels above a dungeon's minimum (e.g. 24 for Wailing Caverns): its groups are listed, not hidden for kill XP; the footer gives separate counts for "too high for kill XP" and "no seat for your roles".
+- [ ] 2.13.5 [backlog] [P3] Join a few levels above a dungeon's minimum (e.g. 24 for Wailing Caverns): its groups are listed, not hidden for kill XP; the footer counts "too high for kill XP" apart from "no seat for your role, at the bottom".
 - [ ] 2.13.6 [backlog] [P3] On a character too high for the dungeon (its mobs gray for you): nothing is hidden for kill XP on Form or Join.
 - [ ] 2.13.7 [backlog] [P3] On a character under the dungeon's suggested level: higher players and groups rank first; a group with a member high enough to make the mobs gray is hidden.
 
@@ -248,3 +248,8 @@ Restart the game fully first (not /reload): the game only loads new files after 
 - [ ] 2.37.6 [backlog] [P3] Right-click a row in the whisper panel: Whisper and Invite, and Send message (the tailored reply) when its Reply button shows.
 - [ ] 2.37.7 [backlog] [P3] A blocked player at the bottom of the list: Whisper, Invite and Send message are greyed; Unblock works.
 - [ ] 2.37.8 [backlog] [P3] `/draft demo`, right-click a made-up player, Whisper: chat says it's the demo and no whisper box opens.
+
+### 2.38 Join: my role, and groups with no seat for it (1.5.0)
+
+- [ ] 2.38.1 [beta] [P1] Solo, on Join with only Healer ticked: groups that already have a healer are at the bottom at 0%, Why starts "no healer seat", and none of them is "Best group to join". No Lua errors.
+- [ ] 2.38.2 [release] [P2] The same with only Tank, then only Damage: the 0% groups are those with a tank, then those with their damage seats full.

@@ -211,9 +211,13 @@ Each rule only breaks ties left by the rule above it.
   class plays). Open seats: a tank and a healer if they have none, damage
   while there's a seat beyond those; nobody's role assigned: any. Loot: what
   their members want of your gear, plus 1.5 per member of your class. Group
-  makeup: what you add to them for the dungeon. Both blend by the weights. Hidden: no
-  open seat for any role you play (roles known), and no kill XP for you in
-  their dungeon (the kill XP setting).
+  makeup: what you add to them for the dungeon. Both blend by the weights. No
+  open seat for any role you play: 0% and at the bottom whatever the sort
+  (only blocked groups go lower), Why starts "no healer seat". A member's role
+  is the assigned one, else the only one they listed for; the game's own
+  remaining-seat counts close a role too. A priest (healer) or warrior (tank)
+  with no role set halves the %. Hidden: no kill XP for you in their dungeon
+  (the kill XP setting).
 - 12.4 Merge: their members must seat in your open slots (assigned roles in
   that role, a spare tank or healer in a damage seat if their class deals
   damage, others where their class fits best); otherwise hidden. Scored on

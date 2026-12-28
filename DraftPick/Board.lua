@@ -322,9 +322,10 @@ local function Draw()
     local others = elsewhere > 0 and (" %d listed for other dungeons."):format(elsewhere) or ""
     others = others .. ns.ListsFooter(list)
     if view ~= "form" then
-        local reason = why and ("%d too high for kill XP, %d no seat for your roles"):format(why.xp, why.seat)
+        local reason = why and ("%d too high for kill XP"):format(why.xp)
             .. ((why.must or 0) > 0 and (", %d missing a must-have"):format(why.must) or "")
             or "too many, or no seats for their roles"
+        if why and why.seat > 0 then others = (" %d with no seat for your role, at the bottom."):format(why.seat) .. others end
         board.footer:SetText(("%s: %d groups, %d with someone %s, %d hidden (%s). Msg whispers the leader.%s")
             :format(view == "join" and "Join" or "Merge", #list, here, ns.DistanceLabel(), hidden, reason, others))
     else
@@ -386,8 +387,8 @@ function ns.RefreshBoard()
         why = nil
         if view == "join" then list, hidden, why = ns.RankGroups(groups)
         else list, hidden = ns.RankMerge(groups, ns.BuildComp()) end
-        proposed = {} -- the one best group, above the line (never one kept at the bottom for a blocked member)
-        for _, g in ipairs(list) do if not g.shunned then proposed = { { solo = g } }; break end end
+        proposed = {} -- the one best group, above the line (never one with a blocked member kept at the bottom, or no seat for you)
+        for _, g in ipairs(list) do if not g.shunned and g.fits then proposed = { { solo = g } }; break end end
         SortRest()
         if controls.Refresh then controls.Refresh() end
         ns.ShowCompStrip(false)

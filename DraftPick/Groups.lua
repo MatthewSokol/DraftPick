@@ -18,6 +18,27 @@ end
 
 local ROLE_OF = { TANK = "TANK", HEALER = "HEALER", DAMAGER = "DAMAGER" }
 
+-- A member's role: the one set in their group, else the one they listed for (if only one).
+local function MemberRole(p)
+    local role = ROLE_OF[Field(p, "assignedRole", "string") or ""]
+    if role then return role end
+    local listed = Field(p, "lfgRoles", "table")
+    local t, h, d = Field(listed, "tank", "boolean"), Field(listed, "healer", "boolean"), Field(listed, "dps", "boolean")
+    if (t and 1 or 0) + (h and 1 or 0) + (d and 1 or 0) ~= 1 then return nil end
+    return (t and "TANK") or (h and "HEALER") or "DAMAGER"
+end
+
+-- The roles the game itself says a listing has no room for ({ HEALER = true }). All three at
+-- once can't be (there's a seat left), so that means it doesn't say.
+local function ClosedRoles(id)
+    local c = C_LFGList.GetSearchResultMemberCounts and C_LFGList.GetSearchResultMemberCounts(id)
+    local out, n = {}, 0
+    for role in pairs(ROLE_OF) do
+        if Field(c, role .. "_REMAINING", "number") == 0 then out[role], n = true, n + 1 end
+    end
+    return n < 3 and out or {}
+end
+
 -- One group listing with 2 to 4 members, or nil.
 function ns.ReadGroup(id)
     if not ns.Readable(id) then return nil end
@@ -30,7 +51,7 @@ function ns.ReadGroup(id)
         local p = C_LFGList.GetSearchResultPlayerInfo(id, i)
         local class, level = Field(p, "classFilename", "string"), Field(p, "level", "number")
         if class and level then
-            local role = ROLE_OF[Field(p, "assignedRole", "string") or ""]
+            local role = MemberRole(p)
             if role then g.counts[role], assigned = g.counts[role] + 1, true end
             local m = { class = class, level = level, role = role, relation = "party", zone = Field(p, "areaName", "string"),
                 name = Field(p, "name", "string") }
@@ -42,7 +63,7 @@ function ns.ReadGroup(id)
         end
     end
     if #g.members == 0 then return nil end
-    g.rolesKnown = assigned
+    g.rolesKnown, g.closed = assigned, ClosedRoles(id)
     ns.SummarizeGroup(g)
     g.activities = ns.ReadActivities(info)
     local ids = Field(info, "activityIDs", "table")
@@ -84,21 +105,31 @@ function ns.ReadAllGroups()
 end
 
 -- Roles still open in a group: a tank and a healer if they have none, damage while there's
--- a seat beyond those. Nobody's role assigned: every role is open.
+-- a seat beyond those. Nobody's role known: every role is open, but for what the game says.
 local function OpenRoles(g)
-    if not g.rolesKnown then return { TANK = true, HEALER = true, DAMAGER = true } end
+    local shut = g.closed or {}
+    if not g.rolesKnown then return { TANK = not shut.TANK, HEALER = not shut.HEALER, DAMAGER = not shut.DAMAGER } end
     local c, seats = g.counts, 5 - g.size
-    local tank, healer = c.TANK == 0, c.HEALER == 0
-    return { TANK = tank, HEALER = healer, DAMAGER = seats > (tank and 1 or 0) + (healer and 1 or 0) }
-end
-
--- Whether any role you play has an open seat.
-function ns.HasSeat(open, roles)
-    for _, r in ipairs(roles) do if open[r] then return true end end
-    return false
+    local tank, healer = c.TANK == 0 and not shut.TANK, c.HEALER == 0 and not shut.HEALER
+    return { TANK = tank, HEALER = healer, DAMAGER = not shut.DAMAGER and seats > (tank and 1 or 0) + (healer and 1 or 0) }
 end
 
 local ROLE_TEXT = { TANK = "tank", HEALER = "healer", DAMAGER = "damage dealer" }
+
+-- "healer", "tank or healer": the roles you play, for a group with no seat for them.
+local function RoleList(roles)
+    local out = {}
+    for i, r in ipairs(roles) do out[i] = r == "DAMAGER" and "damage" or ROLE_TEXT[r] end
+    return table.concat(out, " or ")
+end
+
+-- A member with no role set who probably has your seat: a priest for a healer, a warrior for a tank.
+local LIKELY = { HEALER = "PRIEST", TANK = "WARRIOR" }
+local function LikelyTaken(g)
+    for _, m in ipairs(g.members) do
+        if not m.role and m.class == LIKELY[g.role] then return ns.ClassWord(m.class):lower() .. " may be the " .. ROLE_TEXT[g.role] end
+    end
+end
 
 -- Fill (DESIGN 12.6): how fast a group fills its remaining seats, from how scarce solo
 -- players are for each seat's role in your search (level-appropriate ones). A seat whose
@@ -184,8 +215,8 @@ end
 
 -- Ranks group listings for you. Returns the shown list (most desirable first), how many
 -- were hidden, and why: { xp = no kill XP for you in their dungeon (the same test as for
--- players), seat = no open seat for any role you play (their roles are known and, say,
--- only a tank seat is left while you deal damage) }.
+-- players) }. why.seat isn't hidden: groups with no open seat for any role you play (you
+-- heal and they have a healer), kept at the bottom at 0%.
 function ns.RankGroups(list)
     local wl, wm = ns.Lean()
     local me, ctx, least = ns.Me(), ns.RankContext(), wl >= wm
@@ -193,8 +224,6 @@ function ns.RankGroups(list)
     for _, g in ipairs(list) do
         if ns.TooHigh(g.top, { { min = g.minLevel, max = g.maxLevel } }) then -- gray for their highest: no XP for anyone
             hidden, why.xp = hidden + 1, why.xp + 1
-        elseif not ns.HasSeat(OpenRoles(g), me.roles) then
-            hidden, why.seat = hidden + 1, why.seat + 1
         else
             local open = OpenRoles(g)
             g.score, g.role, g.x, g.fits = ScoreFor(g, me, least, ctx, open)
@@ -209,7 +238,10 @@ function ns.RankGroups(list)
             end
             g.utility = ns.Utility(me, { fixed = g.members, ctx = ctx })
             local tags = {}
-            tags[#tags + 1] = g.fits and ("your seat: " .. ROLE_TEXT[g.role]) or "no seat for your roles"
+            g.likelyTaken = g.fits and LikelyTaken(g) or nil
+            if not g.fits then why.seat = why.seat + 1 end
+            tags[#tags + 1] = not g.fits and ("no " .. RoleList(me.roles) .. " seat")
+                or g.likelyTaken or ("your seat: " .. ROLE_TEXT[g.role])
             local worst, same = 0, false
             for _, m in ipairs(g.members) do
                 worst = math.max(worst, ns.Competition(g.x, m))
@@ -236,12 +268,16 @@ function ns.RankGroups(list)
         if tank and left > 0 then seats.TANK, left = 1, left - 1 end
         if healer and left > 0 then seats.HEALER, left = 1, left - 1 end
         seats.DAMAGER = math.max(0, left)
-        ApplyFill(g, seats, supply, weight)
+        if g.fits then ApplyFill(g, seats, supply, weight) end
+        if g.likelyTaken then g.desire = math.floor((g.desire or 0) / 2 + 0.5) end
     end
     ScaleByFill(shown)
     shown, why.must = ns.ApplyMusts(shown)
     hidden = hidden + why.must
     shown = ns.MarkLists(shown)
+    for _, g in ipairs(shown) do -- whatever the column sorted by; only blocked groups go lower
+        if not g.fits then g.desire, g.pin = 0, math.min(g.pin or 0, -0.5) end
+    end
     table.sort(shown, ns.ByPin(ns.SORTS.desire))
     return shown, hidden, why
 end

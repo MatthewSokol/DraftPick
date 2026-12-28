@@ -142,10 +142,9 @@ invites count as botting under Blizzard's terms.
    seat still open after yours. Desirability: their members want different
    gear from you (Loot) and you round them out for the dungeon (Group
    makeup), their level is close to yours, and their members are near
-   you. Hidden: groups with no open seat for a role you play (your Group
-   Finder roles, else your talents), say a group of three damage dealers and
-   a healer when you only deal damage, and groups whose dungeon gives you no
-   kill XP.
+   you. At the bottom, at 0%: groups with no open seat for a role you play
+   (your Group Finder roles, else your talents), say one that already has a
+   healer when you heal. Hidden: groups whose dungeon gives you no kill XP.
 3. A group row sums up its members: the leader's name and how many others,
    level as the members' range (sorted and weighed by the average), class
    icons, and how many of them are in your zone (weighed by that share).
