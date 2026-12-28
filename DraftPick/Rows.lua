@@ -92,6 +92,7 @@ end
 -- Two hooks, in case one is missing on a client: each row's own update, and the
 -- browser's refresh of the visible rows.
 local function UpdateVisibleRows()
+    if ns.ForgetDungeons then ns.ForgetDungeons() end -- the same results table may hold other listings now
     local box = LFGBrowseFrame and LFGBrowseFrame.ScrollBox
     if box and box.ForEachFrame then box:ForEachFrame(UpdateRow) end
 end

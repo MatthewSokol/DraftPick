@@ -357,6 +357,7 @@ end
 function ns.RefreshBoard()
     if not board then return end
     if ns.ForgetGoalDungeon then ns.ForgetGoalDungeon() end -- the dungeon may have just been picked
+    if ns.ForgetDungeons then ns.ForgetDungeons() end
     if ns.RefreshMustsSection then ns.RefreshMustsSection() end -- the dungeon or your group may have changed
     local view = ns.BoardView()
     local x = board.tabsOnTop and 48 or 6 -- tabs on top start clear of the round icon

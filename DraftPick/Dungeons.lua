@@ -22,17 +22,22 @@ local function Name(id)
 end
 
 -- How many listings in the current results include each dungeon: { [id] = count }.
+-- Kept for the rest of the frame while it is the same results table: ranking asks for every player.
+local counted, countedOf, countedAt
+function ns.ForgetDungeons() counted = nil end
 local function Counts()
     local n = {}
     local demo = ns.IsDemo and ns.IsDemo() and ns.DemoDungeon()
     if demo then n[demo] = ns.DemoListings(); return n end
     local results = LFGBrowseFrame and LFGBrowseFrame.results
     if type(results) ~= "table" or not ns.Readable(results) then return n end
+    if counted and countedOf == results and countedAt == GetTime() then return counted end
     for _, rid in ipairs(results) do
         local info = ns.Readable(rid) and C_LFGList.GetSearchResultInfo(rid)
         for _, id in ipairs(ns.ReadActivities(info)) do n[id] = (n[id] or 0) + 1 end
     end
     for id, k in pairs(ns.DraftCounts and ns.DraftCounts() or {}) do n[id] = (n[id] or 0) + k end
+    counted, countedOf, countedAt = n, results, GetTime()
     return n
 end
 
@@ -78,6 +83,7 @@ local NO_CATEGORY_TIP = "Nothing in the Group Finder's search is listed for a du
 
 -- The dropdown's choices: all, then each dungeon in the results with how many listed for it.
 function ns.DungeonChoices()
+    ns.ForgetDungeons() -- opening the list counts again
     local counts, ids = Counts(), {}
     if not next(counts) and not (ns.IsDemo and ns.IsDemo()) then -- nothing listed for a dungeon: usually no category yet
         return { { value = 0, text = NO_CATEGORY, tip = NO_CATEGORY_TIP } }

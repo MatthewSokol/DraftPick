@@ -31,16 +31,20 @@ end
 
 -- The dungeons you searched for, with their names and suggested levels: only the board's
 -- picked dungeon when there is one (Dungeons.lua).
+local known, knownAt = {}, nil -- this frame: [activity id] = { id, name, min, max }, or false when unreadable
 local function Searched()
     local out, ids = {}, LFGBrowseFrame and LFGBrowseFrame.ActivityDropdown and LFGBrowseFrame.ActivityDropdown.selectedValues
     local picked = ns.PickedDungeon and ns.PickedDungeon()
     if picked then ids = { picked } end
+    if knownAt ~= GetTime() then known, knownAt = {}, GetTime() end
     for _, id in ipairs(type(ids) == "table" and ids or {}) do
-        local info = C_LFGList.GetActivityInfoTable(id)
-        local name = C_LFGList.GetActivityFullName(id)
-        if type(info) == "table" and ns.Readable(info) and ns.Readable(name) then
-            out[#out + 1] = { id = id, name = name, min = info.minLevelSuggestion, max = info.maxLevelSuggestion }
+        if known[id] == nil then
+            local info = C_LFGList.GetActivityInfoTable(id)
+            local name = C_LFGList.GetActivityFullName(id)
+            known[id] = type(info) == "table" and ns.Readable(info) and ns.Readable(name)
+                and { id = id, name = name, min = info.minLevelSuggestion, max = info.maxLevelSuggestion } or false
         end
+        if known[id] then out[#out + 1] = known[id] end
     end
     return out
 end
