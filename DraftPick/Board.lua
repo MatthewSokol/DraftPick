@@ -517,7 +517,7 @@ function ns.SetupBoard()
     local TIPS = { form = "Rank solo players to fill your group's open seats.",
         join = "Rank groups you could join. Only while you're not in a group.",
         merge = "Rank groups whose members would fill your group's open seats. Only while you're in a group: greyed while you're solo.",
-        goals = "Your goals in each dungeon: XP, quests and the loot you want (instance goals, from the Advanced settings).",
+        goals = "Your goals in each dungeon: XP, quests and your loot wishlist.",
         lists = "Your favorites and block lists (from the Advanced settings). Right-click a row on Form, Join or Merge to favorite or block that player." }
     for i, t in ipairs(TABS) do
         -- Blizzard's top-edge tab where the client has one; else its bottom tab, on the

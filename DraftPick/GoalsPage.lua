@@ -13,10 +13,10 @@ function ns.CreateGoalsPage()
     note:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
     note:SetWidth(600)
     note:SetJustifyH("LEFT")
-    note:SetText("What this character wants from each dungeon: XP, quests and loot. Gear competition counts only "
-        .. "the items players still want; your group sees your goals (and you theirs); and with no XP goal in the "
+    note:SetText("What this character wants from each dungeon: XP, quests and a loot wishlist (click an item to change "
+        .. "its tier). Gear competition counts only what players still want; your group sees your goals (and you theirs); and with no XP goal in the "
         .. "group, the kill XP rule is off. Also on the board's Goals tab.")
-    local editor = ns.CreateGoalsEditor(page, 600, 13)
+    local editor = ns.CreateGoalsEditor(page, 600, 12)
     editor:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -8)
     local share = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
     share:SetPoint("TOPLEFT", editor, "BOTTOMLEFT", -4, -8)
@@ -50,7 +50,7 @@ function ns.ShowBoardGoals(board, show)
     end
     if not cover then
         cover = ns.BoardCover(board, "Draft Pick: your goals (this character)")
-        local rows = math.max(6, math.floor((board:GetHeight() - 8 - 30 - 150) / 18))
+        local rows = math.max(6, math.floor((board:GetHeight() - 8 - 30 - ns.GOALS_EDITOR_H) / 18))
         local editor = ns.CreateGoalsEditor(cover, board:GetWidth() - 28, rows)
         editor:SetPoint("TOPLEFT", 10, -22)
         editor.dungeonLabel:SetPoint("TOPLEFT", 28, -8) -- clear of the round icon

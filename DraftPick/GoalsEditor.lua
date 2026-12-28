@@ -1,5 +1,6 @@
 -- Draft Pick: the goals editor (instance goals, the "goals" feature flag). Pick a dungeon,
--- then tick XP, Quests and the loot you want. Save keeps your choices until you change them;
+-- then tick XP and Quests and give the loot a tier (Wishlist.lua): the list follows your gear
+-- until you save a pick, then it's manual, with buttons to refresh it. Save keeps your choices until you change them;
 -- Save for this session keeps them until you log out (through /reload). The same editor is
 -- on the Goals settings page (/draft goals) and on the board's Goals tab.
 local _, ns = ...
@@ -27,8 +28,7 @@ function ns.GoalItemTooltip(tip, item)
         tip:SetText(item.name, QualityColor(item.quality))
         for _, line in ipairs(item.lines or {}) do tip:AddLine(line, 1, 1, 1) end
     end
-    tip:AddLine("Draft Pick: " .. (item.default and "ticked by default (" or "not ticked by default (")
-        .. item.why .. ")", 0.4, 0.8, 1, true)
+    tip:AddLine("Draft Pick: " .. ns.Tier(item.tier).text .. ". Automatic: " .. ns.Tier(item.auto).text .. " (" .. item.why .. "). Click to change.", 0.4, 0.8, 1, true)
 end
 
 local EDITED = { saved = " [your choice]", session = " [this session]" }
@@ -89,7 +89,7 @@ local function Changes(e, g)
     if p.xp ~= nil and p.xp ~= g.xp then n = n + 1 end
     if p.quests ~= nil and p.quests ~= g.quests then n = n + 1 end
     for _, item in ipairs(g.list) do
-        if p.items[item.id] ~= nil and p.items[item.id] ~= item.want then n = n + 1 end
+        if p.items[item.id] ~= nil and p.items[item.id] ~= item.tier then n = n + 1 end
     end
     return n
 end
@@ -119,34 +119,69 @@ local function Refresh(e)
         row.item = item
         row:SetShown(item ~= nil)
         if item then
-            local want = Val(p.items[item.id], item.want)
-            row.check:SetChecked(want)
+            local tier = Val(p.items[item.id], item.tier)
+            row.tier:SetText(ns.TierText(tier))
             row.icon:SetTexture(item.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
             row.name:SetText(item.name)
             row.name:SetTextColor(QualityColor(item.quality))
             row.boss:SetText(item.boss)
-            row.why:SetText(item.why .. (want ~= item.want and " *" or (EDITED[item.edited] or "")))
+            row.why:SetText(item.why .. (tier ~= item.tier and " *" or (EDITED[item.edited] or "")))
         end
     end
     local n = Changes(e, g)
+    UIDropDownMenu_SetText(e.mode, (g.modeOwn and "" or "Default: ") .. (ns.WishModeText(g.mode) or ""))
+    UIDropDownMenu_SetText(e.source, ns.WishSourceText())
+    e.bis:SetShown(g.mode == "manual"); e.all:SetShown(g.mode == "manual")
     e.status:SetText(n > 0 and ("%d unsaved change%s"):format(n, n == 1 and "" or "s") or "")
     e.save:SetEnabled(n > 0); e.session:SetEnabled(n > 0); e.undo:SetEnabled(n > 0)
+end
+
+-- The tier menu: one for all editors, opened at the row clicked.
+local menu, menuFor
+local function TierMenu(_, level)
+    if not menuFor then return end
+    local e, item = menuFor[1], menuFor[2]
+    for _, t in ipairs(ns.TIERS) do
+        local info = UIDropDownMenu_CreateInfo()
+        info.text, info.checked = ns.TierText(t.value), Val(e.pending.items[item.id], item.tier) == t.value
+        info.tooltipTitle, info.tooltipText, info.tooltipOnButton = t.text, t.tip, true
+        info.func = function() e.pending.items[item.id] = t.value; CloseDropDownMenus(); Refresh(e) end
+        UIDropDownMenu_AddButton(info, level)
+    end
+end
+local function OpenTierMenu(e, item)
+    menu = menu or CreateFrame("Frame", "DraftPickTierMenu", UIParent, "UIDropDownMenuTemplate")
+    CloseDropDownMenus()
+    menuFor = { e, item }
+    UIDropDownMenu_Initialize(menu, TierMenu, "MENU")
+    ToggleDropDownMenu(1, nil, menu, "cursor", 0, 0)
+end
+
+-- Refresh with BiS (or BiS and upgrades): the automatic list over your picks, unsaved, so Undo
+-- brings them back.
+local function FillIn(e, bisOnly)
+    local g = e.key and ns.MyGoals(e.key)
+    if not g then return end
+    e.pending.items = {}
+    for _, item in ipairs(g.list) do
+        local tier = bisOnly and ns.BisOnly(item.auto) or item.auto
+        if tier ~= item.tier then e.pending.items[item.id] = tier end
+    end
+    Refresh(e)
 end
 
 local function Row(e, i, width)
     local row = CreateFrame("Frame", nil, e.content)
     row:SetSize(width, ROW_H)
-    row:SetPoint("TOPLEFT", e.content, "TOPLEFT", 0, -78 - (i - 1) * ROW_H)
+    row:SetPoint("TOPLEFT", e.content, "TOPLEFT", 0, -104 - (i - 1) * ROW_H)
     row:EnableMouse(true)
-    row.check = CreateFrame("CheckButton", nil, row, "UICheckButtonTemplate")
-    row.check:SetSize(20, 20)
-    row.check:SetPoint("LEFT", 0, 0)
-    row.check:SetScript("OnClick", function(self)
-        if row.item then e.pending.items[row.item.id] = self:GetChecked() and true or false; Refresh(e) end
-    end)
+    row:SetScript("OnMouseUp", function(self) if self.item then OpenTierMenu(e, self.item) end end)
+    local glow = row:CreateTexture(nil, "HIGHLIGHT")
+    glow:SetAllPoints()
+    glow:SetColorTexture(1, 1, 1, 0.08)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(16, 16)
-    row.icon:SetPoint("LEFT", 22, 0)
+    row.icon:SetPoint("LEFT", 2, 0)
     local function Text(x, w, font)
         local fs = row:CreateFontString(nil, "ARTWORK", font)
         fs:SetPoint("LEFT", x, 0)
@@ -155,10 +190,11 @@ local function Row(e, i, width)
         fs:SetWordWrap(false)
         return fs
     end
-    local rest = width - 42
-    row.name = Text(42, math.floor(rest * 0.42), "GameFontHighlightSmall")
-    row.boss = Text(42 + math.floor(rest * 0.43), math.floor(rest * 0.27), "GameFontDisableSmall")
-    row.why = Text(42 + math.floor(rest * 0.71), math.floor(rest * 0.29), "GameFontDisableSmall")
+    local rest = width - 22
+    row.name = Text(22, math.floor(rest * 0.34), "GameFontHighlightSmall")
+    row.tier = Text(22 + math.floor(rest * 0.35), math.floor(rest * 0.15), "GameFontHighlightSmall")
+    row.boss = Text(22 + math.floor(rest * 0.51), math.floor(rest * 0.21), "GameFontDisableSmall")
+    row.why = Text(22 + math.floor(rest * 0.73), math.floor(rest * 0.27), "GameFontDisableSmall")
     row:SetScript("OnEnter", function(self)
         if not self.item then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -169,15 +205,15 @@ local function Row(e, i, width)
     return row
 end
 
+ns.GOALS_EDITOR_H = 176 -- an editor's height without its loot rows
 -- An editor showing rows loot rows, width wide. Returns its frame.
 function ns.CreateGoalsEditor(parent, width, rows)
     made = made + 1
     local e = CreateFrame("Frame", nil, parent)
-    e:SetSize(width, 150 + rows * ROW_H)
+    e:SetSize(width, ns.GOALS_EDITOR_H + rows * ROW_H)
     e.pending, e.offset, e.rows = { items = {} }, 0, {}
     e.off = e:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     e.off:SetPoint("TOPLEFT", 0, -4)
-    e.off:SetText("Instance goals are off: turn them on in the Advanced page (/draft advanced).")
     e.off:Hide()
     e.body = CreateFrame("Frame", nil, e)
     e.body:SetAllPoints()
@@ -211,7 +247,7 @@ function ns.CreateGoalsEditor(parent, width, rows)
     e.only:SetScript("OnLeave", function() GameTooltip:Hide() end)
     e.content = CreateFrame("Frame", nil, e.body)
     e.content:SetPoint("TOPLEFT", 0, -34)
-    e.content:SetSize(width, 110 + rows * ROW_H)
+    e.content:SetSize(width, 136 + rows * ROW_H)
     e.xp = Check(e.content, "XP")
     e.xp:SetPoint("TOPLEFT", 0, 0)
     e.xp:SetScript("OnClick", function(self) e.pending.xp = self:GetChecked() and true or false; Refresh(e) end)
@@ -229,12 +265,29 @@ function ns.CreateGoalsEditor(parent, width, rows)
     e.quests:SetScript("OnLeave", function() GameTooltip:Hide() end)
     local loot = e.content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     loot:SetPoint("TOPLEFT", 2, -54)
-    loot:SetText("Loot (tick what you want; hover for the item)")
+    loot:SetText("Wishlist")
+    -- How the list is made: this dungeon's mode, and what says an item is an upgrade.
+    e.mode = ns.ChoiceDropDown("DraftPickWishMode" .. made, e.content, 160, function()
+        local list = { { value = "default", text = "Default: " .. ns.WishModeText(ns.WishDefault()), tip = "Follows the default for all dungeons (settings, Drops page)." } }
+        for _, m in ipairs(ns.WISH_MODES) do list[#list + 1] = m end
+        return list
+    end, function() local m, own = ns.WishMode(e.key); return own and m or "default" end,
+        function(v) e.pending.items = {}; ns.SetWishMode(e.key, v) end, function() Refresh(e) end)
+    e.mode:SetPoint("LEFT", loot, "RIGHT", -8, -2)
+    e.source = ns.ChoiceDropDown("DraftPickWishSource" .. made, e.content, 150, ns.WishSourceChoices,
+        function() return DraftPickDB.wishSource or "auto" end, ns.SetWishSource, function() Refresh(e) end)
+    e.source:SetPoint("LEFT", e.mode, "RIGHT", -24, 0)
+    e.bis = Button(e.content, "Refresh with BiS", 124)
+    e.bis:SetPoint("TOPLEFT", 0, -80)
+    e.bis:SetScript("OnClick", function() FillIn(e, true) end)
+    e.all = Button(e.content, "Refresh with BiS + upgrades", 190)
+    e.all:SetPoint("LEFT", e.bis, "RIGHT", 6, 0)
+    e.all:SetScript("OnClick", function() FillIn(e, false) end)
     e.journal = e.content:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    e.journal:SetPoint("LEFT", loot, "RIGHT", 10, 0)
-    e.journal:SetText("Without Dungeon Journal: drops seen here so far")
+    e.journal:SetPoint("TOPLEFT", 330, -86)
+    e.journal:SetText("No Dungeon Journal: drops seen so far")
     e.empty = e.content:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    e.empty:SetPoint("TOPLEFT", 4, -80)
+    e.empty:SetPoint("TOPLEFT", 4, -108)
     e.empty:SetText("No loot known for this dungeon yet.")
     for i = 1, rows do e.rows[i] = Row(e, i, width) end
     e:EnableMouseWheel(true)
@@ -264,6 +317,12 @@ function ns.CreateGoalsEditor(parent, width, rows)
     e.key = FirstDungeon()
     Refresh(e) -- made while its parent is shown: no OnShow comes
     return e
+end
+
+-- Shows another dungeon in an editor (unsaved picks go).
+function ns.SetEditorDungeon(e, key)
+    e.key, e.offset, e.pending = key, 0, { items = {} }
+    Refresh(e)
 end
 
 -- The demo tour swaps in its own dungeon and goals: every editor starts over on the first dungeon.

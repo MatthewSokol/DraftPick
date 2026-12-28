@@ -15,7 +15,7 @@ function ns.ChoiceDropDown(name, parent, width, choices, cur, set, refresh)
         for _, c in ipairs(choices()) do
             local info = UIDropDownMenu_CreateInfo()
             info.text, info.arg1, info.checked = c.text, c.value, cur() == c.value
-            info.tooltipTitle, info.tooltipText, info.tooltipOnButton = c.text, c.tip, true
+            info.tooltipTitle, info.tooltipText, info.tooltipOnButton, info.disabled = c.text, c.tip, true, c.disabled
             info.func = function(_, v) set(v); CloseDropDownMenus(); if refresh then refresh() end end
             UIDropDownMenu_AddButton(info, level)
         end
@@ -160,7 +160,7 @@ function ns.CreateSettings()
     end
     -- The pages under Draft Pick, in this order (each file adds its own builder), then the
     -- category itself once it has them.
-    for _, key in ipairs({ "CreateGoalsPage", "CreateBlockPage", "CreateAdvancedPage" }) do
+    for _, key in ipairs({ "CreateGoalsPage", "CreateWishPage", "CreateBlockPage", "CreateAdvancedPage" }) do
         if ns[key] then ns[key]() end
     end
     if category then Settings.RegisterAddOnCategory(category) end
