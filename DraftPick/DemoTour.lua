@@ -49,9 +49,13 @@ local STEPS = {
         "Right-click a row on the board to favorite or block that player or their guild. This tab lists all four lists.",
         "Turn it on for real in /draft advanced." } },
     { key = "goals", title = "Instance goals", stage = View("goals"), lines = {
-        "Another Advanced feature: what you still want from a dungeon (XP, quests and a loot checklist).",
-        "Goals narrow gear competition to items someone still wants, and Draft Pick users in a group share them.",
-        "These goals for The Deadmines are made up; hover an item for what it is. Ticks changed in the tour aren't saved." } },
+        "What you still want from a dungeon: XP, quests and a loot wishlist. Each item has a tier, from MS BiS (main spec, best in slot) to Don't care.",
+        "The list fills itself in. Click an item to change its tier: Save makes the list manual, and Refresh fills it in again. It also opens beside the listing tab.",
+        "Gear competition counts only what someone still wants, and Draft Pick users in a group share lists. These are made up; nothing is saved." } },
+    { key = "drops", title = "Wishlist drops", stage = function() ns.SetView("goals"); ns.DemoDropsShow() end, lines = {
+        "In a dungeon, an item on your wishlist opens a window with its tier, who else wants it, and Need, Greed and Pass.",
+        "One a party member wants shows a short blue banner, and when they win it you can congratulate them, one click.",
+        "What shows is in /draft wishlist. In the Advanced settings, Auto Need rolls for MS BiS items after 5 seconds, unless you stop it." } },
     { key = "settings", title = "Settings", stage = function() ns.OpenSettings() end, lines = {
         "Draft Pick's settings (the cog on the board, or /draft settings): chat logging, the board and the /dp shortcut.",
         "The Msg template ({name}, {class}, {level} and {dungeon} are filled in), and whether Msg sends it or opens the whisper box.",
@@ -147,6 +151,7 @@ function ns.DemoGo(i)
     panel.next:SetEnabled(i < #STEPS)
     panel:SetShown(not ns.demoShots)
     if not s.weights then ns.ShowWeights(false) end
+    if s.key ~= "drops" then ns.DemoDropsEnd() end
     Say("|cffffffff" .. i .. "/" .. #STEPS .. " " .. s.title .. "|r")
     for _, line in ipairs(s.lines) do Say(line) end
     Place()
@@ -161,6 +166,7 @@ end
 function ns.DemoEnd()
     if not ns.IsDemo() then return end
     ns.DemoStop()
+    ns.DemoDropsEnd()
     if panel then panel:Hide() end
     ns.ShowWeights(false)
     Refresh()
@@ -182,6 +188,6 @@ function ns.DemoCommand(arg)
         for i, s in ipairs(STEPS) do
             if s.key == arg then return ns.DemoGo(i) end
         end
-        ns.Print("/draft demo, then next, back, off, list, or a step: form, target, weights, dungeon, join, musts, whispers, listing, lists, goals, settings, start.")
+        ns.Print("/draft demo, then next, back, off, list, or a step: form, target, weights, dungeon, join, musts, whispers, listing, lists, goals, drops, settings, start.")
     end
 end

@@ -31,6 +31,8 @@ WishPage.lua
 GoalsComm.lua
 GoalsUse.lua
 GoalsFrame.lua
+Drops.lua
+DropWindow.lua
 RunTrack.lua
 RunInfo.lua
 RunPrompt.lua
