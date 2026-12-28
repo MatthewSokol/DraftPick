@@ -7,9 +7,9 @@ local ADDON, ns = ...
 
 ns.WhatsNew = {
     { v = "1.5.0",
-        "New: right-click a player on the board to whisper, invite or message them.",
-        "Msg says what you lack: a class, role or kind of damage only they'd bring.",
-        "Join: set My role on the board; groups that already have it sink to the bottom." },
+        "New: a wishlist per dungeon that fills itself in, and a roll window when one drops.",
+        "New: Draft Pick users see each other on the board, beside Blizzard's listings.",
+        "Right-click a player to whisper or invite; set My role on Join; smarter Msg text." },
     { v = "1.4.2",
         "Fixed: entering a dungeon with Instance goals on no longer causes Lua errors or a hitch." },
     { v = "1.4.1",

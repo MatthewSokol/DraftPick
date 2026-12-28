@@ -44,6 +44,10 @@ local STEPS = {
         "On the Group Finder's listing tab, Draft Pick comment (above the comment box) suggests one from your target group.",
         "Copy it into the comment (Ctrl+C, Ctrl+V), then list with Blizzard's button. Addons can't write the comment themselves.",
         "Have a look there after the tour." } },
+    { key = "seen", title = "Draft Pick listings", stage = View("form"), lines = {
+        "Other Draft Picks looking for a group show here too, beside the Group Finder's own listings: DP or Bz before the name says which.",
+        "They see you the same way while the board is open for a dungeon: name, level, class, roles, dungeon and open seats.",
+        "The list at the board's top right changes that: Blizzard only keeps Draft Pick listings out, both ways." } },
     { key = "lists", title = "Favorites and block lists", stage = View("lists"), lines = {
         "An Advanced feature, on for the tour: favorites get a gold star and rank higher; blocked players turn red.",
         "Right-click a row on the board to favorite or block that player or their guild. This tab lists all four lists.",
