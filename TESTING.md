@@ -257,6 +257,7 @@ Restart the game fully first (not /reload): the game only loads new files after 
 - [ ] 2.38.4 [beta] [P1] Change a role on the Group Finder's listing tab, go back to Browse: My role on Join shows it.
 - [ ] 2.38.5 [backlog] [P3] After /reload My role is as you left it. With none ticked it says "none: going by your talents".
 - [ ] 2.38.6 [backlog] [P3] `/draft demo join`: change My role, then end the tour: your own Group Finder roles are unchanged.
+
 ### 2.37 Tour: made-up goals, Must-haves and Settings steps
 
 Any character can play these (no items, profession or level needed). Restart the game fully first.

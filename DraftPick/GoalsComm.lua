@@ -7,7 +7,9 @@
 -- get no answer.
 -- Messages: "Q;<dungeon>" asks; "G;<who>;<dungeon>;<flags>;<part>;<parts>;<item ids>" answers
 -- (who: empty for the sender, else the member a leader passes on; flags: x XP, q quests,
--- o answers outside the group). Each stays under the 255-byte limit.
+-- o answers outside the group). The ids are main spec items; "T;<who>;<dungeon>;<id>:<tier>,..."
+-- follows with the tiers that aren't a plain MS upgrade (off spec items only show there, so
+-- versions before 1.5.0, which skip T, don't count them). Each stays under the 255-byte limit.
 local _, ns = ...
 
 local PREFIX = "DraftPick"
@@ -38,20 +40,31 @@ local function Flags(g, outside)
     return (g.xp and "x" or "") .. (g.quests and "q" or "") .. (outside and "o" or "")
 end
 
--- The messages for one player's goals: item ids split so each message stays short.
-function ns.GoalMessages(who, key, flags, items)
-    local ids = {}
-    for id in pairs(items or {}) do ids[#ids + 1] = tostring(id) end
-    table.sort(ids)
-    local head = "G;" .. who .. ";" .. key .. ";" .. flags .. ";"
-    local room, chunks, cur, len = 240 - #head - 8, {}, {}, 0
-    for _, id in ipairs(ids) do
+-- A list as comma-separated chunks of at most room characters (always one, even if empty).
+local function Chunks(list, room)
+    table.sort(list)
+    local chunks, cur, len = {}, {}, 0
+    for _, id in ipairs(list) do
         if #cur > 0 and len + #id + 1 > room then chunks[#chunks + 1], cur, len = table.concat(cur, ","), {}, 0 end
         cur[#cur + 1], len = id, len + #id + 1
     end
     chunks[#chunks + 1] = table.concat(cur, ",")
+    return chunks
+end
+
+-- The messages for one player's goals: item ids split so each message stays short.
+function ns.GoalMessages(who, key, flags, items)
+    local ids, tiers = {}, {}
+    for id, tier in pairs(items or {}) do
+        if tier == true or tier <= 2 then ids[#ids + 1] = tostring(id) end
+        if tier ~= true and tier ~= 2 then tiers[#tiers + 1] = id .. ":" .. tier end
+    end
+    local head = "G;" .. who .. ";" .. key .. ";" .. flags .. ";"
+    local chunks = Chunks(ids, 240 - #head - 8)
     local out = {}
     for i, c in ipairs(chunks) do out[i] = head .. i .. ";" .. #chunks .. ";" .. c end
+    head = "T;" .. who .. ";" .. key .. ";"
+    for _, c in ipairs(#tiers > 0 and Chunks(tiers, 240 - #head) or {}) do out[#out + 1] = head .. c end
     return out
 end
 
@@ -81,8 +94,8 @@ local function ShareWithGroup(force)
     for _, m in ipairs(msgs) do SendMsg(m, GroupChannel()) end
 end
 
--- What a player wants in a dungeon, once known: { xp, quests, outside, items = { [id] = true } }.
--- A group member's while they're in your group; anyone else's for 15 minutes after they answered.
+-- What a player wants in a dungeon, once known: { xp, quests, outside, items = { [id] = tier, or true from
+-- a version before tiers } }. A group member's while they're in your group; anyone else's for 15 minutes after they answered.
 function ns.KnownGoals(name, key)
     local full = ns.FullName(name)
     local k = full and key and known[full] and known[full][ns.GoalKeyId(key)]
@@ -100,6 +113,13 @@ local function Store(name, key, flags, part, parts, ids)
     for id in ids:gmatch("%d+") do k.items[tonumber(id)] = true end
     k.got, k.parts, k.at = k.got + 1, parts, GetTime()
     if k.got >= k.parts then ns.GoalsChanged() end
+end
+
+local function StoreTiers(name, key, list)
+    local k = known[name] and known[name][ns.GoalKeyId(key)]
+    if not k then return end
+    for id, tier in list:gmatch("(%d+):([1-4])") do k.items[tonumber(id)] = tonumber(tier) end
+    ns.GoalsChanged()
 end
 
 -- Selecting a row on the board: one request to that one player (a group's leader), for the
@@ -161,17 +181,26 @@ f:SetScript("OnEvent", function(_, event, prefix, text, channel, sender)
         if answered[from] and GetTime() - answered[from] < 30 then return end
         answered[from] = GetTime()
         return AnswerOutside(from, rest)
-    elseif kind == "G" then
+    elseif kind == "R" then
+        if roster[from] and ns.RollReason then ns.RollReason(from, rest) end
+    elseif kind == "G" or kind == "T" then
         local who, key, flags, part, parts, ids = rest:match("^([^;]*);([^;]+);(%a*);(%d+);(%d+);([%d,]*)$")
+        local tiers
+        if kind == "T" then who, key, tiers = rest:match("^([^;]*);([^;]+);([%d:,]+)$") end
         if not key then return end
         if not roster[from] then -- outside the group: only answers to our own request
             local a = asked[from]
             if channel ~= "WHISPER" or not a or GetTime() - a.at > 120 then return end
         end
         local name = who ~= "" and ns.FullName(who) or from
-        if name and name ~= Me() then Store(name, ns.GoalKey(key), flags, tonumber(part), tonumber(parts), ids) end
+        if not name or name == Me() then return end
+        if tiers then return StoreTiers(name, ns.GoalKey(key), tiers) end
+        Store(name, ns.GoalKey(key), flags, tonumber(part), tonumber(parts), ids)
     end
 end)
+
+-- One line to your group's Draft Picks (Drops.lua: why you rolled Need).
+function ns.TellGroup(text) if IsInGroup() then SendMsg(text, GroupChannel()) end end
 
 -- Your group's members (full names), for who wants what.
 function ns.GroupNames() return roster end

@@ -1,0 +1,131 @@
+-- Wishlists (Wishlist.lua, Goals.lua, GoalsComm.lua): six tiers per dungeon item, automatic and manual lists,
+-- the source, and sharing tiers with older versions still understanding the list.
+
+local CLASS = "DRUID"
+LOCALIZED_CLASS_NAMES_MALE = { DRUID = "Druid", MAGE = "Mage" }
+ITEM_CLASSES_ALLOWED, ITEM_SPELL_TRIGGER_ONUSE = "Classes: %s", "Use:"
+UnitClass = function() return CLASS, CLASS end
+UnitLevel = function() return 20 end
+UnitName = function(u) if u == "party1" then return "Bob" end return "Me" end
+UnitFactionGroup = function() return "Horde" end
+IsInGroup, IsInRaid = function() return true end, function() return false end
+GetNumSubgroupMembers, GetNumGroupMembers = function() return 1 end, function() return 2 end
+UnitIsGroupLeader = function() return false end
+IsInInstance = function() return true, "party" end
+GetInstanceInfo = function() return "Deadmines" end
+GetNumSkillLines = function() return 1 end
+GetSkillLineInfo = function() return "Leatherworking", false end
+GetInventoryItemID, GetInventoryItemLink = function() end, function() end
+C_Container = { GetContainerNumSlots = function() return 0 end, GetContainerItemID = function() end }
+DraftPickDB, DraftPickCharDB = {}, {}
+
+-- id = name, slot, class id, subclass id, item level, needs level, gain for main, gain for off
+local I = {
+  [1] = { "Best Belt", "INVTYPE_WAIST", 4, 2, 25, 18, 5 }, [2] = { "Good Belt", "INVTYPE_WAIST", 4, 2, 22, 18, 3 },
+  [3] = { "Off Gloves", "INVTYPE_HAND", 4, 2, 22, 18, nil, 4 }, [4] = { "Off Gloves 2", "INVTYPE_HAND", 4, 2, 20, 18, nil, 2 },
+  [5] = { "Plate Helm", "INVTYPE_HEAD", 4, 4, 25, 18, 9 }, [6] = { "Junk Boots", "INVTYPE_FEET", 4, 2, 5, 1 },
+  [7] = { "Later Legs", "INVTYPE_LEGS", 4, 2, 30, 24, 8 }, [8] = { "Pattern: Vest", "", 9, 1, 20, 0 },
+  [9] = { "Pattern: Robe", "", 9, 2, 20, 0 }, [10] = { "Mage Hat", "INVTYPE_HEAD", 4, 1, 25, 18 },
+  [11] = { "Use Trinket", "INVTYPE_TRINKET", 4, 0, 25, 18 }, [12] = { "Other Belt", "INVTYPE_WAIST", 4, 2, 24, 18, 4 },
+}
+ITEM_LINES[10], ITEM_LINES[11] = { "Classes: Mage" }, { "Use: Do a thing." }
+C_Item = {
+  GetItemInfo = function(id)
+    id = tonumber(id) or tonumber(tostring(id):match("item:(%d+)"))
+    local i = I[id]; if not i then return end
+    return i[1], "item:" .. id, 3, i[5], i[6], nil, nil, nil, i[2], 1, nil, i[3], i[4]
+  end,
+  GetItemInfoInstant = function(id) local i = I[id]; if i then return id, "x", i[3] == 9 and (i[4] == 1 and "Leatherworking" or "Tailoring") or "Armor", i[2], nil, i[3] end end,
+  GetItemStats = function() return {} end,
+}
+local function Loot(...) local out = {}; for _, id in ipairs({ ... }) do out[#out + 1] = { id, I[id][1], nil, 3 } end return out end
+ForeverDungeonJournal_NS = { DB = {
+  ["The Deadmines"] = { level = "17-24", bosses = { { name = "Boss", loot = Loot(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11) } } },
+  ["Wailing Caverns"] = { level = "17-24", bosses = { { name = "Boss", loot = Loot(12) } } },
+} }
+ForeverLevelingBiS_API = { version = 5, UPGRADE_GAIN = 0.05,
+  GetSpecLines = function() return { { label = "Balance" }, { label = "Feral" } } end,
+  GetGain = function(link, line) local i = I[tonumber(link:match("item:(%d+)"))]; return i and i[6 + line] end }
+
+local SENT = {}
+C_ChatInfo = { SendAddonMessage = function(_, text, channel) SENT[#SENT + 1] = text end, RegisterAddonMessagePrefix = function() end }
+local function NewNS()
+  return setmetatable({ Readable = function() return true end, DemoBlocks = function() return false end, Log = function() end, Print = function(m) print("  " .. m) end,
+    Me = function() return { class = CLASS, level = 20, kind = "caster", roles = { "HEALER" } } end,
+    FullName = function(n) return n and (n:match("^[^-]+") .. "-Realm") end, IsBlocked = function() return false end,
+    LevelFits = function() return true end, OnFeature = function() end, SearchedDungeons = function() return {} end,
+    Duplicate = function() return 0 end }, { __index = function(_, k) if k:match("^Refresh") or k == "OnLevelFilter" then return function() end end end })
+end
+KNOWN_EVENTS.CHAT_MSG_ADDON, KNOWN_EVENTS.PLAYER_EQUIPMENT_CHANGED = true, true
+local ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "Wishlist.lua", "Goals.lua", "GoalsComm.lua", "GoalsUse.lua" }, NewNS())
+
+local KEY = "The Deadmines"
+local function Tiers() local t = {}; for _, i in ipairs(ns.MyGoals(KEY).list) do t[i.id] = i.tier end return t end
+local function Is(name, got, want)
+  local bad = {}
+  for id, w in pairs(want) do if got[id] ~= w then bad[#bad + 1] = I[id][1] .. "=" .. tostring(got[id]) .. " want " .. w end end
+  EXPECT(name, #bad == 0, table.concat(bad, ", "))
+end
+
+EXPECT("1.1 goals are on for everyone", ns.Feature("goals") == true)
+Is("1.2 before the slots are ranked, upgrades are upgrades", Tiers(), { [1] = 2, [2] = 2, [3] = 4 })
+RUN_TIMERS()
+Is("1.3 the automatic tiers", Tiers(), { [1] = 1, [2] = 2, [3] = 3, [4] = 4, [5] = 6, [6] = 5, [7] = 2, [8] = 2, [9] = 6, [10] = 6, [11] = 5 })
+I[12][7] = 7; ns.WishStale(); RUN_TIMERS()
+Is("1.4 a better belt in another dungeon: this one is only an upgrade", Tiers(), { [1] = 2 })
+I[12][7] = 4; ns.WishStale(); RUN_TIMERS()
+
+ns.SetWishMode(KEY, "bis")
+Is("2.1 BiS only", Tiers(), { [1] = 1, [2] = 5, [3] = 3, [4] = 5, [7] = 5 })
+ns.SetWishMode(KEY, "default"); ns.SetWishDefault("bis")
+Is("2.2 the default mode applies to dungeons without their own", Tiers(), { [2] = 5 })
+ns.SetWishDefault("all")
+ns.SaveGoals(KEY, { items = { [6] = 2 } }, "saved")
+EXPECT("2.3 saving a pick makes the list manual", (ns.WishMode(KEY)) == "manual")
+Is("2.4 a manual list starts from the list as it was", Tiers(), { [1] = 1, [2] = 2, [3] = 3, [6] = 2, [5] = 6, [11] = 5 })
+I[2][7] = 50; ns.WishStale(); RUN_TIMERS()
+Is("2.5 a manual list doesn't follow your gear", Tiers(), { [1] = 1, [2] = 2 })
+I[2][7] = 3; ns.WishStale(); RUN_TIMERS()
+ns.SaveGoals(KEY, { items = { [1] = 5 } }, "session")
+Is("2.6 a session pick", Tiers(), { [1] = 5 })
+DraftPickCharDB.goalSession = nil; ns.GoalsChanged(true)
+Is("2.7 the session ends: the saved pick is back", Tiers(), { [1] = 1 })
+DraftPickCharDB.goalSeen = { [1] = true }; ns.GoalsChanged(true)
+Is("2.8 an item you got drops off, also from a manual list", Tiers(), { [1] = 5 })
+ns.SaveGoals(KEY, { items = { [1] = 2 } }, "saved")
+Is("2.9 unless you pick it again", Tiers(), { [1] = 2 })
+ns.ResetGoals(KEY); DraftPickCharDB.goalSeen = nil; ns.GoalsChanged(true)
+EXPECT("2.10 Defaults: back to automatic", (ns.WishMode(KEY)) == "all")
+DraftPickCharDB.goals = { [KEY] = { items = { [6] = true, [1] = false } } }; ns.GoalsChanged(true)
+Is("2.11 ticks from before tiers still count", Tiers(), { [6] = 2, [1] = 5 })
+DraftPickCharDB.goals = nil; ns.GoalsChanged(true)
+
+-- 3 Sources
+ForeverLevelingBiS_API, FLB = nil, ForeverLevelingBiS_API
+ns.WishStale(); RUN_TIMERS()
+EXPECT("3.1 without upgrade addons, auto is item level", (ns.WishSource()) == "ilvl")
+EXPECT("3.2 item level gives tiers too", Tiers()[1] == 1 and Tiers()[5] == 6, Tiers()[1])
+EXPECT("3.3 a source that isn't there can't be picked", (function() ns.SetWishSource("pawn"); return DraftPickDB.wishSource == nil end)())
+ForeverLevelingBiS_API = FLB; ns.SetOffSpec("none"); RUN_TIMERS()
+Is("3.4 no off spec", Tiers(), { [1] = 1, [3] = 5 })
+ns.SetOffSpec("all"); RUN_TIMERS()
+
+-- 4 Sharing: off spec items only in T, which older versions skip
+FIRE("GROUP_ROSTER_UPDATE")
+local msgs = ns.GoalMessages("", KEY, "x", { [1] = 1, [2] = 2, [3] = 3 })
+EXPECT("4.1 G holds the main spec items, as before", msgs[1] == "G;;The Deadmines;x;1;1;1,2", msgs[1])
+EXPECT("4.2 T holds the tiers", msgs[2] == "T;;The Deadmines;1:1,3:3", msgs[2])
+for _, m in ipairs(msgs) do FIRE("CHAT_MSG_ADDON", "DraftPick", m, "PARTY", "Bob-Realm") end
+local k = ns.KnownGoals("Bob", KEY)
+EXPECT("4.3 received with tiers", k and k.items[1] == 1 and k.items[2] == true and k.items[3] == 3)
+local big = {}
+for i = 1, 80 do big[200000 + i] = 1 end
+local long = 0
+for _, m in ipairs(ns.GoalMessages("Somebody-Realm", KEY, "xqo", big)) do long = math.max(long, #m) end
+EXPECT("4.4 every message fits", long <= 255, long)
+
+-- 5 Off spec is a very soft conflict
+local meM, bob = { relation = "self", class = CLASS, level = 20 }, { name = "Bob", class = "DRUID", level = 20 }
+local function Bob(items) for _, m in ipairs(ns.GoalMessages("", KEY, "", items)) do FIRE("CHAT_MSG_ADDON", "DraftPick", m, "PARTY", "Bob-Realm") end return ns.Competition(meM, bob) end
+local ms, os = Bob({ [1] = 1 }), Bob({ [3] = 3 })
+EXPECT("5 an item both want most counts far more than an off spec one", ms == 1.5 and os > 0 and os < 0.3, ms .. " " .. os)

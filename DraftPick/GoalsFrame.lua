@@ -7,15 +7,18 @@ local _, ns = ...
 local LINES = 12
 local frame, closedFor
 
--- { { id, names = { "you", "Bob" } } } for the dungeon, and who wants XP and quests.
+-- { { id, names = { "you (MS BiS)", "Bob" }, best = tier } } for the dungeon, main spec wants
+-- first, and who wants XP and quests.
 function ns.WhoWantsWhat(key)
     local items, xp, quests, order = {}, {}, {}, {}
     local function Add(name, k)
         if k.xp then xp[#xp + 1] = name end
         if k.quests then quests[#quests + 1] = name end
-        for id in pairs(k.items or {}) do
-            if not items[id] then items[id] = {}; order[#order + 1] = id end
-            table.insert(items[id], name)
+        for id, tier in pairs(k.items or {}) do
+            if not items[id] then items[id] = { best = 6 }; order[#order + 1] = id end
+            local n = tier == true and 2 or tier
+            table.insert(items[id], tier == true and name or ("%s (%s)"):format(name, ns.Tier(tier).text))
+            items[id].best = math.min(items[id].best, n)
         end
     end
     local mine = ns.MyGoals(key)
@@ -24,7 +27,10 @@ function ns.WhoWantsWhat(key)
         local k = ns.KnownGoals(name, key)
         if k then Add(name:match("^[^-]+") or name, k) end
     end
-    table.sort(order)
+    table.sort(order, function(a, b)
+        if items[a].best ~= items[b].best then return items[a].best < items[b].best end
+        return a < b
+    end)
     local list = {}
     for _, id in ipairs(order) do list[#list + 1] = { id = id, names = items[id] } end
     return list, xp, quests
