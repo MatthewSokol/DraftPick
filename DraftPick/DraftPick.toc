@@ -27,6 +27,7 @@ Wishlist.lua
 Goals.lua
 GoalsEditor.lua
 GoalsPage.lua
+WishPage.lua
 GoalsComm.lua
 GoalsUse.lua
 GoalsFrame.lua

@@ -11,7 +11,7 @@ UnitLevel = function() return 20 end
 IsInGroup = function() return false end
 GetNumSkillLines = function() return 1 end
 GetSkillLineInfo = function() return "Leatherworking", false, false, 100 end
-GetInventoryItemID = function() return nil end
+GetInventoryItemID, GetInventoryItemLink = function() return nil end, function() return nil end
 C_Container = { GetContainerNumSlots = function() return 0 end, GetContainerItemID = function() return nil end }
 DraftPickDB, DraftPickCharDB = {}, {}
 
