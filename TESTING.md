@@ -264,5 +264,27 @@ Any character can play these (no items, profession or level needed). Restart the
 
 - [ ] 2.37.1 [beta] `/draft demo goals`: the Goals tab shows The Deadmines with 19 items (Rockslicer to Cruel Barb), 6 ticked, and XP and Quests ticked (2 to do). Hover an item: its name in blue, its slot and "Dropped by <boss>", and nothing from other addons (no character names, prices or "you have" lines). Tick one, Save, End tour: your own goals are as they were.
 - [ ] 2.37.2 [beta] `/draft demo musts`: Join (Merge in a group) with Weights open beside it, Disease cure and Lockpicking ticked, and at least one group at 0% with "no lockpicking" in Why.
-- [ ] 2.37.3 [beta] `/draft demo settings`: Draft Pick's settings open with a red DEMO at their top right; Next goes on to Your turn, step 12/12.
+- [ ] 2.37.3 [beta] `/draft demo settings`: Draft Pick's settings open with a red DEMO at their top right; Next goes on to Your turn, step 14/14.
 - [ ] 2.37.4 [beta] `/draft test`: "self-test: N passed, 0 failed. All good."
+
+### 2.40 Wishlists (1.5.0)
+
+- [ ] 2.40.1 [beta] [P1] `/draft goals`: a dungeon for your level lists its loot with a tier per item, and the tiers make sense for your spec. No Lua errors.
+- [ ] 2.40.2 [beta] [P1] Click an item, pick another tier, Save: the list says manual. Refresh with BiS + upgrades, Save: it's filled in again.
+- [ ] 2.40.3 [beta] [P1] On the Group Finder's listing tab with one dungeon ticked, your wishlist for it shows beside the window.
+- [ ] 2.40.4 [backlog] [P3] `/draft wishlist`: change the upgrade source and the default list; the Goals tab follows.
+
+### 2.41 Drop window, Auto Need, Congratulate (1.5.0)
+
+- [ ] 2.41.1 [beta] [P1] `/draft demo drops`: a roll window, a blue banner that goes away by itself, and a Congratulate window. The buttons do nothing but say it's the tour. This is the first screenshot.
+- [ ] 2.41.2 [beta] [P1] In a dungeon, an item on your wishlist drops: the window shows its tier, and Need, Greed or Pass rolls that once and closes it. No Lua errors.
+- [ ] 2.41.3 [release] [P2] Auto Need on: an MS BiS item counts down from 5 and rolls Need; Stop leaves the roll to you.
+- [ ] 2.41.4 [backlog] [P3] Auto Need on an item that asks to confirm the bind: the question stays open for you.
+- [ ] 2.41.5 [release] [P2] Needs another Draft Pick user: their wishlist item shows the banner, and when they win it Party sends one message.
+
+### 2.42 Draft Pick listings (1.5.0)
+
+- [ ] 2.42.1 [beta] [P1] Open the board for the first time: the notice shows once. After OK and a dungeon picked on Form, the footer says "You're listed with Draft Pick." within 30 seconds, and no new channel shows in chat. No Lua errors.
+- [ ] 2.42.2 [beta] [P1] Blizzard's listings carry Bz before the name, and Inv and Msg still work on them.
+- [ ] 2.42.3 [release] [P2] Needs another Draft Pick user on the same dungeon: they show as DP, once, and Msg and Inv reach them.
+- [ ] 2.42.4 [release] [P2] Blizzard only: the footer line goes and DP rows go. After /reload the choice is kept.

@@ -242,7 +242,7 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     Leveling". Ask first: "Quests & Leveling" was set on purpose in 1.4.1.
   - 29.6 P3 A "More by ViperXpyro" footer.
   - 29.7 P4 Wago and WoWInterface listings.
-- 30 P2 Wishlists per dungeon (approved by the user 2026-12-28; builds on 20).
+- 30 P2 Wishlists per dungeon (built for 1.5.0, not yet played; approved by the user 2026-12-28; builds on 20).
   - 30.1 Decided: each dungeon is auto BiS + upgrades, auto BiS only, or
     manual, with a global default. Any edit switches it to manual; a manual
     dungeon gets "Refresh with BiS" and "Refresh with BiS + upgrades".
@@ -253,7 +253,7 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   - 30.4 Decided: shown when you list, not on entering the dungeon.
   - 30.5 To settle: what counts as BiS (Forever Leveling BiS's API gives gains,
     not a BiS flag); where recipes, class and Use: items fit; the default.
-- 31 P2 Drop window (approved 2026-12-28; after 30).
+- 31 P2 Drop window (built for 1.5.0, not yet played; approved 2026-12-28; after 30).
   - 31.1 Decided: a prominent notice, dismissed on its own, when an item on
     your wishlist or a group member's drops.
   - 31.2 Decided: for your own, a better roll window by default: "on your
@@ -266,7 +266,7 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   - 31.5 To check in game: whether RollOnLoot works without a click, when
     CONFIRM_LOOT_ROLL shows, whether party chat from an addon is allowed, and
     whether a drop's trade window can be known before you win it.
-- 32 P2 Draft Pick listings (approved 2026-12-28; after 30).
+- 32 P2 Draft Pick listings (built for 1.5.0, not yet played; approved 2026-12-28; after 30).
   - 32.1 Decided: Draft Pick users looking at the board are listed to each other
     over a hidden channel, blended with the Group Finder's listings. A
     one-time notice says where to change it.
@@ -276,3 +276,6 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   - 32.4 Blizzard blocked such channels in Classic (2019), and Forever refused
     them around 2026-11-09: when refused, stop sending and carry on with the
     Group Finder's listings alone.
+- 33 P3 Streamline the wishlist handshake: see what a Draft Pick user wants
+  without selecting their row first (the user: "can come later").
+- 34 P4 AtlasBIStooltips' lists as a wishlist source at level 60.
