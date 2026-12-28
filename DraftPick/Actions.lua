@@ -95,6 +95,19 @@ function ns.Whisper(name, text)
     SendChatMessage(text, "WHISPER", nil, name)
 end
 
+-- One roll on one item: 1 Need, 2 Greed, 0 Pass (Drops.lua).
+function ns.RollLoot(id, kind)
+    if ns.DemoBlocks("nothing rolled") then return end
+    RollOnLoot(id, kind)
+end
+
+-- One congratulation, in party chat or as a whisper: a click on the congratulations window.
+function ns.Congratulate(name, link, channel)
+    if ns.DemoBlocks("nothing said") then return end
+    local text = ("Grats on %s, %s!"):format(link, name:match("^[^-]+") or name)
+    SendChatMessage(text, channel, nil, channel == "WHISPER" and name or nil)
+end
+
 -- One invite to a player by name (the whisper panel's Inv).
 function ns.InviteName(name)
     if ns.DemoBlocks("nobody invited") then return end
