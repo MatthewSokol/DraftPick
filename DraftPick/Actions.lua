@@ -22,6 +22,7 @@ end
 
 -- Who a whisper to a listing goes to (with their realm, when it has one).
 function ns.WhisperTarget(s) return Leader(s.id) or s.name end
+local function DraftOnly(s) return s.dp == "only" end -- a Draft Pick listing (Listings.lua): no Group Finder listing behind it
 
 local function Dungeon(info)
     local ids = type(info) == "table" and ns.Readable(info) and info.activityIDs
@@ -50,7 +51,7 @@ function ns.FillTemplate(s, info)
         if k == "class" then return ns.ClassWord(s.class) end
         if k == "need" and not s.group then return ns.NeedText(s) end
         if k == "level" then return tostring(s.level) end
-        if k == "dungeon" then return Dungeon(info) end
+        if k == "dungeon" then return Dungeon(info or (DraftOnly(s) and { activityIDs = s.activities } or nil)) end
     end)
     return out
 end
@@ -71,6 +72,7 @@ end
 
 function ns.Invite(s)
     if ns.DemoBlocks("nobody invited") then return end
+    if DraftOnly(s) then return ns.InviteName(s.name) end
     local _, invite = LFGBrowseUtil_GetInviteActionForResult(s.id)
     if not invite then
         return ns.Print("can't invite: the listing is gone, or you aren't the group's leader or assistant.")
@@ -82,6 +84,7 @@ end
 function ns.Message(s)
     if ns.DemoBlocks("nothing whispered") then return end
     local name, info = Leader(s.id)
+    if DraftOnly(s) then name = s.name end
     if not name then return ns.Print("can't message: the listing is gone.") end
     local text = ns.FillTemplate(s, info)
     if ns.MsgMode() == "edit" then return ns.OpenWhisper(name, text) end

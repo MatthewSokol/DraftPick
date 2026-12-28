@@ -11,7 +11,7 @@ local _, ns = ...
 local ROWS, ROW_H, WIDTH, TOP = 20, 18, 560, 100
 local GAP = 44 -- clear of other addons' side buttons docked on the Group Finder's right edge
 -- { header, x, width, sort key }
-local COLS = { { "%", 8, 30, "desire" }, { "Name", 40, 92, "name" }, { "Lvl", 134, 34, "level" }, { "Zone", 170, 88, "zone" },
+local COLS = { { "%", 8, 30, "desire" }, { "Name", 40, 108, "name" }, { "Lvl", 150, 30, "level" }, { "Zone", 182, 76, "zone" },
     { "Roles", 260, 46 }, { "Why", 308, 152 } }
 local ROLE_TEXT = { TANK = "Tank", HEALER = "Healer", DAMAGER = "Damage" }
 local ROLE_ATLAS = { tank = "groupfinder-icon-role-large-tank", healer = "groupfinder-icon-role-large-heal", dps = "groupfinder-icon-role-large-dps" }
@@ -68,6 +68,7 @@ end
 
 -- Select the listing in Blizzard's own list (scrolling to it), like clicking its row there.
 local function SelectInBrowser(id)
+    if type(id) ~= "number" then return end -- a Draft Pick listing: not in Blizzard's list
     local box, sel = LFGBrowseFrame and LFGBrowseFrame.ScrollBox, LFGBrowseFrame and LFGBrowseFrame.selectionBehavior
     if not box or not sel then return end
     if box.ScrollToElementDataByPredicate then
@@ -284,7 +285,7 @@ local function ShowRow(row, kind, s, slotRole)
     elseif player then
         local c = row.cells
         c[1]:SetText((s.desire or 0) .. "%")
-        c[2]:SetText((s.favorite and STAR or "") .. (s.name or "?") .. (s.group and (" +" .. (s.size - 1)) or ""))
+        c[2]:SetText(ns.ListingMark(s) .. (s.favorite and STAR or "") .. (s.name or "?") .. (s.group and (" +" .. (s.size - 1)) or ""))
         c[2]:SetTextColor(ClassColor(s.class))
         c[3]:SetText(s.levelText or s.level)
         c[4]:SetText(s.zone or "-")
@@ -320,7 +321,7 @@ local function Draw()
     end
     local view = ns.BoardView()
     local others = elsewhere > 0 and (" %d listed for other dungeons."):format(elsewhere) or ""
-    others = others .. ns.ListsFooter(list)
+    others = others .. ns.ListsFooter(list) .. ns.ListingFooter()
     if view ~= "form" then
         local reason = why and ("%d too high for kill XP"):format(why.xp)
             .. ((why.must or 0) > 0 and (", %d missing a must-have"):format(why.must) or "")
@@ -443,7 +444,7 @@ function ns.BoardEnabled() return not DraftPickDB or DraftPickDB.board ~= false 
 local function ShowIfWanted()
     if not board then return end
     board:SetShown(ns.BoardEnabled() and LFGBrowseFrame and LFGBrowseFrame:IsVisible())
-    if board:IsShown() then ns.RefreshBoard() end
+    if board:IsShown() then ns.RefreshBoard(); ns.StartListing() end
 end
 ns.UpdateBoardShown = ShowIfWanted
 

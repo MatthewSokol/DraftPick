@@ -115,11 +115,10 @@ function ns.GoalTooltipHint(tip, players)
     tip:AddLine("Goals: select this row to ask for them (answered if they share).", 0.5, 0.5, 0.5, true)
 end
 
--- A solo player's row: Draft Pick's lines under Blizzard's listing tooltip (your lists, their
--- goals); none, no tooltip.
+-- A solo player's row: Draft Pick's lines under Blizzard's listing tooltip (your lists, where
+-- they're listed, their goals).
 function ns.PlayerTooltip(row, s)
     local goals = ns.Feature("goals") and ns.GoalDungeon()
-    if not goals and not (s.listLines and #s.listLines > 0) then return end
     local above = LFGBrowseSearchEntryTooltip
     GameTooltip:SetOwner(row, "ANCHOR_NONE")
     GameTooltip:ClearAllPoints()
@@ -127,6 +126,7 @@ function ns.PlayerTooltip(row, s)
     else GameTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", 12, 0) end
     GameTooltip:SetText("Draft Pick", 1, 0.82, 0)
     ns.ListTooltipLines(GameTooltip, s.listLines)
+    GameTooltip:AddLine(ns.ListingWords(s), 0.8, 0.8, 0.8, true)
     local k = goals and Known(s)
     if k then GameTooltip:AddLine("Goals: " .. Summary(k), 0.6, 1, 0.6, true) end
     ns.GoalTooltipHint(GameTooltip, { s })

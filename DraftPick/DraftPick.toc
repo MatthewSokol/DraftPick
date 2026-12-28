@@ -42,6 +42,8 @@ Comp.lua
 Need.lua
 Desire.lua
 Groups.lua
+Listings.lua
+ListNotice.lua
 ListingHelp.lua
 Whispers.lua
 Actions.lua

@@ -69,7 +69,7 @@ local function Activities() local id = ns.DemoDungeon(); return id and { id } or
 local function Players()
     local out = {}
     for i, p in ipairs(PLAYERS) do
-        out[i] = { id = -i, demo = true, name = p[1], class = p[2], level = Level(p[3]), zone = Zone(p[5]),
+        out[i] = { id = -i, demo = true, dp = i % 3 == 0 and "only" or nil, name = p[1], class = p[2], level = Level(p[3]), zone = Zone(p[5]),
             tank = p[4]:find("T") ~= nil, healer = p[4]:find("H") ~= nil, dps = p[4]:find("D") ~= nil, activities = Activities() }
     end
     return out
@@ -78,7 +78,7 @@ end
 local function Groups()
     local out, range = {}, ns.SearchedDungeons and ns.SearchedDungeons()[1]
     for i, list in ipairs(GROUPS) do
-        local g = { id = -100 - i, demo = true, group = true, size = #list, members = {}, counts = { TANK = 0, HEALER = 0, DAMAGER = 0 },
+        local g = { id = -100 - i, demo = true, dp = i == 2 and "only" or nil, group = true, size = #list, members = {}, counts = { TANK = 0, HEALER = 0, DAMAGER = 0 },
             rolesKnown = true, activities = Activities(), minLevel = range and range.min, maxLevel = range and range.max }
         for k, m in ipairs(list) do
             local member = { name = m[1], class = m[2], level = Level(m[3]), role = m[4], relation = "party", zone = Zone(k == 1 and 1 or 2) }

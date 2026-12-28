@@ -32,6 +32,7 @@ local function Counts()
         local info = ns.Readable(rid) and C_LFGList.GetSearchResultInfo(rid)
         for _, id in ipairs(ns.ReadActivities(info)) do n[id] = (n[id] or 0) + 1 end
     end
+    for id, k in pairs(ns.DraftCounts and ns.DraftCounts() or {}) do n[id] = (n[id] or 0) + k end
     return n
 end
 

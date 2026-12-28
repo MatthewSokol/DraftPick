@@ -8,6 +8,8 @@ ns.FEATURES = {
       tip = "Favorites (players you'd group with again) get a star and rank higher. Blocked characters and guilds are marked on the board and in the Group Finder, never proposed, and their whispers are flagged." },
     { key = "autoneed", text = "Auto Need for MS BiS",
       tip = "Rolls Need for you on items your dungeon wishlist has as MS BiS, 5 seconds after they drop (Stop cancels it; needs the drop window on). Not when a party member wants it more, and when the game warns that it would bind to you for good, you answer that yourself." },
+    { key = "lookonly", text = "Look only",
+      tip = "Adds Look only to the board's listing choices: see Draft Pick listings without being listed yourself, for looking ahead or testing. It goes back to Listed when you log out." },
     { key = "musthaves", text = "Must-haves",
       tip = "Tick what a dungeon needs (water, a disease cure, lockpicking...) under the Weights chart: players and groups who'd leave one uncovered drop to 0% or are hidden. Options below." },
 }
