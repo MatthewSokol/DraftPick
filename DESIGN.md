@@ -96,7 +96,8 @@ Each rule only breaks ties left by the rule above it.
   it. The Proposed section's Inv next and Msg next act on one proposed player
   per click (the next one not yet invited or whispered). Never several from
   one press (whispering several strangers at once is near the spam rules);
-  nothing repeats, retries or runs on its own.
+  nothing repeats, retries or runs on its own. Two exceptions the user
+  approved on 2026-12-28: Auto Need (18.13) and Draft Pick listings (21).
 - 7.2 Event strings may be secret values on Forever: check each with
   `issecretvalue` before reading it.
 - 7.3 Chat logging is a dropdown (off, basic, verbose) that defaults to off.
@@ -296,8 +297,8 @@ Each rule only breaks ties left by the rule above it.
   page (`/draft advanced`), account-wide, off by default. While a flag is off
   its feature does nothing: no frames, scans, messages or ranking changes,
   and its commands say where to turn it on.
-- 16.2 Flags: Instance goals (18), Favorites and block lists (17) and
-  Must-haves (20). Full features since 1.2.0, no longer labelled beta; they
+- 16.2 Flags: Favorites and block lists (17), Auto Need (18.13), Look only
+  (21.4) and Must-haves (20). Instance goals (18) are on for everyone since 1.5.0. Full features since 1.2.0, no longer labelled beta; they
   stay advanced: on this page, off until turned on.
 - 16.3 Settings pages under Draft Pick, in this order: Goals, Favorites and blocks,
   Advanced.
@@ -377,7 +378,7 @@ own whisper box, nothing sent), Invite (not for groups), Send message (the templ
 whisper panel's tailored reply), then the favorites and block entries when that feature is on.
 Blizzard's own Group Browser rows keep Blizzard's menu.
 
-## 18 Instance goals (flag: Instance goals)
+## 18 Instance goals and wishlists
 
 - 18.1 Per character and dungeon: XP, Quests and Loot (a checklist). Saved
   in `DraftPickCharDB.goals` only where they differ from the defaults;
@@ -424,6 +425,19 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
 - 18.10 Not built: quest drops as gentle competition (BACKLOG 20.2.f); no
   data says which quest items drop for one player only.
 
+- 18.11 Wishlist tiers (1.5.0; replaces the ticks of 18.3): MS BiS, MS
+  upgrade, OS BiS, OS upgrade, Don't care, Can't equip. They weigh 1, 0.75,
+  0.15 and 0.1 in the competition (18.7). BiS is the source's best item for a
+  slot among dungeon drops for your level. Each dungeon is automatic (BiS and
+  upgrades, or BiS only) or manual; an edit makes it manual.
+- 18.12 Drops: your own wishlist item opens a roll window until you roll or
+  time runs out; a party member's shows a banner for a few seconds. When one
+  of them wins theirs: Party, Whisper or Dismiss, one click, one message.
+- 18.13 Auto Need (flag): MS BiS only, after a 5-second countdown you can
+  stop, never when a Draft Pick user in the group has it at a higher tier. It
+  never answers the game's bind question, so an item you couldn't trade
+  after stays your decision.
+
 ## 19 Demo mode (`/draft demo`)
 
 - 19.1 For screenshots with no real player's name: the Form, Join and Merge
@@ -462,3 +476,19 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
   with its mechanics (Ruins of Lordaeron, Stratholme, Razorfen Downs:
   disease; Scholomance: disease, curse; Maraudon: poison; Dire Maul:
   lockpicking). Your own ticks for a dungeon replace its mechanics.
+
+## 21 Draft Pick listings
+
+- 21.1 Beside the Group Finder's listings on Form and Join, never instead:
+  DP or Bz marks each row, and a player in both shows once. Not on Merge (a
+  Draft Pick listing doesn't say who the other members are).
+- 21.2 You're listed while all hold: solo or leading a group with a seat
+  left, the board on Form or Join with one dungeon that suits your level, not
+  in an instance. It ends 2 minutes after the board closes.
+- 21.3 Sent: level, class, roles, dungeon, group size and open seats (the
+  game adds the name). Never the wishlist. Nothing before the one-time notice
+  is closed.
+- 21.4 Listed (default), Blizzard only, or Look only (flag; ends at logout).
+- 21.5 A hidden channel. A message on opening, on a change (10 seconds apart
+  at least) and once a minute. If the server refuses: wait 15 minutes, then
+  30, then stop until the next login.

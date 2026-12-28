@@ -53,6 +53,8 @@ All from the tour (`/draft demo`): every name is made up.
 ## Features
 
 - Sorts Blizzard's own Group Finder list; it doesn't replace the window.
+- Shows other Draft Pick users looking for a group beside Blizzard's listings, marked DP.
+- A loot wishlist per dungeon that fills itself in, and a roll window when something on it drops.
 - Shows each solo player's zone so you can see who's close.
 - Weigh loot against group makeup: least gear competition (yours first, then friends, guild and group; or put a friend you're helping first) and the best group for the dungeon (its damage type, creature types and needs), as much of each as you like.
 - A desirability % for every player, weighted your way on a radar chart, and a Proposed section with your top pick for each open slot: whisper or invite them one click each.
@@ -74,7 +76,7 @@ as close.
 **Dungeon:** a search can cover several dungeons, and players often list for
 several at once. Pick one dungeon on the board and only the players and groups
 listed for it are shown and ranked (kill XP, levels and distance follow that
-dungeon). Tick **Only listed for just this one** to also leave out anyone
+dungeon). Tick **Just this one** to also leave out anyone
 listed for others. When someone listed only for other dungeons whispers you,
 the reply offered is "We're only doing <dungeon> right now."
 
@@ -173,6 +175,62 @@ forming groups, find and invite you.
 `/draft` (or `/dp`) opens the Group Finder with the board beside it; the
 board's cog, or `/draft settings`, opens the settings.
 
+## Draft Pick listings
+
+While you have the board open on Form or Join for one dungeon that suits your
+level, other players with Draft Pick see you there, and you see them, beside
+the Group Finder's own listings. **DP** or **Bz** (Blizzard) before a name says
+where it's from; someone in both shows once. They see your name, level, class,
+roles, dungeon and open seats, never your wishlist. It ends 2 minutes after you
+close the board, and it pauses inside an instance or in a group you don't lead.
+
+Nothing is sent before you've closed a one-time notice. Its **Don't list me**
+button, or **Blizzard only** in the list at the board's top right, turns Draft
+Pick listings off both ways. If the game refuses Draft Pick's channel, the
+board carries on with Blizzard's listings alone.
+
+## Wishlists and goals
+
+**Instance goals:** what each character still wants from a dungeon: XP, its
+quests and a checklist of its loot. See and change them on the board's
+**Goals** tab or the **Goals** settings page (`/draft goals`), for any dungeon.
+It opens on the dungeon you're likely to run. "Only dungeons for my level" (on
+by default, on the settings page and the Goals tab) keeps this Dungeon list and
+the board's to ones that aren't gray for you and that you're no more than 2
+levels under.
+Its loot is your **wishlist**, and it fills itself in. Each item has a tier:
+
+- **MS BiS** and **MS upgrade:** best in slot, or an upgrade, for your main spec. Recipes for your professions and class items count as MS upgrade.
+- **OS BiS** and **OS upgrade:** the same for your other specs.
+- **Don't care** (also items with only a Use: effect, until you pick them) and **Can't equip**.
+
+Upgrades come from your gear addon (Forever Leveling BiS, ItemTree, Pawn or
+LOF), else item level; `/draft wishlist` chooses which, and whether lists hold
+best in slot and upgrades, best in slot only, or what you pick by hand. Click
+an item to change its tier; that makes the dungeon's list manual, and
+**Refresh with BiS** or **Refresh with BiS + upgrades** fills it in again.
+Items you have or had, recipes you know and items you passed on are left out.
+XP unticks itself once every boss is 3 or more levels below you, and Quests
+once its quests are done. Then **Save**, or **Save for this session** (until you log out). Loot, boss levels and quests
+come from the DungeonJournal addon (ForeverDungeonJournal) when you have it;
+without it, the list holds the drops Draft Pick has seen there.
+
+Goals narrow the competition: only items someone still wants count, so a mage
+after a mage-only item doesn't compete with a warlock, but another mage counts
+double. With no XP goal in your group, nobody is hidden for kill XP. Draft Pick
+users in a group share their goals: they show under each member in a group's
+tooltip, in a "who still wants what" list inside the dungeon (`/draft wants`)
+and on item tooltips. Selecting a player's row asks them once for their goals;
+they answer only if they ticked **Answer goal requests from players outside my
+group** (off by default).
+
+Your wishlist also shows beside the Group Finder's listing tab. In the dungeon,
+an item on it opens a **roll window** with its tier, who else wants it, and
+Need, Greed and Pass. One a party member wants shows a short banner, and when
+they win it Draft Pick offers to congratulate them in party chat or a whisper,
+one click for one message. All of it can be turned down or off in
+`/draft wishlist`.
+
 ## Advanced features (off until you turn them on)
 
 Extra features for players who want more control. Turn each one on in **Settings → Draft Pick →
@@ -216,30 +274,15 @@ the run's bosses, wipes and deaths; NovaInstanceTracker for the time inside.
 Draft Pick records no combat data of its own. The lists stay on your computer,
 for all your characters, and are never sent to anyone.
 
-**Instance goals:** what each character still wants from a dungeon: XP, its
-quests and a checklist of its loot. See and change them on the board's
-**Goals** tab or the **Goals** settings page (`/draft goals`), for any dungeon.
-It opens on the dungeon you're likely to run. "Only dungeons for my level" (on
-by default, on the settings page and the Goals tab) keeps this Dungeon list and
-the board's to ones that aren't gray for you and that you're no more than 2
-levels under.
-Ticked by default: items your gear addon (Forever Leveling BiS or Pawn) rates as
-an upgrade, class items, set pieces and items with a Use: effect, and recipes
-for your professions. Unticked: items you have or had, recipes you know and
-items you passed on. XP unticks itself once every boss is 3 or more levels
-below you, and Quests once its quests are done. Change any tick, then **Save**,
-or **Save for this session** (until you log out). Loot, boss levels and quests
-come from the DungeonJournal addon (ForeverDungeonJournal) when you have it;
-without it, the list holds the drops Draft Pick has seen there.
+**Auto Need:** rolls Need for you on an item that's MS BiS on your wishlist, 5
+seconds after its roll window opens. Stop cancels it. It holds back when a
+Draft Pick user in your group has the item at a higher tier or you're not
+allowed to Need it, and if the game asks you to confirm a bind, it leaves the
+answer to you.
 
-Goals narrow the competition: only items someone still wants count, so a mage
-after a mage-only item doesn't compete with a warlock, but another mage counts
-double. With no XP goal in your group, nobody is hidden for kill XP. Draft Pick
-users in a group share their goals: they show under each member in a group's
-tooltip, in a "who still wants what" list inside the dungeon (`/draft wants`)
-and on item tooltips. Selecting a player's row asks them once for their goals;
-they answer only if they ticked **Answer goal requests from players outside my
-group** (off by default).
+**Look only:** adds a choice to the board's listing list: see Draft Pick
+listings without being listed, for looking ahead or testing. It goes back to
+Listed when you log out.
 
 ## Commands
 
@@ -251,7 +294,7 @@ group** (off by default).
 - `/draft log off|basic|verbose` sets how much Draft Pick says in chat.
 - `/draft advanced` opens the Advanced settings, where the advanced features are turned on or off.
 - With favorites and block lists on: `/draft fav [name]` and `/draft block [name]` (your target without a name), `/draft unfav [name]`, `/draft unblock [name]`, `/draft favguild <guild>`, `/draft unfavguild <guild>`, `/draft blockguild <guild>`, `/draft unblockguild <guild>`, and `/draft blocks` for the Favorites and blocks page.
-- With instance goals on: `/draft goals` opens the Goals page; `/draft wants` shows who still wants what again (inside a dungeon).
+- `/draft wishlist` opens the wishlist settings. `/draft goals` opens the Goals page; `/draft wants` shows who still wants what again (inside a dungeon).
 - `/draft demo` starts a two-minute tour of every feature: made-up players, groups and whispers on the real board, marked DEMO. Back, Next and End tour step through it (or `/draft demo next`, `back`, `off`; `list` names the steps). Nothing is invited, whispered or saved during it.
 - `/draft whatsnew` shows what's new in this version.
 - `/draft test` runs Draft Pick's self-test.

@@ -5,10 +5,18 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ## [Unreleased]
 
 ### Added
+- **Wishlists:** each dungeon has a loot wishlist that fills itself in, and every item has a tier: MS BiS, MS upgrade, OS BiS, OS upgrade, Don't care or Can't equip (MS is your main spec, OS your other specs). Choose per dungeon, or for all: best in slot and upgrades, best in slot only, or manual. Changing an item makes that dungeon's list manual; Refresh with BiS and Refresh with BiS + upgrades fill it in again, with an Undo. `/draft wishlist` has the settings, including which addon judges upgrades.
+- **Wishlist beside your listing:** your wishlist for the dungeon shows next to the Group Finder's listing tab, before you list.
+- **Drop window:** when an item on your wishlist is up for a roll, a window shows its tier, who else wants it, and Need, Greed and Pass. An item a party member wants shows a short banner that goes away by itself.
+- **Congratulate:** when a party member wins an item on their wishlist, a small window offers Party, Whisper or Dismiss. One click sends one message. By default it leaves friends out.
+- **Auto Need (Advanced, off by default):** rolls Need on your MS BiS items after 5 seconds, unless you press Stop or a Draft Pick user in your group wants it more. If the game asks to confirm a bind, that's left for you.
+- **Draft Pick listings:** players with the board open for a dungeon see each other on Form and Join, beside the Group Finder's own listings. DP or Bz before a name says which it is. Others see your name, level, class, roles, dungeon and open seats, never your wishlist. Nothing is sent before you've closed a one-time notice, and "Don't list me" or Blizzard only turns it off.
+- **Look only (Advanced, off by default):** see Draft Pick listings without being listed, until you log out.
 - **My role on Join:** Tank, Healer and Damage boxes on the board, in step both ways with the Group Finder's own role boxes.
 - **Right-click menu:** right-click a player on the board for Whisper (opens the conversation, nothing sent), Invite and Send message (your template; hover it to read it first). On Join and Merge it whispers or messages the group's leader; in the whisper panel, Send message is the tailored reply. Favorite and Block stay below when that feature is on.
 
 ### Changed
+- **Goals:** on for everyone, no longer an Advanced feature. Gear competition follows the tiers: a best-in-slot item counts most, an off-spec one very little.
 - **Join:** a group that already has your role (a healer when you heal, a tank when you tank, a full set of damage dealers) goes to the bottom at 0%, and Why says "no healer seat". It used to be hidden, or listed as if it had room when its healer's role wasn't set. If a priest or warrior with no role set might have your seat, the group's % is halved.
 - **Msg:** the default message names what your group really lacks: "we need a Mage" only when they'd be your only one, else their role ("a healer"), else their kind of damage ("a caster DPS"), else "another DPS". It's `{need}` in templates; a template you wrote stays as it is, and `{class}` still works.
 - **Tour:** the Goals step shows made-up goals for The Deadmines on any character, instead of your own; hover an item to see what it is. Two new steps: Must-haves at work on the Join tab, and the settings (Msg template, the /dp shortcut, how whispers show).
