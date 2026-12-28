@@ -10,7 +10,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ### Changed
 - **Join:** a group that already has your role (a healer when you heal, a tank when you tank, a full set of damage dealers) goes to the bottom at 0%, and Why says "no healer seat". It used to be hidden, or listed as if it had room when its healer's role wasn't set. If a priest or warrior with no role set might have your seat, the group's % is halved.
-- **Msg:** the default message names what your group really lacks: "we need a Mage" only when they'd be your only one, else their role ("a healer"), else their kind of damage ("a caster DPS"), else "another DPS". It's `{need}` in templates; a template you wrote stays as it is, and `{class}` still works.
+- **Msg:** the default message names what your group really lacks: "we need a Mage" only when they'd be your only one, else their role ("a healer"), else their kind of damage ("a caster DPS"), else "another DPS". It's `{need}` in templates; a template you wrote stays as it is, and `{class}` still works.- **Tour:** the Goals step shows made-up goals for The Deadmines on any character, instead of your own; hover an item to see what it is. Two new steps: Must-haves at work on the Join tab, and the settings (Msg template, the /dp shortcut, how whispers show).
 
 ## [1.4.2] - 2026-12-23
 

@@ -16,15 +16,19 @@ Follow the `wow-mod-dev` skill after every edit. Pipeline: `.devroutine/pipeline
 
 `/draft demo` is the public tour (wow-mod-dev `references/demo.md`): `Demo.lua` holds the made-up Group Finder and the settings swap (in-memory copies of `DraftPickDB` and `DraftPickCharDB`, every Advanced feature on, real tables back at the end or at logout); `DemoTour.lua` holds the steps and the panel. The guard is `ns.DemoBlocks` (Core.lua), first line of every invite, whisper and addon message; `tools/check-demo.js` and `/draft test` check it. `/draft demo shots` (dev only, `DemoShots.lua`) hides the DEMO marks and the panel. Names are plainly fake (Demo Warrior, Test Guild).
 
+Every listing screenshot is staged with `/draft demo <step>` then `/draft demo shots`, on any character (demo.gif: form, join, lists, goals in turn).
+
 | Step | What it shows | Screenshot |
 |---|---|---|
 | form | Form tab: made-up players ranked, Proposed, Inv next / Msg next | form-board.png |
 | target | The target group strip, Need, damage preference, Gear for | form-board.png |
 | weights | The Weights radar and Must-haves | weights.png, demo.gif |
-| dungeon | The Dungeon list (a dungeon for your level), distance colours, kill XP | musts-board.png |
+| dungeon | The Dungeon list (a dungeon for your level), distance colours, kill XP | - |
 | join | Join (solo) or Merge (in a group): made-up groups | join-board.png |
+| musts | Join or Merge with Weights open: Disease cure and Lockpicking ticked, a group at 0% | musts-board.png |
 | whispers | The whisper panel with four made-up whispers (a fit, too high, far, blocked) | - |
 | listing | Explains Draft Pick comment on the listing tab (not opened: Blizzard's tab) | - |
 | lists | Fav/Block tab: made-up favorites and blocks | fav-block.png |
-| goals | Goals tab (your own goals, in the copy) | goals.png |
+| goals | Goals tab: made-up goals for The Deadmines (19 real items, made-up ticks, tooltips written line by line) | goals.png |
+| settings | Draft Pick's settings page (Msg template, /dp, whispers) | msg-template.png |
 | start | How to start for real, how to replay | - |

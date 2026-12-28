@@ -257,3 +257,11 @@ Restart the game fully first (not /reload): the game only loads new files after 
 - [ ] 2.38.4 [beta] [P1] Change a role on the Group Finder's listing tab, go back to Browse: My role on Join shows it.
 - [ ] 2.38.5 [backlog] [P3] After /reload My role is as you left it. With none ticked it says "none: going by your talents".
 - [ ] 2.38.6 [backlog] [P3] `/draft demo join`: change My role, then end the tour: your own Group Finder roles are unchanged.
+### 2.37 Tour: made-up goals, Must-haves and Settings steps
+
+Any character can play these (no items, profession or level needed). Restart the game fully first.
+
+- [ ] 2.37.1 [beta] `/draft demo goals`: the Goals tab shows The Deadmines with 19 items (Rockslicer to Cruel Barb), 6 ticked, and XP and Quests ticked (2 to do). Hover an item: its name in blue, its slot and "Dropped by <boss>", and nothing from other addons (no character names, prices or "you have" lines). Tick one, Save, End tour: your own goals are as they were.
+- [ ] 2.37.2 [beta] `/draft demo musts`: Join (Merge in a group) with Weights open beside it, Disease cure and Lockpicking ticked, and at least one group at 0% with "no lockpicking" in Why.
+- [ ] 2.37.3 [beta] `/draft demo settings`: Draft Pick's settings open with a red DEMO at their top right; Next goes on to Your turn, step 12/12.
+- [ ] 2.37.4 [beta] `/draft test`: "self-test: N passed, 0 failed. All good."
