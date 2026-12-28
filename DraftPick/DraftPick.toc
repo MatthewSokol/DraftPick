@@ -23,6 +23,7 @@ Party.lua
 Blocks.lua
 Items.lua
 GoalData.lua
+Wishlist.lua
 Goals.lua
 GoalsEditor.lua
 GoalsPage.lua

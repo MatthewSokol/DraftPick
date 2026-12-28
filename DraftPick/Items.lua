@@ -1,8 +1,8 @@
 -- Draft Pick: what an item is, for instance goals. Its slot, armor or weapon type, main stats
 -- and item level, and from its tooltip whether it's a class item, has a Use: effect, belongs
 -- to a set or binds on pickup. How much a class wants it (by how it plays, Data.lua's GEAR),
--- which narrows gear competition to the items players still want, and whether it's an
--- upgrade for you.
+-- which narrows gear competition to the items players still want. Whether it's an upgrade
+-- for you is Wishlist.lua's.
 local _, ns = ...
 
 local Info = (C_Item and C_Item.GetItemInfo) or GetItemInfo
@@ -192,42 +192,36 @@ local SLOTS = { INVTYPE_HEAD = { 1 }, INVTYPE_NECK = { 2 }, INVTYPE_SHOULDER = {
     INVTYPE_2HWEAPON = { 16 }, INVTYPE_WEAPONMAINHAND = { 16 }, INVTYPE_WEAPONOFFHAND = { 17 }, INVTYPE_SHIELD = { 17 },
     INVTYPE_HOLDABLE = { 17 }, INVTYPE_RANGED = { 18 }, INVTYPE_RANGEDRIGHT = { 18 }, INVTYPE_THROWN = { 18 }, INVTYPE_RELIC = { 18 } }
 
--- The lowest item level you wear in those slots (0 for an empty one).
-local function WornLevel(slots)
+function ns.WearableSlot(slot) return not NOT_GEAR[slot or ""] end
+
+-- Whether a class can ever wear an item: its armor type (heavier armor comes at 40) and weapon
+-- skills, whatever its stats.
+local RANK = { cloth = 1, leather = 2, mail = 3, plate = 4 }
+local WIELDS = {
+    WARRIOR = "axe bow gun mace polearm sword staff fist dagger thrown crossbow", PALADIN = "axe mace polearm sword",
+    HUNTER = "axe bow gun polearm sword staff fist dagger thrown crossbow", ROGUE = "bow gun mace sword fist dagger thrown crossbow",
+    PRIEST = "mace staff dagger wand", SHAMAN = "axe mace staff fist dagger", MAGE = "sword staff dagger wand",
+    WARLOCK = "sword staff dagger wand", DRUID = "mace staff fist dagger",
+}
+local ONE_HAND_ONLY = { MAGE = true, WARLOCK = true, PRIEST = true, ROGUE = true } -- no two-handers but staves
+function ns.CanEquip(class, f)
+    if f.weapon and f.weapon ~= "other" then
+        if f.slot == "INVTYPE_2HWEAPON" and f.weapon ~= "staff" and ONE_HAND_ONLY[class] then return false end
+        return WIELDS[class] == nil or (" " .. WIELDS[class] .. " "):find(" " .. f.weapon .. " ", 1, true) ~= nil
+    end
+    if f.armor == "shield" then return SHIELD[class] == true end
+    if RELIC[f.armor or ""] then return RELIC[f.armor] == class end
+    local rank, mine = RANK[f.armor or ""], RANK[ns.Armor(class, 60)]
+    return not (rank and mine) or rank <= mine
+end
+
+-- The lowest item level you wear in an item's slots (0 for an empty one).
+function ns.WornLevel(slot)
     local low
-    for _, s in ipairs(slots) do
+    for _, s in ipairs(SLOTS[slot or ""] or {}) do
         local link = GetInventoryItemLink("player", s)
         local lvl = link and select(4, Info(link)) or 0
         low = math.min(low or lvl, lvl)
     end
     return low or 0
-end
-
--- Whether an item would be an upgrade for you: Forever Leveling BiS (any spec line, wearable
--- now or later) or Pawn when installed; else a fit for your class (any spec) with a higher
--- item level than what you wear in that slot.
-function ns.IsUpgradeForMe(f)
-    if type(f) ~= "table" or not f.link or NOT_GEAR[f.slot or ""] then return false end
-    local judged = false
-    local flb = ForeverLevelingBiS_API
-    if type(flb) == "table" and (flb.version or 1) >= 4 and flb.GetGain then
-        judged = true
-        local lines = flb.GetSpecLines and flb.GetSpecLines() or {}
-        for i = 1, math.max(1, #lines) do
-            for _, opts in ipairs({ false, { later = true } }) do
-                local ok, gain = pcall(flb.GetGain, f.link, i, opts or nil)
-                if ok and type(gain) == "number" and gain >= (flb.UPGRADE_GAIN or 0.05) then return true end
-            end
-        end
-    end
-    if PawnIsInitialized and PawnShouldItemLinkHaveUpgradeArrow then
-        judged = true
-        local ok, up = pcall(PawnShouldItemLinkHaveUpgradeArrow, f.link, false)
-        if ok and up then return true end
-    end
-    if judged then return false end
-    local _, class = UnitClass("player")
-    if (ns.ClassWants(class, UnitLevel("player"), nil, f) or 0) < 0.5 then return false end
-    local slots = SLOTS[f.slot or ""]
-    return slots ~= nil and (f.ilvl or 0) > WornLevel(slots)
 end
