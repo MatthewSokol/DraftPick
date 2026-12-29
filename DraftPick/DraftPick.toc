@@ -22,6 +22,7 @@ Distance.lua
 Party.lua
 Blocks.lua
 Items.lua
+Spec.lua
 GoalData.lua
 Wishlist.lua
 Goals.lua
