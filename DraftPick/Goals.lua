@@ -291,6 +291,7 @@ pcall(closed.RegisterEvent, closed, "BANKFRAME_CLOSED")
 closed:SetScript("OnEvent", function() bankOpen = false end)
 ns.OnItemsLoaded(function() if ns.Feature("goals") then ns.GoalsChanged() end end)
 ns.OnFeature(function(key) if key == "goals" then ScanOwned(false); ns.GoalsChanged(true) end end)
-if ForeverLevelingBiS_API and ForeverLevelingBiS_API.OnChanged then
-    pcall(ForeverLevelingBiS_API.OnChanged, function() if ns.Feature("goals") then ns.WishStale() end end)
-end
+-- Forever Leveling BiS loads after Draft Pick, so sign up for its changes once you're in.
+local login = CreateFrame("Frame")
+login:RegisterEvent("PLAYER_LOGIN")
+login:SetScript("OnEvent", function() ns.WatchSource() end)

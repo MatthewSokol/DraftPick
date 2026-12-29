@@ -118,7 +118,7 @@ local function OffByLevel(f, me, kinds)
 end
 
 local function LOF()
-    local u = type(LOF) == "table" and LOF.Resolver and LOF.Resolver.Upgrade or nil
+    local u = type(_G.LOF) == "table" and _G.LOF.Resolver and _G.LOF.Resolver.Upgrade or nil
     return u
 end
 
@@ -187,7 +187,10 @@ local SOURCES = {
         return out
       end },
     { key = "lof", text = "LootOptimizer Forever", folder = "LOF",
-      ready = function() local u = LOF(); return u ~= nil and type(u.GetTooltipInfo) == "function" end,
+      ready = function() -- not while its Upgrade Advisor is off: it answers nothing then
+        local u = LOF()
+        return u ~= nil and type(u.GetTooltipInfo) == "function" and (type(u.IsEnabled) ~= "function" or u.IsEnabled() == true)
+      end,
       judge = function(f, link, me)
         local ok, info = pcall(LOF().GetTooltipInfo, link)
         if not ok or type(info) ~= "table" then return nil, "loading" end
@@ -331,6 +334,33 @@ function ns.WishStale()
     ns.GoalsChanged()
 end
 ns.OnItemsLoaded(function() if best or building then Build() end end)
+
+-- Forever Leveling BiS says something changed, also on many bag changes: judge again only when
+-- its specs or stat weights did (your gear, level and talents are watched in Goals.lua).
+local function Setup()
+    local a, out = FLB(), {}
+    local _, class = UnitClass("player")
+    for _, l in ipairs(Lines()) do
+        out[#out + 1] = table.concat({ tostring(l.spec), tostring(l.setup), tostring(l.weights), tostring(l.compare) }, ":")
+        local ok, w = pcall(function() return a.GetWeights(class, l.spec, nil, l.setup) end)
+        local list = {}
+        for k, v in pairs(ok and type(w) == "table" and w or {}) do list[#list + 1] = tostring(k) .. "=" .. tostring(v) end
+        table.sort(list)
+        out[#out + 1] = table.concat(list, ",")
+    end
+    return table.concat(out, ";")
+end
+local setup, watching
+function ns.WatchSource()
+    local a = FLB()
+    if watching or not a or type(a.OnChanged) ~= "function" then return end
+    watching = true
+    pcall(a.OnChanged, function()
+        if ns.WishSource() ~= "flb" then return end
+        local now = Setup()
+        if now ~= setup then setup = now; ns.WishStale() end
+    end)
+end
 
 local function IsBest(f, which, score)
     if not best then

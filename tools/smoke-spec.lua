@@ -87,3 +87,26 @@ ItemTreeAPI = { IsReady = function() return true end, GetItemFacts = function() 
 SPECS = { "restoration" }; EXPECT("2.9 ItemTree: your spec", Tier() == 2, Tier())
 SPECS = { "feral_dps" }; EXPECT("2.10 the off spec", Tier() == 4, Tier())
 SPECS = { "balance" }; EXPECT("2.11 neither", Tier() == 5, Tier())
+ItemTreeAPI = nil
+
+-- 3 Changes in the source
+local hear, stale, weights = nil, 0, { AGI = 1 }
+LINES = { { spec = "restoration" } }
+ForeverLevelingBiS_API = { version = 5, GetSpecLines = function() return LINES end, GetGain = function() return 0 end,
+  GetWeights = function() return weights end, OnChanged = function(fn) hear = fn end }
+ns.WatchSource()
+EXPECT("3.1 signs up for Forever Leveling BiS's changes", hear ~= nil)
+local was = ns.WishStale
+ns.WishStale = function() stale = stale + 1; was() end
+hear(); hear(); hear()
+EXPECT("3.2 many signals with nothing changed: judged again once", stale == 1, stale)
+LINES = { { spec = "feral" } }; hear()
+EXPECT("3.3 another spec there: judged again", stale == 2, stale)
+weights = { AGI = 2 }; hear()
+EXPECT("3.4 other stat weights: judged again", stale == 3, stale)
+ns.WishStale, ForeverLevelingBiS_API = was, nil
+local ON = false
+LOF = { Resolver = { Upgrade = { IsEnabled = function() return ON end, GetTooltipInfo = function() if ON then return {} end end } } }
+EXPECT("3.5 LootOptimizer with its advisor off isn't used", (ns.WishSource()) == "ilvl", (ns.WishSource()))
+ON = true
+EXPECT("3.6 and is with it on", (ns.WishSource()) == "lof", (ns.WishSource()))
