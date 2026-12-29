@@ -265,6 +265,8 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.37.1 [beta] `/draft demo goals`: the Goals tab shows The Deadmines with 19 items (Rockslicer to Cruel Barb), 6 ticked, and XP and Quests ticked (2 to do). Hover an item: its name in blue, its slot and "Dropped by <boss>", and nothing from other addons (no character names, prices or "you have" lines). Tick one, Save, End tour: your own goals are as they were.
 - [ ] 2.37.2 [beta] `/draft demo musts`: Join (Merge in a group) with Weights open beside it, Disease cure and Lockpicking ticked, and at least one group at 0% with "no lockpicking" in Why.
 - [ ] 2.37.3 [beta] `/draft demo settings`: Draft Pick's settings open with a red DEMO at their top right; Next goes on to Your turn, step 14/14.
+  - Failed 2026-12-25 ("only outputs a list to chat"): the installed build didn't have the step yet.
+- [ ] 2.37.3.retest [beta] [P1] Re-test: `/draft demo settings` opens Draft Pick's settings with a red DEMO at their top right, instead of a list in chat.
 - [ ] 2.37.4 [beta] `/draft test`: "self-test: N passed, 0 failed. All good."
 
 ### 2.40 Wishlists (1.5.0)
@@ -287,13 +289,13 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.41.6 [beta] [P1] `/draft advanced` shows the minimum tier dropdown and the Greed toggle, nothing overlaps, and both keep their setting after /reload. No Lua errors.
 - [ ] 2.41.7 [release] [P2] Greed toggle on: a Don't care or Can't equip item counts down from 5 and rolls Greed; Stop leaves it to you.
 - [ ] 2.41.4 [backlog] [P3] An auto roll on an item that asks to confirm the bind: the question stays open for you.
-- [ ] 2.41.5 [backlog] [P2] Needs another Draft Pick user: their wishlist item shows the banner, and when they win it Party sends one message. Not blocking (user, 2026-12-29: no second player); ships as a known issue.
+- [ ] 2.41.5 [backlog] [P2] With another Draft Pick user in your party (planned for 2026-12-29), group loot on. They mark an item you don't want as MS upgrade in `/draft goals`. It drops: you see the banner with their tier. They win it: Congratulate asks, and Party sends one message. If they're on your friends list, first set Congratulate to "Ask for everyone" in `/draft wishlist` (friends are left out by default). Not blocking; a known issue until it passes.
 
 ### 2.42 Draft Pick listings (1.5.0)
 
 - [x] 2.42.1 [beta] [P1] Open the board for the first time: the notice shows once. After OK and a dungeon picked on Form, the footer says "You're listed with Draft Pick." within 30 seconds, and no new channel shows in chat. No Lua errors.
 - [x] 2.42.2 [beta] [P1] Blizzard's listings carry Bz before the name, and Inv and Msg still work on them.
-- [ ] 2.42.3 [backlog] [P2] Needs another Draft Pick user on the same dungeon: they show as DP, once, and Msg and Inv reach them. Not blocking (user, 2026-12-29: no second player); ships as a known issue.
+- [ ] 2.42.3 [backlog] [P2] With another Draft Pick user (planned for 2026-12-29), before you group up: same faction, both boards on Form with the same dungeon picked, one that suits both levels, notice closed. Within a minute each shows on the other's board as DP, once, and Msg and Inv reach them. Not blocking; a known issue until it passes.
 - [ ] 2.42.4 [release] [P2] Blizzard only: the footer line goes and DP rows go. After /reload the choice is kept.
 
 ### 2.43 No freeze on picking a dungeon (1.5.0)

@@ -231,6 +231,8 @@ they win it Draft Pick offers to congratulate them in party chat or a whisper,
 one click for one message. All of it can be turned down or off in
 `/draft wishlist`.
 
+![A roll on a wishlist item: its tier, who else wants it, and Need, Greed and Pass, with the Congratulate window above it](docs/screenshots/drop-window.png)
+
 ## Advanced features (off until you turn them on)
 
 Extra features for players who want more control. Turn each one on in **Settings → Draft Pick →

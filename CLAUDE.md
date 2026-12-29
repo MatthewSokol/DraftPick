@@ -31,6 +31,6 @@ Every listing screenshot is staged with `/draft demo <step>` then `/draft demo s
 | seen | Draft Pick listings: DP and Bz marks, who sees you | form-board.png |
 | lists | Fav/Block tab: made-up favorites and blocks | fav-block.png |
 | goals | Goals tab: made-up goals for The Deadmines (19 real items, made-up ticks, tooltips written line by line) | goals.png |
-| drops | The roll window, the party banner and Congratulate, made-up drops | drop-window.png (new, P1 for the 1.5.0 Beta) |
+| drops | The roll window, the party banner and Congratulate, made-up drops | drop-window.png |
 | settings | Draft Pick's settings page (Msg template, /dp, whispers) | msg-template.png |
 | start | How to start for real, how to replay | - |
