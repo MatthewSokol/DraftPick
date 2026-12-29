@@ -29,6 +29,7 @@ ns.BoardEnabled = function() return true end
 ns.LevelFits = function() return true end
 ns.GoalsChanged = function() end
 ns.DemoStart() -- the made-up Deadmines goals
+DraftPickDB.goalSort = { key = "boss" } -- the cases below name items by their place in the dungeon's order
 
 local CF, last = CreateFrame, nil
 CreateFrame = function(...) local f = CF(...); rawset(f, "__shown", true); return f end
@@ -90,6 +91,18 @@ EXPECT("1.19 nor does Undo or another list mode", Names() == held)
 e.rows[1]:GetScript("OnMouseUp")(e.rows[1]); Pick(DraftPickTierMenu, "Don't care"); e.save:GetScript("OnClick")()
 EXPECT("1.20 Save sorts again", Names() ~= held and Sorted("tier") and e.rows[1].item.id ~= moved)
 Head(3); EXPECT("1.21 Dropped by: the dungeon's boss order", Names() == boss)
+DraftPickDB.goalSort = nil; e:GetScript("OnShow")(e)
+EXPECT("1.22 no header clicked yet: by tier, most wanted first", Sorted("tier") and Names() ~= boss)
+local order, ranking, sorted = ns.TierOrder, true, Names()
+local function Upside(t) return -order(t) end
+ns.WishRanking, ns.TierOrder = function() return ranking end, Upside
+e:GetScript("OnShow")(e)
+EXPECT("1.23 opened while best in slot is being worked out", Names() ~= sorted)
+ranking, ns.TierOrder = false, order; e:GetScript("OnMouseWheel")(e, 0)
+EXPECT("1.24 when that's done it sorts once more", Names() == sorted)
+ns.TierOrder = Upside; e:GetScript("OnMouseWheel")(e, 0)
+EXPECT("1.25 and then it holds", Names() == sorted)
+ns.TierOrder = order
 
 ns.CreateWishPage()
 EXPECT("2 the settings page builds", true)

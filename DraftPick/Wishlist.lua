@@ -364,6 +364,9 @@ function ns.WatchSource()
     end)
 end
 
+-- true while the first best in slot ranking is being made: until then the best items read as upgrades.
+function ns.WishRanking() return building and not best and true or false end
+
 local function IsBest(f, which, score)
     if not best then
         if not building then Build() end

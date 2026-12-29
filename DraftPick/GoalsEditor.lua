@@ -95,14 +95,15 @@ local function Changes(e, g)
 end
 
 -- The list's order. Clicking a column header sorts it (again: the other way round); without a
--- click it's by boss, in the dungeon's order. The order then holds while you edit and while
+-- click it's by tier, most wanted first. The order then holds while you edit and while
 -- tiers change by themselves: only a click, Save, another dungeon or opening the list sorts.
 local COLUMNS = { { "name", "Item" }, { "tier", "Tier" }, { "boss", "Dropped by" }, { "why", "Why" } }
-local function SortBy() return DraftPickDB.goalSort or { key = "boss" } end
+local function SortBy() return DraftPickDB.goalSort or { key = "tier" } end
 local function Sort(e, g)
     local by, keys, bosses, n = SortBy(), {}, {}, 0
-    local s = e.sort -- { order (item ids), key (the dungeon), by, at (when), settling }
+    local s = e.sort -- { order (item ids), key (the dungeon), by, at (when), settling, ranking }
     s.order, s.key, s.by, s.at, s.settling = {}, g.key, by, s.at or GetTime(), false
+    s.ranking = ns.WishRanking()
     for i, item in ipairs(g.list) do
         if not bosses[item.boss] then n = n + 1; bosses[item.boss] = n end
         local v
@@ -124,10 +125,12 @@ end
 local function Unsort(e) e.sort = { by = SortBy() } end
 -- The items in the held order; ones that weren't there when it was sorted come last.
 local function Ordered(e, g)
-    -- Just opened, and names or tiers were still loading: sort again as they come in.
+    -- Just opened, and names or tiers were still loading, or best in slot was being worked out:
+    -- sort again as they come in.
     if e.sort.key ~= g.key then Unsort(e) end
     local s = e.sort
-    if not s.order or (s.settling and GetTime() - s.at < 5 and not next(e.pending.items)) then Sort(e, g) end
+    local loading = s.ranking or (s.settling and GetTime() - s.at < 5)
+    if not s.order or (loading and not next(e.pending.items)) then Sort(e, g) end
     local at, out = {}, {}
     for _, item in ipairs(g.list) do at[item.id] = item end
     for _, id in ipairs(s.order) do if at[id] then out[#out + 1] = at[id]; at[id] = nil end end
