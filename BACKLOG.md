@@ -286,3 +286,38 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   and group events rank while the board is hidden. Mark the board as needing a
   refresh and do it once from its own OnUpdate; keep the picks that whisper
   advice reads (`BoardProposed`) fresh.
+- 37 P3 Other addons' group-finding channels (researched 2026-12-28 from their
+  CurseForge pages; none of their code read, nothing tried in game). Not
+  approved to build yet.
+  - 37.1 Ultimate Grouper (about 7,000 downloads, MIT): leaders' group
+    listings on a realm channel. The best first one.
+  - 37.2 ForeverForge LFG Bulletin Board (about 47,000, all rights reserved):
+    group posts read from chat, shared on a hidden realm channel. Ask first.
+  - 37.3 BetterLFG (48, all rights reserved) queues and matches its users, so a
+    listing of ours wouldn't fit. Proto LFG + Chat (about 1,600, MIT) doesn't
+    say how it shares.
+  - 37.4 Listen first, sending only with the author's agreement and a separate
+    choice by the player: our notice says only Draft Pick users see them. Rows
+    get a mark of their own, like DP and Bz.
+  - 37.5 Costs: one of the player's few chat channels each, and formats that can
+    change with any update.
+
+## Version 2.0 (approved by the user 2026-12-28, after 1.5.0 ships)
+
+- 23 P2 Replace the Group Finder window: Draft Pick opens in its place.
+  Blizzard's search and listing service stays underneath. (Replaces PR #38's
+  exploration notes.)
+  - 23.1 Decided: an escape hatch, as profession windows have: a button that
+    opens Blizzard's own Group Finder, always there, whatever the settings,
+    and one back to Draft Pick. A slash command too, in case our window breaks.
+  - 23.2 In-game trial first: search, list, update and unlist from our own
+    buttons (one click each); Blizzard's comment box shown in our window
+    (addons can't write in it); taking over the key and minimap button, also
+    in combat. If listing fails, stop there.
+  - 23.3 Then search and results in our own window, no longer read from
+    Blizzard's.
+  - 23.4 Then a List tab: dungeons, roles, comment and the wishlist.
+  - 23.5 Then the key and minimap button: an option, off at first, the default
+    once it has held up.
+  - 23.6 Raids, other categories and the Who tab stay in Blizzard's window at
+    first. Every call stays one click, one action.
