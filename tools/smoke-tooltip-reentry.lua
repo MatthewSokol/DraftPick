@@ -49,7 +49,7 @@ local function NewNS()
   ns.GoalDungeons = function() return {} end
   ns.GEAR = {} -- Data.lua's: no class fits gear, so only class items, recipes and Use: items are wanted
   ns.Readable = function(v) return v ~= SECRET end
-  return LOAD_FILES({ "Items.lua", "Wishlist.lua", "Goals.lua", "GoalsFrame.lua" }, ns)
+  return LOAD_FILES({ "Items.lua", "Spec.lua", "Wishlist.lua", "Goals.lua", "GoalsFrame.lua" }, ns)
 end
 local ns = NewNS()
 

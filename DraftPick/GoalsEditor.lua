@@ -5,7 +5,7 @@
 -- on the Goals settings page (/draft goals) and on the board's Goals tab.
 local _, ns = ...
 
-local ROW_H = 18
+local ROW_H, LIST_Y = 18, -132 -- a loot row's height, and where the first one starts
 local editors, made = {}, 0
 
 local function Val(pending, current)
@@ -111,9 +111,21 @@ local function Refresh(e)
     e.xp.why:SetText(g.xpWhy .. (EDITED[g.xpEdited] or ""))
     e.quests:SetChecked(Val(p.quests, g.quests))
     e.quests.why:SetText(g.questsWhy .. (EDITED[g.questsEdited] or ""))
-    e.journal:SetShown(not ns.GoalJournal())
     e.empty:SetShown(#g.list == 0)
-    e.offset = math.max(0, math.min(e.offset, #g.list - #e.rows))
+    local below = math.max(0, #g.list - #e.rows)
+    e.offset = math.max(0, math.min(e.offset, below))
+    e.count:SetText(#g.list == 0 and "" or ("%s%d-%d of %d"):format(ns.GoalJournal() and "" or "Drops seen so far: ",
+        e.offset + 1, math.min(#g.list, e.offset + #e.rows), #g.list))
+    if e.bar then
+        e.barBusy = true -- setting it isn't you dragging it
+        e.bar:SetShown(below > 0)
+        e.bar:SetMinMaxValues(0, below)
+        e.bar:SetValue(e.offset)
+        local up, down = e.bar.ScrollUpButton, e.bar.ScrollDownButton
+        if type(up) == "table" then up:SetEnabled(e.offset > 0) end
+        if type(down) == "table" then down:SetEnabled(e.offset < below) end
+        e.barBusy = false
+    end
     for i, row in ipairs(e.rows) do
         local item = g.list[e.offset + i]
         row.item = item
@@ -131,6 +143,9 @@ local function Refresh(e)
     local n = Changes(e, g)
     UIDropDownMenu_SetText(e.mode, (g.modeOwn and "" or "Default: ") .. (ns.WishModeText(g.mode) or ""))
     UIDropDownMenu_SetText(e.source, ns.WishSourceText())
+    UIDropDownMenu_SetText(e.spec, ns.MainSpecText())
+    UIDropDownMenu_SetText(e.offSpec, ns.OffSpecText())
+    e.warn:SetText(g.mode ~= "manual" and ns.WishSpecWarning() or "")
     e.bis:SetShown(g.mode == "manual"); e.all:SetShown(g.mode == "manual")
     e.status:SetText(n > 0 and ("%d unsaved change%s"):format(n, n == 1 and "" or "s") or "")
     e.save:SetEnabled(n > 0); e.session:SetEnabled(n > 0); e.undo:SetEnabled(n > 0)
@@ -173,7 +188,7 @@ end
 local function Row(e, i, width)
     local row = CreateFrame("Frame", nil, e.content)
     row:SetSize(width, ROW_H)
-    row:SetPoint("TOPLEFT", e.content, "TOPLEFT", 0, -104 - (i - 1) * ROW_H)
+    row:SetPoint("TOPLEFT", e.content, "TOPLEFT", 0, LIST_Y - (i - 1) * ROW_H)
     row:EnableMouse(true)
     row:SetScript("OnMouseUp", function(self) if self.item then OpenTierMenu(e, self.item) end end)
     local glow = row:CreateTexture(nil, "HIGHLIGHT")
@@ -205,7 +220,7 @@ local function Row(e, i, width)
     return row
 end
 
-ns.GOALS_EDITOR_H = 176 -- an editor's height without its loot rows
+ns.GOALS_EDITOR_H = 204 -- an editor's height without its loot rows
 -- An editor showing rows loot rows, width wide. Returns its frame.
 function ns.CreateGoalsEditor(parent, width, rows)
     made = made + 1
@@ -247,7 +262,7 @@ function ns.CreateGoalsEditor(parent, width, rows)
     e.only:SetScript("OnLeave", function() GameTooltip:Hide() end)
     e.content = CreateFrame("Frame", nil, e.body)
     e.content:SetPoint("TOPLEFT", 0, -34)
-    e.content:SetSize(width, 136 + rows * ROW_H)
+    e.content:SetSize(width, 164 + rows * ROW_H)
     e.xp = Check(e.content, "XP")
     e.xp:SetPoint("TOPLEFT", 0, 0)
     e.xp:SetScript("OnClick", function(self) e.pending.xp = self:GetChecked() and true or false; Refresh(e) end)
@@ -267,29 +282,56 @@ function ns.CreateGoalsEditor(parent, width, rows)
     loot:SetPoint("TOPLEFT", 2, -54)
     loot:SetText("Wishlist")
     -- How the list is made: this dungeon's mode, and what says an item is an upgrade.
-    e.mode = ns.ChoiceDropDown("DraftPickWishMode" .. made, e.content, 160, function()
+    e.mode = ns.ChoiceDropDown("DraftPickWishMode" .. made, e.content, 170, function()
         local list = { { value = "default", text = "Default: " .. ns.WishModeText(ns.WishDefault()), tip = "Follows the default for all dungeons (settings, Drops page)." } }
         for _, m in ipairs(ns.WISH_MODES) do list[#list + 1] = m end
         return list
     end, function() local m, own = ns.WishMode(e.key); return own and m or "default" end,
         function(v) e.pending.items = {}; ns.SetWishMode(e.key, v) end, function() Refresh(e) end)
     e.mode:SetPoint("LEFT", loot, "RIGHT", -8, -2)
-    e.source = ns.ChoiceDropDown("DraftPickWishSource" .. made, e.content, 150, ns.WishSourceChoices,
+    e.source = ns.ChoiceDropDown("DraftPickWishSource" .. made, e.content, 185, ns.WishSourceChoices,
         function() return DraftPickDB.wishSource or "auto" end, ns.SetWishSource, function() Refresh(e) end)
     e.source:SetPoint("LEFT", e.mode, "RIGHT", -24, 0)
+    e.spec = ns.ChoiceDropDown("DraftPickWishSpec" .. made, e.content, 130, ns.MainSpecChoices, ns.MainSpecChoice, ns.SetMainSpec, function() Refresh(e) end)
+    e.spec:SetPoint("TOPLEFT", e.mode, "BOTTOMLEFT", 0, 6)
+    local specText = e.content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    specText:SetPoint("TOPLEFT", 2, -80)
+    specText:SetText("Spec")
+    local offText = e.content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    offText:SetPoint("LEFT", e.spec, "RIGHT", -10, 2)
+    offText:SetText("Off spec")
+    e.offSpec = ns.ChoiceDropDown("DraftPickWishOffSpec" .. made, e.content, 150, ns.OffSpecChoices, ns.OffSpec, ns.SetOffSpec, function() Refresh(e) end)
+    e.offSpec:SetPoint("LEFT", offText, "RIGHT", -8, -2)
     e.bis = Button(e.content, "Refresh with BiS", 124)
-    e.bis:SetPoint("TOPLEFT", 0, -80)
+    e.bis:SetPoint("TOPLEFT", 0, -106)
     e.bis:SetScript("OnClick", function() FillIn(e, true) end)
     e.all = Button(e.content, "Refresh with BiS + upgrades", 190)
     e.all:SetPoint("LEFT", e.bis, "RIGHT", 6, 0)
     e.all:SetScript("OnClick", function() FillIn(e, false) end)
-    e.journal = e.content:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    e.journal:SetPoint("TOPLEFT", 330, -86)
-    e.journal:SetText("No Dungeon Journal: drops seen so far")
+    e.count = e.content:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    e.count:SetPoint("TOPRIGHT", -2, -112)
+    e.warn = e.content:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    e.warn:SetPoint("TOPLEFT", 2, -106)
+    e.warn:SetWidth(width - 180)
+    e.warn:SetJustifyH("LEFT")
+    e.warn:SetTextColor(1, 0.6, 0.2)
     e.empty = e.content:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    e.empty:SetPoint("TOPLEFT", 4, -108)
+    e.empty:SetPoint("TOPLEFT", 4, LIST_Y - 4)
     e.empty:SetText("No loot known for this dungeon yet.")
-    for i = 1, rows do e.rows[i] = Row(e, i, width) end
+    for i = 1, rows do e.rows[i] = Row(e, i, width - 22) end -- the scrollbar's room
+    local ok, bar = pcall(CreateFrame, "Slider", nil, e.content, "UIPanelScrollBarTemplate")
+    if ok and bar then
+        bar:SetPoint("TOPRIGHT", 0, LIST_Y - 16) -- its arrows sit above and below it
+        bar:SetHeight(rows * ROW_H - 32)
+        bar:SetMinMaxValues(0, 0)
+        bar:SetValueStep(1)
+        bar.scrollStep = 3
+        bar:SetScript("OnValueChanged", function(_, v)
+            v = math.floor(v + 0.5)
+            if not e.barBusy and v ~= e.offset then e.offset = v; Refresh(e) end
+        end)
+        e.bar = bar
+    end
     e:EnableMouseWheel(true)
     e:SetScript("OnMouseWheel", function(self, delta) self.offset = self.offset - delta * 3; Refresh(self) end)
     e.save = Button(e.body, "Save", 70)

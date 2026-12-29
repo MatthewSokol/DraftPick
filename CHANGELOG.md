@@ -15,7 +15,10 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **My role on Join:** Tank, Healer and Damage boxes on the board, in step both ways with the Group Finder's own role boxes.
 - **Right-click menu:** right-click a player on the board for Whisper (opens the conversation, nothing sent), Invite and Send message (your template; hover it to read it first). On Join and Merge it whispers or messages the group's leader; in the whisper panel, Send message is the tailored reply. Favorite and Block stay below when that feature is on.
 
+- **Spec and off spec:** choose which specs your wishlists are for, on the Goals tab and in the settings. Spec follows your talents; off spec is every other spec of your class, or your second talents once you have dual spec. The lists of specs and upgrade addons show their icons.
+
 ### Changed
+- **Goals:** the item list has a scrollbar and says how many items there are.
 - **Goals:** on for everyone, no longer an Advanced feature. Gear competition follows the tiers: a best-in-slot item counts most, an off-spec one very little.
 - **Join:** a group that already has your role (a healer when you heal, a tank when you tank, a full set of damage dealers) goes to the bottom at 0%, and Why says "no healer seat". It used to be hidden, or listed as if it had room when its healer's role wasn't set. If a priest or warrior with no role set might have your seat, the group's % is halved.
 - **Msg:** the default message names what your group really lacks: "we need a Mage" only when they'd be your only one, else their role ("a healer"), else their kind of damage ("a caster DPS"), else "another DPS". It's `{need}` in templates; a template you wrote stays as it is, and `{class}` still works.

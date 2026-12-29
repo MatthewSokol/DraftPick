@@ -301,6 +301,11 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     get a mark of their own, like DP and Bz.
   - 37.5 Costs: one of the player's few chat channels each, and formats that can
     change with any update.
+- 38 P2 Once 2.40.5 to 2.40.7 pass in game: send the off spec logic (Spec.lua)
+  to Bargain Basement's session (the user, 2026-12-29).
+- 39 P3 A shared library for upgrade sources and specs ("upgrade source of
+  truth"): being considered in a session of its own (2026-12-29). 1.5.0 doesn't
+  wait for it.
 
 ## Version 2.0 (approved by the user 2026-12-28, after 1.5.0 ships)
 

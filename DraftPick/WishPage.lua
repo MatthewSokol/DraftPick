@@ -7,7 +7,8 @@ local _, ns = ...
 ns.WISH_OPTIONS = {
     { "Wishlists, unless a dungeon has its own setting (this account)", function() return ns.WISH_MODES end, ns.WishDefault, ns.SetWishDefault },
     { "What says an item is an upgrade", ns.WishSourceChoices, function() return DraftPickDB.wishSource or "auto" end, ns.SetWishSource, ns.WishSourceText },
-    { "Off spec (this character)", ns.OffSpecChoices, ns.OffSpec, ns.SetOffSpec },
+    { "Main spec (this character)", ns.MainSpecChoices, ns.MainSpecChoice, ns.SetMainSpec, ns.MainSpecText },
+    { "Off spec (this character)", ns.OffSpecChoices, ns.OffSpec, ns.SetOffSpec, ns.OffSpecText },
 }
 
 local page, handle

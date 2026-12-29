@@ -44,7 +44,7 @@ ForeverDungeonJournal_NS = { DB = {
   ["Wailing Caverns"] = { level = "17-24", bosses = { { name = "Boss", loot = Loot(12) } } },
 } }
 ForeverLevelingBiS_API = { version = 5, UPGRADE_GAIN = 0.05,
-  GetSpecLines = function() return { { label = "Balance" }, { label = "Feral" } } end,
+  GetSpecLines = function() return { { label = "Balance", spec = "balance" }, { label = "Feral", spec = "feral" } } end,
   GetGain = function(link, line) local i = I[tonumber(link:match("item:(%d+)"))]; return i and i[6 + line] end }
 
 local SENT = {}
@@ -57,7 +57,7 @@ local function NewNS()
     Duplicate = function() return 0 end }, { __index = function(_, k) if k:match("^Refresh") or k == "OnLevelFilter" then return function() end end end })
 end
 KNOWN_EVENTS.CHAT_MSG_ADDON, KNOWN_EVENTS.PLAYER_EQUIPMENT_CHANGED = true, true
-local ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "Wishlist.lua", "Goals.lua", "GoalsComm.lua", "GoalsUse.lua" }, NewNS())
+local ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "Spec.lua", "Wishlist.lua", "Goals.lua", "GoalsComm.lua", "GoalsUse.lua" }, NewNS())
 
 local KEY = "The Deadmines"
 local function Tiers() local t = {}; for _, i in ipairs(ns.MyGoals(KEY).list) do t[i.id] = i.tier end return t end

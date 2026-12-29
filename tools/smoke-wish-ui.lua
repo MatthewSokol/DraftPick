@@ -11,7 +11,7 @@ UIDropDownMenu_AddButton = function(info) items[#items + 1] = info end
 CloseDropDownMenus, ToggleDropDownMenu = function() end, function() end
 hooksecurefunc = function(t, k, fn) local o = t[k]; rawset(t, k, function(...) o(...); fn(...) end) end
 local function Open(dd) items = {}; menus[dd](dd, 1); return items end
-local function Pick(dd, text) for _, i in ipairs(Open(dd)) do if (i.text or ""):find(text, 1, true) then i.func(i, i.arg1); return true end end end
+local function Pick(dd, text) for _, i in ipairs(Open(dd)) do if (i.text or ""):find(text, 1, true) and (text == "Auto" or not i.text:find("^Auto: ")) then i.func(i, i.arg1); return true end end end
 UnitClass = function() return "Rogue", "ROGUE" end
 UnitLevel = function() return 20 end
 C_Item = { GetItemInfoInstant = function(id) return id, "W", "S", "INVTYPE_WEAPON", 1 end }
@@ -19,8 +19,9 @@ C_LFGList = { GetActivityFullName = function(id) return id == 7 and "The Deadmin
 DraftPickDB, DraftPickCharDB = { features = {} }, {}
 local ns = setmetatable({}, { __index = function(_, k) return function() end end })
 ns.OnItemsLoaded = function() end
+ns.Me = function() return { class = "ROGUE", level = 20, kind = "melee", roles = { "DAMAGER" } } end
 ns.Readable = function() return true end
-LOAD_FILES({ "Settings.lua", "Advanced.lua", "Wishlist.lua", "GoalsEditor.lua", "WishPage.lua", "Demo.lua" }, ns)
+LOAD_FILES({ "Settings.lua", "Advanced.lua", "Spec.lua", "Wishlist.lua", "GoalsEditor.lua", "WishPage.lua", "Demo.lua" }, ns)
 ns.AddSettingsPage = function() end
 ns.WISH_OPTIONS[1][3]()
 ns.GoalKey = function(n) return n end
@@ -46,9 +47,19 @@ e.bis:GetScript("OnClick")()
 EXPECT("1.7 Refresh with BiS: picks off, upgrades off, BiS kept", e.pending.items[872] == 5 and e.pending.items[5444] == 5 and e.pending.items[2169] == nil)
 e.undo:GetScript("OnClick")(); e.all:GetScript("OnClick")()
 EXPECT("1.8 Refresh with BiS + upgrades keeps the upgrades", e.pending.items[872] == 5 and e.pending.items[5444] == nil)
-Pick(e.mode, "Auto: BiS only")
+Pick(e.mode, "BiS only")
 EXPECT("1.9 back to an automatic list", ns.MyGoals(e.key).mode == "bis" and ns.MyGoals(e.key).list[5].tier == 5)
 EXPECT("1.10 the source list has Item level", Pick(e.source, "Item level") and DraftPickDB.wishSource == "ilvl")
+
+EXPECT("1.11 a main spec and an off spec can be picked, with icons", Pick(e.spec, "Combat") and DraftPickCharDB.mainSpec == "combat"
+    and Pick(e.offSpec, "Subtlety") and DraftPickCharDB.offSpec == "subtlety" and labels[e.spec]:find("|T", 1, true) ~= nil, labels[e.spec])
+Pick(e.spec, "Auto"); Pick(e.offSpec, "Auto")
+EXPECT("1.12 and set back to auto", DraftPickCharDB.mainSpec == nil and DraftPickCharDB.offSpec == nil)
+local g = ns.MyGoals(e.key)
+EXPECT("1.13 how much of the list shows", e.count:GetText() == ("1-%d of %d"):format(math.min(14, #g.list), #g.list) or e.count:GetText():find("Drops seen so far: 1%-"), e.count:GetText())
+e.bar:GetScript("OnValueChanged")(e.bar, 3)
+EXPECT("1.14 the scrollbar moves the list", e.offset == math.min(3, math.max(0, #g.list - 14)) and e.rows[1].item.id == g.list[e.offset + 1].id, e.offset)
+e.offset = 0
 
 ns.CreateWishPage()
 EXPECT("2 the settings page builds", true)

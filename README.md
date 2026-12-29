@@ -201,7 +201,7 @@ levels under.
 Its loot is your **wishlist**, and it fills itself in. Each item has a tier:
 
 - **MS BiS** and **MS upgrade:** best in slot, or an upgrade, for your main spec. Recipes for your professions and class items count as MS upgrade.
-- **OS BiS** and **OS upgrade:** the same for your other specs.
+- **OS BiS** and **OS upgrade:** the same for your off spec. Spec follows your talents, and off spec is every other spec of your class, or your second talents once you have dual spec. Pick either yourself on the Goals tab.
 - **Don't care** (also items with only a Use: effect, until you pick them) and **Can't equip**.
 
 Upgrades come from your gear addon (Forever Leveling BiS, ItemTree, Pawn or

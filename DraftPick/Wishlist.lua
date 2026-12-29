@@ -25,8 +25,8 @@ function ns.TierWeight(t) return ns.Tier(t).weight end
 -- Modes -----------------------------------------------------------------------------------
 
 ns.WISH_MODES = {
-    { value = "all", text = "Auto: BiS + upgrades", tip = "Everything that's an upgrade for you. Follows your gear and level." },
-    { value = "bis", text = "Auto: BiS only", tip = "Only the best drop for each slot. Follows your gear and level." },
+    { value = "all", text = "BiS + upgrades", tip = "Everything that's an upgrade for you. Follows your gear and level." },
+    { value = "bis", text = "BiS only", tip = "Only the best drop for each slot. Follows your gear and level." },
     { value = "manual", text = "Manual", tip = "Your own picks, until you change them. Refresh fills them in from the automatic list." },
 }
 function ns.WishModeText(m)
@@ -48,17 +48,24 @@ end
 
 -- Your specs --------------------------------------------------------------------------------
 
--- How you play your main spec ({ caster = 1 }), and your class's other ways (off specs).
+-- Your specs (Spec.lua): spec and offs (entries), and how they play: main ({ caster = 1 }) and
+-- off (the off specs' ways that aren't the main spec's).
 local function Specs()
     local me = ns.Me()
-    local main = me.kind and { [me.kind] = 1 } or ns.Kinds(me.class, me.roles and me.roles[1])
-    local off = {}
-    for kind in pairs(ns.GEAR[me.class] or {}) do if not main[kind] then off[#off + 1] = kind end end
-    return { class = me.class, level = me.level, main = main, off = off }
+    local spec, how = ns.MainSpec()
+    local offs, all = ns.OffSpecs()
+    local main = { [spec.kind] = 1 }
+    if how == "class default" then main = me.kind and { [me.kind] = 1 } or ns.Kinds(me.class, me.roles and me.roles[1]) end
+    local off, has = {}, {}
+    for _, s in ipairs(offs) do
+        if not main[s.kind] and not has[s.kind] then has[s.kind] = true; off[#off + 1] = s.kind end
+    end
+    return { class = me.class, level = me.level, main = main, off = off, spec = spec, how = how, offs = offs, all = all }
 end
-
-function ns.OffSpec() return CharDB().offSpec or "all" end
-function ns.SetOffSpec(v) CharDB().offSpec = v ~= "all" and v or nil; ns.WishStale() end
+local function IsOff(me, field, value)
+    for _, s in ipairs(me.offs) do if s[field] == value then return true end end
+    return false
+end
 
 -- Sources: ready() says whether it can judge now; judge(f, link, me) returns what the item is
 -- worth over what you wear, { main = score, off = score } (nil: no upgrade), or nil, "loading".
@@ -78,24 +85,34 @@ local function Lines()
     local ok, lines = pcall(function() return a and a.GetSpecLines and a.GetSpecLines() end)
     return ok and type(lines) == "table" and lines or {}
 end
-local function LineName(l) return type(l) == "table" and (l.label or l.spec) or nil end
-
--- Off spec choices: all, none, or (Forever Leveling BiS) one of the specs it lists for you.
-function ns.OffSpecChoices()
-    local out = { { value = "all", text = "All other specs", tip = "Items for any other spec of your class count as off spec." },
-        { value = "none", text = "None", tip = "No off spec: only main spec items are on your lists." } }
-    for i, l in ipairs(ns.WishSource() == "flb" and Lines() or {}) do
-        local name = LineName(l)
-        if i > 1 and name then out[#out + 1] = { value = name, text = name, tip = "Only this off spec." } end
+-- Its lines for your specs: { [line] = "main" or "off" }, the ways to play no off line covers,
+-- and whether your main spec has a line (else its own main spec, line 1, stands in).
+local function MyLines(me)
+    local use, found, left, covered = {}, false, {}, {}
+    local lines = Lines()
+    for i, l in ipairs(lines) do
+        if not found and me.how ~= "class default" and type(l) == "table" and l.spec == me.spec.key then use[i], found = "main", true end
     end
-    return out
+    if not found then use[1] = "main" end
+    for i, l in ipairs(lines) do
+        if not use[i] and type(l) == "table" then
+            for _, s in ipairs(me.offs) do if s.key == l.spec then use[i], covered[s.kind] = "off", true end end
+            if me.all and not use[i] then -- other weights, or a build we don't know
+                local s = ns.FindSpec(l.spec)
+                use[i] = "off"
+                if s then covered[s.kind] = true end
+            end
+        end
+    end
+    for _, kind in ipairs(me.off) do if not covered[kind] then left[#left + 1] = kind end end
+    return use, left, found or me.how == "class default" or #lines == 0
 end
 
--- Off spec without a source that knows your specs: fits another way of playing your class,
--- with a higher item level than what you wear.
-local function OffByLevel(f, me)
-    if ns.OffSpec() == "none" or (f.ilvl or 0) <= ns.WornLevel(f.slot) then return nil end
-    for _, kind in ipairs(me.off) do
+-- Off spec without a source that knows it: fits that way of playing your class (kinds; default:
+-- all your off specs'), with a higher item level than what you wear.
+local function OffByLevel(f, me, kinds)
+    if (f.ilvl or 0) <= ns.WornLevel(f.slot) then return nil end
+    for _, kind in ipairs(kinds or me.off) do
         if (ns.ClassWants(me.class, me.level, { [kind] = 1 }, f) or 0) >= 0.5 then return f.ilvl end
     end
 end
@@ -105,26 +122,35 @@ local function LOF()
     return u
 end
 
-local SPEC_KIND = { holy = "caster", discipline = "caster", shadow = "caster", elemental = "caster", restoration = "caster", balance = "caster",
-    arcane = "caster", fire = "caster", frost = "caster", affliction = "caster", demonology = "caster", destruction = "caster",
-    beast_mastery = "ranged", marksmanship = "ranged", survival = "ranged" }
+-- Pawn's visible scales made for your class: { [scale name] = "main", "off" or "other" }, and
+-- whether your main spec has one. Without one, every scale it shows counts as your main spec.
+local function PawnScales(me)
+    if me.scales then return me.scales, me.scaled end
+    local out, found = {}, false
+    local _, _, classID = UnitClass("player")
+    for name, s in pairs(type(PawnCommon) == "table" and type(PawnCommon.Scales) == "table" and PawnCommon.Scales or {}) do
+        if type(s) == "table" and s.ClassID == classID and s.SpecID and (type(PawnIsScaleVisible) ~= "function" or PawnIsScaleVisible(name)) then
+            out[name] = s.SpecID == me.spec.pawn and "main" or IsOff(me, "pawn", s.SpecID) and "off" or "other"
+            found = found or out[name] == "main"
+        end
+    end
+    me.scales, me.scaled = found and out or {}, found
+    return me.scales, me.scaled
+end
 
 local SOURCES = {
     { key = "flb", text = "Forever Leveling BiS", folder = "ForeverLevelingBiS", ready = function() return FLB() ~= nil end,
-      judge = function(_, link)
-        local a, out, want = FLB(), {}, ns.OffSpec()
-        for i = 1, math.max(1, #Lines()) do
-            if i == 1 or want == "all" or want == LineName(Lines()[i]) then
-                for _, opts in ipairs({ false, { later = true } }) do -- wearable now, or at a higher level
-                    local ok, gain, loading = pcall(a.GetGain, link, i, opts or nil)
-                    if ok and loading == true then return nil, "loading" end
-                    if ok and type(gain) == "number" and gain >= (a.UPGRADE_GAIN or 0.05) then
-                        local k = i == 1 and "main" or "off"
-                        out[k] = math.max(out[k] or 0, gain)
-                    end
-                end
+      judge = function(f, link, me)
+        local a, out = FLB(), {}
+        if not me.lines then me.lines, me.left = MyLines(me) end
+        for i, k in pairs(me.lines) do
+            for _, opts in ipairs({ false, { later = true } }) do -- wearable now, or at a higher level
+                local ok, gain, loading = pcall(a.GetGain, link, i, opts or nil)
+                if ok and loading == true then return nil, "loading" end
+                if ok and type(gain) == "number" and gain >= (a.UPGRADE_GAIN or 0.05) then out[k] = math.max(out[k] or 0, gain) end
             end
         end
+        if not out.main and not out.off then out.off = OffByLevel(f, me, me.left) end -- an off spec it has no line for
         return out
       end },
     { key = "itemtree", text = "ItemTree", folder = "ItemTree",
@@ -138,11 +164,11 @@ local SOURCES = {
         local g = ok and type(facts) == "table" and facts.keep and facts.keep.gear
         local out = {}
         if not g or not g.upgrade then return out end
-        for _, spec in ipairs(type(g.specs) == "table" and g.specs or {}) do
-            out[me.main[SPEC_KIND[spec] or "melee"] and "main" or "off"] = f.ilvl
+        local specs = type(g.specs) == "table" and g.specs or {}
+        for _, it in ipairs(specs) do
+            if it == me.spec.it then out.main = f.ilvl elseif IsOff(me, "it", it) then out.off = f.ilvl end
         end
-        if not next(out) then out.main = f.ilvl end
-        if ns.OffSpec() == "none" then out.off = nil end
+        if #specs == 0 then out.main = f.ilvl end
         return out
       end },
     { key = "pawn", text = "Pawn", folder = "Pawn", ready = function() return type(PawnGetItemData) == "function" and type(PawnIsItemAnUpgrade) == "function" end,
@@ -152,8 +178,12 @@ local SOURCES = {
         if not ok or not item or not item.Link then return nil, "loading" end
         local ok2, info = pcall(PawnIsItemAnUpgrade, item)
         local out = {}
-        for _, u in ipairs(ok2 and type(info) == "table" and info or {}) do out.main = math.max(out.main or 0, u.PercentUpgrade or 0) end
-        if not out.main then out.off = OffByLevel(f, me) end
+        local scales = PawnScales(me)
+        for _, u in ipairs(ok2 and type(info) == "table" and info or {}) do
+            local k = scales[u.ScaleName] or "main" -- a scale of your own making counts as main spec
+            if k ~= "other" then out[k] = math.max(out[k] or 0, u.PercentUpgrade or 0) end
+        end
+        if not out.main and not out.off then out.off = OffByLevel(f, me) end
         return out
       end },
     { key = "lof", text = "LootOptimizer Forever", folder = "LOF",
@@ -173,6 +203,7 @@ local SOURCES = {
       end },
 }
 
+local me -- your specs (Specs), until something changes them
 local function Source(key) for _, s in ipairs(SOURCES) do if s.key == key then return s end end end
 local function Ready(s) local ok, yes = pcall(s.ready); return ok and yes and true or false end
 
@@ -183,17 +214,39 @@ function ns.WishSource()
     if s and Ready(s) then return s.key end
     for _, o in ipairs(SOURCES) do if Ready(o) then return o.key, s and s.text or nil end end
 end
+-- A source's name with its addon's own icon.
+local function Labelled(s)
+    local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+    local ok, icon = pcall(function() return s.folder and get(s.folder, "IconTexture") end)
+    return ns.InlineIcon(not s.folder and "Interface\\Icons\\INV_Misc_Spyglass_02" or ok and icon ~= "" and icon or nil) .. s.text
+end
 function ns.WishSourceText()
     local key, missing = ns.WishSource()
     local picked = DraftPickDB and DraftPickDB.wishSource
-    return (picked and not missing) and Source(key).text or ("Auto (" .. Source(key).text .. ")")
+    return ((picked and not missing) and "" or "Auto: ") .. Labelled(Source(key))
+end
+-- Says when the source can't judge for the spec you play, else nil.
+function ns.WishSpecWarning()
+    me = me or Specs()
+    if me.how == "class default" then return nil end
+    local key = ns.WishSource()
+    if key == "flb" and not select(3, MyLines(me)) then
+        return "Forever Leveling BiS isn't set up for " .. me.spec.label .. ": judging by its own main spec. Add it in /bis."
+    elseif key == "pawn" and not select(2, PawnScales(me)) then
+        return "Pawn shows no " .. me.spec.label .. " scale: judging by the scales it shows."
+    elseif key == "lof" and me.how == "chosen" then
+        return "LootOptimizer Forever judges by your talents, whatever spec you pick."
+    end
 end
 -- The dropdown's choices: auto, then the sources that can judge right now.
 function ns.WishSourceChoices()
     local out = { { value = "auto", text = "Auto", tip = "The first of these you have: Forever Leveling BiS, ItemTree, Pawn, LootOptimizer Forever, else item level." } }
+    local auto
+    for _, s in ipairs(SOURCES) do auto = auto or Ready(s) and s end
+    out[1].text = "Auto: " .. Labelled(auto)
     for _, s in ipairs(SOURCES) do
         if Ready(s) then
-            out[#out + 1] = { value = s.key, text = s.text, tip = s.key == "ilvl" and "A fit for your class with a higher item level than what you wear."
+            out[#out + 1] = { value = s.key, text = Labelled(s), tip = s.key == "ilvl" and "A fit for your class with a higher item level than what you wear."
                 or (s.text .. " says what's an upgrade for you.") }
         elseif Meta(s.folder) then
             out[#out + 1] = { value = s.key, text = s.text .. " (not ready)", tip = "Installed, but turned off or still starting: it can't be picked now.", disabled = true }
@@ -210,7 +263,7 @@ end
 
 -- Verdicts and the best drop per slot ---------------------------------------------------------
 
-local verdicts, best, me = {}, nil, nil
+local verdicts, best = {}, nil
 local building, queued, retries = false, false, 0
 
 local SLOT_KEY = { INVTYPE_ROBE = "INVTYPE_CHEST", INVTYPE_WEAPONMAINHAND = "INVTYPE_WEAPON", INVTYPE_SHIELD = "INVTYPE_WEAPONOFFHAND",
