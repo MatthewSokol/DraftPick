@@ -310,6 +310,11 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   - 38.3 Ask first: where the master copy lives (private repo or offline), one
     Auto order for both, whether choices are shared, the name.
   - 38.4 Then: the master copy with offline tests, Draft Pick, Bargain Basement.
+- 40 P3 Short hitches on the Goals page and in dungeons (Perf Tuning,
+  2026-12-29): frames of 50 to 175 ms after a gear or settings change, probably
+  because the whole loot list is judged in one frame. Its plan follows; not a
+  reason to hold 1.5.0. A half-second frame with the mouse on the Group Finder's
+  list is still open: P2 if it turns out to be Draft Pick's.
 
 ## Version 2.0 (approved by the user 2026-12-28, after 1.5.0 ships)
 
