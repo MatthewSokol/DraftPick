@@ -61,6 +61,8 @@ local function Create()
     panel = CreateFrame("Frame", "DraftPickListingWishlist", LFGListingFrame, "BackdropTemplate")
     panel:SetSize(560, ns.GOALS_EDITOR_H + 14 * 18 + 40)
     panel:SetPoint("TOPLEFT", LFGParentFrame or LFGListingFrame, "TOPRIGHT", 44, 0)
+    panel:SetFrameLevel((LFGParentFrame or LFGListingFrame):GetFrameLevel() + 40) -- above anything else docked there, like the board
+    panel:SetToplevel(true)
     panel:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
     panel:SetBackdropColor(0.03, 0.03, 0.03, 1)
