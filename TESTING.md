@@ -279,6 +279,7 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.40.5 [beta] [P1] `/draft goals` after a full restart: Spec and Off spec show under Wishlist, every choice has an icon, and nothing overlaps or is cut off. Spec's Auto is the spec you play; Off spec's is All other specs. No Lua errors.
 - [ ] 2.40.6 [beta] [P1] Pick another spec, then Auto again: the tiers change and change back.
 - [ ] 2.40.7 [beta] [P1] A dungeon with more items than fit: the scrollbar shows, dragging it, its arrows and the mouse wheel all move the list, and the count (1-12 of 31) follows.
+- [ ] 2.40.9 [beta] [P1] `/draft goals`: Item, Tier, Dropped by and Why head the list and nothing overlaps. Click Tier: best first, with an arrow; again: the other way round. Change an item's tier: it stays where it is. Save: the list sorts again.
 - [ ] 2.40.8 [backlog] [P2] Needs dual spec: Off spec's Auto names your second talents, and swapping talents swaps the two.
 
 ### 2.41 Drop window, auto rolls, Congratulate (1.5.0)

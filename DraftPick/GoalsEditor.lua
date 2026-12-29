@@ -5,7 +5,7 @@
 -- on the Goals settings page (/draft goals) and on the board's Goals tab.
 local _, ns = ...
 
-local ROW_H, LIST_Y = 18, -132 -- a loot row's height, and where the first one starts
+local ROW_H, LIST_Y = 18, -150 -- a loot row's height, and where the first one starts (its headers are above)
 local editors, made = {}, 0
 
 local function Val(pending, current)
@@ -94,6 +94,47 @@ local function Changes(e, g)
     return n
 end
 
+-- The list's order. Clicking a column header sorts it (again: the other way round); without a
+-- click it's by boss, in the dungeon's order. The order then holds while you edit and while
+-- tiers change by themselves: only a click, Save, another dungeon or opening the list sorts.
+local COLUMNS = { { "name", "Item" }, { "tier", "Tier" }, { "boss", "Dropped by" }, { "why", "Why" } }
+local function SortBy() return DraftPickDB.goalSort or { key = "boss" } end
+local function Sort(e, g)
+    local by, keys, bosses, n = SortBy(), {}, {}, 0
+    local s = e.sort -- { order (item ids), key (the dungeon), by, at (when), settling }
+    s.order, s.key, s.by, s.at, s.settling = {}, g.key, by, s.at or GetTime(), false
+    for i, item in ipairs(g.list) do
+        if not bosses[item.boss] then n = n + 1; bosses[item.boss] = n end
+        local v
+        if by.key == "tier" then v = Val(e.pending.items[item.id], item.tier)
+        elseif by.key == "boss" then v = bosses[item.boss]
+        else v = tostring(item[by.key] or ""):lower() end
+        keys[item.id] = { v, i }
+        s.order[i] = item.id
+        if not item.demo and not item.link or item.why == "loading" then s.settling = true end
+    end
+    table.sort(s.order, function(a, b)
+        local x, y = keys[a], keys[b]
+        if x[1] == y[1] then return x[2] < y[2] end
+        if by.reverse then return x[1] > y[1] end
+        return x[1] < y[1]
+    end)
+end
+-- Sort again at the next drawing.
+local function Unsort(e) e.sort = { by = SortBy() } end
+-- The items in the held order; ones that weren't there when it was sorted come last.
+local function Ordered(e, g)
+    -- Just opened, and names or tiers were still loading: sort again as they come in.
+    if e.sort.key ~= g.key then Unsort(e) end
+    local s = e.sort
+    if not s.order or (s.settling and GetTime() - s.at < 5 and not next(e.pending.items)) then Sort(e, g) end
+    local at, out = {}, {}
+    for _, item in ipairs(g.list) do at[item.id] = item end
+    for _, id in ipairs(s.order) do if at[id] then out[#out + 1] = at[id]; at[id] = nil end end
+    for _, item in ipairs(g.list) do if at[item.id] then out[#out + 1] = item; s.order[#s.order + 1] = item.id end end
+    return out
+end
+
 local function Refresh(e)
     if not e:IsVisible() then return end
     local on = ns.Feature("goals")
@@ -112,6 +153,14 @@ local function Refresh(e)
     e.quests:SetChecked(Val(p.quests, g.quests))
     e.quests.why:SetText(g.questsWhy .. (EDITED[g.questsEdited] or ""))
     e.empty:SetShown(#g.list == 0)
+    local list = Ordered(e, g)
+    for _, h in ipairs(e.heads) do
+        local on = e.sort.by.key == h.key
+        h:SetShown(#g.list > 0)
+        h.arrow:SetShown(on)
+        if e.sort.by.reverse then h.arrow:SetTexCoord(0, 0.5625, 1, 0) else h.arrow:SetTexCoord(0, 0.5625, 0, 1) end
+        h.text:SetTextColor(1, on and 1 or 0.82, on and 1 or 0)
+    end
     local below = math.max(0, #g.list - #e.rows)
     e.offset = math.max(0, math.min(e.offset, below))
     e.count:SetText(#g.list == 0 and "" or ("%s%d-%d of %d"):format(ns.GoalJournal() and "" or "Drops seen so far: ",
@@ -127,7 +176,7 @@ local function Refresh(e)
         e.barBusy = false
     end
     for i, row in ipairs(e.rows) do
-        local item = g.list[e.offset + i]
+        local item = list[e.offset + i]
         row.item = item
         row:SetShown(item ~= nil)
         if item then
@@ -185,6 +234,43 @@ local function FillIn(e, bisOnly)
     Refresh(e)
 end
 
+-- Where the columns are in a row this wide: { x, width } in COLUMNS' order.
+local function Columns(width)
+    local rest = width - 22
+    local function At(x, w) return { 22 + math.floor(rest * x), math.floor(rest * w) } end
+    return { At(0, 0.34), At(0.35, 0.15), At(0.51, 0.21), At(0.73, 0.27) }
+end
+
+local function Head(e, i, at)
+    local h = CreateFrame("Button", nil, e.content)
+    h.key = COLUMNS[i][1]
+    h:SetSize(at[2], 16)
+    h:SetPoint("TOPLEFT", at[1], LIST_Y + 17)
+    h.text = h:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    h.text:SetPoint("LEFT", 0, 0)
+    h.text:SetText(COLUMNS[i][2])
+    h.arrow = h:CreateTexture(nil, "ARTWORK")
+    h.arrow:SetTexture("Interface\\Buttons\\UI-SortArrow")
+    h.arrow:SetSize(9, 8)
+    h.arrow:SetPoint("LEFT", h.text, "RIGHT", 3, -1)
+    local glow = h:CreateTexture(nil, "HIGHLIGHT")
+    glow:SetAllPoints()
+    glow:SetColorTexture(1, 1, 1, 0.08)
+    h:SetScript("OnClick", function(self)
+        DraftPickDB.goalSort = { key = self.key, reverse = e.sort.by.key == self.key and not e.sort.by.reverse or nil }
+        Unsort(e)
+        e.offset = 0
+        Refresh(e)
+    end)
+    h:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText("Click to sort, again for the other way round. The order then stays put while you change tiers, until you save or click a header.", 1, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    h:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return h
+end
+
 local function Row(e, i, width)
     local row = CreateFrame("Frame", nil, e.content)
     row:SetSize(width, ROW_H)
@@ -197,19 +283,19 @@ local function Row(e, i, width)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(16, 16)
     row.icon:SetPoint("LEFT", 2, 0)
-    local function Text(x, w, font)
+    local cols = Columns(width)
+    local function Text(col, font)
         local fs = row:CreateFontString(nil, "ARTWORK", font)
-        fs:SetPoint("LEFT", x, 0)
-        fs:SetWidth(w)
+        fs:SetPoint("LEFT", cols[col][1], 0)
+        fs:SetWidth(cols[col][2])
         fs:SetJustifyH("LEFT")
         fs:SetWordWrap(false)
         return fs
     end
-    local rest = width - 22
-    row.name = Text(22, math.floor(rest * 0.34), "GameFontHighlightSmall")
-    row.tier = Text(22 + math.floor(rest * 0.35), math.floor(rest * 0.15), "GameFontHighlightSmall")
-    row.boss = Text(22 + math.floor(rest * 0.51), math.floor(rest * 0.21), "GameFontDisableSmall")
-    row.why = Text(22 + math.floor(rest * 0.73), math.floor(rest * 0.27), "GameFontDisableSmall")
+    row.name = Text(1, "GameFontHighlightSmall")
+    row.tier = Text(2, "GameFontHighlightSmall")
+    row.boss = Text(3, "GameFontDisableSmall")
+    row.why = Text(4, "GameFontDisableSmall")
     row:SetScript("OnEnter", function(self)
         if not self.item then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -220,13 +306,13 @@ local function Row(e, i, width)
     return row
 end
 
-ns.GOALS_EDITOR_H = 204 -- an editor's height without its loot rows
+ns.GOALS_EDITOR_H = 222 -- an editor's height without its loot rows
 -- An editor showing rows loot rows, width wide. Returns its frame.
 function ns.CreateGoalsEditor(parent, width, rows)
     made = made + 1
     local e = CreateFrame("Frame", nil, parent)
     e:SetSize(width, ns.GOALS_EDITOR_H + rows * ROW_H)
-    e.pending, e.offset, e.rows = { items = {} }, 0, {}
+    e.pending, e.offset, e.rows, e.sort = { items = {} }, 0, {}, {}
     e.off = e:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     e.off:SetPoint("TOPLEFT", 0, -4)
     e.off:Hide()
@@ -262,7 +348,7 @@ function ns.CreateGoalsEditor(parent, width, rows)
     e.only:SetScript("OnLeave", function() GameTooltip:Hide() end)
     e.content = CreateFrame("Frame", nil, e.body)
     e.content:SetPoint("TOPLEFT", 0, -34)
-    e.content:SetSize(width, 164 + rows * ROW_H)
+    e.content:SetSize(width, 182 + rows * ROW_H)
     e.xp = Check(e.content, "XP")
     e.xp:SetPoint("TOPLEFT", 0, 0)
     e.xp:SetScript("OnClick", function(self) e.pending.xp = self:GetChecked() and true or false; Refresh(e) end)
@@ -319,6 +405,8 @@ function ns.CreateGoalsEditor(parent, width, rows)
     e.empty:SetPoint("TOPLEFT", 4, LIST_Y - 4)
     e.empty:SetText("No loot known for this dungeon yet.")
     for i = 1, rows do e.rows[i] = Row(e, i, width - 22) end -- the scrollbar's room
+    e.heads = {}
+    for i, at in ipairs(Columns(width - 22)) do e.heads[i] = Head(e, i, at) end
     local ok, bar = pcall(CreateFrame, "Slider", nil, e.content, "UIPanelScrollBarTemplate")
     if ok and bar then
         bar:SetPoint("TOPRIGHT", 0, LIST_Y - 16) -- its arrows sit above and below it
@@ -336,10 +424,10 @@ function ns.CreateGoalsEditor(parent, width, rows)
     e:SetScript("OnMouseWheel", function(self, delta) self.offset = self.offset - delta * 3; Refresh(self) end)
     e.save = Button(e.body, "Save", 70)
     e.save:SetPoint("BOTTOMLEFT", 0, 0)
-    e.save:SetScript("OnClick", function() ns.SaveGoals(e.key, e.pending, "saved"); e.pending = { items = {} }; Refresh(e) end)
+    e.save:SetScript("OnClick", function() ns.SaveGoals(e.key, e.pending, "saved"); e.pending = { items = {} }; Unsort(e); Refresh(e) end)
     e.session = Button(e.body, "Save for this session", 150)
     e.session:SetPoint("LEFT", e.save, "RIGHT", 6, 0)
-    e.session:SetScript("OnClick", function() ns.SaveGoals(e.key, e.pending, "session"); e.pending = { items = {} }; Refresh(e) end)
+    e.session:SetScript("OnClick", function() ns.SaveGoals(e.key, e.pending, "session"); e.pending = { items = {} }; Unsort(e); Refresh(e) end)
     e.undo = Button(e.body, "Undo", 60)
     e.undo:SetPoint("LEFT", e.session, "RIGHT", 6, 0)
     e.undo:SetScript("OnClick", function() e.pending = { items = {} }; Refresh(e) end)
@@ -354,7 +442,11 @@ function ns.CreateGoalsEditor(parent, width, rows)
     reset:SetScript("OnLeave", function() GameTooltip:Hide() end)
     e.status = e.body:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
     e.status:SetPoint("LEFT", reset, "RIGHT", 8, 0)
-    e:SetScript("OnShow", function(self) self.key = self.key or FirstDungeon(); Refresh(self) end)
+    e:SetScript("OnShow", function(self)
+        self.key = self.key or FirstDungeon()
+        if not next(self.pending.items) then Unsort(self) end
+        Refresh(self)
+    end)
     editors[#editors + 1] = e
     e.key = FirstDungeon()
     Refresh(e) -- made while its parent is shown: no OnShow comes
@@ -369,7 +461,7 @@ end
 
 -- The demo tour swaps in its own dungeon and goals: every editor starts over on the first dungeon.
 function ns.ResetGoalEditors()
-    for _, e in ipairs(editors) do e.key, e.offset, e.pending = nil, 0, { items = {} }; e.key = FirstDungeon(); Refresh(e) end
+    for _, e in ipairs(editors) do Unsort(e); e.key, e.offset, e.pending = nil, 0, { items = {} }; e.key = FirstDungeon(); Refresh(e) end
 end
 
 ns.OnGoalsChanged(function() for _, e in ipairs(editors) do Refresh(e) end end)

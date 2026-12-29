@@ -95,7 +95,10 @@ function ns.GoalLoot(key)
             end
         end
     end
-    for id in pairs(Learned()[key] or {}) do Add(id, nil, "Seen here", nil) end
+    local seen = {}
+    for id in pairs(Learned()[key] or {}) do seen[#seen + 1] = id end
+    table.sort(seen, function(a, b) return tostring(a) < tostring(b) end) -- the same order every time
+    for _, id in ipairs(seen) do Add(id, nil, "Seen here", nil) end
     return out
 end
 

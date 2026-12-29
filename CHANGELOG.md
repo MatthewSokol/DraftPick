@@ -18,7 +18,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 
 ### Changed
-- **Goals:** the item list has a scrollbar and says how many items there are.
+- **Goals:** the item list has a scrollbar, says how many items there are, and sorts by item, tier, boss or why when you click a column header. The order stays put while you change tiers, until you save or click a header.
 - **Goals:** on for everyone, no longer an Advanced feature. Gear competition follows the tiers: a best-in-slot item counts most, an off-spec one very little.
 - **Join:** a group that already has your role (a healer when you heal, a tank when you tank, a full set of damage dealers) goes to the bottom at 0%, and Why says "no healer seat". It used to be hidden, or listed as if it had room when its healer's role wasn't set. If a priest or warrior with no role set might have your seat, the group's % is halved.
 - **Msg:** the default message names what your group really lacks: "we need a Mage" only when they'd be your only one, else their role ("a healer"), else their kind of damage ("a caster DPS"), else "another DPS". It's `{need}` in templates; a template you wrote stays as it is, and `{class}` still works.

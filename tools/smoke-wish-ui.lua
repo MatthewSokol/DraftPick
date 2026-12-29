@@ -59,7 +59,29 @@ local g = ns.MyGoals(e.key)
 EXPECT("1.13 how much of the list shows", e.count:GetText() == ("1-%d of %d"):format(math.min(14, #g.list), #g.list) or e.count:GetText():find("Drops seen so far: 1%-"), e.count:GetText())
 e.bar:GetScript("OnValueChanged")(e.bar, 3)
 EXPECT("1.14 the scrollbar moves the list", e.offset == math.min(3, math.max(0, #g.list - 14)) and e.rows[1].item.id == g.list[e.offset + 1].id, e.offset)
-e.offset = 0
+e.bar:GetScript("OnValueChanged")(e.bar, 0)
+local function Names() local t = {}; for i = 1, 14 do t[i] = e.rows[i].item.id end return table.concat(t, " ") end
+local function Head(i) e.heads[i]:GetScript("OnClick")(e.heads[i]) end
+local function Sorted(field, down)
+  for i = 2, 14 do
+    local a, b = e.rows[i - 1].item[field], e.rows[i].item[field]
+    if type(a) == "string" then a, b = a:lower(), b:lower() end
+    if down and a < b or not down and a > b then return false end
+  end
+  return true
+end
+local boss = Names()
+Head(1); EXPECT("1.15 the Item header sorts by name", Sorted("name") and DraftPickDB.goalSort.key == "name" and Names() ~= boss)
+Head(1); EXPECT("1.16 again: the other way round", Sorted("name", true))
+Head(2); EXPECT("1.17 the Tier header: best first", Sorted("tier") and e.rows[1].item.tier < e.rows[14].item.tier)
+local held, moved = Names(), e.rows[1].item.id
+e.rows[1]:GetScript("OnMouseUp")(e.rows[1]); Pick(DraftPickTierMenu, "Don't care")
+EXPECT("1.18 changing a tier moves nothing", Names() == held and e.pending.items[moved] == 5)
+e.undo:GetScript("OnClick")(); Pick(e.mode, "BiS + upgrades")
+EXPECT("1.19 nor does Undo or another list mode", Names() == held)
+e.rows[1]:GetScript("OnMouseUp")(e.rows[1]); Pick(DraftPickTierMenu, "Don't care"); e.save:GetScript("OnClick")()
+EXPECT("1.20 Save sorts again", Names() ~= held and Sorted("tier") and e.rows[1].item.id ~= moved)
+Head(3); EXPECT("1.21 Dropped by: the dungeon's boss order", Names() == boss)
 
 ns.CreateWishPage()
 EXPECT("2 the settings page builds", true)
