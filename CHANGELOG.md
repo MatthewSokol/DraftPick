@@ -24,6 +24,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ### Fixed
 - **Board:** picking a dungeon, or switching tabs with one picked, no longer freezes the game for up to a second when there are many listings.
 
+### Known issues
+- Not yet tested between two players: Draft Pick users seeing each other as DP on the board, and the banner and Congratulate window for a party member's wishlist item. If you try them with a friend, tell us how it went.
+
 ## [1.4.2] - 2026-12-23
 
 ### Fixed
