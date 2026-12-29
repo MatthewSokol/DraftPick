@@ -274,11 +274,12 @@ the run's bosses, wipes and deaths; NovaInstanceTracker for the time inside.
 Draft Pick records no combat data of its own. The lists stay on your computer,
 for all your characters, and are never sent to anyone.
 
-**Auto Need:** rolls Need for you on an item that's MS BiS on your wishlist, 5
-seconds after its roll window opens. Stop cancels it. It holds back when a
-Draft Pick user in your group has the item at a higher tier or you're not
-allowed to Need it, and if the game asks you to confirm a bind, it leaves the
-answer to you.
+**Auto rolls:** pick a minimum tier, and Draft Pick rolls Need for you on
+wishlist items of that tier or better, 5 seconds after the roll window opens.
+Stop cancels it. It holds back when a Draft Pick user in your group has the
+item at a higher tier or you're not allowed to Need it. A second setting rolls
+Greed the same way on items that are Don't care or Can't equip. If the game
+asks you to confirm a bind, the answer is always left to you.
 
 **Look only:** adds a choice to the board's listing list: see Draft Pick
 listings without being listed, for looking ahead or testing. It goes back to

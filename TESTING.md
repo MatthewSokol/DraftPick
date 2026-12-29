@@ -271,15 +271,17 @@ Any character can play these (no items, profession or level needed). Restart the
 
 - [ ] 2.40.1 [beta] [P1] `/draft goals`: a dungeon for your level lists its loot with a tier per item, and the tiers make sense for your spec. No Lua errors.
 - [ ] 2.40.2 [beta] [P1] Click an item, pick another tier, Save: the list says manual. Refresh with BiS + upgrades, Save: it's filled in again.
-- [ ] 2.40.3 [beta] [P1] On the Group Finder's listing tab with one dungeon ticked, your wishlist for it shows beside the window.
+- [ ] 2.40.3 [beta] [P1] Not in a group (or as its leader), Group Finder's listing tab, Dungeons, tick one dungeon: your wishlist for it shows right of the window, above any other addon's panel. Untick it: the panel goes.
 - [ ] 2.40.4 [backlog] [P3] `/draft wishlist`: change the upgrade source and the default list; the Goals tab follows.
 
-### 2.41 Drop window, Auto Need, Congratulate (1.5.0)
+### 2.41 Drop window, auto rolls, Congratulate (1.5.0)
 
 - [ ] 2.41.1 [beta] [P1] `/draft demo drops`: a roll window, a blue banner that goes away by itself, and a Congratulate window. The buttons do nothing but say it's the tour. This is the first screenshot.
 - [ ] 2.41.2 [beta] [P1] In a dungeon, an item on your wishlist drops: the window shows its tier, and Need, Greed or Pass rolls that once and closes it. No Lua errors.
-- [ ] 2.41.3 [release] [P2] Auto Need on: an MS BiS item counts down from 5 and rolls Need; Stop leaves the roll to you.
-- [ ] 2.41.4 [backlog] [P3] Auto Need on an item that asks to confirm the bind: the question stays open for you.
+- [ ] 2.41.3 [release] [P2] `/draft advanced`, Minimum tier to auto roll Need on MS upgrade: an MS BiS or MS upgrade item counts down from 5 and rolls Need, an OS item waits for you; Stop leaves the roll to you.
+- [ ] 2.41.6 [beta] [P1] `/draft advanced` shows the minimum tier dropdown and the Greed toggle, nothing overlaps, and both keep their setting after /reload. No Lua errors.
+- [ ] 2.41.7 [release] [P2] Greed toggle on: a Don't care or Can't equip item counts down from 5 and rolls Greed; Stop leaves it to you.
+- [ ] 2.41.4 [backlog] [P3] An auto roll on an item that asks to confirm the bind: the question stays open for you.
 - [ ] 2.41.5 [backlog] [P2] Needs another Draft Pick user: their wishlist item shows the banner, and when they win it Party sends one message. Not blocking (user, 2026-12-29: no second player); ships as a known issue.
 
 ### 2.42 Draft Pick listings (1.5.0)

@@ -433,8 +433,10 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
 - 18.12 Drops: your own wishlist item opens a roll window until you roll or
   time runs out; a party member's shows a banner for a few seconds. When one
   of them wins theirs: Party, Whisper or Dismiss, one click, one message.
-- 18.13 Auto Need (flag): MS BiS only, after a 5-second countdown you can
-  stop, never when a Draft Pick user in the group has it at a higher tier. It
+- 18.13 Auto rolls (Advanced, off by default): Need from a minimum tier you
+  pick (dropdown), never when a Draft Pick user in the group has it at a
+  higher tier; Greed on Don't care and Can't equip (toggle). Each after a
+  5-second countdown you can stop. It
   never answers the game's bind question, so an item you couldn't trade
   after stays your decision.
 

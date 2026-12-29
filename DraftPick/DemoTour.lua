@@ -59,7 +59,7 @@ local STEPS = {
     { key = "drops", title = "Wishlist drops", stage = function() ns.SetView("goals"); ns.DemoDropsShow() end, lines = {
         "In a dungeon, an item on your wishlist opens a window with its tier, who else wants it, and Need, Greed and Pass.",
         "One a party member wants shows a short blue banner, and when they win it you can congratulate them, one click.",
-        "What shows is in /draft wishlist. In the Advanced settings, Auto Need rolls for MS BiS items after 5 seconds, unless you stop it." } },
+        "What shows is in /draft wishlist. In the Advanced settings, auto rolls can Need items from a tier you pick, and Greed the rest, after 5 seconds unless you stop them." } },
     { key = "settings", title = "Settings", stage = function() ns.OpenSettings() end, lines = {
         "Draft Pick's settings (the cog on the board, or /draft settings): chat logging, the board and the /dp shortcut.",
         "The Msg template ({name}, {class}, {level} and {dungeon} are filled in), and whether Msg sends it or opens the whisper box.",

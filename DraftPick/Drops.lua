@@ -2,9 +2,9 @@
 -- the drop window (DropWindow.lua) with its tier and Need, Greed and Pass; one a party member
 -- wants (their Draft Pick shares it) shows a short banner. When a party member wins an item on
 -- their wishlist, a small window offers to congratulate them.
--- Auto Need (Advanced, off by default) is the one thing Draft Pick does without a click: it
--- rolls Need for MS BiS items on this dungeon's list, 5 seconds after they drop unless you stop
--- it. When the game asks to confirm ("will bind it to you": it couldn't be traded afterwards),
+-- Auto rolls (Advanced, off by default) are the one thing Draft Pick does without a click: Need
+-- for items on this dungeon's list from the lowest tier you picked up, and Greed (its own toggle)
+-- for Don't care and Can't equip, 5 seconds after they drop unless you stop it. When the game asks to confirm ("will bind it to you": it couldn't be traded afterwards),
 -- nothing has been rolled, and Draft Pick never answers that question for you.
 local _, ns = ...
 
@@ -57,22 +57,43 @@ function ns.WantsText(wants)
 end
 
 -- Another addon that answers the "will bind it to you" question by itself: then nothing would
--- stop an auto Need on an item you couldn't trade back.
+-- stop an auto roll on an item you couldn't trade back.
 local function ConfirmsItself() return type(LeaPlusDB) == "table" and LeaPlusDB.NoConfirmLoot == "On" end
 
--- Whether auto Need may roll this one, else why not (nil: it isn't on).
-function ns.MayAutoNeed(r)
-    if not ns.Feature("autoneed") or r.tier ~= 1 or not r.listed then return false end
-    if not r.need then return false, "you can't roll Need" end
-    if r.bop and ConfirmsItself() then return false, "Leatrix Plus confirms loot by itself, so a mistake couldn't be undone" end
-    for _, w in ipairs(r.wants) do if w.tier < r.tier then return false, w.name:match("^[^-]+") .. " wants it more" end end
-    return true
+ns.AUTO_NEED_CHOICES = {
+    { value = 0, text = "Off", tip = "You roll every item yourself." },
+    { value = 1, text = "MS BiS", tip = "Only your main spec's best in slot." },
+    { value = 2, text = "MS upgrade", tip = "MS BiS and MS upgrade." },
+    { value = 3, text = "OS BiS", tip = "Every main spec item on your list, and OS BiS. Players without Draft Pick can't show they need it for their main spec." },
+    { value = 4, text = "OS upgrade", tip = "Everything on your list. Players without Draft Pick can't show they need it for their main spec." },
+}
+-- The lowest tier auto Need rolls for (0: off). It started as an MS BiS only toggle.
+function ns.AutoNeedTier() return DraftPickDB.autoNeedTier or (ns.Feature("autoneed") and 1) or 0 end
+function ns.SetAutoNeedTier(tier)
+    DraftPickDB.autoNeedTier = tier
+    if DraftPickDB.features then DraftPickDB.features.autoneed = nil end
+end
+
+local ROLLS = { "Need", "Greed" }
+-- What may be rolled for you: 1 Need, 2 Greed, or nil and why not (no reason: it isn't on).
+function ns.MayAutoRoll(r)
+    if r.loading then return nil end -- the item never loaded: its tier is a guess
+    if r.tier > 4 then
+        if not ns.Feature("autogreed") or not r.greed then return nil end
+        if r.bop and ConfirmsItself() then return nil, "Leatrix Plus confirms loot by itself, so a mistake couldn't be undone" end
+        return 2
+    end
+    if r.tier > ns.AutoNeedTier() or not r.listed then return nil end
+    if not r.need then return nil, "you can't roll Need" end
+    if r.bop and ConfirmsItself() then return nil, "Leatrix Plus confirms loot by itself, so a mistake couldn't be undone" end
+    for _, w in ipairs(r.wants) do if w.tier < r.tier then return nil, w.name:match("^[^-]+") .. " wants it more" end end
+    return 1
 end
 
 -- One roll on one item: 1 Need, 2 Greed, 0 Pass.
 function ns.Roll(r, kind)
     r.auto = nil
-    if kind == 1 and ns.ReasonMode() == "tell" and not r.told then
+    if kind == 1 and r.tier <= 4 and ns.ReasonMode() == "tell" and not r.told then
         r.told = true
         ns.TellGroup(("R;%d;%d"):format(r.item, r.tier))
     end
@@ -94,11 +115,13 @@ local function AutoTick(r)
         r.auto = r.auto - 1
         return C_Timer.After(1, function() AutoTick(r) end)
     end
-    local ok = ns.MayAutoNeed(r) -- still? (someone's list may have come in)
-    if ok then
+    local kind, no = ns.MayAutoRoll(r) -- still? (someone's list may have come in, or the setting changed)
+    if kind and kind == r.autoKind then
         r.autoRolled = true
-        ns.Roll(r, 1)
-        ns.Log("basic", "rolled Need on " .. r.link .. " (MS BiS).")
+        ns.Roll(r, kind)
+        ns.Log("basic", ("rolled %s on %s (%s)."):format(ROLLS[kind], r.link, ns.Tier(r.tier).text))
+    elseif no then
+        r.note = "No auto roll: " .. no .. "."
     end
     r.auto = nil
     ns.RefreshDrop(r)
@@ -120,16 +143,17 @@ local function Started(rollID, ms, tries)
         return C_Timer.After(1, function() Started(rollID, ms and ms - 1000, tries + 1) end)
     end
     local r = { id = rollID, link = link, item = id, tier = tier, listed = listed, bop = bop, need = need, greed = greed,
-        ends = GetTime() + math.max(1, (ms or 60000) / 1000), wants = ns.PartyWants(id, key) }
-    if tier <= 4 then
+        ends = GetTime() + math.max(1, (ms or 60000) / 1000), wants = ns.PartyWants(id, key), loading = why == "loading" }
+    local kind, no = ns.MayAutoRoll(r)
+    if tier > 4 and #r.wants > 0 and ns.DropMode() == "all" then
+        ns.ShowDropBanner(link, ns.WantsText(r.wants), false, r.wants[1].tier <= 2)
+    end
+    if tier <= 4 or kind then
         if not GetLootRollItemLink(rollID) then return end -- decided while the item loaded
         rolls[rollID] = r
-        local auto, no = ns.MayAutoNeed(r)
-        if auto then r.auto = 5 elseif no then r.note = "No auto Need: " .. no .. "." end
+        if kind then r.auto, r.autoKind = 5, kind elseif no then r.note = "No auto roll: " .. no .. "." end
         ns.ShowDrop(r)
         AutoTick(r)
-    elseif #r.wants > 0 and ns.DropMode() == "all" then
-        ns.ShowDropBanner(link, ns.WantsText(r.wants), false, r.wants[1].tier <= 2)
     end
 end
 
@@ -190,7 +214,7 @@ f:SetScript("OnEvent", function(_, event, a, b)
         if r and r.autoRolled then
             r.autoRolled, r.note = nil, "It would bind to you for good: answer the game's question yourself."
             ns.RefreshDrop(r)
-            ns.Print("no auto Need on " .. r.link .. ": it couldn't be traded afterwards. The game is asking you.")
+            ns.Print("no auto roll on " .. r.link .. ": it couldn't be traded afterwards. The game is asking you.")
         end
     elseif event == "LOOT_OPENED" then C_Timer.After(0.5, Looted)
     elseif event == "LOOT_HISTORY_UPDATE_DROP" then

@@ -83,7 +83,37 @@ local confirmed = 0
 ConfirmLootRoll = function() confirmed = confirmed + 1 end
 Reset(); FIRE("START_LOOT_ROLL", 1, 60000); RUN_TIMERS(); FIRE("CONFIRM_LOOT_ROLL", 1, 1); RUN_TIMERS()
 EXPECT("2.9 the bind question is left for you", confirmed == 0 and #ROLLED == 1 and shown[1].note ~= nil and #PRINTED == 1)
-DraftPickDB.features.autoneed, BOP = nil, false
+BOP = false
+Reset(); ns.SetAutoNeedTier(2); FIRE("START_LOOT_ROLL", 2, 60000); RUN_TIMERS()
+EXPECT("2.10 minimum MS upgrade: an MS upgrade is rolled", table.concat(ROLLED, " ") == "2:1" and DraftPickDB.features.autoneed == nil, table.concat(ROLLED, " "))
+Reset(); FIRE("START_LOOT_ROLL", 1, 60000); RUN_TIMERS()
+EXPECT("2.11 and MS BiS still", table.concat(ROLLED, " ") == "1:1")
+Reset(); MINE[4] = 4; FIRE("START_LOOT_ROLL", 4, 60000); RUN_TIMERS()
+EXPECT("2.12 below the minimum: yours to roll", #ROLLED == 0 and #shown == 1)
+Reset(); BOBS.items = { [2] = 1 }; FIRE("START_LOOT_ROLL", 2, 60000); RUN_TIMERS()
+EXPECT("2.13 a party member has it at a higher tier: held back", #ROLLED == 0 and shown[1].note:find("Bob wants it more"))
+BOBS.items = {}; ns.SetAutoNeedTier(0)
+Reset(); FIRE("START_LOOT_ROLL", 1, 60000); RUN_TIMERS()
+EXPECT("2.14 Off: nothing rolled", #ROLLED == 0)
+DraftPickDB.features.autogreed = true
+Reset(); FIRE("START_LOOT_ROLL", 3, 60000)
+EXPECT("2.15 Greed on: a Don't care item opens the window with a countdown", #shown == 1 and shown[1].auto ~= nil and #ROLLED == 0)
+RUN_TIMERS()
+EXPECT("2.16 and rolls Greed once", table.concat(ROLLED, " ") == "3:2", table.concat(ROLLED, " "))
+Reset(); FIRE("START_LOOT_ROLL", 3, 60000); shown[1].auto = nil; RUN_TIMERS()
+EXPECT("2.17 Stop: nothing rolled", #ROLLED == 0)
+Reset(); FIRE("START_LOOT_ROLL", 1, 60000); FIRE("START_LOOT_ROLL", 4, 60000); RUN_TIMERS()
+EXPECT("2.18 wishlist items are never Greeded", #ROLLED == 0)
+local drop = ns.DropTier
+ns.DropTier = function(_, _) return 5, "loading", 3 end
+Reset(); FIRE("START_LOOT_ROLL", 3, 60000); RUN_TIMERS()
+EXPECT("2.19 an item that never loaded isn't Greeded", #ROLLED == 0)
+ns.DropTier = drop
+Reset(); BOBS.items = { [3] = 1 }; FIRE("START_LOOT_ROLL", 3, 60000); RUN_TIMERS()
+EXPECT("2.20 a party member's item: the banner and your Greed", banners[1] ~= nil and table.concat(ROLLED, " ") == "3:2")
+Reset(); BOP, confirmed = true, 0; FIRE("START_LOOT_ROLL", 3, 60000); RUN_TIMERS(); FIRE("CONFIRM_LOOT_ROLL", 3, 2); RUN_TIMERS()
+EXPECT("2.21 Greed: the bind question is left for you", confirmed == 0 and #ROLLED == 1 and #PRINTED == 1)
+BOBS.items, MINE[4], DraftPickDB.features.autogreed, DraftPickDB.autoNeedTier, BOP = {}, nil, nil, nil, false
 
 -- 3 Telling the group why
 Reset(); FIRE("START_LOOT_ROLL", 2, 60000); ns.Roll(shown[1], 1)
