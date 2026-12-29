@@ -269,15 +269,15 @@ Any character can play these (no items, profession or level needed). Restart the
 
 ### 2.40 Wishlists (1.5.0)
 
-- [ ] 2.40.1 [beta] [P1] `/draft goals`: a dungeon for your level lists its loot with a tier per item, and the tiers make sense for your spec. No Lua errors.
-- [ ] 2.40.2 [beta] [P1] Click an item, pick another tier, Save: the list says manual. Refresh with BiS + upgrades, Save: it's filled in again.
+- [x] 2.40.1 [beta] [P1] `/draft goals`: a dungeon for your level lists its loot with a tier per item, and the tiers make sense for your spec. No Lua errors.
+- [x] 2.40.2 [beta] [P1] Click an item, pick another tier, Save: the list says manual. Refresh with BiS + upgrades, Save: it's filled in again.
 - [ ] 2.40.3 [beta] [P1] Not in a group (or as its leader), Group Finder's listing tab, Dungeons, tick one dungeon: your wishlist for it shows right of the window, above any other addon's panel. Untick it: the panel goes.
 - [ ] 2.40.4 [backlog] [P3] `/draft wishlist`: change the upgrade source and the default list; the Goals tab follows.
 
 ### 2.41 Drop window, auto rolls, Congratulate (1.5.0)
 
-- [ ] 2.41.1 [beta] [P1] `/draft demo drops`: a roll window, a blue banner that goes away by itself, and a Congratulate window. The buttons do nothing but say it's the tour. This is the first screenshot.
-- [ ] 2.41.2 [beta] [P1] In a dungeon, an item on your wishlist drops: the window shows its tier, and Need, Greed or Pass rolls that once and closes it. No Lua errors.
+- [x] 2.41.1 [beta] [P1] `/draft demo drops`: a roll window, a blue banner that goes away by itself, and a Congratulate window. The buttons do nothing but say it's the tour. This is the first screenshot.
+- [x] 2.41.2 [beta] [P1] In a dungeon, an item on your wishlist drops: the window shows its tier, and Need, Greed or Pass rolls that once and closes it. No Lua errors.
 - [ ] 2.41.3 [release] [P2] `/draft advanced`, Minimum tier to auto roll Need on MS upgrade: an MS BiS or MS upgrade item counts down from 5 and rolls Need, an OS item waits for you; Stop leaves the roll to you.
 - [ ] 2.41.6 [beta] [P1] `/draft advanced` shows the minimum tier dropdown and the Greed toggle, nothing overlaps, and both keep their setting after /reload. No Lua errors.
 - [ ] 2.41.7 [release] [P2] Greed toggle on: a Don't care or Can't equip item counts down from 5 and rolls Greed; Stop leaves it to you.
@@ -286,12 +286,12 @@ Any character can play these (no items, profession or level needed). Restart the
 
 ### 2.42 Draft Pick listings (1.5.0)
 
-- [ ] 2.42.1 [beta] [P1] Open the board for the first time: the notice shows once. After OK and a dungeon picked on Form, the footer says "You're listed with Draft Pick." within 30 seconds, and no new channel shows in chat. No Lua errors.
-- [ ] 2.42.2 [beta] [P1] Blizzard's listings carry Bz before the name, and Inv and Msg still work on them.
+- [x] 2.42.1 [beta] [P1] Open the board for the first time: the notice shows once. After OK and a dungeon picked on Form, the footer says "You're listed with Draft Pick." within 30 seconds, and no new channel shows in chat. No Lua errors.
+- [x] 2.42.2 [beta] [P1] Blizzard's listings carry Bz before the name, and Inv and Msg still work on them.
 - [ ] 2.42.3 [backlog] [P2] Needs another Draft Pick user on the same dungeon: they show as DP, once, and Msg and Inv reach them. Not blocking (user, 2026-12-29: no second player); ships as a known issue.
 - [ ] 2.42.4 [release] [P2] Blizzard only: the footer line goes and DP rows go. After /reload the choice is kept.
 
 ### 2.43 No freeze on picking a dungeon (1.5.0)
 
-- [ ] 2.43.1 [beta] [P1] With 60 or more Dungeons results (`/run print(#LFGBrowseFrame.results)`): `/laglens snap before`, pick a dungeon on the board, wait 3 s, click Join, Form, Join, Form, refresh the Group Finder 3 times, `/laglens snap after`, `/reload`. No visible freeze.
+- [x] 2.43.1 [beta] [P1] With 60 or more Dungeons results (`/run print(#LFGBrowseFrame.results)`): `/laglens snap before`, pick a dungeon on the board, wait 3 s, click Join, Form, Join, Form, refresh the Group Finder 3 times, `/laglens snap after`, `/reload`. No visible freeze.
 - [ ] 2.43.2 [beta] [P1] The Dungeon list still works: its counts look right, picking one shows only that dungeon's listings, and All dungeons brings everyone back.
