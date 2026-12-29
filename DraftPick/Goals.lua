@@ -53,20 +53,42 @@ local function ScanOwned(bank)
     end
     db.goalSeen = db.goalSeen or {}
     local changed = false
+    for id, had in pairs(db.goalAgain or {}) do -- wanted again: until another one turns up
+        local n = ns.ItemCount(id)
+        if n > had then db.goalAgain[id], changed = nil, true elseif n < had then db.goalAgain[id] = n end
+    end
     for id in pairs(now) do
         if not db.goalSeen[id] and Keep(id) then db.goalSeen[id], changed = true, true end
     end
     return changed
 end
 
+function ns.ItemCount(id)
+    local Count = (C_Item and C_Item.GetItemCount) or GetItemCount
+    local ok, n = pcall(Count, id, true) -- with the bank
+    return ok and tonumber(n) or 0
+end
+function ns.WantAgain(id)
+    local again = CharDB().goalAgain
+    return again ~= nil and again[id] ~= nil
+end
 function ns.Owned(id)
     local seen = CharDB().goalSeen
-    return seen ~= nil and seen[id] == true
+    return seen ~= nil and seen[id] == true and not ns.WantAgain(id)
+end
+-- Your word on it, on every dungeon's list at once and without making any of them manual:
+-- had = true: you have or had it. false: you want it (again), until you get another one.
+function ns.SetHad(id, had)
+    local db = CharDB()
+    db.goalSeen, db.goalAgain = db.goalSeen or {}, db.goalAgain or {}
+    if had then db.goalSeen[id], db.goalAgain[id] = true, nil
+    else db.goalAgain[id] = ns.ItemCount(id) end
+    ns.GoalsChanged(true)
 end
 
 -- A saved pick as a tier (older versions kept ticks: wanted or not).
 local function Pick6(v)
-    if v == true then return 2 elseif v == false then return 5 end
+    if v == true then return 2 elseif v == false then return 5 elseif v == 7 then return nil end -- 7 (have/had) is a fact, not a pick
     return v
 end
 
@@ -114,12 +136,12 @@ function ns.MyGoals(key)
             icon = f and f.icon, link = f and f.link, auto = auto, why = why }
         local pick = Pick6(vi[e.id])
         if g.mode == "manual" then
-            item.base, item.edited = pick or (auto == 6 and 6 or 5), pick and "saved" or nil
-            if pick and pick <= 4 and ns.Owned(e.id) and not (saved.again and saved.again[e.id]) then item.base = 5 end
+            item.base, item.edited = pick or (auto >= 6 and auto or 5), pick and "saved" or nil
+            if pick and pick <= 4 and ns.Owned(e.id) and not (saved.again and saved.again[e.id]) then item.base = 7 end
         elseif type(vi[e.id]) == "boolean" then item.base, item.edited = pick, "saved" -- ticked before wishlists had tiers
         else item.base = g.mode == "bis" and ns.BisOnly(auto) or auto end
         item.tier = item.base
-        if si[e.id] ~= nil then item.tier, item.edited = Pick6(si[e.id]), "session" end
+        if Pick6(si[e.id]) then item.tier, item.edited = Pick6(si[e.id]), "session" end
         item.want = item.tier <= 4
         if item.want then g.items[e.id] = item.tier end
         g.list[#g.list + 1] = item

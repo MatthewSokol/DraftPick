@@ -430,7 +430,7 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
   with dual spec, else all other specs), all, none or picked. Each source is
   asked for those specs; when it can't judge your main spec, the list says so.
 - 18.11 Wishlist tiers (1.5.0; replaces the ticks of 18.3): MS BiS, MS
-  upgrade, OS BiS, OS upgrade, Don't care, Can't equip. They weigh 1, 0.75,
+  upgrade, OS BiS, OS upgrade, Don't care, Have/had it, Can't equip. They weigh 1, 0.75,
   0.15 and 0.1 in the competition (18.7). BiS is the source's best item for a
   slot among dungeon drops for your level. Each dungeon is automatic (BiS and
   upgrades, or BiS only) or manual; an edit makes it manual.

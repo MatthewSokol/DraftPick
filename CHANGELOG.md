@@ -5,8 +5,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ## [Unreleased]
 
 ### Added
-- **Wishlists:** each dungeon has a loot wishlist that fills itself in, and every item has a tier: MS BiS, MS upgrade, OS BiS, OS upgrade, Don't care or Can't equip (MS is your main spec, OS your other specs). Choose per dungeon, or for all: best in slot and upgrades, best in slot only, or manual. Changing an item makes that dungeon's list manual; Refresh with BiS and Refresh with BiS + upgrades fill it in again, with an Undo. `/draft wishlist` has the settings, including which addon judges upgrades.
+- **Wishlists:** each dungeon has a loot wishlist that fills itself in, and every item has a tier: MS BiS, MS upgrade, OS BiS, OS upgrade, Don't care, Have/had it or Can't equip (MS is your main spec, OS your other specs). Choose per dungeon, or for all: best in slot and upgrades, best in slot only, or manual. Changing an item makes that dungeon's list manual; Refresh with BiS and Refresh with BiS + upgrades fill it in again, with an Undo. `/draft wishlist` has the settings, including which addon judges upgrades.
 - **Spec and off spec:** choose which specs your wishlists are for, on the Goals tab and in the settings. Spec follows your talents; off spec is every other spec of your class, or your second talents once you have dual spec. The lists of specs and upgrade addons show their icons.
+- **Have/had it:** items you have or had and recipes you know get a tier of their own. Click one and choose "Want it again" to put it back on your wishlist until you get another; the list stays automatic.
 - **Wishlist beside your listing:** your wishlist for the dungeon shows next to the Group Finder's listing tab, before you list.
 - **Drop window:** when an item on your wishlist is up for a roll, a window shows its tier, who else wants it, and Need, Greed and Pass. An item a party member wants shows a short banner that goes away by itself.
 - **Congratulate:** when a party member wins an item on their wishlist, a small window offers Party, Whisper or Dismiss. One click sends one message. By default it leaves friends out.
@@ -25,6 +26,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Tour:** the Goals step shows made-up goals for The Deadmines on any character, instead of your own; hover an item to see what it is. Two new steps: Must-haves at work on the Join tab, and the settings (Msg template, the /dp shortcut, how whispers show).
 
 ### Fixed
+- **Recipes:** recipes for your own professions no longer say "not your profession". One that makes a bind-on-pickup item gets that item's tier, and Why says the skill it takes when yours is too low.
 - **Board:** picking a dungeon, or switching tabs with one picked, no longer freezes the game for up to a second when there are many listings.
 
 ### Known issues

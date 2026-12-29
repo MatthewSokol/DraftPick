@@ -10,7 +10,7 @@ ns.FEATURES = {
       choices = function() return ns.AUTO_NEED_CHOICES end, cur = function() return ns.AutoNeedTier() end, set = function(v) ns.SetAutoNeedTier(v) end,
       tip = "Rolls Need for you on wishlist items of this tier or better, 5 seconds after they drop (Stop cancels it; needs the drop window on). Not when a party member's Draft Pick wants it more. If the game asks to confirm a bind, you answer." },
     { key = "autogreed", text = "Auto roll Greed on Don't care and below",
-      tip = "Rolls Greed for you on items that are Don't care or Can't equip, with the same 5 seconds and Stop. If the game asks to confirm a bind, you answer." },
+      tip = "Rolls Greed for you on items that are Don't care, Have/had it or Can't equip, with the same 5 seconds and Stop. If the game asks to confirm a bind, you answer." },
     { key = "lookonly", text = "Look only",
       tip = "Adds Look only to the board's listing choices: see Draft Pick listings without being listed yourself, for looking ahead or testing. It goes back to Listed when you log out." },
     { key = "musthaves", text = "Must-haves",

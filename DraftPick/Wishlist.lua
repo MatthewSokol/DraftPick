@@ -1,6 +1,6 @@
--- Draft Pick: wishlists (instance goals). Every dungeon item gets one of six tiers of
+-- Draft Pick: wishlists (instance goals). Every dungeon item gets one of seven tiers of
 -- desirability for you: main spec (MS) best in slot, MS upgrade, off spec (OS) best in slot,
--- OS upgrade, don't care, can't equip. What counts as an upgrade comes from the addon picked as
+-- OS upgrade, don't care, have or had it, can't equip. What counts as an upgrade comes from the addon picked as
 -- the source (Forever Leveling BiS, ItemTree, Pawn, LootOptimizer Forever), or item level.
 -- "Best in slot" is the best drop for that slot among the dungeons for your level.
 -- A dungeon's list is automatic (BiS and upgrades, or BiS only) or manual: your own picks.
@@ -14,12 +14,14 @@ ns.TIERS = {
     { value = 3, text = "OS BiS", tip = "Off spec: the best drop for that slot. Hardly counts as gear competition.", color = "ff66aaff", weight = 0.15 },
     { value = 4, text = "OS upgrade", tip = "Off spec: better than what you wear. Hardly counts as gear competition.", color = "ff99bbdd", weight = 0.1 },
     { value = 5, text = "Don't care", tip = "Not on your wishlist.", color = "ff909090", weight = 0 },
-    { value = 6, text = "Can't equip", tip = "Your class or professions can't use it.", color = "ff705050", weight = 0 },
+    { value = 6, text = "Can't equip", tip = "Your class or professions can't use it.", color = "ff705050", weight = 0, order = 7 },
+    { value = 7, text = "Have/had it", tip = "You have it, had it or know it.", color = "ff8f9f70", weight = 0, order = 6 },
 }
 -- A tier from another player: older Draft Picks share only "wanted" (true), an MS upgrade.
 local function Num(t) return t == true and 2 or t end
 function ns.Tier(t) return ns.TIERS[Num(t) or 5] end
 function ns.TierText(t) local x = ns.Tier(t); return "|c" .. x.color .. x.text .. "|r" end
+function ns.TierOrder(t) local x = ns.Tier(t); return x.order or x.value end -- from most wanted to least
 function ns.TierWeight(t) return ns.Tier(t).weight end
 
 -- Modes -----------------------------------------------------------------------------------
@@ -379,14 +381,24 @@ function ns.AutoTier(id, f, professions, link)
     if not f then return 5, "loading" end
     local _, class = UnitClass("player")
     if f.recipe then
-        if not professions[f.recipe] then return 6, "not your profession" end
-        if ns.Owned(id) then return 5, "you have or had it" end
-        if ns.RecipeKnown(id) then return 5, "you know it" end
-        return 2, "for your " .. f.recipe
+        local rank = professions[f.recipe]
+        if not rank then return 6, "not your profession" end
+        if ns.Owned(id) then return 7, "you have or had it" end
+        if ns.RecipeKnown(id) and not ns.WantAgain(id) then return 7, "you know it" end
+        local at = type(rank) == "number" and f.skill and rank < f.skill and (" (at skill " .. f.skill .. ")") or ""
+        -- What it makes binds to you: the recipe is worth what that item is.
+        local made = ns.RecipeProduct(id)
+        local m = made and ns.ItemFacts(made)
+        if made and not m then return 5, "loading" end
+        if m and not m.recipe and m.bop and ns.WearableSlot(m.slot) then
+            local tier, why = ns.AutoTier(made, m, professions)
+            return tier, "makes " .. m.name .. ": " .. why .. at
+        end
+        return 2, "for your " .. f.recipe .. at
     end
     if f.classes and not f.classes[class] then return 6, "for other classes" end
     if not ns.CanEquip(class, f) then return 6, "your class can't use it" end
-    if ns.Owned(id) then return 5, "you have or had it" end
+    if ns.Owned(id) then return 7, "you have or had it" end
     if CharDB().goalPassed and CharDB().goalPassed[id] then return 5, "you passed on it" end
     local v, why = Verdict(f, link)
     local later = not Usable(f) and (" at level " .. f.minLevel) or ""

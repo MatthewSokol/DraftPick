@@ -202,14 +202,17 @@ Its loot is your **wishlist**, and it fills itself in. Each item has a tier:
 
 - **MS BiS** and **MS upgrade:** best in slot, or an upgrade, for your main spec. Recipes for your professions and class items count as MS upgrade.
 - **OS BiS** and **OS upgrade:** the same for your off spec. Spec follows your talents, and off spec is every other spec of your class, or your second talents once you have dual spec. Pick either yourself on the Goals tab.
-- **Don't care** (also items with only a Use: effect, until you pick them) and **Can't equip**.
+- **Don't care** (also items with only a Use: effect, until you pick them), **Have/had it** and **Can't equip**.
+- A recipe for one of your professions is an MS upgrade. If what it makes binds when picked up, the recipe gets that item's tier.
 
 Upgrades come from your gear addon (Forever Leveling BiS, ItemTree, Pawn or
 LOF), else item level; `/draft wishlist` chooses which, and whether lists hold
 best in slot and upgrades, best in slot only, or what you pick by hand. Click
 an item to change its tier; that makes the dungeon's list manual, and
 **Refresh with BiS** or **Refresh with BiS + upgrades** fills it in again.
-Items you have or had, recipes you know and items you passed on are left out.
+Items you have or had and recipes you know are **Have/had it**: click one and
+choose **Want it again** to put it back, until you get another. The list stays
+automatic. Items you passed on are left out.
 XP unticks itself once every boss is 3 or more levels below you, and Quests
 once its quests are done. Then **Save**, or **Save for this session** (until you log out). Loot, boss levels and quests
 come from the DungeonJournal addon (ForeverDungeonJournal) when you have it;
@@ -280,7 +283,7 @@ for all your characters, and are never sent to anyone.
 wishlist items of that tier or better, 5 seconds after the roll window opens.
 Stop cancels it. It holds back when a Draft Pick user in your group has the
 item at a higher tier or you're not allowed to Need it. A second setting rolls
-Greed the same way on items that are Don't care or Can't equip. If the game
+Greed the same way on items that are Don't care, Have/had it or Can't equip. If the game
 asks you to confirm a bind, the answer is always left to you.
 
 **Look only:** adds a choice to the board's listing list: see Draft Pick

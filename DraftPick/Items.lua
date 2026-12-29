@@ -28,6 +28,7 @@ local function Pattern(fmt)
 end
 ns.FormatPattern = Pattern
 local CLASSES, SET = Pattern(ITEM_CLASSES_ALLOWED), Pattern(ITEM_SET_NAME)
+local SKILL = Pattern(ITEM_MIN_SKILL) -- "Requires %s (%d)"
 local USE, BOP, KNOWN = ITEM_SPELL_TRIGGER_ONUSE, ITEM_BIND_ON_PICKUP, ITEM_SPELL_KNOWN
 
 local function ClassTokens(text)
@@ -81,7 +82,7 @@ local cache, pending, loaded = {}, {}, {}
 
 -- { id, name, link, quality, ilvl, minLevel, slot (equip location), icon, weapon ("sword"...),
 -- armor ("cloth"... "shield", "libram"...), stats { STR, AGI, INT, SPI, STA }, recipe (its
--- profession), classes ({ MAGE = true } for a class item), use, set, bop }. nil until the game
+-- profession), skill (the rank it takes), classes ({ MAGE = true } for a class item), use, set, bop }. nil until the game
 -- has the item: it's asked for then, and ns.OnItemsLoaded's functions run when it comes.
 function ns.ItemFacts(id)
     if type(id) ~= "number" or not Info then return nil end
@@ -105,6 +106,7 @@ function ns.ItemFacts(id)
         if USE and line:sub(1, #USE) == USE then f.use = true end
         if SET and line:match(SET) then f.set = true end
         if BOP and line == BOP then f.bop = true end
+        if f.recipe and SKILL and not f.skill then f.skill = tonumber(select(2, line:match(SKILL)) or nil) end
     end
     cache[id] = f
     return f
@@ -132,9 +134,39 @@ function ns.RecipeKnown(id)
     return false
 end
 
--- Your professions and secondary skills by name, as recipes name them ("Leatherworking").
+-- The item a recipe teaches you to make, or nil when nothing says. The game's own data first, by
+-- the spell the recipe teaches; AtlasLoot, when you have it, for what the game leaves out.
+local makes = {}
+function ns.RecipeProduct(id)
+    if makes[id] then return makes[id] end
+    local GetSpell = (C_Item and C_Item.GetItemSpell) or GetItemSpell
+    local Schematic = C_TradeSkillUI and C_TradeSkillUI.GetRecipeSchematic
+    local data = type(AtlasLoot) == "table" and type(AtlasLoot.Data) == "table" and AtlasLoot.Data or {}
+    local spells = {}
+    pcall(function() spells[#spells + 1] = select(2, GetSpell(id)) end)
+    pcall(function() spells[#spells + 1] = data.Recipe.GetRecipeData(id)[3] end)
+    for _, spell in ipairs(spells) do
+        local item
+        pcall(function() item = Schematic(spell, false).outputItemID end)
+        if type(item) ~= "number" or item <= 0 then item = nil; pcall(function() item = data.Profession.GetCreatedItemID(spell) end) end
+        if type(item) == "number" and item > 0 and item ~= id then makes[id] = item; return item end
+    end
+end
+
+-- Your professions and secondary skills by name, as recipes name them ("Leatherworking"), with
+-- your rank (true when it isn't known). Forever has GetProfessions; older clients a skill list.
 function ns.MyProfessions()
     local out = {}
+    pcall(function()
+        local list = { GetProfessions() } -- two professions, archaeology, fishing, cooking, first aid: any may be nil
+        for i = 1, 6 do
+            if list[i] then
+                local name, _, rank = GetProfessionInfo(list[i])
+                if type(name) == "string" then out[name] = tonumber(rank) or true end
+            end
+        end
+    end)
+    if next(out) then return out end
     pcall(function()
         for i = 1, GetNumSkillLines() do
             local name, header = GetSkillLineInfo(i)

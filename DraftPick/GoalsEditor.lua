@@ -106,7 +106,7 @@ local function Sort(e, g)
     for i, item in ipairs(g.list) do
         if not bosses[item.boss] then n = n + 1; bosses[item.boss] = n end
         local v
-        if by.key == "tier" then v = Val(e.pending.items[item.id], item.tier)
+        if by.key == "tier" then v = ns.TierOrder(Val(e.pending.items[item.id], item.tier))
         elseif by.key == "boss" then v = bosses[item.boss]
         else v = tostring(item[by.key] or ""):lower() end
         keys[item.id] = { v, i }
@@ -205,12 +205,30 @@ local menu, menuFor
 local function TierMenu(_, level)
     if not menuFor then return end
     local e, item = menuFor[1], menuFor[2]
-    for _, t in ipairs(ns.TIERS) do
+    local tiers, now = {}, Val(e.pending.items[item.id], item.tier)
+    for _, t in ipairs(ns.TIERS) do if t.value ~= 7 then tiers[#tiers + 1] = t end end
+    -- Have/had it: a fact about you, not a pick. It counts at once and the list stays automatic.
+    local function Had(text, tip, had, checked)
         local info = UIDropDownMenu_CreateInfo()
-        info.text, info.checked = ns.TierText(t.value), Val(e.pending.items[item.id], item.tier) == t.value
+        info.text, info.checked, info.notCheckable = text, checked, checked == nil
+        info.tooltipTitle, info.tooltipText, info.tooltipOnButton = text, tip, true
+        info.func = function()
+            e.pending.items[item.id] = nil
+            CloseDropDownMenus()
+            if checked then Refresh(e) else ns.SetHad(item.id, had) end
+        end
+        UIDropDownMenu_AddButton(info, level)
+    end
+    for _, t in ipairs(tiers) do
+        local info = UIDropDownMenu_CreateInfo()
+        info.text, info.checked = ns.TierText(t.value), now == t.value
         info.tooltipTitle, info.tooltipText, info.tooltipOnButton = t.text, t.tip, true
         info.func = function() e.pending.items[item.id] = t.value; CloseDropDownMenus(); Refresh(e) end
         UIDropDownMenu_AddButton(info, level)
+    end
+    Had(ns.TierText(7), "You have it, had it or know it. Counts at once, on every dungeon's list; the list stays automatic.", true, now == 7)
+    if now == 7 then
+        Had("|cff66ccffWant it again|r", "Forgets that you had it: its tier follows your gear again, until you get another one. The list stays as it is, automatic or manual.", false)
     end
 end
 local function OpenTierMenu(e, item)

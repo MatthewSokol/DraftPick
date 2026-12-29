@@ -2,7 +2,7 @@
 -- only the files it tests (LOAD_FILES) and fills in the rest of ns itself, so unknown globals read as nil.
 
 KNOWN_EVENTS = { ADDON_LOADED = true, PLAYER_LOGIN = true, PLAYER_LOGOUT = true, PLAYER_ENTERING_WORLD = true,
-  PLAYER_LEVEL_UP = true, ZONE_CHANGED_NEW_AREA = true, GROUP_ROSTER_UPDATE = true, GET_ITEM_INFO_RECEIVED = true }
+  PLAYER_LEVEL_UP = true, ZONE_CHANGED_NEW_AREA = true, GROUP_ROSTER_UPDATE = true, GET_ITEM_INFO_RECEIVED = true, BAG_UPDATE_DELAYED = true }
 
 local frames = {}
 local function stub(name)

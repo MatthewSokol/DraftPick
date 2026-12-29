@@ -36,7 +36,15 @@ local e = ns.CreateGoalsEditor(UIParent, 532, 14)
 EXPECT("1.1 the editor shows the dungeon's items", e.rows[1].item ~= nil and e.key == "The Deadmines", e.key)
 EXPECT("1.2 each with its tier", e.rows[5].tier:GetText():find("MS upgrade") ~= nil, e.rows[5].tier:GetText())
 e.rows[1]:GetScript("OnMouseUp")(e.rows[1])
-EXPECT("1.3 clicking a row offers the six tiers", #Open(DraftPickTierMenu) == 6, #items)
+EXPECT("1.3 clicking a row offers the six tiers and Have/had it", #Open(DraftPickTierMenu) == 7, #items)
+local had = {}
+ns.SetHad = function(id, v) had[#had + 1] = id .. tostring(v) end
+Pick(DraftPickTierMenu, "Have/had it")
+EXPECT("1.3b Have/had it counts at once, nothing to save", had[1] == "872true" and next(e.pending.items) == nil, had[1])
+local first = e.rows[1].item
+local tier = first.tier; first.tier = 7
+EXPECT("1.3c on one you had: Want it again too", #Open(DraftPickTierMenu) == 8 and Pick(DraftPickTierMenu, "Want it again") and had[2] == "872false", had[2])
+first.tier = tier
 Pick(DraftPickTierMenu, "MS BiS")
 EXPECT("1.4 the pick shows, unsaved", e.rows[1].tier:GetText():find("MS BiS") and e.pending.items[872] == 1)
 e.undo:GetScript("OnClick")()
