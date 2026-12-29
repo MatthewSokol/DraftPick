@@ -301,11 +301,15 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     get a mark of their own, like DP and Bz.
   - 37.5 Costs: one of the player's few chat channels each, and formats that can
     change with any update.
-- 38 P2 Once 2.40.5 to 2.40.7 pass in game: send the off spec logic (Spec.lua)
-  to Bargain Basement's session (the user, 2026-12-29).
-- 39 P3 A shared library for upgrade sources and specs ("upgrade source of
-  truth"): being considered in a session of its own (2026-12-29). 1.5.0 doesn't
-  wait for it.
+- 38 P3 Shared upgrade code (sources, spec and off spec, their dropdowns) for
+  Draft Pick and Bargain Basement. Approved by the user 2026-12-29, to start
+  once the 1.5.0 Beta is out and 2.40.5 to 2.40.7 have passed in game.
+  - 38.1 One master copy, a private copy in each addon, and a check that fails
+    when a copy was edited by hand. Tiers and best in slot stay in Draft Pick.
+  - 38.2 Bargain Basement gets the off spec logic from it, not by a hand port.
+  - 38.3 Ask first: where the master copy lives (private repo or offline), one
+    Auto order for both, whether choices are shared, the name.
+  - 38.4 Then: the master copy with offline tests, Draft Pick, Bargain Basement.
 
 ## Version 2.0 (approved by the user 2026-12-28, after 1.5.0 ships)
 
