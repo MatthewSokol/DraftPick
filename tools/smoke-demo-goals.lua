@@ -1,6 +1,5 @@
--- The demo tour's made-up instance goals (Demo.lua): real Deadmines items with made-up ticks, whose
--- tooltips are written line by line (ns.GoalItemTooltip) and never go through the game's item tooltip,
--- where other addons add the player's own data. Also runs /draft test (Tests.lua) with the demo guard.
+-- The demo tour's made-up instance goals (Demo.lua): real Deadmines items with made-up ticks, without
+-- item links: their tooltips (GroupWindow.lua) are text only. Also runs /draft test (Tests.lua) with the demo guard.
 
 SlashCmdList = SlashCmdList or {}
 C_AddOns = { GetAddOnMetadata = function(_, key) if key == "Version" then return "v1.4.2-3-gabc1234" end end }
@@ -12,7 +11,7 @@ DraftPickDB, DraftPickCharDB = { features = {} }, {}
 
 local ns = setmetatable({}, { __index = function() return function() end end })
 ns.OnItemsLoaded = function() end
-LOAD_FILES({ "Core.lua", "Advanced.lua", "Dungeons.lua", "Wishlist.lua", "GoalsEditor.lua", "Demo.lua", "WhatsNew.lua", "Tests.lua" }, ns)
+LOAD_FILES({ "Core.lua", "Advanced.lua", "Dungeons.lua", "Wishlist.lua", "Demo.lua", "WhatsNew.lua", "Tests.lua" }, ns)
 
 -- 1 Demo off: goals come from the real code (here a stub), not the made-up ones.
 EXPECT("1 demo off: no made-up goals", ns.MyGoals("The Deadmines") == nil)
@@ -32,27 +31,12 @@ end
 EXPECT("2.4 some items ticked, some not", ticked > 0 and ticked < #g.list, ticked)
 EXPECT("2.5 icons from the game's item database", icons == #g.list, icons)
 
--- 3 Each tooltip: text lines only, the item's name in its quality colour first.
-for _, item in ipairs(g.list) do
-  local calls, first = {}, nil
-  local tip = setmetatable({}, { __index = function(_, method)
-    return function(_, text) calls[#calls + 1] = method; if method == "SetText" then first = text end end
-  end })
-  ns.GoalItemTooltip(tip, item)
-  local bad = nil
-  for _, m in ipairs(calls) do if m ~= "SetText" and m ~= "AddLine" then bad = m end end
-  EXPECT("3 " .. item.name .. ": text only", bad == nil and first == item.name, bad or first)
-end
-
--- 4 Ticks changed in the tour stay in the tour.
-ns.SaveGoals(key, { items = { [g.list[1].id] = 1 } }, "saved")
-EXPECT("4.1 a saved tick shows in the tour", ns.MyGoals(key).list[1].want == true)
-EXPECT("4.2 a pick makes the tour's list manual", ns.MyGoals(key).mode == "manual")
+-- 3 No item link anywhere: a real one could show the player's own data in its tooltip.
+local linked = 0
+for _, item in ipairs(g.list) do if item.link or not item.demo or not item.lines then linked = linked + 1 end end
+EXPECT("3 made-up items have text only", linked == 0, linked)
 ns.DemoStop()
-EXPECT("4.2 nothing written to the saved goals", next(DraftPickCharDB) == nil)
-ns.DemoStart()
-EXPECT("4.3 a new tour starts on the made-up ticks", ns.MyGoals(key).list[1].want == false)
-ns.DemoStop()
+EXPECT("4 nothing written to the saved goals", next(DraftPickCharDB) == nil)
 
 -- 5 /draft test passes, including the demo tooltip checks.
 EXPECT("5 /draft test passes", ns.RunTests() == true)
@@ -65,16 +49,10 @@ C_LFGList = { GetAvailableActivities = function() looked = looked + 1; return { 
   GetActivityInfoTable = function(id) return { minLevelSuggestion = id == 3 and 40 or 17, maxLevelSuggestion = id == 3 and 50 or 26 } end }
 ns.DemoStart()
 g = ns.MyGoals(key)
-local id = g.list[1].id
 EXPECT("6.1 the list is made once", ns.MyGoals(key) == g)
-ns.SaveGoals(key, { items = { [id] = 1 } }, "saved")
-EXPECT("6.2 a pick shows", ns.MyGoals(key).list[1].tier == 1)
-ns.SaveGoals(key, { items = { [id] = 4 } }, "saved")
-EXPECT("6.3 the next pick shows too", ns.MyGoals(key).list[1].tier == 4, ns.MyGoals(key).list[1].tier)
-ns.SetWishMode(key, "bis")
-EXPECT("6.4 so does another mode", ns.MyGoals(key).mode == "bis" and ns.MyGoals(key).list[1].tier ~= 4)
-ns.ResetGoals(key)
-EXPECT("6.5 and going back to the defaults", ns.MyGoals(key).mode == "all" and ns.MyGoals(key).list[1].want == false)
+ns.SetWishDefault("bis")
+EXPECT("6.4 another mode counts at once", ns.MyGoals(key).mode == "bis" and ns.MyGoals(key) ~= g)
+ns.SetWishDefault("all")
 looked = 0
 EXPECT("6.6 the dungeon is looked up once a frame", ns.DemoDungeon() == 1 and ns.DemoDungeon() == 1 and looked == 1, looked)
 ns.TogglePickedDungeon(2)

@@ -1,25 +1,64 @@
--- Draft Pick: where the goals editor lives. The Goals settings page (/draft goals), with the
--- choice to answer goal requests from players outside your group, and the board's Goals tab.
+-- Draft Pick: where your goals come from. Draft Pick has no goals editor: goals are set in Goal Getter or
+-- Forever Leveling BiS (GoalSources.lua), and without them Draft Pick's own list works in the background. The board's
+-- Goals tab and the Goals settings page (/draft goals) say which it is and what to do, with a button for the
+-- group's goals; the settings page also has the choice to answer goal requests from outside your group.
 local _, ns = ...
 
 local page, handle
+local panels = {}
+
+local function Button(parent, text, w, onClick)
+    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    b:SetSize(w, 22)
+    b:SetText(text)
+    b:SetScript("OnClick", onClick)
+    return b
+end
+
+local function Refresh(p)
+    if not p:IsVisible() then return end
+    local title, text = ns.GoalsStatus()
+    p.title:SetText(title)
+    p.text:SetText(text)
+    p.open:SetShown(ns.CanOpenGoalGetter())
+    p.group:ClearAllPoints()
+    if p.open:IsShown() then p.group:SetPoint("LEFT", p.open, "RIGHT", 6, 0) else p.group:SetPoint("TOPLEFT", p.text, "BOTTOMLEFT", 0, -12) end
+end
+
+local function Panel(parent, width)
+    local p = CreateFrame("Frame", nil, parent)
+    p:SetSize(width, 200)
+    p.title = p:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    p.title:SetPoint("TOPLEFT", 0, 0)
+    p.text = p:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    p.text:SetPoint("TOPLEFT", p.title, "BOTTOMLEFT", 0, -8)
+    p.text:SetWidth(width)
+    p.text:SetJustifyH("LEFT")
+    p.text:SetSpacing(3)
+    p.open = Button(p, "Open Goal Getter", 140, function() ns.OpenGoalGetter() end)
+    p.open:SetPoint("TOPLEFT", p.text, "BOTTOMLEFT", 0, -12)
+    p.group = Button(p, "Group's goals", 120, function() ns.ShowGroupGoals() end)
+    p:SetScript("OnShow", Refresh)
+    panels[#panels + 1] = p
+    Refresh(p) -- made while its parent is shown: no OnShow comes
+    return p
+end
 
 function ns.CreateGoalsPage()
     page = CreateFrame("Frame")
     local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
-    title:SetText("Instance goals")
+    title:SetText("Goals")
     local note = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     note:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
     note:SetWidth(600)
     note:SetJustifyH("LEFT")
-    note:SetText("What this character wants from each dungeon: XP, quests and a loot wishlist (click an item to change "
-        .. "its tier). Gear competition counts only what players still want; your group sees your goals (and you theirs); and with no XP goal in the "
-        .. "group, the kill XP rule is off. Also on the board's Goals tab.")
-    local editor = ns.CreateGoalsEditor(page, 600, 12)
-    editor:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -8)
+    note:SetText("Goals are what this character still wants from each dungeon: XP, quests and loot. Gear competition counts only what "
+        .. "players still want, your group's Draft Picks see your goals (and you theirs), and with no XP goal in the group, the kill XP rule is off.")
+    local panel = Panel(page, 600)
+    panel:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -16)
     local share = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
-    share:SetPoint("TOPLEFT", editor, "BOTTOMLEFT", -4, -8)
+    share:SetPoint("TOPLEFT", panel, "BOTTOMLEFT", -4, -8)
     local text = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     text:SetPoint("LEFT", share, "RIGHT", 2, 0)
     text:SetText("Answer goal requests from players outside my group")
@@ -32,16 +71,13 @@ function ns.CreateGoalsPage()
         GameTooltip:Show()
     end)
     share:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    page:SetScript("OnShow", function()
-        share:SetChecked(DraftPickDB.goalsShareOutside == true)
-        share:SetShown(ns.Feature("goals")); text:SetShown(ns.Feature("goals"))
-    end)
+    page:SetScript("OnShow", function() share:SetChecked(DraftPickDB.goalsShareOutside == true) end)
     handle = ns.AddSettingsPage(page, "Goals")
 end
 
 function ns.OpenGoalsPage() ns.OpenSettingsPage(handle) end
 
--- The board's Goals tab: the editor over the board's list (made the first time it's shown).
+-- The board's Goals tab, over the board's list (made the first time it's shown).
 local cover
 function ns.ShowBoardGoals(board, show)
     if not show then
@@ -50,10 +86,10 @@ function ns.ShowBoardGoals(board, show)
     end
     if not cover then
         cover = ns.BoardCover(board, "Draft Pick: your goals (this character)")
-        local rows = math.max(6, math.floor((board:GetHeight() - 8 - 30 - ns.GOALS_EDITOR_H) / 18))
-        local editor = ns.CreateGoalsEditor(cover, board:GetWidth() - 28, rows)
-        editor:SetPoint("TOPLEFT", 10, -22)
-        editor.dungeonLabel:SetPoint("TOPLEFT", 28, -8) -- clear of the round icon
+        local panel = Panel(cover, board:GetWidth() - 44)
+        panel:SetPoint("TOPLEFT", 18, -48)
     end
     cover:Show()
 end
+
+ns.OnGoalsChanged(function() for _, p in ipairs(panels) do Refresh(p) end end)

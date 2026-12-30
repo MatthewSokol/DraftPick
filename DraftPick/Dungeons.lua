@@ -71,8 +71,8 @@ function ns.TogglePickedDungeon(id)
     DB().dungeons = next(picks) and picks or nil
 end
 
--- "Only dungeons for my level" (on unless unticked; the board's Dungeon list and the Goals
--- tab's): leave out dungeons whose last boss (else top level) is gray for you and ones you're
+-- "Only dungeons for my level" (on unless unticked; the board's Dungeon list and the
+-- Group goals window's): leave out dungeons whose last boss (else top level) is gray for you and ones you're
 -- more than 2 levels under. A dungeon with no known range always counts.
 function ns.OnlyMyLevel() return not (DraftPickDB and DraftPickDB.allDungeons) end
 function ns.LevelFits(min, max, top)
@@ -81,13 +81,23 @@ function ns.LevelFits(min, max, top)
     if level < min - 2 then return false end
     return ns.GrayLevel(level) < (top or max or min)
 end
-local levelListeners = {}
-function ns.OnLevelFilter(fn) levelListeners[#levelListeners + 1] = fn end
 function ns.SetOnlyMyLevel(on)
     DraftPickDB.allDungeons = (not on) or nil
-    for _, fn in ipairs(levelListeners) do pcall(fn) end
     if ns.RefreshSettings then ns.RefreshSettings() end
     if ns.RefreshBoard then ns.RefreshBoard() end
+end
+
+-- The dungeons with goals, for the Group goals window's list: only those for your level when that's
+-- ticked, and keep (the one shown).
+function ns.GoalDungeonChoices(keep)
+    local list = {}
+    for _, d in ipairs(ns.GoalDungeons()) do
+        if d.key == keep or not ns.OnlyMyLevel() or ns.LevelFits(d.min, d.max, ns.GoalTopBossLevel(d.key)) then
+            local range = d.min and (d.max and d.max ~= d.min and (" (%d-%d)"):format(d.min, d.max) or (" (%d)"):format(d.min)) or ""
+            list[#list + 1] = { value = d.key, text = d.key .. range }
+        end
+    end
+    return list
 end
 
 local function Fits(id)

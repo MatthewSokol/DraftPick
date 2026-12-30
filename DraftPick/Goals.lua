@@ -1,9 +1,9 @@
 -- Draft Pick: instance goals (BACKLOG 20; the "goals" feature flag). For each dungeon each
 -- character has goals: XP, Quests and a loot checklist. The defaults follow what the dungeon
--- offers and what you have (GoalData.lua, Items.lua); your edits are kept as Save (until you
--- change them) or Save for this session (until you log out; kept through /reload). XP and Quests
--- keep only the differences from the defaults. The loot is a wishlist with a tier per item
--- (Wishlist.lua): automatic, or manual once you save a pick. An item you get drops off it.
+-- offers and what you have (GoalData.lua, Items.lua). There's no editor (GoalSources.lua): choices saved
+-- by versions before 1.6.0 (goals, goalSession, wishModes) are still read, never written, so Goal
+-- Getter can import them. The loot is a wishlist with a tier per item (Wishlist.lua); an item you get
+-- drops off it.
 local _, ns = ...
 
 local function CharDB()
@@ -76,15 +76,6 @@ function ns.Owned(id)
     local seen = CharDB().goalSeen
     return seen ~= nil and seen[id] == true and not ns.WantAgain(id)
 end
--- Your word on it, on every dungeon's list at once and without making any of them manual:
--- had = true: you have or had it. false: you want it (again), until you get another one.
-function ns.SetHad(id, had)
-    local db = CharDB()
-    db.goalSeen, db.goalAgain = db.goalSeen or {}, db.goalAgain or {}
-    if had then db.goalSeen[id], db.goalAgain[id] = true, nil
-    else db.goalAgain[id] = ns.ItemCount(id) end
-    ns.GoalsChanged(true)
-end
 
 -- A saved pick as a tier (older versions kept ticks: wanted or not).
 local function Pick6(v)
@@ -154,7 +145,7 @@ end
 local listeners, soon = {}, false
 function ns.OnGoalsChanged(fn) listeners[#listeners + 1] = fn end
 
--- Goals changed (an edit, an item you got, a level): recount, and tell the editors and the
+-- Goals changed (an edit, an item you got, a level): recount, and tell the windows and the
 -- group. From events: once for a burst.
 function ns.GoalsChanged(now)
     if not now then
@@ -165,64 +156,6 @@ function ns.GoalsChanged(now)
     memo = {}
     for _, fn in ipairs(listeners) do pcall(fn) end
     if ns.RefreshBoard then ns.RefreshBoard() end
-end
-
--- changes = { xp = bool, quests = bool, items = { [id] = tier } }; where = "saved" or
--- "session". A saved XP or Quests choice that matches the default isn't kept (the default
--- follows the game); a session choice is measured against the saved one. Saving a loot pick
--- for good makes the dungeon's list manual, starting from the list as it was. Saving for
--- good clears the same session edits.
-function ns.SaveGoals(key, changes, where)
-    local g = key and ns.MyGoals(key)
-    if not g then return end
-    local saved = Edits("saved")[key] or {}
-    local function Base(default, savedChoice)
-        if where == "session" and savedChoice ~= nil then return savedChoice end
-        return default
-    end
-    local into = Edits(where)
-    local t = into[key] or {}
-    local session = where ~= "session" and Edits("session")[key]
-    for _, field in ipairs({ "xp", "quests" }) do
-        local want = changes[field]
-        if want ~= nil then
-            if want == Base(g[field .. "Default"], saved[field]) then t[field] = nil else t[field] = want end
-            if session then session[field] = nil end
-        end
-    end
-    local byId = {}
-    for _, item in ipairs(g.list) do byId[item.id] = item end
-    if where ~= "session" and next(changes.items or {}) and g.mode ~= "manual" then
-        t.items, t.again = {}, nil
-        for _, item in ipairs(g.list) do if item.base <= 4 then t.items[item.id] = item.base end end
-    end
-    if where ~= "session" and next(changes.items or {}) then
-        local db = CharDB()
-        db.wishModes = db.wishModes or {}
-        db.wishModes[key] = "manual"
-    end
-    for id, tier in pairs(changes.items or {}) do
-        local item = byId[id]
-        if item then
-            t.items = t.items or {}
-            if where == "session" and tier == item.base then t.items[id] = nil else t.items[id] = tier end
-            if where ~= "session" and ns.Owned(id) then -- you have one and want another
-                t.again = t.again or {}
-                t.again[id] = tier <= 4 or nil
-            end
-            if session and session.items then session.items[id] = nil end
-        end
-    end
-    if t.items and next(t.items) == nil then t.items = nil end
-    into[key] = next(t) and t or nil
-    ns.GoalsChanged(true)
-end
-
--- Back to the defaults in a dungeon (saved and session edits both, and the default mode).
-function ns.ResetGoals(key)
-    if CharDB().wishModes then CharDB().wishModes[key] = nil end
-    Edits("saved")[key], Edits("session")[key] = nil, nil
-    ns.GoalsChanged(true)
 end
 
 -- The dungeon goals are about right now: the one you're in, else your group's own listing,

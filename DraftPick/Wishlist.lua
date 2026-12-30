@@ -26,26 +26,19 @@ function ns.TierWeight(t) return ns.Tier(t).weight end
 
 -- Modes -----------------------------------------------------------------------------------
 
+-- (A dungeon can also be "manual": picks saved before 1.6.0.)
 ns.WISH_MODES = {
     { value = "all", text = "BiS + upgrades", tip = "Everything that's an upgrade for you. Follows your gear and level." },
     { value = "bis", text = "BiS only", tip = "Only the best drop for each slot. Follows your gear and level." },
-    { value = "manual", text = "Manual", tip = "Your own picks, until you change them. Refresh fills them in from the automatic list." },
 }
-function ns.WishModeText(m)
-    for _, c in ipairs(ns.WISH_MODES) do if c.value == m then return c.text end end
-end
-function ns.WishDefault() return DraftPickDB and DraftPickDB.wishDefault or "all" end
+function ns.WishDefault() return DraftPickDB and DraftPickDB.wishDefault == "bis" and "bis" or "all" end
 function ns.SetWishDefault(m) DraftPickDB.wishDefault = m ~= "all" and m or nil; ns.GoalsChanged(true) end
 -- A dungeon's mode, and whether it's its own (else the default).
 function ns.WishMode(key)
-    local own = CharDB().wishModes and CharDB().wishModes[key]
-    return own or ns.WishDefault(), own ~= nil
-end
-function ns.SetWishMode(key, m)
     local db = CharDB()
-    db.wishModes = db.wishModes or {}
-    db.wishModes[key] = m ~= "default" and m or nil
-    ns.GoalsChanged(true)
+    local own = db.wishModes and db.wishModes[key]
+    if not own and DraftPickDB.wishDefault == "manual" and db.goals and db.goals[key] and db.goals[key].items then own = "manual" end
+    return own or ns.WishDefault(), own ~= nil
 end
 
 -- Your specs --------------------------------------------------------------------------------
@@ -451,7 +444,6 @@ function ns.WatchSource()
 end
 
 -- true while the first best in slot ranking is being made: until then the best items read as upgrades.
-function ns.WishRanking() return building and not best and true or false end
 
 local function IsBest(f, which, score)
     if not best then

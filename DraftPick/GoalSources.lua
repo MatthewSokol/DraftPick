@@ -1,7 +1,7 @@
 -- Draft Pick: which addon your goals come from when groups are ranked and goals are shared: Goal
 -- Getter, Forever Leveling BiS (its open wish list) or Draft Pick's own (Goals.lua). One at a time,
--- read in game through what each addon publishes. The goals editor
--- stay on Draft Pick's own list.
+-- read in game through what each addon publishes. Draft Pick's own can't be changed in Draft Pick: it
+-- works in the background, and Goal Getter can import what was saved.
 local _, ns = ...
 
 local STARRED = 2 -- a wish list has no tiers: each item counts as a main spec upgrade
@@ -42,7 +42,7 @@ local SOURCES = {
         return { xp = g.xp and true or false, quests = g.quests and true or false, items = items }
       end },
     { key = "flb", text = "Forever Leveling BiS", folder = "ForeverLevelingBiS", ready = FLB, waiting = "Installed, but turned off or an older version.",
-      tip = "The items on its open wish list, each as an upgrade. XP and quests stay as on the Goals page.",
+      tip = "The items on its open wish list, each as an upgrade. XP and quests follow your level and quest log.",
       read = function(key, own)
         local list, items = FLB().GetWishList(), {}
         if type(list) ~= "table" then return nil end
@@ -53,7 +53,7 @@ local SOURCES = {
         end
         return { xp = own.xp, quests = own.quests, items = items }
       end },
-    { key = "own", text = "Draft Pick's own goals", ready = function() return true end, tip = "The list on the Goals page." },
+    { key = "own", text = "Draft Pick's own goals", ready = function() return true end, tip = "Worked out from your gear, level and quests, plus anything you saved in an older Draft Pick. They can't be changed here." },
 }
 local function Source(key) for _, s in ipairs(SOURCES) do if s.key == key then return s end end end
 
@@ -85,17 +85,48 @@ function ns.GoalsInUse(key)
 end
 ns.OnGoalsChanged(function() memo = {} end)
 
--- Under the goals editor, which shows Draft Pick's own list: what the ranking uses instead.
-function ns.GoalSourceNote()
-    local s = InUse()
-    return s.key ~= "own" and ("Groups are ranked by " .. s.text .. ", not this list.") or nil
-end
-
 local function Installed(folder)
     local get = (C_AddOns and C_AddOns.GetAddOnInfo) or GetAddOnInfo
     local ok, name, _, _, _, reason = pcall(get, folder)
     return ok and name and reason ~= "MISSING"
 end
+-- Goal Getter: "on" (it shares goals), "old" (on, but it doesn't), "off" (installed) or "missing".
+local function GoalGetter()
+    if GG() then return "on" end
+    local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
+    if loaded and loaded("GoalGetter") then return "old" end
+    return Installed("GoalGetter") and "off" or "missing"
+end
+local ADVICE = {
+    old = "Goal Getter is on, but this version doesn't share its goals. Update it to use them here.",
+    off = "Goal Getter is installed but turned off. Turn it on in the game's AddOns list to choose your own goals.",
+    missing = "To choose your own goals, get Goal Getter, or star items in Forever Leveling BiS. Draft Pick uses either.",
+}
+-- For the Goals tab and page: a title and what to do.
+function ns.GoalsStatus()
+    local s = InUse()
+    if s.key == "gg" then return "Your goals come from Goal Getter.", "Draft Pick ranks groups by them and shares them with your group's Draft Picks." end
+    if s.key == "flb" then
+        return "Your goals come from Forever Leveling BiS.", "The items on its open wish list. Star or unstar items there (/bis)."
+    end
+    local text = "They're worked out from your gear, level and quests, plus anything you saved in an older Draft Pick.\n\n"
+        .. (GG() and "Goal Getter is ready: pick it under Wishlists and goals in the settings to use its goals." or ADVICE[GoalGetter()])
+    if not ns.GoalJournal() then
+        text = text .. "\n\n|cffff4d4dError: no loot source found. Install or turn on DungeonJournal, DungeonMaster, AtlasLoot or AllTheThings, then restart the game.|r"
+    end
+    local warn = ns.WishSpecWarning()
+    return "Your goals are automatic.", warn and text .. "\n\n|cffff9933" .. warn .. "|r" or text
+end
+function ns.CanOpenGoalGetter() return GoalGetter() ~= "missing" and GoalGetter() ~= "off" and type(SlashCmdList.GOALGETTER) == "function" end
+function ns.OpenGoalGetter() if ns.CanOpenGoalGetter() then SlashCmdList.GOALGETTER("") end end
+-- Once for each state: where to choose goals, now that Draft Pick has no editor.
+function ns.GoalNotice()
+    local state = GoalGetter()
+    if InUse().key ~= "own" or state == "on" or DraftPickDB.goalNotice == state or (ns.IsDemo and ns.IsDemo()) then return end
+    DraftPickDB.goalNotice = state
+    ns.Print("your dungeon goals are automatic. " .. ADVICE[state])
+end
+
 function ns.GoalSourceText()
     local s, missing = InUse()
     return (DraftPickDB.goalSource and not missing and "" or "Auto: ") .. s.text
@@ -124,5 +155,6 @@ f:SetScript("OnEvent", function(self)
     self:UnregisterAllEvents()
     local function Changed(key) return function() if InUse().key == key then ns.GoalsChanged() end end end
     if FLB() and type(FLB().OnWishListChanged) == "function" then pcall(FLB().OnWishListChanged, Changed("flb")) end
+    C_Timer.After(8, ns.GoalNotice) -- after the login messages
     if GG() and type(GG().OnGoalsChanged) == "function" then pcall(GG().OnGoalsChanged, Changed("gg")) end
 end)

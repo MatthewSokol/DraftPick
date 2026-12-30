@@ -10,6 +10,7 @@
 ## X-Curse-Project-ID: 1862177
 ## X-Website: https://www.curseforge.com/projects/1862177
 ## X-License: MIT
+## X-Goals: external
 ## X-Roll-Window: none
 
 Core.lua
@@ -30,7 +31,6 @@ LootPage.lua
 Wishlist.lua
 Goals.lua
 GoalSources.lua
-GoalsEditor.lua
 GoalsPage.lua
 WishPage.lua
 GoalsComm.lua

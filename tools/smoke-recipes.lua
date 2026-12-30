@@ -44,18 +44,24 @@ Is("1.4 another profession's", 3, 6, "not your profession")
 local robe = Item(40)
 Is("1.5 it makes a bind-on-pickup robe: the robe's tier", 4, robe.tier, "makes Robe of Tests: " .. robe.why)
 Is("1.6 it makes something you don't wear: for your profession", 5, 2, "for your Tailoring")
-ns.SetHad(40, true)
+local function Had(id, had) -- the choices older versions saved
+  local db = DraftPickCharDB
+  db.goalSeen, db.goalAgain = db.goalSeen or {}, db.goalAgain or {}
+  if had then db.goalSeen[id] = true else db.goalAgain[id] = ns.ItemCount(id) end
+  ns.GoalsChanged(true)
+end
+Had(40, true)
 Is("1.7 you have the robe: the recipe too", 4, 7, "makes Robe of Tests: you have or had it")
 Is("1.8 and the robe itself", 40, 7, "you have or had it")
-COUNT[40] = 1; ns.SetHad(40, false)
+COUNT[40] = 1; Had(40, false)
 local again, g = Item(40)
 EXPECT("2.1 want it again: its own tier, still automatic", again.tier == robe.tier and g.mode == "all" and DraftPickCharDB.wishModes == nil, again.tier)
 FIRE("BAG_UPDATE_DELAYED"); RUN_TIMERS()
 EXPECT("2.2 the one you still have doesn't undo it", Item(40).tier <= 4, Item(40).tier)
 COUNT[40] = 0; FIRE("BAG_UPDATE_DELAYED"); COUNT[40] = 1; FIRE("BAG_UPDATE_DELAYED")
 EXPECT("2.3 another one does", Item(40).tier == 7, Item(40).tier)
-ns.SetHad(2, false)
+Had(2, false)
 Is("2.4 a recipe you know, wanted again", 2, 2, "for your Alchemy")
-ns.SetWishMode("Keep", "manual")
+DraftPickCharDB.wishModes = { Keep = "manual" }; ns.GoalsChanged(true)
 EXPECT("2.5 a manual list shows it too", Item(40).tier == 7 and ns.MyGoals("Keep").mode == "manual", Item(40).tier)
 EXPECT("2.6 sorted between Don't care and Can't equip", ns.TierOrder(5) < ns.TierOrder(7) and ns.TierOrder(7) < ns.TierOrder(6))

@@ -137,9 +137,8 @@ end
 
 -- Made-up instance goals for the Goals step: The Deadmines' real loot (names, slots and quality
 -- as ForeverDungeonJournal lists them; icons from the game's item database, which needs no item
--- cached or owned), with made-up tiers. Their tooltips are written line by line
--- (ns.GoalItemTooltip), never through the game's item tooltip, where other addons add your own
--- character's data. Picks changed in the tour stay in the tour.
+-- cached or owned), with made-up tiers. Their tooltips (GroupWindow.lua) are written line by line,
+-- never through the game's item tooltip, where other addons add your own character's data.
 local GOAL_DUNGEON = "The Deadmines"
 -- id, name, slot and type, boss, tier (Wishlist.lua; don't care without one)
 local GOAL_LOOT = {
@@ -155,7 +154,6 @@ local GOAL_LOOT = {
     { 5191, "Cruel Barb", "One-Hand, Sword", "Edwin VanCleef" },
 }
 local GOAL_QUESTS = { { name = "The Defias Brotherhood" }, { name = "Red Silk Bandanas" } }
-local goalEdits -- the tour's own picks: { xp, quests, items = { [id] = tier } }, each with where = "saved" or "session"
 ns.DEMO_GOAL_LOOT = GOAL_LOOT
 
 local function Icon(id)
@@ -164,23 +162,18 @@ local function Icon(id)
     return icon or "Interface\\Icons\\INV_Misc_QuestionMark"
 end
 local WHY = { "best for its slot", "an upgrade", "off spec: best for its slot", "off spec: an upgrade", "not an upgrade" }
-local made -- the list, kept until a pick or the mode changes it: ranking asks for it thousands of times
+local made -- the list, kept until the mode changes it: ranking asks for it thousands of times
 local function DemoGoals()
-    local mode, own = ns.WishMode(GOAL_DUNGEON)
-    if made and made.edits == goalEdits and made.mode == mode and made.modeOwn == own then return made end
-    local e = goalEdits or { items = {} }
-    local g = { key = GOAL_DUNGEON, demo = true, edits = goalEdits, items = {}, list = {}, questList = GOAL_QUESTS,
+    local mode = ns.WishDefault()
+    if made and made.mode == mode then return made end
+    local g = { key = GOAL_DUNGEON, demo = true, items = {}, list = {}, questList = GOAL_QUESTS,
         xpDefault = true, xpWhy = "bosses still give you XP", questsDefault = true, questsWhy = #GOAL_QUESTS .. " to do" }
-    g.mode, g.modeOwn = mode, own
-    g.xp, g.xpEdited = e.xp == nil and true or e.xp, e.xp ~= nil and e.where or nil
-    g.quests, g.questsEdited = e.quests == nil and true or e.quests, e.quests ~= nil and e.where or nil
+    g.mode, g.xp, g.quests = mode, true, true
     for _, l in ipairs(GOAL_LOOT) do
         local auto = l[5] or 5
         local item = { id = l[1], demo = true, name = l[2], quality = 3, icon = Icon(l[1]), boss = l[4],
             lines = { l[3], "Dropped by " .. l[4] }, auto = auto, why = WHY[auto] }
-        item.base = g.mode == "bis" and ns.BisOnly(auto) or auto
-        item.tier = item.base
-        if e.items[l[1]] ~= nil and g.mode == "manual" then item.tier, item.edited = e.items[l[1]], e.where end
+        item.tier = g.mode == "bis" and ns.BisOnly(auto) or auto
         item.want = item.tier <= 4
         if item.want then g.items[l[1]] = item.tier end
         g.list[#g.list + 1] = item
@@ -190,25 +183,10 @@ local function DemoGoals()
 end
 
 local myGoals, goalDungeons, goalDungeon, goalJournal = ns.MyGoals, ns.GoalDungeons, ns.GoalDungeon, ns.GoalJournal
-local saveGoals, resetGoals = ns.SaveGoals, ns.ResetGoals
 function ns.MyGoals(key) if not on then return myGoals(key) end return key == GOAL_DUNGEON and DemoGoals() or nil end
 function ns.GoalDungeons() if not on then return goalDungeons() end return { { key = GOAL_DUNGEON, min = 17, max = 26 } } end
 function ns.GoalDungeon() if not on then return goalDungeon() end return GOAL_DUNGEON end
 function ns.GoalJournal() if not on then return goalJournal() end return true end
-function ns.SaveGoals(key, changes, where)
-    if not on then return saveGoals(key, changes, where) end
-    made = nil
-    goalEdits = goalEdits or { items = {} }
-    goalEdits.where = where
-    if changes.xp ~= nil then goalEdits.xp = changes.xp end
-    if changes.quests ~= nil then goalEdits.quests = changes.quests end
-    for id, v in pairs(changes.items or {}) do
-        goalEdits.items[id] = v
-        DraftPickCharDB.wishModes = { [key] = "manual" }
-    end
-    ns.GoalsChanged(true)
-end
-function ns.ResetGoals(key) if not on then return resetGoals(key) end goalEdits, DraftPickCharDB.wishModes = nil, nil; ns.GoalsChanged(true) end
 
 -- The tour's group: what two made-up members want, and one who shares nothing.
 function ns.DemoGroupGoals()
@@ -243,7 +221,6 @@ function ns.DemoStart()
         return v
     end })
     ns.whispers = {}
-    goalEdits = nil
     on = true
 end
 function ns.DemoStop()

@@ -53,9 +53,9 @@ local STEPS = {
         "Right-click a row on the board to favorite or block that player or their guild. This tab lists all four lists.",
         "Turn it on for real in /draft advanced." } },
     { key = "goals", title = "Instance goals", stage = View("goals"), lines = {
-        "What you still want from a dungeon: XP, quests and a loot wishlist. Each item has a tier, from MS BiS (main spec, best in slot) to Don't care.",
-        "The list fills itself in. Click an item to change its tier: Save makes the list manual, and Refresh fills it in again. It also opens beside the listing tab.",
-        "Gear competition counts only what someone still wants, and Draft Pick users in a group share lists. These are made up; nothing is saved." } },
+        "What you still want from a dungeon: XP, quests and loot, each item with a tier from MS BiS (main spec, best in slot) to OS upgrade.",
+        "You choose them in Goal Getter, or as a wish list in Forever Leveling BiS. Without either, Draft Pick works them out from your gear.",
+        "Gear competition counts only what someone still wants, and Draft Pick users in a group share their goals." } },
     { key = "group", title = "Your group's goals", stage = function() ns.SetView("goals"); ns.ShowGroupGoals() end, lines = {
         "Group's goals on the Goals tab (or /draft group) shows what everyone in your group with Draft Pick wants from a dungeon you pick.",
         "Each row: the item, the highest tier anyone wants it at, who wants it and how much, and what drops it. The two tier lists on top show more or less.",
@@ -132,7 +132,6 @@ local function Refresh()
     if ns.RefreshSettings then ns.RefreshSettings() end
     ns.RunFeatureHooks("goals") -- last: the tour's made-up goals in, or yours back, then the board is ranked once
     if ns.RefreshWhispers then ns.RefreshWhispers() end
-    if ns.ResetGoalEditors then ns.ResetGoalEditors() end
 end
 
 function ns.DemoGo(i)

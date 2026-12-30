@@ -62,7 +62,7 @@ wish = { { id = 5 } }; onWish()
 Is("2.8 its list changed", Items(), "5:2")
 wish = nil; ns.GoalsChanged()
 Is("2.9 it can't say yet: not known, not empty", Items(), "nil")
-EXPECT("2.10 the editor says so", ns.GoalSourceNote():find("Forever Leveling BiS") ~= nil)
+EXPECT("2.10 the Goals tab says where they come from", ns.GoalsStatus():find("Forever Leveling BiS") ~= nil)
 demo = true; Is("2.11 the demo tour keeps its made-up goals", Items(), "1:1"); demo = false
 ForeverLevelingBiS_API.GetWishList = function() error("changed") end; ns.GoalsChanged()
 Is("2.12 it fails: ours, said once", Items() .. Items("Abbey") .. #logged, "1:11:11")

@@ -54,7 +54,7 @@ local function NewNS()
     Me = function() return { class = CLASS, level = 20, kind = "caster", roles = { "HEALER" } } end,
     FullName = function(n) return n and (n:match("^[^-]+") .. "-Realm") end, IsBlocked = function() return false end,
     LevelFits = function() return true end, OnFeature = function() end, SearchedDungeons = function() return {} end,
-    Duplicate = function() return 0 end }, { __index = function(_, k) if k:match("^Refresh") or k == "OnLevelFilter" then return function() end end end })
+    Duplicate = function() return 0 end }, { __index = function(_, k) if k:match("^Refresh") then return function() end end end })
 end
 KNOWN_EVENTS.CHAT_MSG_ADDON, KNOWN_EVENTS.PLAYER_EQUIPMENT_CHANGED = true, true
 local ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "LootSources.lua", "Spec.lua", "Wishlist.lua", "Goals.lua", "GoalSources.lua", "GoalsComm.lua", "GoalsUse.lua" }, NewNS())
@@ -75,27 +75,36 @@ I[12][7] = 7; ns.WishStale(); RUN_TIMERS()
 Is("1.4 a better belt in another dungeon: this one is only an upgrade", Tiers(), { [1] = 2 })
 I[12][7] = 4; ns.WishStale(); RUN_TIMERS()
 
-ns.SetWishMode(KEY, "bis")
+-- Choices saved by versions with a goals editor (up to 1.5.x), as they are on disk.
+local function Saved(key, items, mode)
+    DraftPickCharDB.goals = items and { [key] = { items = items } } or nil
+    DraftPickCharDB.wishModes = mode and { [key] = mode } or nil
+    ns.GoalsChanged(true)
+end
+Saved(KEY, nil, "bis")
 Is("2.1 BiS only", Tiers(), { [1] = 1, [2] = 5, [3] = 3, [4] = 5, [7] = 5 })
-ns.SetWishMode(KEY, "default"); ns.SetWishDefault("bis")
+Saved(KEY); ns.SetWishDefault("bis")
 Is("2.2 the default mode applies to dungeons without their own", Tiers(), { [2] = 5 })
 ns.SetWishDefault("all")
-ns.SaveGoals(KEY, { items = { [6] = 2 } }, "saved")
-EXPECT("2.3 saving a pick makes the list manual", (ns.WishMode(KEY)) == "manual")
-Is("2.4 a manual list starts from the list as it was", Tiers(), { [1] = 1, [2] = 2, [3] = 3, [6] = 2, [5] = 6, [11] = 5 })
+Saved(KEY, { [1] = 1, [2] = 2, [3] = 3, [6] = 2 }, "manual")
+EXPECT("2.3 a list saved by hand is still read", (ns.WishMode(KEY)) == "manual")
+Is("2.4 with its picks", Tiers(), { [1] = 1, [2] = 2, [3] = 3, [6] = 2, [5] = 6, [11] = 5 })
 I[2][7] = 50; ns.WishStale(); RUN_TIMERS()
 Is("2.5 a manual list doesn't follow your gear", Tiers(), { [1] = 1, [2] = 2 })
 I[2][7] = 3; ns.WishStale(); RUN_TIMERS()
-ns.SaveGoals(KEY, { items = { [1] = 5 } }, "session")
+DraftPickCharDB.goalSession = { [KEY] = { items = { [1] = 5 } } }; ns.GoalsChanged(true)
 Is("2.6 a session pick", Tiers(), { [1] = 5 })
 DraftPickCharDB.goalSession = nil; ns.GoalsChanged(true)
 Is("2.7 the session ends: the saved pick is back", Tiers(), { [1] = 1 })
 DraftPickCharDB.goalSeen = { [1] = true }; ns.GoalsChanged(true)
 Is("2.8 an item you got drops off, also from a manual list", Tiers(), { [1] = 7 })
-ns.SaveGoals(KEY, { items = { [1] = 2 } }, "saved")
-Is("2.9 unless you pick it again", Tiers(), { [1] = 2 })
-ns.ResetGoals(KEY); DraftPickCharDB.goalSeen = nil; ns.GoalsChanged(true)
-EXPECT("2.10 Defaults: back to automatic", (ns.WishMode(KEY)) == "all")
+DraftPickCharDB.goals[KEY].items[1], DraftPickCharDB.goals[KEY].again = 2, { [1] = true }; ns.GoalsChanged(true)
+Is("2.9 unless you had picked it again", Tiers(), { [1] = 2 })
+DraftPickCharDB.goalSeen = nil; Saved(KEY); DraftPickDB.wishDefault = "manual"
+EXPECT("2.10 manual as the old default, nothing saved for this dungeon: automatic", (ns.WishMode(KEY)) == "all")
+Saved(KEY, { [6] = 2 })
+EXPECT("2.10.1 with picks saved for it: those", (ns.WishMode(KEY)) == "manual")
+DraftPickDB.wishDefault = nil; Saved(KEY)
 DraftPickCharDB.goals = { [KEY] = { items = { [6] = true, [1] = false } } }; ns.GoalsChanged(true)
 Is("2.11 ticks from before tiers still count", Tiers(), { [6] = 2, [1] = 5 })
 DraftPickCharDB.goals = nil; ns.GoalsChanged(true)

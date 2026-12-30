@@ -1,4 +1,4 @@
--- Draft Pick: the Group goals window (/draft group, or Group's goals on the goals editor). One row per item your
+-- Draft Pick: the Group goals window (/draft group, or Group's goals on the Goals tab). One row per item your
 -- group wants in a dungeon: the item, the highest tier anyone wants it at, who wants it and how much, and what drops
 -- it. Three dropdowns: the dungeon, the lowest "highest tier" that still gets a row, and the lowest tier a person is
 -- still named for. Laid out like Goal Getter's window.
@@ -52,7 +52,7 @@ local function Facts(d)
     return f.name or a.name or ("item " .. d.id), f.icon or a.icon, f.quality or a.quality or 1
 end
 
--- The tooltip opens once the mouse has rested on a row, as in the goals editor.
+-- The tooltip opens once the mouse has rested on a row, a tooltip can take 50 ms with many addons.
 local function Enter(row)
     moves, over = moves + 1, row
     local move = moves

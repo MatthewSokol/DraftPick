@@ -46,15 +46,14 @@ if (entries[0] && released && newer(entries[0].v, released) && !unreleased)
   problems.push(`WhatsNew.lua: ${entries[0].v} is newer than the changelog's ${released} and nothing is unreleased`);
 
 // 4. Demo items never reach the game's item tooltip (other addons add the player's own data there):
-//    the demo files call no item-tooltip setter, and the goals' tooltip skips SetHyperlink for demo items.
+//    the demo files call no item-tooltip setter, and the Group goals window's tooltip skips SetHyperlink for them.
 const ITEM_TIP = /:(SetHyperlink|SetItemByID|SetBagItem)\(/;
 for (const f of ["Demo.lua", "DemoTour.lua"]) {
   read(f).split(/\r?\n/).forEach((l, i) => {
     if (ITEM_TIP.test(l.replace(/--.*$/, ""))) problems.push(`${f}:${i + 1}: a demo tooltip through the game's item tooltip`);
   });
 }
-const goalTip = (read("GoalsEditor.lua").match(/function ns\.GoalItemTooltip[\s\S]*?\nend/) || [""])[0];
-if (!/not item\.demo/.test(goalTip)) problems.push("GoalsEditor.lua: ns.GoalItemTooltip must write demo items itself (no SetHyperlink)");
+if (!/about\.demo then[\s\S]*?else GameTooltip:SetHyperlink/.test(read("GroupWindow.lua"))) problems.push("GroupWindow.lua: the tooltip must write demo items itself (no SetHyperlink)");
 const toc = read(path.basename(path.resolve(dir)) + ".toc");
 const outside = toc.replace(/#@do-not-package@[\s\S]*?#@end-do-not-package@/g, "");
 if (/DemoShots/.test(outside)) problems.push("TOC: DemoShots.lua outside the #@do-not-package@ block");
