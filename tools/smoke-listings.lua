@@ -69,6 +69,9 @@ EXPECT("3.1 the board closed: listed 2 more minutes, then off, and the channel l
 DraftPickBoard:Show(); Tick(); Tick(); Take()
 
 -- 4 Others
+Tick(20)
+EXPECT("4.0 nothing came back: the footer doesn't claim you're listed", ns.ListingEcho() == "no" and ns.ListingFooter():find("may not be reaching") ~= nil, ns.ListingFooter())
+Take()
 local function Hear(text, who) FIRE("CHAT_MSG_ADDON", "DraftPickList", text, "CHANNEL", who); RUN_TIMERS() end
 Hear("L;1;21;MAGE;D;7;1;", "Ann Lee"); Hear("L;1;22;WARRIOR;T;7;3;H", "Tom"); Hear("L;1;21;ROGUE;D;8;1;", "Other")
 Hear("L;1;99;MAGE;D;7;1;", "Bad1"); Hear("L;1;21;WIZARD;D;7;1;", "Bad2"); Hear("|cffjunk", "Bad3"); Hear("L;1;20;PRIEST;HD;7;1;", "Me")
@@ -85,6 +88,11 @@ Hear("L;1;21;MAGE;D;7;1;", "Ann Lee"); NOW = NOW + 200
 EXPECT("4.7 forgotten when not heard for a while", #ns.ReadAllSolo() == 0)
 Tick(); Take(); NOW = NOW + 20; Hear("A;1;21;MAGE;D;7;1;", "New")
 EXPECT("4.8 a newcomer asks: yours is sent once more", Take():find("L;1;20", 1, true) ~= nil)
+
+-- 4b The echo: your own message coming back is the proof that the channel delivers
+local before = #ns.ReadAllSolo(); Hear("L;1;20;PRIEST;HD;7;1;", "Me")
+EXPECT("4.9 it came back: listed, and you aren't shown to yourself", ns.ListingEcho() == "yes" and ns.ListingFooter():find("You're listed", 1, true) ~= nil and #ns.ReadAllSolo() == before)
+Take()
 
 -- 5 Choices
 Hear("L;1;21;MAGE;D;7;1;", "Ann Lee")

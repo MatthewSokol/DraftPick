@@ -8,6 +8,8 @@
 -- Nothing is sent or joined until you've closed a one-time notice (it has a "Don't list me"
 -- button). If the server refuses the channel, Draft Pick stops for a while, then for good
 -- after three times, and Blizzard's listings carry on as always.
+-- The channel sends your own messages back to you. That echo is how Draft Pick knows it works:
+-- the game can accept a message and still not deliver it.
 -- Messages: "L;1;<level>;<class>;<roles>;<activity id>;<size>;<open seats>" lists you ("A;..."
 -- the same, and asks the others to list themselves again); "X" takes it off.
 local _, ns = ...
@@ -18,6 +20,8 @@ local KEYS = { T = "TANK", H = "HEALER", D = "DAMAGER" }
 
 local listed = {} -- others' listings by full name: { name, class, level, roles, act, size, open, at }
 local last = { at = -1000 } -- your own last message: payload, at
+local echo = {} -- first: your first message in this channel; at: your last one that came back
+local ECHO = 15 -- seconds to wait for it
 local running, joined, joinAt, openAt = false, false, 0, -1000
 local refused, retryAt, loginAt = 0, 0, nil
 
@@ -56,7 +60,7 @@ local function Number()
 end
 
 local function Refuse(why)
-    refused, joined, listed = refused + 1, false, {}
+    refused, joined, listed, echo = refused + 1, false, {}, {}
     retryAt = refused >= 3 and math.huge or GetTime() + 900 * 2 ^ (refused - 1)
     ns.Log("basic", "Draft Pick listings aren't available right now (" .. why .. "). The Group Finder's own listings still show.")
 end
@@ -77,7 +81,7 @@ end
 
 local function Leave()
     if not joined then return end
-    joined, listed = false, {}
+    joined, listed, echo = false, {}, {}
     if Number() and LeaveChannelByName then pcall(LeaveChannelByName, CHANNEL) end
 end
 
@@ -87,10 +91,21 @@ local function SendList(text)
     local n = Number()
     if not n then return false end
     local ok, code = pcall(C_ChatInfo.SendAddonMessage, PREFIX, text, "CHANNEL", n)
-    if ok and (code == nil or code == true or code == 0) then return true end
+    if ok and (code == nil or code == true or code == 0) then echo.first = echo.first or GetTime(); return true end
     if code == 3 or code == 8 or code == 11 then last.at = GetTime(); return false end -- busy, or a boss fight: later
     Refuse("the server refused a message")
     return false
+end
+
+-- "yes": your messages come back. "no": none has, so others may not get them. nil: too early to say.
+function ns.ListingEcho()
+    if echo.at then return "yes" end
+    return echo.first and GetTime() - echo.first > ECHO and "no" or nil
+end
+local function CheckEcho()
+    if echo.told or ns.ListingEcho() ~= "no" then return end
+    echo.told = true
+    ns.Log("basic", "Your Draft Pick listing was sent, but it didn't come back from the channel, so others may not see it. The Group Finder's own listings still work.")
 end
 
 -- Your listing --------------------------------------------------------------------------------
@@ -141,6 +156,7 @@ function ns.ListingTick()
         if now - joinAt > 10 then Refuse("no channel") end
         return
     end
+    CheckEcho()
     local mine = ns.MyListing()
     if not mine then
         if last.payload then SendList("X"); last.payload = nil end
@@ -177,7 +193,12 @@ end
 
 local function Heard(text, sender)
     local full = ns.FullName(sender)
-    if not full or full == ns.FullName(UnitName("player")) then return end
+    if not full then return end
+    if full == ns.FullName(UnitName("player")) then
+        if not echo.at then ns.Log("basic", "Draft Pick's listing channel works: your own message came back.") end
+        echo.at = GetTime()
+        return
+    end
     if text == "X" then
         if listed[full] then listed[full] = nil; Redraw() end
         return
@@ -277,6 +298,7 @@ function ns.ListingFooter()
     if not last.payload and ns.Visibility() == "listed" and #ns.PickedDungeons() > 1 then
         return " Tick just one dungeon to be listed with Draft Pick."
     end
+    if last.payload and ns.ListingEcho() == "no" then return " Your Draft Pick listing may not be reaching anyone." end
     return last.payload and " You're listed with Draft Pick." or ""
 end
 

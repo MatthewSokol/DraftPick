@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- **Draft Pick listings:** the board said "You're listed with Draft Pick" as soon as the game took the message. It now checks that the message really comes back from the channel, and says so when it doesn't.
+
 ## [1.6.0] - 2026-12-30
 
 ### Added

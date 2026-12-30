@@ -342,6 +342,10 @@ Any character can play these (no items, profession or level needed). Restart the
 - [x] 2.49.1 [beta] [P1] In a dungeon, a wishlist item goes to a roll: only the game's own roll window (or another addon's) shows. No Draft Pick window, banner, countdown or Congratulate, and nothing is rolled for you. No Lua errors. (Passed 2026-12-30.)
 - [ ] 2.49.2 [beta] [P1] `/draft advanced` has no auto roll settings and what's left lines up. `/draft demo` goes from the group's goals straight to Settings.
 
+### 2.51 The listing channel's echo (1.7.0)
+
+- [ ] 2.51.1 [beta] [P1] Alone, with the board on Form and one dungeon ticked that suits your level: within 30 seconds chat says "Draft Pick's listing channel works: your own message came back." and the footer says "You're listed with Draft Pick." If the footer says "may not be reaching anyone", hidden channels don't deliver on Forever: Draft Pick listings and listening to other addons both depend on them.
+
 ### 2.50 No goals editor in Draft Pick (1.6.0)
 
 - [x] 2.50.1 [release] [P1] `tools/smoke-goals-page.lua`: what the Goals tab says for each state of Goal Getter, the popup once, the pages build. `auto validated`
