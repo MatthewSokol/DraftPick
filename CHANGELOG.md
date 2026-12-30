@@ -6,7 +6,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ### Added
 - **Listen to other group addons:** groups that Ultimate Grouper's players list can show on your board too, marked UG. You don't need that addon. It's on by default: untick it on the new Listen to page (`/draft listen`). Every row is marked with where it's from (Bz for Blizzard's Group Finder). Draft Pick only listens: it sends nothing there and saves nothing.
-- **Voice support:** the same page lists the addons Draft Pick would need their author's OK for, each with a link to the addon's page.
+- **+1 integration:** the same page lists the addons Draft Pick would need their author's OK for, each with a link to the addon's page.
 
 ### Fixed
 - **Favorites and blocks with surnames:** a player with a surname whom you added by targeting them, or after a run, wasn't recognized in the Group Finder, so a blocked player could still be proposed. Names you already saved are converted the first time you log in.

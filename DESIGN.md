@@ -529,8 +529,8 @@ board. The player doesn't need the other addon.
   code copied, whatever the license.
 - 22.8 If the server refuses a channel, that source stops, as in 21.5.
 - 22.9 Addons with all rights reserved: a license doesn't forbid listening, but
-  nothing is built until the author agrees. The page names them, with a Voice
-  support button that shows the addon's page link to copy.
+  nothing is built until the author agrees. The page names them, with a +1
+  integration button that shows the addon's page link to copy.
 
 What each addon does, from its public page, or its published files where noted
 (2026-12-30):

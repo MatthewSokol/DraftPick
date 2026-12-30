@@ -289,7 +289,7 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   Design and the list of addons: DESIGN.md 22.
   - 37.1 First: does a hidden channel deliver at all on Forever (TESTING
     2.51.1)? Everything below depends on it.
-  - 37.2 Built: Ultimate Grouper, the Listen to page, Voice support buttons.
+  - 37.2 Built: Ultimate Grouper, the Listen to page, +1 integration buttons.
   - 37.3 Dungeon Mates: rows for players whose class isn't known.
   - 37.4 Write to the three authors (ForeverForge, Nokkan's, Dicebound Sync)
     before the buttons ship. The user sends or approves each message.
