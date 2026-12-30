@@ -197,7 +197,8 @@ its loot. You choose them in **Goal Getter**, or star items on a wish list in
 **Forever Leveling BiS**; Draft Pick ranks by either. Pick which in
 `/draft goals`; the board's **Goals** tab says which is in use. Without either,
 Draft Pick uses its **legacy goals**: worked out by itself, plus anything you
-saved in an older Draft Pick. They can't be changed. Each item has a tier:
+saved in an older Draft Pick. They can't be changed, and a popup tells you once
+that choosing goals has moved to Goal Getter. Each item has a tier:
 
 - **MS BiS** and **MS upgrade:** best in slot, or an upgrade, for your main spec. Recipes for your professions and class items count as MS upgrade.
 - **OS BiS** and **OS upgrade:** the same for your off spec. Spec follows your talents, and off spec is every other spec of your class, or your second talents once you have dual spec.

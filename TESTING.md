@@ -346,10 +346,12 @@ Any character can play these (no items, profession or level needed). Restart the
 
 ### 2.50 No goals editor in Draft Pick (1.6.0)
 
-- [x] 2.50.1 [release] [P1] `tools/smoke-goals-page.lua`: what the Goals tab says for each state of Goal Getter, the chat line once, the pages build. `auto validated`
+- [x] 2.50.1 [release] [P1] `tools/smoke-goals-page.lua`: what the Goals tab says for each state of Goal Getter, the popup once, the pages build. `auto validated`
 - [ ] 2.50.2 [beta] [P1] With Goal Getter on: the board's Goals tab and `/draft goals` say your goals come from Goal Getter, with no list to edit. Text fits, and both buttons work.
-- [ ] 2.50.3 [beta] [P1] Turn Goal Getter off and log in: one chat line says it's turned off, and the Goals tab says the same. The board still ranks. The next login has no chat line. Turn it back on.
+- [ ] 2.50.3 [beta] [P1] Without Goal Getter in the AddOns folder, log in: after about 10 seconds (and after What's new is closed) a popup says goals have moved to Goal Getter, that it isn't installed and where to get it. Text fits. Goals settings opens the goals page. After `/reload` it doesn't come back.
+- [ ] 2.50.8 [beta] [P1] Still without it: `/draft goals` and the board's Goals tab have the orange headline "Goals have moved to Goal Getter" and the same advice, and nothing overlaps. The board still ranks.
+- [ ] 2.50.9 [beta] [P2] Goal Getter installed but turned off: the popup comes once more and says so. Turn on and reload turns it on for this character, and the goals page then says Goal Getter.
 - [ ] 2.50.4 [beta] [P1] The Group Finder's listing tab, a dungeon ticked: no wishlist beside it, no Lua errors.
 - [ ] 2.50.5 [beta] [P1] `/dp settings`: under Draft Pick there's one Wishlists and goals page, no Goals and no Loot sources page, and no Loot sources button on the main page. The page has one dropdown (Auto, Goal Getter, Forever Leveling BiS, Draft Pick's legacy goals), the text under it, two buttons and one tick box; nothing overlaps. `/draft goals` and `/draft wishlist` both open it.
 - [ ] 2.50.7 [beta] [P1] Pick Draft Pick's legacy goals: the text says they can't be changed and how to go back to Goal Getter. Pick Auto: it says Goal Getter again. `/draft demo goals` still shows its text.
-- [ ] 2.50.6 [release] [P1] Goal Getter's build with the goals window is out and its CurseForge page is listed (not Unlisted): the chat line sends players there.
+- [ ] 2.50.6 [release] [P1] Goal Getter's build with the goals window is out and its CurseForge page is listed (not Unlisted): the popup sends players there.

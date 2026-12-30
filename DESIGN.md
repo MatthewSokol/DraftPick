@@ -386,8 +386,10 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
   (picks, modes, specs, upgrade source) is still read, can't be changed, and
   is never deleted, so Goal Getter can import it. One settings page,
   Wishlists and goals, has one dropdown: the source. The list of loot addons
-  read is Goal Getter's page. The Goals tab says which source is in use and what to do; a chat line says it
-  once per state (not installed, off, too old).
+  read is Goal Getter's page. The Goals tab says
+  which source is in use and what to do. Without Goal Getter, a popup
+  (GoalNotice.lua) says once per state (not installed, off, too old) that
+  goals have moved there; a fresh install reads it in the Welcome popup.
 - 18.1 Per character and dungeon: XP, Quests and Loot (a checklist). Saved
   in `DraftPickCharDB.goals` only where they differ from the defaults;
   choices "for this session" end at the next login.

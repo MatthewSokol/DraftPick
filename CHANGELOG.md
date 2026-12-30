@@ -13,7 +13,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - With none of them installed, the Goals tab says so and which addons to install.
 
 ### Changed
-- **One Wishlists and goals page:** the settings have one page for goals instead of two, with one choice: whose goals to use. It and the board's Goals tab say what that means, and have a button for your group's goals. Without Goal Getter, Draft Pick tells you once in chat where to choose your own.
+- **One Wishlists and goals page:** the settings have one page for goals instead of two, with one choice: whose goals to use. It and the board's Goals tab say what that means, and have a button for your group's goals. Without Goal Getter, both say in orange that goals have moved there, and a popup tells you once.
 
 ### Removed
 - **The goals editor:** Draft Pick no longer has its own list to edit, on the Goals tab, in the settings or beside the Group Finder's listing tab. Choose goals in Goal Getter, or star items in Forever Leveling BiS. Without either, Draft Pick uses its legacy goals: worked out by itself, plus what you saved before. They can't be changed.
