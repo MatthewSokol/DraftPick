@@ -316,7 +316,8 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   reason to hold 1.5.0. A half-second frame with the mouse on the Group Finder's
   list is still open: P2 if it turns out to be Draft Pick's.
 - 41 P2 Dungeons with wings: one entry that expands (Scarlet Monastery, Dire
-  Maul, Stratholme, Blackrock Spire). Asked for by the user 2026-12-29. Also a
+  Maul, Stratholme, Blackrock Spire). Asked for by the user 2026-12-29, to be
+  built right after the 1.5.0 Beta ships (approved the same day). Also a
   fix: inside one, the game names only the whole dungeon, so the wishlist you
   set for a wing isn't the one the drop window reads.
   - 41.1 Picks are only ever stored on a wing. The whole dungeon is a view of
