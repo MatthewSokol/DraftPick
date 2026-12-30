@@ -4,6 +4,8 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-30
+
 ### Added
 - **Wishlists:** each dungeon has a loot wishlist that fills itself in, and every item has a tier: MS BiS, MS upgrade, OS BiS, OS upgrade, Don't care, Have/had it or Can't equip (MS is your main spec, OS your other specs). Choose per dungeon, or for all: best in slot and upgrades, best in slot only, or manual. Changing an item makes that dungeon's list manual; Refresh with BiS and Refresh with BiS + upgrades fill it in again, with an Undo. `/draft wishlist` has the settings, including which addon judges upgrades.
 - **Spec and off spec:** choose which specs your wishlists are for, on the Goals tab and in the settings. Spec follows your talents; off spec is every other spec of your class, or your second talents once you have dual spec. Forever Leveling BiS judges any spec you pick, also ones you haven't set up in it. The lists of specs and upgrade addons show their icons.
@@ -16,7 +18,6 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Look only (Advanced, off by default):** see Draft Pick listings without being listed, until you log out.
 - **My role on Join:** Tank, Healer and Damage boxes on the board, in step both ways with the Group Finder's own role boxes.
 - **Right-click menu:** right-click a player on the board for Whisper (opens the conversation, nothing sent), Invite and Send message (your template; hover it to read it first). On Join and Merge it whispers or messages the group's leader; in the whisper panel, Send message is the tailored reply. Favorite and Block stay below when that feature is on.
-
 
 ### Changed
 - **Goals:** the item list has a scrollbar, says how many items there are, and is sorted by tier, most wanted first; click a column header to sort by item, tier, boss or why. The order stays put while you change tiers, until you save or click a header.
