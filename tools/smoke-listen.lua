@@ -5,12 +5,12 @@ UnitName = function() return "Me" end
 UnitLevel = function() return 20 end
 InCombatLockdown = function() return false end
 KNOWN_EVENTS.CHAT_MSG_ADDON, KNOWN_EVENTS.CHAT_MSG_CHANNEL_NOTICE, KNOWN_EVENTS.PLAYER_REGEN_ENABLED = true, true, true
-DraftPickDB, DraftPickCharDB = { listNotice = false, listen = { dicebound = false } }, {}
+DraftPickDB, DraftPickCharDB = { listNotice = false, listen = { dicebound = false, nokkan = false } }, {}
 local VIS = "listed"
 local JOINED, SENT, IN, LEFT, OTHER = {}, 0, false, 0, false
 LeaveChannelByName = function() LEFT = LEFT + 1; IN = false end
 JoinTemporaryChannel = function() end
-GetChannelName = function() return IN and 7 or 0 end -- one channel for all: Dicebound Sync is unticked until part 6
+GetChannelName = function() return IN and 7 or 0 end -- one channel for all: the other two are unticked until parts 6 and 7
 C_ChatInfo = { RegisterAddonMessagePrefix = function() end, SendAddonMessage = function() SENT = SENT + 1 end }
 C_AddOns = { IsAddOnLoaded = function() return OTHER end }
 C_LFGList = { GetActivityInfoTable = function(id) return { fullName = "D" .. id, minLevelSuggestion = id == 9 and 50 or 17, maxLevelSuggestion = id == 9 and 60 or 24 } end }
@@ -100,3 +100,25 @@ FIRE("CHAT_MSG_ADDON", "DiceboundNet", raw, "CHANNEL", "Fay"); FIRE("CHAT_MSG_AD
 EXPECT("6.4 heard on its channel only", #ns.ReadAllSolo() == 1)
 FIRE("CHAT_MSG_ADDON", "DiceboundNet", "D", "CHANNEL", "Fay"); EXPECT("6.5 taken off", #ns.ReadAllSolo() == 0)
 EXPECT("6.6 still nothing sent", SENT == 0)
+
+-- Nokkan's Group Finder: its players' own listings, and the Group Finder's that they pass on
+ns.SetListening("dicebound", false); OTHER, IN = false, false
+DraftPickDB.listen.nokkan = nil; EXPECT("7.1 on by default, like the others", ns.ListenChosen("nokkan"))
+ns.SetListening("nokkan", true)
+EXPECT("7.2 its channel is joined", JOINED[#JOINED] == "NokkansGroupFinder", JOINED[#JOINED])
+C_LFGList.GetAvailableActivities = function() return { 1 } end
+C_LFGList.GetActivityInfoTable = function(id) return id == 1 and { fullName = "The Deadmines", categoryID = 2, minLevelSuggestion = 17, maxLevelSuggestion = 24 } or nil end
+local function Nok(text, who) FIRE("CHAT_MSG_ADDON", "NokkansGF", text, "CHANNEL", who); RUN_TIMERS() end
+local function Find(name) for _, e in ipairs(ns.ReadAllSolo()) do if e.name == name then return e end end end
+Nok("S~2~PRIEST~20~Westfall~LFG~DM~h~~~hi", "Ivy"); Nok("G~2~Joe~MAGE~20~Westfall~LFG~DM~d~1~1~~", "Ivy")
+local ivy, joe = Find("Ivy"), Find("Joe")
+EXPECT("7.3 its player, and one passed on under their own name", ivy and ivy.healer and ivy.zone == "Westfall" and joe and joe.dps and ns.ListingMark(ivy):find("NGF"))
+EXPECT("7.4 each says where it's from", ivy and joe and ns.ListingWords(ivy):find("Listed with Nokkan's Group Finder (NGF), not in the Group Finder", 1, true) and ns.ListingWords(joe):find("in the Group Finder and passed on by Nokkan's", 1, true) ~= nil)
+Nok("G~2~Ivy~MAGE~20~x~LFG~DM~d~1~1~~", "Joe"); Nok("D~2~Ivy", "Joe"); Nok("G~2~Me~MAGE~20~x~LFG~DM~d~1~1~~", "Joe")
+EXPECT("7.5 nobody else changes a player's own listing, or lists you", Find("Ivy") and Find("Ivy").healer and not Find("Me"))
+Nok("X~2", "Joe"); EXPECT("7.6 a Group Finder listing isn't taken off by the addon's own X", Find("Joe") ~= nil)
+NOW = NOW + 400; EXPECT("7.7 their own goes after 6 minutes, one passed on after 10", not Find("Ivy") and Find("Joe"))
+Nok("D~2~Joe", "Ivy"); EXPECT("7.8 gone when it's said to be", not Find("Joe"))
+EXPECT("7.9 the page can be made, with a link for each addon", pcall(ns.CreateListenPage) and SENT == 0)
+SHOWN = nil; for _, src in ipairs(ns.HEAR) do ns.ShowLink(src) if not SHOWN:find(src.url, 1, true) then SHOWN = "" break end end
+EXPECT("7.10 every link opens that addon's page", SHOWN ~= nil and SHOWN ~= "")

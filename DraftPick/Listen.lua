@@ -10,12 +10,17 @@ local MOST = 200 -- groups kept per addon
 local LOGIN_WAIT = 25 -- seconds after login: the game's own channels come first
 
 -- lasts: seconds a group is kept without news of it. finder: its groups are Group Finder listings, passed on.
--- peek: what the addon itself already heard, when it's installed.
+-- peek: what the addon itself already heard, when it's installed. url: its page. Every addon here is named and
+-- linked in README.md, which is also the CurseForge page (tools/check-partners.js).
 ns.HEAR = {
     { key = "grouper", name = "Ultimate Grouper", addon = "Grouper", mark = "UG", channel = "Grouper",
+        url = "https://www.curseforge.com/wow/addons/classicgrouper",
         prefixes = { "GRPR_GRP_UPD", "GRPR_GRP_RMV" }, read = "ReadGrouper", lasts = 900 },
     { key = "dicebound", name = "Dicebound Sync", addon = "DiceboundSync", mark = "DS", channel = "DiceboundSync",
+        url = "https://www.curseforge.com/wow/addons/dicebound-sync",
         prefixes = { "DiceboundNet" }, read = "ReadDicebound", peek = "PeekDicebound", lasts = 360, finder = true },
+    { key = "nokkan", name = "Nokkan's Group Finder", addon = "NokkansGroupFinder", mark = "NGF", channel = "NokkansGroupFinder",
+        url = "https://www.curseforge.com/wow/addons/ngf", prefixes = { "NokkansGF" }, read = "ReadNokkan", lasts = 360 },
 }
 
 local state = {} -- by key: heard = { [full name] = listing }, joined (by us), at (when), refused, peeked
@@ -81,7 +86,7 @@ end
 
 local function Prune(src)
     local st, n = state[src.key], 0
-    for full, l in pairs(st.heard) do if GetTime() - l.at > src.lasts then st.heard[full] = nil else n = n + 1 end end
+    for full, l in pairs(st.heard) do if GetTime() - l.at > (l.lasts or src.lasts) then st.heard[full] = nil else n = n + 1 end end
     return n
 end
 
@@ -109,13 +114,17 @@ function Heard(src, prefix, text, sender, age)
     local st, full = state[src.key], ns.FullName(sender)
     if not full or ns.IsMe(sender) then return end
     text = ns.JoinParts(prefix, text, sender)
-    local what, l
-    if text then what, l = ns[src.read](prefix, text, sender) end
+    local what, l, who
+    if text then what, l, who = ns[src.read](prefix, text, sender) end
+    if who then -- someone else's Group Finder listing, passed on: never over, or instead of, their own word
+        full = ns.FullName(who)
+        if not full or ns.IsMe(who) or (st.heard[full] and not st.heard[full].passed) then return end
+    elseif what == "gone" and st.heard[full] and st.heard[full].passed then return end
     if what == "gone" and st.heard[full] then
         st.heard[full] = nil
         Redraw()
     elseif what == "set" and (st.heard[full] or Prune(src) < MOST) then
-        l.at, l.name = GetTime() - (age or 0), ns.DisplayName(sender)
+        l.at, l.name = GetTime() - (age or 0), ns.DisplayName(who or sender)
         st.heard[full] = l
         ns.Log("verbose", "heard a group from " .. src.name .. ".")
         Redraw()
@@ -140,7 +149,7 @@ local function Row(src, full, l, a)
     local lead = l.members[1]
     -- dp: a listing with no Group Finder entry behind it, like Draft Pick's own (Actions.lua).
     local e = { id = src.key .. ":" .. full, dp = "only", heard = src, at = l.at, name = l.name, class = lead.class, level = lead.level,
-        zone = lead.zone, activities = l.acts }
+        zone = lead.zone, activities = l.acts, passed = l.passed }
     if #l.members == 1 then
         local roles = lead.roles or lead.role and { [lead.role] = true }
         if roles and next(roles) then for r in pairs(roles) do e[OFFERS[r]] = true end else e.tank, e.healer, e.dps = true, true, true end
@@ -197,7 +206,7 @@ function ns.ListingMark(e) return e.heard and "|cffffb84d" .. e.heard.mark .. "|
 function ns.ListingWords(e)
     if not e.heard then return words(e) end
     local min = math.floor((GetTime() - e.at) / 60)
-    local where = e.heard.finder and "Listed in the Group Finder and passed on by %s (%s). The game didn't show it to you. Heard %s."
+    local where = (e.heard.finder or e.passed) and "Listed in the Group Finder and passed on by %s (%s). The game didn't show it to you. Heard %s."
         or "Listed with %s (%s), not in the Group Finder. Heard %s."
     return where:format(e.heard.name, e.heard.mark, min < 1 and "just now" or min .. " min ago")
 end
