@@ -67,3 +67,13 @@ Reads(function()
 end)
 for id = 1, N do LFGBrowseFrame.results[id] = id end
 Reads(function() EXPECT("3.2 the same results table filled later counts again", ns.PickedDungeon() == PICK) end)
+-- 4 The best group for the dungeon is kept, but not past other must-haves: the demo tour ticks its own.
+grouped, tab = false, "form"
+ns.Lean = function() return 20, 100 end -- Group makeup leads
+local function Best() local t = {}; Reads(function() for i, sl in ipairs(ns.BuildComp().slots) do t[i] = sl.ideal end end); return table.concat(t, " ") end
+local before = Best()
+local function Cures(g) return (g:find("PALADIN") or g:find("DRUID") or g:find("SHAMAN")) ~= nil end
+ns.SetMustHave("poison", true)
+EXPECT("4.1 a must-have ticked: someone in the best group has it", not Cures(before) and Cures(Best()), before .. " / " .. Best())
+ns.SetMustHave("poison", false)
+EXPECT("4.2 and unticked: the group before", Best() == before, Best())

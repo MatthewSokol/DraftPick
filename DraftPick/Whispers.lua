@@ -64,8 +64,8 @@ function ns.JudgeWhisper(w, comp)
         if not seen[sl.role] then seen[sl.role] = true; roles[#roles + 1] = ROLE_TEXT[sl.role] end
         if sl.pick and not seen[sl.pick] then seen[sl.pick] = true; picks[#picks + 1] = ClassName(sl.pick) end
     end
-    for _, p in ipairs(ns.BoardProposed and ns.BoardProposed() or {}) do
-        if s and p.solo and Short(p.solo.name) == Short(s.name) then j.ideal, j.role = true, p.role end
+    for _, p in ipairs(s and ns.BoardProposed and ns.BoardProposed() or {}) do
+        if p.solo and Short(p.solo.name) == Short(s.name) then j.ideal, j.role = true, p.role end
     end
     if j.ideal then
         if s and s.zone and ns.Closeness(s.zone) < 0.6 then j.far, j.reason = s.zone, "far" end -- a fit, but you may prefer to reply

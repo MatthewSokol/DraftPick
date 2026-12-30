@@ -8,6 +8,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - After the demo tour, plain upgrades could show as MS BiS (and be auto rolled Need, if you turned that on) when your gear, level, spec or wishlist source changed during it. Your lists are now ranked again once the tour ends. If you saved a pick right after a tour, click Defaults for that dungeon once.
 - The Goals page no longer stutters when the mouse moves over the item list: an item's tooltip opens once the mouse rests on its row. Turning the wheel now also updates an open tooltip.
 - Starting the demo tour no longer freezes the game for half a second.
+- A short hitch after a skill-up, quest turn-in, gear change or goals pick is gone while the Group Finder is closed: the board is ranked when you open it. The best group shown for a dungeon now follows the must-haves you tick.
 
 ## [1.5.0] - 2026-12-30
 

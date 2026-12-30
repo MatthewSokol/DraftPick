@@ -354,10 +354,9 @@ local function SortRest()
     end
 end
 
-function ns.RefreshBoard()
-    if not board then return end
-    if ns.ForgetGoalDungeon then ns.ForgetGoalDungeon() end -- the dungeon may have just been picked
-    if ns.ForgetDungeons then ns.ForgetDungeons() end
+local behind = false -- a refresh was skipped while the board was hidden
+local function Refill()
+    behind = false
     if ns.RefreshMustsSection then ns.RefreshMustsSection() end -- the dungeon or your group may have changed
     local view = ns.BoardView()
     local x = board.tabsOnTop and 48 or 6 -- tabs on top start clear of the round icon
@@ -410,6 +409,17 @@ function ns.RefreshBoard()
     ns.RefreshWhispers()
 end
 
+-- Hidden, it only notes that it's behind: showing it ranks (OnShow), and so does BoardProposed. Ranking takes
+-- about 30 to 45 ms while you're solo (the class search), and goals, zone and group changes all come through here.
+function ns.RefreshBoard()
+    if not board then return end
+    if ns.ForgetGoalDungeon then ns.ForgetGoalDungeon() end -- the dungeon may have just been picked
+    if ns.ForgetDungeons then ns.ForgetDungeons() end
+    if board:IsShown() then return Refill() end
+    behind = true
+    if ns.PruneWhispers then ns.PruneWhispers() end -- who joins your group and leaves again doesn't come back
+end
+
 function ns.SetView(view)
     if FLAG[view] and not ns.NeedFeature(FLAG[view]) then return end
     if view == "join" and IsInGroup() then return ns.Print("you're in a group: Join is for finding a group while you're solo (try Merge).") end
@@ -438,14 +448,20 @@ function ns.BoardCover(parent, title)
 end
 
 -- The Proposed picks shown on the Form tab (the whisper panel checks whisperers against them).
-function ns.BoardProposed() return proposed end
+function ns.BoardProposed()
+    if behind then Refill() end
+    return proposed
+end
 
 function ns.BoardEnabled() return not DraftPickDB or DraftPickDB.board ~= false end
 
 local function ShowIfWanted()
     if not board then return end
+    local was = board:IsShown()
     board:SetShown(ns.BoardEnabled() and LFGBrowseFrame and LFGBrowseFrame:IsVisible())
-    if board:IsShown() then ns.RefreshBoard(); ns.StartListing() end
+    if not board:IsShown() then return end
+    if was or behind then ns.RefreshBoard() end -- else OnShow has just ranked it
+    ns.StartListing()
 end
 ns.UpdateBoardShown = ShowIfWanted
 
@@ -586,7 +602,7 @@ function ns.OpenBoard()
     -- Blizzard's tab handler, so on another tab, say where the board is.
     C_Timer.After(0.1, function()
         if not board then ns.SetupBoard() end
-        ShowIfWanted()
+        if not (board and board:IsShown()) then ShowIfWanted() end -- shown: it was ranked as it opened
         if not (board and board:IsShown()) then
             ns.Print("the board shows beside the Group Finder's Browse tab: click Browse.")
         end

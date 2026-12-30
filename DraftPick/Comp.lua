@@ -206,7 +206,7 @@ function ns.BuildComp()
     for i, role in ipairs(SLOTS) do slots[i] = { role = role } end
 
     if not least then -- the ideal group for the dungeon, as if the group were empty
-        local key = Key(ctx.name, ctx.pref, level >= 40, level >= 20)
+        local key = Key(ctx.name, ctx.pref, level, ns.MustKey()) -- the tour ticks must-haves of its own
         idealCache[key] = idealCache[key] or Search(SLOTS, {}, level, ctx, 0, 1)
         for i, sl in ipairs(slots) do sl.ideal = idealCache[key][i] end
     end
