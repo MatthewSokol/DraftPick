@@ -44,10 +44,10 @@ All from the tour (`/draft demo`): every name is made up.
 | **Form:** the best player for each open slot, with why. | **The tour:** Form, Join, Fav/Block and Goals in turn. |
 | ![The Weights chart with its shares, and must-haves under it](docs/screenshots/weights.png) | ![A group with no lockpicker drops to 0% when Lockpicking is a must-have](docs/screenshots/musts-board.png) |
 | **Weights and must-haves:** the shares add up to 100%. | **Must-haves:** a group with no lockpicker drops to 0%. |
-| ![The Join tab: the group where you fit best, with your seat](docs/screenshots/join-board.png) | ![The Goals tab: the loot you want from a dungeon](docs/screenshots/goals.png) |
-| **Join:** the group where you fit best, with your seat. | **Goals:** tick the loot you want. |
-| ![Favorites and blocks for players and guilds](docs/screenshots/fav-block.png) | ![Settings: the Msg template and the /dp shortcut](docs/screenshots/msg-template.png) |
-| **Favorites and blocks,** across your characters. | **Settings:** your Msg template and how whispers show. |
+| ![The Join tab: the group where you fit best, with your seat](docs/screenshots/join-board.png) | ![Favorites and blocks for players and guilds](docs/screenshots/fav-block.png) |
+| **Join:** the group where you fit best, with your seat. | **Favorites and blocks,** across your characters. |
+| ![Settings: the Msg template and the /dp shortcut](docs/screenshots/msg-template.png) | |
+| **Settings:** your Msg template and how whispers show. | |
 <!-- /screenshots -->
 
 ## Features
@@ -233,8 +233,6 @@ Need, Greed and Pass. One a party member wants shows a short banner, and when
 they win it Draft Pick offers to congratulate them in party chat or a whisper,
 one click for one message. All of it can be turned down or off in
 `/draft wishlist`.
-
-![A roll on a wishlist item: its tier, who else wants it, and Need, Greed and Pass, with the Congratulate window above it](docs/screenshots/drop-window.png)
 
 ## Advanced features (off until you turn them on)
 

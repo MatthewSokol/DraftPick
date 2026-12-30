@@ -286,6 +286,7 @@ Any character can play these (no items, profession or level needed). Restart the
 - [x] 2.40.13 [beta] [P1] `/draft goals`, Wailing Caverns, on a priest: Spec on Holy, then Shadow: some MS tiers change (healing items against shadow damage), and no orange line says Forever Leveling BiS isn't set up.
 - [x] 2.40.14 [beta] [P1] Want it again on an item you wear: MS BiS when no drop beats it, else MS upgrade; never Don't care.
 - [x] 2.40.15 [beta] [P1] `/draft goals`, Only dungeons for my level ticked, at level 20: the Dungeon list ends with dungeons for your level; no Cozy Sleeping Bag, Tier 0.5, raids or Scarlet Monastery. Unticked: Scarlet Monastery (30-46) and the raids (60) are there, the quest chains still aren't.
+- [ ] 2.40.16 [backlog] [P2] Retake the listing screenshots for 1.5.0, from `/draft demo <step>` then `/draft demo shots`: join, musts, settings, form, weights, and demo.gif with form, join and lists (no Goals). Wishlist pictures (goals.png, drop-window.png) stay out: goals are moving to their own addon.
 - [ ] 2.40.8 [backlog] [P2] Needs dual spec: Off spec's Auto names your second talents, and swapping talents swaps the two.
 
 ### 2.41 Drop window, auto rolls, Congratulate (1.5.0)
