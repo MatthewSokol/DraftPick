@@ -8,7 +8,7 @@ Follow the `wow-mod-dev` skill after every edit. Pipeline: `.devroutine/pipeline
 
 - Repo checks: `node tools/check-toc.js DraftPick` (every `.lua` file is listed in the TOC and exists).
 - Versions come from the tag (the `.toc` says `@project-version@`); changes go under `## [Unreleased]` in `CHANGELOG.md`.
-- One click, one action: every Inv, Msg, Reply and Full button (a row's, the Proposed section's Inv next and Msg next, or the whisper panel's) invites or whispers exactly one player per click. Nothing invites, whispers or applies on its own (no loops, timers or batches). One exception, approved by the user on 2026-12-28 and no wider than this: Draft Pick listings' own hidden channel (only after the one-time notice is closed). Draft Pick never rolls on loot or adds a roll window: that's Goal Getter's (the user, 2026-12-29). A feature whose terms-of-use status is unclear is not built until the user confirms it.
+- One click, one action: every Inv, Msg, Reply and Full button (a row's, the Proposed section's Inv next and Msg next, or the whisper panel's) invites or whispers exactly one player per click. Nothing invites, whispers or applies on its own (no loops, timers or batches). One exception, approved by the user on 2026-12-28 and no wider than this: Draft Pick listings' own hidden channel (only after the one-time notice is closed). Draft Pick never rolls on loot or adds a roll window: that's Goal Getter's (the user, 2026-12-29). It has no goals editor either: goals are chosen in Goal Getter or another goals addon, and Draft Pick's saved ones stay in the saved data, read but not shown (the user, 2026-12-29). A feature whose terms-of-use status is unclear is not built until the user confirms it.
 - Group Finder player info (`C_LFGList.GetSearchResultPlayerInfo`) can hold secret values: check fields with `issecretvalue` where it exists.
 - Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill. Release checklist: `TESTING.md`.
 
@@ -30,7 +30,7 @@ Every listing screenshot is staged with `/draft demo <step>` then `/draft demo s
 | listing | Explains Draft Pick comment on the listing tab (not opened: Blizzard's tab) | - |
 | seen | Draft Pick listings: DP and Bz marks, who sees you | form-board.png |
 | lists | Fav/Block tab: made-up favorites and blocks | fav-block.png |
-| goals | Goals tab: made-up goals for The Deadmines (19 real items, made-up ticks, tooltips written line by line) | goals.png |
+| goals | Goals tab: where your goals come from, and what goals are for | goals.png (out of date: shows the old editor) |
 | group | The Group's goals window, made-up members (one shares nothing) | - |
 | settings | Draft Pick's settings page (Msg template, /dp, whispers) | msg-template.png |
 | start | How to start for real, how to replay | - |

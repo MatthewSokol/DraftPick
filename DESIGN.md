@@ -283,7 +283,7 @@ Each rule only breaks ties left by the rule above it.
 - 15.3 "Only listed for just this one" (per character, shown with a pick):
   also leave out listings for several dungeons.
 - 15.3.a "Only dungeons for my level" (account-wide, on by default; the main
-  settings page and the Goals tab): the dropdown leaves out dungeons whose
+  settings page): the dropdown leaves out dungeons whose
   last boss (Dungeon Journal, else the suggested top level) is gray for you
   and ones you're more than 2 levels under. The picked one always stays;
   listings for the others still show under All dungeons.
@@ -380,6 +380,12 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
 
 ## 18 Instance goals and wishlists
 
+- 18.0 From 1.6.0 there is no goals editor (GoalSources.lua, GoalsPage.lua).
+  Goals come from Goal Getter, else Draft Pick's own list, or from Forever
+  Leveling BiS when picked. The own list is automatic; what 1.5.x saved is
+  still read, not shown, and never deleted, so Goal Getter can import it. The
+  Goals tab says which source is in use and what to do; a chat line says it
+  once per state (not installed, off, too old).
 - 18.1 Per character and dungeon: XP, Quests and Loot (a checklist). Saved
   in `DraftPickCharDB.goals` only where they differ from the defaults;
   choices "for this session" end at the next login.
@@ -398,9 +404,8 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
   Quests once none of its quests for your faction, class and level is left.
 - 18.5 Which dungeon: the one you're in; else, in a group, your group's
   listing when it's for one dungeon; else the one dungeon picked or searched.
-  The editor opens on that one, else the dungeon for your level whose range
-  is centred nearest it. "Only dungeons for my level" (on by default) leaves
-  out of its list dungeons whose last boss (else top level) is gray for you
+  "Only dungeons for my level" (on by default) leaves
+  out of the Group goals window's list dungeons whose last boss (else top level) is gray for you
   and ones you're more than 2 levels under; one with no known range stays.
 - 18.6 Sharing: in a group, over the addon channel (party or raid), when
   goals change, someone joins or a member asks; at most once per 2 seconds.

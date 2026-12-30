@@ -150,8 +150,6 @@ in its notes and moved to `[backlog]`, offered by Mod Todo. Every row is `[backl
 
 ### 2.20 Instance goals (#20)
 
-- [ ] 2.20.1 [backlog] [P3] Tick "Instance goals" (Advanced): the board gets a Goals tab with "Draft Pick: your goals (this character)", a Dungeon dropdown (each with its level range), XP and Quests ticks with a reason, and the dungeon's loot, each with a tick and a reason (hover for the item). Settings → Draft Pick → Goals (`/draft goals`) shows the same, plus "Answer goal requests from players outside my group", unticked.
-- [ ] 2.20.2 [backlog] [P3] Change two ticks: "2 unsaved changes". Save for this session: they read "[this session]"; change another and Save: "[your choice]". Undo drops unsaved ticks; Defaults clears both. After /reload both kinds stay; after logging out and in, the session ones are gone.
 - [ ] 2.20.3 [backlog] [P3] Search one dungeon on Form and hover a player's row: "Goals: select this row to ask for them (answered if they share)". Selecting rows and switching tabs with goals on gives no Lua error; unticking the flag removes the Goals tab.
 - [ ] 2.20.4 [backlog] [P3] Enter a dungeon (solo is fine): a "Who still wants what" list shows your XP and Quests goals and the items you want, each with "you"; their item tooltips say "Draft Pick: wanted by you". Its X hides it for that dungeon; `/draft wants` brings it back.
 - [ ] 2.20.5 [backlog] [P4] With another Draft Pick user (goals on) in your group: their goals show under their line in a group's tooltip, in the who-wants-what list and on item tooltips.
@@ -165,7 +163,6 @@ in its notes and moved to `[backlog]`, offered by Mod Todo. Every row is `[backl
 
 ### 2.26 Goals: duplicates cost only loot, picks follow goals
 
-- [ ] 2.26.1 [backlog] [P3] Goals on, Least competition, one dungeon searched. On the Goals tab untick every item and Save for this session (no /reload): every row's Why says "no gear overlap" (players of your class add "same class"), players of your class climb toward the top, and the strip's picks change right away.
 - [ ] 2.26.2 [backlog] [P3] Tick only two strength items your class can't use (mail or plate) and Save for this session: warrior and paladin rows lose "no gear overlap" and drop below players of your class. Defaults puts it all back.
 
 ### 2.27 Demo mode for screenshots
@@ -176,9 +173,7 @@ in its notes and moved to `[backlog]`, offered by Mod Todo. Every row is `[backl
 
 ### 2.28 Goals tab: a starting dungeon, only dungeons for your level
 
-- [ ] 2.28.1 [backlog] [P3] Restart the game, open the board's Goals tab first thing (no dungeon searched): it shows a dungeon for your level with its loot, no blank page and no text over the Dungeon dropdown.
-- [ ] 2.28.2 [backlog] [P3] "Only dungeons for my level" is ticked: the Dungeon list has no dungeon whose last boss is gray for you and none more than 2 levels above you. Untick it: every dungeon is back. The Goals settings page shows the same tick.
-- [ ] 2.28.3 [backlog] [P3] Search several dungeons around your level: the board's Dungeon dropdown leaves out the ones all gray for you or more than 2 levels above you (a picked one stays). Settings → Draft Pick has "Dungeon lists: only dungeons for my level", ticked; unticking it there (or on the Goals tab) brings them back in both lists.
+- [ ] 2.28.3 [backlog] [P3] Search several dungeons around your level: the board's Dungeon dropdown leaves out the ones all gray for you or more than 2 levels above you (a picked one stays). Settings → Draft Pick has "Dungeon lists: only dungeons for my level", ticked; unticking it there brings them back, also in the Group goals window's list.
 
 ### 2.29 Weights as shares of 100%
 
@@ -262,7 +257,6 @@ Restart the game fully first (not /reload): the game only loads new files after 
 
 Any character can play these (no items, profession or level needed). Restart the game fully first.
 
-- [ ] 2.37.1 [beta] `/draft demo goals`: the Goals tab shows The Deadmines with 19 items (Rockslicer to Cruel Barb), 6 ticked, and XP and Quests ticked (2 to do). Hover an item: its name in blue, its slot and "Dropped by <boss>", and nothing from other addons (no character names, prices or "you have" lines). Tick one, Save, End tour: your own goals are as they were.
 - [ ] 2.37.2 [beta] `/draft demo musts`: Join (Merge in a group) with Weights open beside it, Disease cure and Lockpicking ticked, and at least one group at 0% with "no lockpicking" in Why.
 - [ ] 2.37.3 [beta] `/draft demo settings`: Draft Pick's settings open with a red DEMO at their top right; Next goes on to Your turn, step 14/14.
   - Failed 2026-12-25 ("only outputs a list to chat"): the installed build didn't have the step yet.
@@ -274,13 +268,11 @@ Any character can play these (no items, profession or level needed). Restart the
 - [x] 2.40.1 [beta] [P1] `/draft goals`: a dungeon for your level lists its loot with a tier per item, and the tiers make sense for your spec. No Lua errors.
 - [x] 2.40.2 [beta] [P1] Click an item, pick another tier, Save: the list says manual. Refresh with BiS + upgrades, Save: it's filled in again.
 - [x] 2.40.3 [beta] [P1] Not in a group (or as its leader), Group Finder's listing tab, Dungeons, tick one dungeon: your wishlist for it shows right of the window, above any other addon's panel. Untick it: the panel goes.
-- [ ] 2.40.4 [backlog] [P3] `/draft wishlist`: change the upgrade source and the default list; the Goals tab follows.
 
 - [x] 2.40.5 [beta] [P1] `/draft goals` after a full restart: Spec and Off spec show under Wishlist, every choice has an icon, and nothing overlaps or is cut off. Spec's Auto is the spec you play; Off spec's is All other specs. No Lua errors.
 - [x] 2.40.6 [beta] [P1] Pick another spec, then Auto again: the tiers change and change back.
 - [x] 2.40.7 [beta] [P1] A dungeon with more items than fit: the scrollbar shows, dragging it, its arrows and the mouse wheel all move the list, and the count (1-12 of 31) follows.
 - [x] 2.40.9 [beta] [P1] `/draft goals`: Item, Tier, Dropped by and Why head the list and nothing overlaps. Until a header is clicked the list is by tier, best first, with an arrow on Tier. Click Tier: the other way round; again: best first. Change an item's tier: it stays where it is. Save: the list sorts again.
-- [ ] 2.40.10 [beta] [P1] `/draft goals`, Shadowfang Keep, on the tailor/alchemist: Recipe: Elixir of Lesser Agility ("Seen here") says "for your Alchemy" (with the skill it takes when yours is too low), or Have/had it when known or owned. Recipes for other professions still say "not your profession".
 - [x] 2.40.11 [beta] [P1] Click a Have/had it item, Want it again: it gets a normal tier at once, nothing to save, and the list mode doesn't change. Click it, Have/had it: back.
 - [ ] 2.40.12 [backlog] [P2] A recipe for one of your professions that makes a bind-on-pickup item you can wear: Why says "makes <item>: ..." and the tier is that item's.
 - [x] 2.40.13 [beta] [P1] `/draft goals`, Wailing Caverns, on a priest: Spec on Holy, then Shadow: some MS tiers change (healing items against shadow damage), and no orange line says Forever Leveling BiS isn't set up.
@@ -309,21 +301,19 @@ Any character can play these (no items, profession or level needed). Restart the
 
 ### 2.46 Fixes for 1.5.1: the tour, the Goals page, the closed board
 
-- [ ] 2.46.1 [beta] [P1] Note the tiers of a few upgrades on your Goals page. `/draft demo goals`, pick another off spec on the tour's page, `/draft demo off`, wait 10 seconds: the same tiers as before.
-- [ ] 2.46.2 [beta] [P1] Goals page: sweep down the list and no tooltip opens; stop on a row and one does; turn the wheel and it changes to the item now under the mouse; click a row at once and no tooltip covers the tier menu.
+- [ ] 2.46.1 [beta] [P1] (On the 1.5.1 build: 1.6.0 has no editor.) Note the tiers of a few upgrades on your Goals page. `/draft demo goals`, pick another off spec on the tour's page, `/draft demo off`, wait 10 seconds: the same tiers as before.
+- [ ] 2.46.2 [beta] [P1] (On the 1.5.1 build: 1.6.0 has no editor.) Goals page: sweep down the list and no tooltip opens; stop on a row and one does; turn the wheel and it changes to the item now under the mouse; click a row at once and no tooltip covers the tier menu.
 - [ ] 2.46.3 [beta] [P2] Open the Group Finder once and close it, wait 35 seconds, `/draft demo`: no half-second freeze as it starts.
-- [ ] 2.46.4 [beta] [P1] Solo, Group Finder closed: change the main spec on the Goals page. Open the Group Finder, note the first rows on Form, click Join, then Form: the same rows. No Lua errors.
+- [ ] 2.46.4 [beta] [P1] Solo, Group Finder closed: change the main spec in `/draft wishlist`. Open the Group Finder, note the first rows on Form, click Join, then Form: the same rows. No Lua errors.
 - [ ] 2.46.5 [release] [P2] Leave the board open, `/draft demo settings`, untick /dp there, `/draft demo off`: `/dp` still opens the board.
 - [ ] 2.46.6 [beta] [P1] In a fight, type `/dp settings`: a chat line says they open when it ends, and they do. No Lua errors.
 
 ### 2.44 Loot from DungeonMaster (1.6.0)
 
 - [x] 2.44.1 [release] [P1] `tools/smoke-loot-sources.lua`: both addons, DungeonMaster alone, neither. `auto validated`
-- [ ] 2.44.2 [beta] [P1] With DungeonMaster and DungeonJournal on: `/draft goals`, The Drowned City (untick Only dungeons for my level). More items than before, and hovering one of the new ones says "according to DungeonMaster". No Lua errors.
 - [ ] 2.44.3 [beta] [P2] With DungeonJournal off: the Dungeon list and each dungeon's loot come from DungeonMaster.
-- [ ] 2.44.4 [beta] [P2] With all four loot addons off: a red error stands where the loot list goes and names the addons. Drops seen before still show above it.
+- [ ] 2.44.4 [beta] [P2] With all four loot addons off: with goals not from another addon, the Goals tab has a red error that names the addons.
 - [x] 2.44.5 [release] [P1] `tools/smoke-loot-merge.lua`: AtlasLoot and AllTheThings merged in, whole instances shared out over wings. `auto validated`
-- [ ] 2.44.6 [beta] [P1] With AtlasLoot and AllTheThings on: `/draft goals`, Gnomeregan. Sort by Dropped by: some items' tooltips say "according to AtlasLoot" or "according to AllTheThings". No Lua errors, no noticeable pause when the list opens.
 - [x] 2.44.7 [beta] [P1] Right after a `/reload`, `/dp settings`, the Loot sources button (it was empty on 2026-12-29; fixed, re-test): DungeonJournal, DungeonMaster, AtlasLoot and AllTheThings all say Read in green, with a number of drops each. The text fits the page. (Passed 2026-12-29.)
 - [ ] 2.44.8 [beta] [P2] Same page, Upgrade scoring: one source is green (In use), the others you have are white (Ready) or gray with the reason. Pick another on the Wishlists and goals page and come back: the green one changed.
 
@@ -337,20 +327,29 @@ Any character can play these (no items, profession or level needed). Restart the
 ### 2.47 Goals from another addon (1.6.0)
 
 - [x] 2.47.1 [release] [P1] `tools/smoke-goal-source.lua`: Goal Getter, Forever Leveling BiS, our own; defaults, wings, an addon that isn't ready. `auto validated`
-- [ ] 2.47.2 [beta] [P1] In Forever Leveling BiS, star an item from a dungeon near your level that isn't an upgrade on Draft Pick's own list. `/dp settings`, Wishlists and goals, Goals used to rank groups: pick Forever Leveling BiS. `/draft goals`, that dungeon: a line says groups are ranked by Forever Leveling BiS. No Lua errors.
+- [ ] 2.47.2 [beta] [P1] In Forever Leveling BiS, star an item from a dungeon near your level that isn't an upgrade on Draft Pick's own list. `/dp settings`, Wishlists and goals, Goals used to rank groups: pick Forever Leveling BiS. `/draft goals` says your goals come from Forever Leveling BiS. No Lua errors.
 - [ ] 2.47.3 [beta] [P1] Search for that dungeon and hover a few groups on the board: it ranks as usual, no Lua errors. Star or unstar an item: nothing hitches.
 - [ ] 2.47.4 [beta] [P1] Inside the dungeon, `/draft wants` lists your starred items from it as "you (MS upgrade)", and none from other dungeons.
-- [ ] 2.47.5 [beta] [P2] Set it back to Auto: the line is gone and `/draft wants` shows Draft Pick's own list again.
+- [ ] 2.47.5 [beta] [P2] Set it back to Auto: `/draft goals` names Goal Getter, or says your goals are automatic without it, and `/draft wants` follows.
 - [ ] 2.47.6 [release] [P1] With a Goal Getter that shares its goals: Auto uses it, and `/draft wants` shows its items.
 
 ### 2.48 Your group's goals (1.6.0)
 
 - [x] 2.48.1 [release] [P1] `tools/smoke-group-goals.lua`: requests, who wants what, who hasn't shared, Goal Getter's messages ignored. `auto validated`
 - [ ] 2.48.2 [beta] [P1] `/draft demo group`: the window lists The Deadmines' items with you, Demo Rogue and Demo Priest, and the bottom line names Demo Hunter as not sharing. Names are in class colour. Setting "Items someone wants at least as" to OS upgrade adds rows; MS BiS only leaves fewer. Text fits, rows line up with their headers. Next closes it. No Lua errors.
-- [ ] 2.48.3 [beta] [P1] Solo: `/draft goals`, a dungeon, Group's goals: the window opens on that dungeon with your own goals and says you're not in a group. Its Dungeon list changes it; Escape closes it. `/draft group` opens it on Auto: the dungeon you're in or picked on the board.
+- [ ] 2.48.3 [beta] [P1] Solo: `/draft goals`, Group's goals: the window opens with your own goals and says you're not in a group. Its Dungeon list changes it; Escape closes it. `/draft group` opens it on Auto: the dungeon you're in or picked on the board.
 - [ ] 2.48.4 [release] [P1] In a group with another Draft Pick user (two players): their goals show within a few seconds, for the dungeon you pick, and match what their own Draft Pick is set to use.
 
 ### 2.49 No roll window in Draft Pick (1.6.0)
 
 - [ ] 2.49.1 [beta] [P1] In a dungeon, a wishlist item goes to a roll: only the game's own roll window (or another addon's) shows. No Draft Pick window, banner, countdown or Congratulate, and nothing is rolled for you. No Lua errors.
 - [ ] 2.49.2 [beta] [P1] `/draft advanced` has no auto roll settings, `/draft wishlist` has no drop settings, and what's left on both pages lines up. `/draft demo` goes from the group's goals straight to Settings.
+
+### 2.50 No goals editor in Draft Pick (1.6.0)
+
+- [x] 2.50.1 [release] [P1] `tools/smoke-goals-page.lua`: what the Goals tab says for each state of Goal Getter, the chat line once, the pages build. `auto validated`
+- [ ] 2.50.2 [beta] [P1] With Goal Getter on: the board's Goals tab and `/draft goals` say your goals come from Goal Getter, with no list to edit. Text fits, and both buttons work.
+- [ ] 2.50.3 [beta] [P1] Turn Goal Getter off and log in: one chat line says it's turned off, and the Goals tab says the same. The board still ranks. The next login has no chat line. Turn it back on.
+- [ ] 2.50.4 [beta] [P1] The Group Finder's listing tab, a dungeon ticked: no wishlist beside it, no Lua errors.
+- [ ] 2.50.5 [beta] [P1] `/draft wishlist`: no Manual choice, and everything lines up. `/draft demo goals` shows the new text.
+- [ ] 2.50.6 [release] [P1] Goal Getter has its goals window and its CurseForge page is listed (not Unlisted): the chat line sends players there.
