@@ -1,5 +1,6 @@
 -- Listening to other group addons (Listen.lua, ListenPage.lua): off until ticked, never sends, its groups on the
 -- board once each, forgotten in time, refused channels left alone.
+StaticPopupDialogs = {}
 UnitName = function() return "Me" end
 UnitLevel = function() return 20 end
 InCombatLockdown = function() return false end

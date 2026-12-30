@@ -29,6 +29,13 @@ for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".lua"))) {
   });
 }
 
+// Assigning one of the game's globals, even to itself, taints it (Escape stops working): add your own key instead.
+for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".lua")))
+  read(f).split(/\r?\n/).forEach((l, i) => {
+    const m = l.match(/^\s*([A-Za-z_]\w*)\s*=\s*\1\s+or\b/);
+    if (m && /^[A-Z]/.test(m[1]) && !/^DraftPick/.test(m[1])) problems.push(`${f}:${i + 1}: assigns the game's global ${m[1]}`);
+  });
+
 const ver = (v) => v.split(".").map(Number);
 const newer = (a, b) => { const x = ver(a), y = ver(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
 const wn = read("WhatsNew.lua");

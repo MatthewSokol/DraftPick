@@ -348,6 +348,7 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.52.2 [beta] [P1] Within 40 seconds of logging in (with the board's notice closed before) it says "Listening." and no new channel shows in chat. General and Trade keep their numbers.
 - [ ] 2.52.3 [beta] [P1] Play about 30 minutes: a group someone lists in Ultimate Grouper shows on Join, or on Form for a player alone, marked UG. The page's count says whether any was heard.
 - [ ] 2.52.4 [beta] [P1] Voice support shows a window with that addon's link, already selected to copy. Close and Escape both close it.
+- [ ] 2.52.7 [beta] [P1] After a /reload, Escape opens the game menu and closes windows as usual, also after opening and closing a Voice support window. No ADDON_ACTION_FORBIDDEN error.
 - [ ] 2.52.5 [release] [P2] Untick it: UG rows go and the channel is left. After /reload it's still unticked. With the board on Blizzard only, the page says Paused.
 - [ ] 2.52.6 [release] [P1] Before the buttons ship, each of the three authors has had a message from us.
 

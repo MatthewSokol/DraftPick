@@ -11,7 +11,6 @@ ns.HEAR_ASK = {
 }
 
 -- Addons can't open a browser: the link is shown for you to copy.
-StaticPopupDialogs = StaticPopupDialogs or {}
 StaticPopupDialogs.DRAFTPICK_LINK = {
     text = "%s\n\nCopy this link (Ctrl+C) and open it in your browser. A short, friendly comment helps most.",
     button1 = CLOSE or "Close", hasEditBox = true, editBoxWidth = 320, timeout = 0, whileDead = true, hideOnEscape = true,
