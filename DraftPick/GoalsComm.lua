@@ -69,7 +69,7 @@ function ns.GoalMessages(who, key, flags, items)
 end
 
 local function MyMessages(key)
-    local g = key and ns.MyGoals(ns.GoalKey(key))
+    local g = key and ns.GoalsInUse(ns.GoalKey(key))
     if not g then return nil end
     return ns.GoalMessages("", g.key, Flags(g, DraftPickDB.goalsShareOutside == true), g.items)
 end

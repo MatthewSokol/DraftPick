@@ -337,3 +337,12 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.45.2 [beta] [P1] After a Dungeons search, tick two dungeons in the board's Dungeon list: it stays open, the board shows listings for either, and the list's name ends in +1. No Lua errors.
 - [ ] 2.45.3 [beta] [P2] Just these leaves out anyone also listed for a third dungeon. All dungeons clears the ticks and closes the list.
 - [ ] 2.45.4 [release] [P2] Your picks are kept after `/reload`, and a dungeon picked in 1.5.0 is still ticked after the upgrade.
+
+### 2.47 Goals from another addon (1.6.0)
+
+- [x] 2.47.1 [release] [P1] `tools/smoke-goal-source.lua`: Goal Getter, Forever Leveling BiS, our own; defaults, wings, an addon that isn't ready. `auto validated`
+- [ ] 2.47.2 [beta] [P1] In Forever Leveling BiS, star an item from a dungeon near your level that isn't an upgrade on Draft Pick's own list. `/dp settings`, Wishlists and drops, Goals used to rank groups: pick Forever Leveling BiS. `/draft goals`, that dungeon: a line says groups are ranked by Forever Leveling BiS. No Lua errors.
+- [ ] 2.47.3 [beta] [P1] Search for that dungeon and hover a few groups on the board: it ranks as usual, no Lua errors. Star or unstar an item: nothing hitches.
+- [ ] 2.47.4 [beta] [P1] Inside the dungeon, `/draft wants` lists your starred items from it as "you (MS upgrade)", and none from other dungeons.
+- [ ] 2.47.5 [beta] [P2] Set it back to Auto: the line is gone and `/draft wants` shows Draft Pick's own list again.
+- [ ] 2.47.6 [release] [P1] With a Goal Getter that shares its goals: Auto uses it, and `/draft wants` shows its items.

@@ -220,7 +220,8 @@ come from the DungeonJournal addon (ForeverDungeonJournal) when you have it, and
 loot also from DungeonMaster, AtlasLoot and AllTheThings: whichever you have are
 merged, each adding what the ones before it don't list. Drops Draft Pick has
 seen there are on the list too. With none of them, the list says which to
-install. The **Loot sources** page in the settings (`/draft sources`) shows which
+install. If you keep a wish list in Forever Leveling BiS, the Wishlists and drops page can
+rank groups by that list instead. The **Loot sources** page in the settings (`/draft sources`) shows which
 addons were read, how many drops each adds, and what scores your upgrades.
 
 Goals narrow the competition: only items someone still wants count, so a mage

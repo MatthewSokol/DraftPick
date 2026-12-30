@@ -13,7 +13,7 @@ local QUEST_DROPS = {}
 -- The items a player wants in the dungeon: yours, or theirs once shared; nil while unknown.
 local function Wants(m, key)
     if m.relation == "self" then
-        local g = ns.MyGoals(key)
+        local g = ns.GoalsInUse(key)
         return g and g.items, g
     end
     local k = m.name and ns.KnownGoals(m.name, key)

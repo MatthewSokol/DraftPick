@@ -5,6 +5,7 @@ local _, ns = ...
 
 -- { label, choices(), cur(), set(v), text() (the shown text; default: the choice's) }
 ns.WISH_OPTIONS = {
+    { "Goals used to rank groups and shared with yours", ns.GoalSourceChoices, function() return DraftPickDB.goalSource or "auto" end, ns.SetGoalSource, ns.GoalSourceText },
     { "Wishlists, unless a dungeon has its own setting (this account)", function() return ns.WISH_MODES end, ns.WishDefault, ns.SetWishDefault },
     { "What says an item is an upgrade", ns.WishSourceChoices, function() return DraftPickDB.wishSource or "auto" end, ns.SetWishSource, ns.WishSourceText },
     { "Main spec (this character)", ns.MainSpecChoices, ns.MainSpecChoice, ns.SetMainSpec, ns.MainSpecText },

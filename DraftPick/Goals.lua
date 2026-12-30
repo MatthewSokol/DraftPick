@@ -255,7 +255,7 @@ function ns.ForgetGoalDungeon() lastAt = -1 end
 -- are known: a member whose goals aren't known counts as wanting XP); nil when it can't be told.
 function ns.PartyWantsXP()
     local key = ns.GoalDungeon()
-    local g = key and ns.MyGoals(key)
+    local g = key and ns.GoalsInUse(key)
     if not g then return nil end
     if g.xp then return true end
     local n = IsInRaid() and 0 or GetNumSubgroupMembers()

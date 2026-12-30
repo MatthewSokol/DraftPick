@@ -21,7 +21,7 @@ function ns.WhoWantsWhat(key)
             items[id].best = math.min(items[id].best, n)
         end
     end
-    local mine = ns.MyGoals(key)
+    local mine = ns.GoalsInUse(key)
     if mine then Add("you", mine) end
     for name in pairs(ns.GroupNames()) do
         local k = ns.KnownGoals(name, key)
