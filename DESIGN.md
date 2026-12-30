@@ -540,9 +540,9 @@ What each addon does, from its public page, or its published files where noted
 | Dungeon Mates | hidden channel (files read) | MIT | Later: it never sends a player's class, which our ranking needs |
 | ReLayer | hidden channel (files read) | MIT | No: it passes on public chat lines, not group listings |
 | BayzUI Group Finder | hidden channel (files read) | GPL v3 | No: it shares quest and item data, not groups |
-| ForeverForge LFG Bulletin Board | hidden channel | All rights reserved | Ask the author |
-| Nokkan's Group Finder | hidden channel | All rights reserved | Ask the author |
-| Dicebound Sync | hidden channel | All rights reserved | Ask the author |
+| ForeverForge LFG Bulletin Board | plain chat posts over its core addon's whispers; a hidden channel only without the core (files read) | All rights reserved | Ask the author; needs a hand-off from their side |
+| Nokkan's Group Finder | hidden channel, every 2 minutes, with class, level and roles (files read) | All rights reserved | Ask the author; fits well |
+| Dicebound Sync | hidden channel, every 2 minutes, with activity ids, class, level and roles; has a public API (files read) | All rights reserved on its page, MIT in its .toc | Ask the author; fits best |
 | PartyFill | its own network, route not stated | All rights reserved | Check, then ask |
 | OpenGroup | private whispers (source read) | MIT | No: only its users get them |
 | PartyLens | guild, group and whispers (source read) | MIT on GitHub, all rights reserved on CurseForge | No, the same |
