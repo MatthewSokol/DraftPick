@@ -194,27 +194,25 @@ board carries on with Blizzard's listings alone.
 
 **Goals:** what each character still wants from a dungeon: XP, its quests and
 its loot. You choose them in **Goal Getter**, or star items on a wish list in
-**Forever Leveling BiS**; Draft Pick ranks by either. Without them it works your
-goals out by itself. The board's **Goals** tab (`/draft goals`) says which it is.
-Each item has a tier:
+**Forever Leveling BiS**; Draft Pick ranks by either. Pick which in
+`/draft goals`; the board's **Goals** tab says which is in use. Without either,
+Draft Pick uses its **legacy goals**: worked out by itself, plus anything you
+saved in an older Draft Pick. They can't be changed. Each item has a tier:
 
 - **MS BiS** and **MS upgrade:** best in slot, or an upgrade, for your main spec. Recipes for your professions and class items count as MS upgrade.
-- **OS BiS** and **OS upgrade:** the same for your off spec. Spec follows your talents, and off spec is every other spec of your class, or your second talents once you have dual spec. Pick either yourself in `/draft wishlist`.
+- **OS BiS** and **OS upgrade:** the same for your off spec. Spec follows your talents, and off spec is every other spec of your class, or your second talents once you have dual spec.
 - **Don't care** (also items with only a Use: effect), **Have/had it** and **Can't equip**.
 - A recipe for one of your professions is an MS upgrade. If what it makes binds when picked up, the recipe gets that item's tier.
 
 Upgrades come from your gear addon (Forever Leveling BiS, ItemTree, Pawn or
-LOF), else item level; `/draft wishlist` chooses which, and whether the
-automatic goals hold best in slot and upgrades or best in slot only. Lists you
-saved by hand in an older Draft Pick still count. Items you have or had, recipes
+LOF), else item level. Items you have or had, recipes
 you know and items you passed on are left out. XP counts until every boss is 3
 or more levels below you, and quests until they're done. Loot, boss levels and quests
 come from the DungeonJournal addon (ForeverDungeonJournal) when you have it, and
 loot also from DungeonMaster, AtlasLoot and AllTheThings: whichever you have are
 merged, each adding what the ones before it don't list. Drops Draft Pick has
 seen there are on the list too. With none of them, the Goals tab says which to
-install. The Wishlists and goals page picks whose goals to use. The **Loot sources** page in the settings (`/draft sources`) shows which
-addons were read, how many drops each adds, and what scores your upgrades.
+install.
 
 Goals narrow the competition: only items someone still wants count, so a mage
 after a mage-only item doesn't compete with a warlock, but another mage counts
@@ -287,7 +285,7 @@ Listed when you log out.
 - `/draft log off|basic|verbose` sets how much Draft Pick says in chat.
 - `/draft advanced` opens the Advanced settings, where the advanced features are turned on or off.
 - With favorites and block lists on: `/draft fav [name]` and `/draft block [name]` (your target without a name), `/draft unfav [name]`, `/draft unblock [name]`, `/draft favguild <guild>`, `/draft unfavguild <guild>`, `/draft blockguild <guild>`, `/draft unblockguild <guild>`, and `/draft blocks` for the Favorites and blocks page.
-- `/draft wishlist` opens the wishlist and goals settings. `/draft goals` opens the Goals page (where your goals come from); `/draft wants` shows who still wants what again (inside a dungeon).
+- `/draft goals` (or `/draft wishlist`) opens the Wishlists and goals page, where you pick whose goals to use; `/draft wants` shows who still wants what again (inside a dungeon).
 - `/draft demo` starts a two-minute tour of every feature: made-up players, groups and whispers on the real board, marked DEMO. Back, Next and End tour step through it (or `/draft demo next`, `back`, `off`; `list` names the steps). Nothing is invited, whispered or saved during it.
 - `/draft whatsnew` shows what's new in this version.
 - `/draft test` runs Draft Pick's self-test.

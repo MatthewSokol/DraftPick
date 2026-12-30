@@ -381,10 +381,12 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
 ## 18 Instance goals and wishlists
 
 - 18.0 From 1.6.0 there is no goals editor (GoalSources.lua, GoalsPage.lua).
-  Goals come from Goal Getter, else Draft Pick's own list, or from Forever
-  Leveling BiS when picked. The own list is automatic; what 1.5.x saved is
-  still read, not shown, and never deleted, so Goal Getter can import it. The
-  Goals tab says which source is in use and what to do; a chat line says it
+  Goals come from Goal Getter, else Draft Pick's legacy goals, or from Forever
+  Leveling BiS when picked. The legacy goals are automatic; what 1.5.x saved
+  (picks, modes, specs, upgrade source) is still read, can't be changed, and
+  is never deleted, so Goal Getter can import it. One settings page,
+  Wishlists and goals, has one dropdown: the source. The list of loot addons
+  read is Goal Getter's page. The Goals tab says which source is in use and what to do; a chat line says it
   once per state (not installed, off, too old).
 - 18.1 Per character and dungeon: XP, Quests and Loot (a checklist). Saved
   in `DraftPickCharDB.goals` only where they differ from the defaults;

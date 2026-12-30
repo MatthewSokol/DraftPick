@@ -10,14 +10,14 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Your group's goals:** a window with what everyone in your group with Draft Pick wants from a dungeon you pick: XP, quests and each item with the highest tier anyone wants it at, who wants it and how much, and what drops it. Two lists set how wanted an item must be to show, and who gets named. Open it with Group's goals on the Goals tab, or `/draft group`.
 - **Goals from another addon:** rank groups by the wish list you keep in Forever Leveling BiS, or by your goals in Goal Getter. Pick it on the Wishlists and goals page; your group sees the same goals.
 - **AtlasLoot and AllTheThings too:** goals and wishlists now merge the loot of all four addons (whichever you have): each adds only what the ones before it don't list, and the tooltip says where such an item comes from. AtlasLoot's raids that aren't in the game stay out.
-- **Loot sources page:** the settings list the loot addons goals are merged from, which were read and how many drops each adds, and which addon scores your upgrades. Open it with the Loot sources button in `/dp settings`, or `/draft sources`.
 - With none of them installed, the Goals tab says so and which addons to install.
 
 ### Changed
-- **Goals tab and page:** they now say where your goals come from, and have a button for your group's goals. Without Goal Getter, Draft Pick tells you once in chat where to choose your own.
+- **One Wishlists and goals page:** the settings have one page for goals instead of two, with one choice: whose goals to use. It and the board's Goals tab say what that means, and have a button for your group's goals. Without Goal Getter, Draft Pick tells you once in chat where to choose your own.
 
 ### Removed
-- **The goals editor:** Draft Pick no longer has its own list to edit, on the Goals tab, in the settings or beside the Group Finder's listing tab. Choose goals in Goal Getter, or star items in Forever Leveling BiS. Without either, Draft Pick keeps working your goals out by itself, and what you saved before still counts.
+- **The goals editor:** Draft Pick no longer has its own list to edit, on the Goals tab, in the settings or beside the Group Finder's listing tab. Choose goals in Goal Getter, or star items in Forever Leveling BiS. Without either, Draft Pick uses its legacy goals: worked out by itself, plus what you saved before. They can't be changed.
+- **Settings for the goals editor:** what your lists hold, what says an item is an upgrade, main spec and off spec. What you had picked still counts for the legacy goals.
 - **The roll window, auto rolls and Congratulate:** Draft Pick no longer shows its own window or banner when something drops, rolls Need or Greed for you, or offers to congratulate. The game's own roll windows work as always. This part is moving to Goal Getter.
 
 ### Fixed
