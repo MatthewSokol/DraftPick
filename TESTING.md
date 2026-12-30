@@ -352,4 +352,4 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.50.4 [beta] [P1] The Group Finder's listing tab, a dungeon ticked: no wishlist beside it, no Lua errors.
 - [ ] 2.50.5 [beta] [P1] `/dp settings`: under Draft Pick there's one Wishlists and goals page, no Goals and no Loot sources page, and no Loot sources button on the main page. The page has one dropdown (Auto, Goal Getter, Forever Leveling BiS, Draft Pick's legacy goals), the text under it, two buttons and one tick box; nothing overlaps. `/draft goals` and `/draft wishlist` both open it.
 - [ ] 2.50.7 [beta] [P1] Pick Draft Pick's legacy goals: the text says they can't be changed and how to go back to Goal Getter. Pick Auto: it says Goal Getter again. `/draft demo goals` still shows its text.
-- [ ] 2.50.6 [release] [P1] Goal Getter's build with the goals window is out and its CurseForge page is listed (not Unlisted): the popup sends players there.
+- [ ] 2.50.6 [beta] [P1] Goal Getter's build with the goals window is out and its CurseForge page is listed (not Unlisted): the popup sends players there.
