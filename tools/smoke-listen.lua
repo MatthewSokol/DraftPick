@@ -4,7 +4,8 @@ UnitName = function() return "Me" end
 UnitLevel = function() return 20 end
 InCombatLockdown = function() return false end
 KNOWN_EVENTS.CHAT_MSG_ADDON, KNOWN_EVENTS.CHAT_MSG_CHANNEL_NOTICE, KNOWN_EVENTS.PLAYER_REGEN_ENABLED = true, true, true
-DraftPickDB, DraftPickCharDB = {}, {}
+DraftPickDB, DraftPickCharDB = { listNotice = false }, {}
+local VIS = "listed"
 local JOINED, SENT, IN, LEFT, OTHER = {}, 0, false, 0, false
 LeaveChannelByName = function() LEFT = LEFT + 1; IN = false end
 JoinTemporaryChannel = function() end
@@ -16,6 +17,7 @@ local DEMO, SEARCHED, BLIZZ = false, {}, {}
 local ns = setmetatable({}, { __index = function() return function() end end })
 ns.Readable = function() return true end
 ns.IsDemo = function() return DEMO end
+ns.Visibility = function() return VIS end
 ns.FullName = function(n) return n and (n:gsub("%s", ""):match("^[^-]+") .. "-Realm") end
 ns.DisplayName = function(n) return n end
 ns.SearchedDungeons = function() return SEARCHED end
@@ -39,9 +41,11 @@ local function Say(text, who) FIRE("CHAT_MSG_ADDON", "GRPR_GRP_UPD", text, "CHAN
 
 NOW = 1000; FIRE("PLAYER_ENTERING_WORLD", true); NOW = 1100; ns.ListenTick()
 Say("1 2", "Ann")
-EXPECT("1.1 off at first: no channel joined, nothing kept", #JOINED == 0 and #ns.ReadAllGroups() == 0)
-ns.SetListening("grouper", true)
-EXPECT("1.2 ticked: its channel is joined, once", #JOINED == 1 and JOINED[1] == "Grouper")
+EXPECT("1.1 nothing joined or kept before the notice is closed", #JOINED == 0 and #ns.ReadAllGroups() == 0 and ns.ListenChosen("grouper"))
+DraftPickDB.listNotice = true; VIS = "blizzard"; ns.ListenTick()
+EXPECT("1.1b nor with the board on Blizzard only", #JOINED == 0 and ns.ListenStatus(ns.HEAR[1]):find("Blizzard only") ~= nil)
+VIS = "listed"; ns.ListenTick()
+EXPECT("1.2 on by default: its channel is joined, once", #JOINED == 1 and JOINED[1] == "Grouper")
 ns.ListenTick(); EXPECT("1.3 not again", #JOINED == 1)
 
 Say("1 2", "Ann"); Say("1 1", "Solo"); Say("junk", "Bad"); Say("1 2", "Me")
@@ -67,6 +71,10 @@ ns.SetListening("grouper", false)
 EXPECT("3.3 unticked: the channel is left, its groups go", LEFT == 1 and #ns.ReadAllGroups() == 0)
 ns.SetListening("grouper", true); OTHER = true; ns.SetListening("grouper", false)
 EXPECT("3.4 not when the addon itself uses it", LEFT == 1)
+ns.SetListening("grouper", false); FIRE("PLAYER_ENTERING_WORLD", false); RUN_TIMERS()
+EXPECT("3.5 unticked stays unticked", not ns.ListenChosen("grouper") and not ns.Listening("grouper"))
+OTHER = false; IN = false; ns.SetListening("grouper", true); VIS = "blizzard"; ns.ListenTick()
+EXPECT("3.6 switching to Blizzard only leaves the channel", LEFT == 2 and #ns.ReadAllGroups() == 0, LEFT); VIS = "listed"
 EXPECT("4.1 it never sends anything", SENT == 0)
 
 local SHOWN; StaticPopup_Show = function(_, name, _, url) SHOWN = name .. " " .. url end

@@ -1,7 +1,8 @@
--- Draft Pick: listens to other group addons' hidden channels, for the ones you tick (ListenPage.lua;
--- all off at first), and shows their groups on the board beside the Group Finder's. You don't need
+-- Draft Pick: listens to other group addons' hidden channels, for the ones ticked (ListenPage.lua;
+-- all on at first), and shows their groups on the board beside the Group Finder's. You don't need
 -- those addons. Draft Pick only listens: it never sends on their channels, never answers them, and
--- keeps what it hears in memory only. Their groups are sent once, when made or changed, not
+-- keeps what it hears in memory only. Nothing is joined before the one-time notice (ListNotice.lua)
+-- is closed, or while the board is set to Blizzard only. Their groups are sent once, when made or changed, not
 -- repeated, so a ticked addon is heard all the time, not only while the board is open.
 local _, ns = ...
 
@@ -21,7 +22,11 @@ for _, src in ipairs(ns.HEAR) do
     for _, p in ipairs(src.prefixes) do byPrefix[p] = src end
 end
 
-function ns.Listening(key) return DraftPickDB ~= nil and type(DraftPickDB.listen) == "table" and DraftPickDB.listen[key] == true end
+-- Ticked: yes, unless you unticked it. Listening: ticked, and allowed by the notice and the board's setting.
+function ns.ListenChosen(key) return not (type(DraftPickDB.listen) == "table" and DraftPickDB.listen[key] == false) end
+function ns.Listening(key)
+    return DraftPickDB ~= nil and DraftPickDB.listNotice == true and ns.Visibility() ~= "blizzard" and ns.ListenChosen(key)
+end
 
 local function InChannel(src)
     local n = GetChannelName and GetChannelName(src.channel)
@@ -33,6 +38,12 @@ local function Installed(src)
 end
 ns.HearInstalled = Installed
 
+-- Leaves a channel we joined and forgets its groups. The addon's own channel stays when the addon is there to use it.
+local function Stop(src)
+    if state[src.key].joined and not Installed(src) and InChannel(src) and LeaveChannelByName then pcall(LeaveChannelByName, src.channel) end
+    state[src.key] = { heard = {} }
+end
+
 -- Joins the ticked addons' channels, once each: again only after a loading screen or a new tick.
 function ns.ListenTick()
     if ns.IsDemo and ns.IsDemo() then return end
@@ -40,7 +51,8 @@ function ns.ListenTick()
     if InCombatLockdown and InCombatLockdown() then return end
     for _, src in ipairs(ns.HEAR) do
         local st = state[src.key]
-        if ns.Listening(src.key) and not st.refused and not st.at and not InChannel(src) then
+        if st.joined and not ns.Listening(src.key) then Stop(src)
+        elseif ns.Listening(src.key) and not st.refused and not st.at and not InChannel(src) then
             st.joined, st.at = true, GetTime()
             ns.JoinHidden(src.channel)
         end
@@ -49,14 +61,9 @@ end
 
 function ns.SetListening(key, on)
     DraftPickDB.listen = DraftPickDB.listen or {}
-    DraftPickDB.listen[key] = on and true or nil
+    DraftPickDB.listen[key] = on and true or false
     for _, src in ipairs(ns.HEAR) do
-        if src.key == key then
-            local st = state[key]
-            -- The addon's own channel stays when the addon is there to use it.
-            if not on and st.joined and not Installed(src) and InChannel(src) and LeaveChannelByName then pcall(LeaveChannelByName, src.channel) end
-            state[key] = { heard = {} }
-        end
+        if src.key == key and not on then Stop(src) elseif src.key == key then state[key] = { heard = {} } end
     end
     ns.ListenTick()
     if ns.RefreshBoard then ns.RefreshBoard() end
@@ -71,7 +78,9 @@ end
 -- For the settings page: how it's going with one addon, in a few words.
 function ns.ListenStatus(src)
     local st = state[src.key]
-    if not ns.Listening(src.key) then return "" end
+    if not ns.ListenChosen(src.key) then return "" end
+    if ns.Visibility() == "blizzard" then return "Paused: your board is set to Blizzard only." end
+    if not DraftPickDB.listNotice then return "Starts once you've opened the board and closed its notice." end
     if st.refused then return "|cffff8800Refused by the server. Untick and tick it to try again.|r" end
     if not InChannel(src) then return st.at and GetTime() - st.at > 10 and "|cffff8800Couldn't join its channel (you may be in too many).|r" or "Joining its channel..." end
     local n = Prune(st)

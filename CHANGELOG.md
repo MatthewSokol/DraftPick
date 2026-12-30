@@ -5,7 +5,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ## [Unreleased]
 
 ### Added
-- **Listen to other group addons:** groups that Ultimate Grouper's players list can show on your board too, marked UG. You don't need that addon. It's off until you tick it on the new Listen to page (`/draft listen`). Draft Pick only listens: it sends nothing there and saves nothing.
+- **Listen to other group addons:** groups that Ultimate Grouper's players list can show on your board too, marked UG. You don't need that addon. It's on by default: untick it on the new Listen to page (`/draft listen`). Every row is marked with where it's from (Bz for Blizzard's Group Finder). Draft Pick only listens: it sends nothing there and saves nothing.
 - **Voice support:** the same page lists the addons Draft Pick would need their author's OK for, each with a link to the addon's page.
 
 ### Fixed

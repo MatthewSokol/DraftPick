@@ -49,6 +49,7 @@ function ns.SetVisibility(v)
     DraftPickDB.listings = v == "blizzard" and v or nil
     DraftPickCharDB.lookOnly = v == "look" or nil
     ns.ListingTick()
+    if ns.ListenTick then ns.ListenTick() end
     if ns.RefreshBoard then ns.RefreshBoard() end
 end
 

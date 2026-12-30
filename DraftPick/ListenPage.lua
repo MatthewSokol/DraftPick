@@ -30,7 +30,7 @@ local rows = {}
 
 local function Refresh()
     for _, r in ipairs(rows) do
-        r.check:SetChecked(ns.Listening(r.src.key))
+        r.check:SetChecked(ns.ListenChosen(r.src.key))
         r.status:SetText(ns.ListenStatus(r.src))
     end
 end
@@ -50,8 +50,8 @@ function ns.CreateListenPage()
     local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
     title:SetText("Listen to other group addons")
-    local last = Text("GameFontHighlightSmall", title, -8, "Some group addons share their players' groups on a hidden chat channel. Tick one and its groups "
-        .. "show on your board too, with their own mark. |cffffffffYou don't need that addon installed.|r\n\nDraft Pick only listens: it sends nothing there and saves nothing. "
+    local last = Text("GameFontHighlightSmall", title, -8, "Some group addons share their players' groups on a hidden chat channel. While one is ticked, its groups "
+        .. "show on your board too. Every row is marked with where it's from: Bz is Blizzard's Group Finder, DP is Draft Pick. |cffffffffYou don't need that addon installed.|r\n\nDraft Pick only listens: it sends nothing there and saves nothing. "
         .. "Each tick uses one of your chat channels. You'll see groups made or changed from then on, not older ones.")
     for i, src in ipairs(ns.HEAR) do
         local check = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")

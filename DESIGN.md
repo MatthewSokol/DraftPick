@@ -507,7 +507,9 @@ Some group addons share their users' listings with each other over a hidden
 chat channel. Draft Pick can join such a channel and show those listings on the
 board. The player doesn't need the other addon.
 
-- 22.1 Settings: a "Listen to" checklist, one tick per addon, all off at first.
+- 22.1 Settings: a "Listen to" checklist, one tick per addon, all on at first
+  (the user, 2026-12-30). Nothing is joined before the one-time notice is
+  closed, or while the board is set to Blizzard only.
   Each line says whether that addon is installed, and what listening costs: one
   of the player's few chat channels.
 - 22.2 Rows carry a mark of their own beside DP and Bz. A player seen in more
@@ -526,7 +528,6 @@ board. The player doesn't need the other addon.
 - 22.7 Our own parser for each format, written from how the messages look. No
   code copied, whatever the license.
 - 22.8 If the server refuses a channel, that source stops, as in 21.5.
-
 - 22.9 Addons with all rights reserved: a license doesn't forbid listening, but
   nothing is built until the author agrees. The page names them, with a Voice
   support button that shows the addon's page link to copy.
