@@ -318,3 +318,4 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.46.3 [beta] [P2] Open the Group Finder once and close it, wait 35 seconds, `/draft demo`: no half-second freeze as it starts.
 - [ ] 2.46.4 [beta] [P1] Solo, Group Finder closed: change the main spec on the Goals page. Open the Group Finder, note the first rows on Form, click Join, then Form: the same rows. No Lua errors.
 - [ ] 2.46.5 [release] [P2] Leave the board open, `/draft demo settings`, untick /dp there, `/draft demo off`: `/dp` still opens the board.
+- [ ] 2.46.6 [beta] [P1] In a fight, type `/dp settings`: a chat line says they open when it ends, and they do. No Lua errors.

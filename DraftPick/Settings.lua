@@ -179,7 +179,24 @@ function ns.AddSettingsPage(frame, name)
     return frame
 end
 
+-- The game blocks addons from opening its settings in a fight (a Lua error): open once it ends.
+local later, wanted = CreateFrame("Frame"), nil
+later:SetScript("OnEvent", function(self)
+    self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+    local open = wanted
+    wanted = nil
+    if open then open() end
+end)
+local function InFight(open)
+    if not (InCombatLockdown and InCombatLockdown()) then return false end
+    if not wanted then ns.Print("the game doesn't open settings during a fight: they open when it ends.") end
+    wanted = open -- the last page asked for
+    later:RegisterEvent("PLAYER_REGEN_ENABLED")
+    return true
+end
+
 function ns.OpenSettingsPage(page)
+    if InFight(function() ns.OpenSettingsPage(page) end) then return end
     if page and page.GetID and Settings and Settings.OpenToCategory then
         Settings.OpenToCategory(page:GetID())
     elseif page and InterfaceOptionsFrame_OpenToCategory then
@@ -191,6 +208,7 @@ function ns.OpenSettingsPage(page)
 end
 
 function ns.OpenSettings()
+    if InFight(ns.OpenSettings) then return end
     if category and Settings and Settings.OpenToCategory then
         Settings.OpenToCategory(category:GetID())
     elseif InterfaceOptionsFrame_OpenToCategory then
