@@ -104,6 +104,20 @@ ns.TierOrder = Upside; e:GetScript("OnMouseWheel")(e, 0)
 EXPECT("1.25 and then it holds", Names() == sorted)
 ns.TierOrder = order
 
+-- No addon to say what drops where: an error where the loot list goes.
+EXPECT("1.26 with a loot source, no error", not e.noSource:IsShown())
+local journal, mine = ns.GoalJournal, ns.MyGoals
+ns.GoalJournal = function() return nil end
+local few = { key = e.key, mode = "both", items = {}, list = {}, questList = {}, xpWhy = "", questsWhy = "" }
+ns.MyGoals = function() return few end
+e:GetScript("OnShow")(e)
+EXPECT("1.27 none and no drops seen: the error, not \"no loot known\"", e.noSource:IsShown() and not e.empty:IsShown() and e.noSource:GetText():find("^Error: no loot source") ~= nil)
+few.list = { g.list[1], g.list[2] }; e:GetScript("OnShow")(e)
+EXPECT("1.28 with drops seen here: they stay, the error under them", e.noSource:IsShown() and e.rows[2].item ~= nil and e.count:GetText():find("Drops seen so far", 1, true) ~= nil)
+ns.MyGoals = function() return nil end; e:GetScript("OnShow")(e)
+EXPECT("1.29 no dungeon to show at all: the error too", e.noSource:IsShown() and not e.content:IsShown())
+ns.GoalJournal, ns.MyGoals = journal, mine; e:GetScript("OnShow")(e)
+
 ns.CreateWishPage()
 EXPECT("2 the settings page builds", true)
 local tier = 0

@@ -28,6 +28,7 @@ function ns.GoalItemTooltip(tip, item)
         tip:SetText(item.name, QualityColor(item.quality))
         for _, line in ipairs(item.lines or {}) do tip:AddLine(line, 1, 1, 1) end
     end
+    if item.source then tip:AddLine(item.boss .. ", according to " .. item.source .. ".", 0.7, 0.7, 0.7, true) end
     tip:AddLine("Draft Pick: " .. ns.Tier(item.tier).text .. ". Automatic: " .. ns.Tier(item.auto).text .. " (" .. item.why .. "). Click to change.", 0.4, 0.8, 1, true)
 end
 
@@ -141,6 +142,16 @@ local function Ordered(e, g)
     return out
 end
 
+-- No addon to say what drops where: say so where the loot list goes, under any drops seen so
+-- far (when they leave room).
+local NO_SOURCE = "Error: no loot source found.\nInstall or turn on the DungeonJournal or DungeonMaster addon, then restart the game."
+local function ShowNoSource(e, drops)
+    local room = #e.rows - drops >= 3
+    e.noSource:SetShown(not ns.GoalJournal() and room)
+    e.noSource:ClearAllPoints()
+    e.noSource:SetPoint("TOPLEFT", 4, -34 + LIST_Y - 6 - drops * ROW_H)
+end
+
 local function Refresh(e)
     if not e:IsVisible() then return end
     local on = ns.Feature("goals")
@@ -152,13 +163,14 @@ local function Refresh(e)
     local g = e.key and ns.MyGoals(e.key)
     UIDropDownMenu_SetText(e.dungeon, e.key or "No dungeons known yet")
     e.content:SetShown(g ~= nil)
+    ShowNoSource(e, g and #g.list or 0)
     if not g then return end
     local p = e.pending
     e.xp:SetChecked(Val(p.xp, g.xp))
     e.xp.why:SetText(g.xpWhy .. (EDITED[g.xpEdited] or ""))
     e.quests:SetChecked(Val(p.quests, g.quests))
     e.quests.why:SetText(g.questsWhy .. (EDITED[g.questsEdited] or ""))
-    e.empty:SetShown(#g.list == 0)
+    e.empty:SetShown(#g.list == 0 and ns.GoalJournal() ~= nil)
     local list = Ordered(e, g)
     for _, h in ipairs(e.heads) do
         local on = e.sort.by.key == h.key
@@ -390,6 +402,12 @@ function ns.CreateGoalsEditor(parent, width, rows)
         GameTooltip:Show()
     end)
     e.only:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    e.noSource = e.body:CreateFontString(nil, "ARTWORK", "GameFontNormal") -- on the body: also with no dungeon to show
+    e.noSource:SetWidth(width - 30)
+    e.noSource:SetJustifyH("LEFT")
+    e.noSource:SetTextColor(1, 0.3, 0.3)
+    e.noSource:SetText(NO_SOURCE)
+    e.noSource:Hide()
     e.content = CreateFrame("Frame", nil, e.body)
     e.content:SetPoint("TOPLEFT", 0, -34)
     e.content:SetSize(width, 182 + rows * ROW_H)

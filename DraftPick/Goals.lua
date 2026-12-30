@@ -132,7 +132,7 @@ function ns.MyGoals(key)
     for _, e in ipairs(ns.GoalLoot(key)) do
         local f = ns.ItemFacts(e.id)
         local auto, why = ns.AutoTier(e.id, f, professions)
-        local item = { id = e.id, name = (f and f.name) or e.name or ("item " .. e.id), boss = e.boss, quality = (f and f.quality) or e.quality,
+        local item = { id = e.id, name = (f and f.name) or e.name or ("item " .. e.id), boss = e.boss, source = e.source, quality = (f and f.quality) or e.quality,
             icon = f and f.icon, link = f and f.link, auto = auto, why = why }
         local pick = Pick6(vi[e.id])
         if g.mode == "manual" then

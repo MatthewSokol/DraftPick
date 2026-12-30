@@ -319,3 +319,10 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.46.4 [beta] [P1] Solo, Group Finder closed: change the main spec on the Goals page. Open the Group Finder, note the first rows on Form, click Join, then Form: the same rows. No Lua errors.
 - [ ] 2.46.5 [release] [P2] Leave the board open, `/draft demo settings`, untick /dp there, `/draft demo off`: `/dp` still opens the board.
 - [ ] 2.46.6 [beta] [P1] In a fight, type `/dp settings`: a chat line says they open when it ends, and they do. No Lua errors.
+
+### 2.44 Loot from DungeonMaster (1.6.0)
+
+- [x] 2.44.1 [release] [P1] `tools/smoke-loot-sources.lua`: both addons, DungeonMaster alone, neither. `auto validated`
+- [ ] 2.44.2 [beta] [P1] With DungeonMaster and DungeonJournal on: `/draft goals`, The Drowned City (untick Only dungeons for my level). More items than before, and hovering one of the new ones says "according to DungeonMaster". No Lua errors.
+- [ ] 2.44.3 [beta] [P2] With DungeonJournal off: the Dungeon list and each dungeon's loot come from DungeonMaster.
+- [ ] 2.44.4 [beta] [P2] With both off: a red error stands where the loot list goes and names both addons. Drops seen before still show above it.

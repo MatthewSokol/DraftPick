@@ -4,6 +4,10 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- **DungeonMaster as a loot source:** goals and wishlists now also read which dungeon has which loot from the DungeonMaster addon. With DungeonJournal installed too, DungeonMaster only adds the items DungeonJournal doesn't list, and an item's tooltip says so. On its own it fills the lists without DungeonJournal.
+- With neither addon installed, the loot list says so and which addons to install.
+
 ### Fixed
 - A Lua error when you opened Draft Pick's settings during a fight: the game doesn't allow it, so they now open when the fight ends.
 - After the demo tour, plain upgrades could show as MS BiS (and be auto rolled Need, if you turned that on) when your gear, level, spec or wishlist source changed during it. Your lists are now ranked again once the tour ends. If you saved a pick right after a tour, click Defaults for that dungeon once.

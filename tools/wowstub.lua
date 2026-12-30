@@ -15,6 +15,7 @@ local function stub(name)
       if k == "IsShown" or k == "IsVisible" then return rawget(t, "__shown") or false end
       if k == "Show" then rawset(t, "__shown", true); return end
       if k == "Hide" then rawset(t, "__shown", false); return end
+      if k == "SetShown" then rawset(t, "__shown", (...) and true or false); return end
       if k == "GetName" then return name end
       if k == "SetScript" then rawset(t, "__s_" .. a[1], a[2]); return end
       if k == "GetScript" then return rawget(t, "__s_" .. a[1]) end
