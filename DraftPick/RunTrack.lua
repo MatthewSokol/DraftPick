@@ -18,8 +18,8 @@ local function Note()
     if not place then return end
     local db, now = DraftPickCharDB, GetTime()
     local run = db.run
-    if not run then
-        run = { at = GetServerTime and GetServerTime() or time(), since = now, places = {}, met = {}, order = {}, seen = {} }
+    if not run or run.names ~= 2 then -- 2: full names (Blocks.lua); an older one starts over
+        run = { at = GetServerTime and GetServerTime() or time(), since = now, places = {}, met = {}, order = {}, seen = {}, names = 2 }
         db.run = run
     end
     local known = false
@@ -28,11 +28,12 @@ local function Note()
     local raid, here, unread = IsInRaid(), {}, false
     for i = 1, raid and GetNumGroupMembers() or GetNumSubgroupMembers() do
         local unit = (raid and "raid" or "party") .. i
-        local name, realm = UnitName(unit)
+        local name = UnitName(unit)
         local readable = type(name) == "string" and ns.Readable(name) and name ~= UNKNOWNOBJECT
         if not readable then unread = true end
         if readable and UnitIsPlayer(unit) and not UnitIsUnit(unit, "player") then
-            local full, key = ns.FullName((type(realm) == "string" and ns.Readable(realm) and realm ~= "") and (name .. "-" .. realm) or name)
+            local _, written = ns.UnitFull(unit)
+            local _, key = ns.FullName(written)
             local relation = key and ns.UnitRelation(unit)
             if key then here[key], run.seen[key] = true, run.seen[key] or now end -- seen: when they joined, friends too
             -- Not friends or guildmates (a favorite guildmate's relation reads "favorite").
@@ -40,7 +41,7 @@ local function Note()
             if key and not skip then
                 local m = run.met[key]
                 if not m then
-                    m = { name = full }
+                    m = { name = written }
                     run.met[key], run.order[#run.order + 1] = m, key
                 end
                 m.class = select(2, UnitClass(unit)) or m.class

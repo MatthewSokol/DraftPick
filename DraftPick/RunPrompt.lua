@@ -135,6 +135,7 @@ function ns.ShowRunPrompt(run)
         local info = ns.RunInfo(run)
         for _, key in ipairs(run.order) do
             local m = run.met[key]
+            m.name = ns.OldName(m.name)
             players[#players + 1] = { key = key, name = m.name, class = m.class, level = m.level, was = Status(m.name), standing = Standing(m.name),
                 choice = "none", line = ns.RunLine(info, run, key) }
         end
