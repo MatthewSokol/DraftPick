@@ -240,6 +240,7 @@ function ns.DemoStop()
     on = false
     DraftPickDB, DraftPickCharDB, ns.whispers = real.db, real.char, real.whispers
     real = nil
+    ns.WishAfterTour()
 end
 -- The saved data are written at logout, after PLAYER_LOGOUT: put the real tables back first.
 local logout = CreateFrame("Frame")

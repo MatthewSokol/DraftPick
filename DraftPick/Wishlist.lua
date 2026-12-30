@@ -363,7 +363,9 @@ end
 local function Usable(f) return (f.minLevel or 0) <= (UnitLevel("player") or 1) end
 
 -- Ranks the drops of every dungeon for your level, a few items at a time so it never hitches.
+local afterTour -- the tour swaps in its own dungeon, spec and source: your lists are ranked once it ends
 local function Build()
+    if ns.IsDemo and ns.IsDemo() then afterTour = true; return end
     if building then queued = true; return end
     building, queued = true, false
     local ids, seen, at, new = {}, {}, 1, {}
@@ -375,6 +377,7 @@ local function Build()
         end
     end
     local function Step()
+        if ns.IsDemo and ns.IsDemo() then building, afterTour = false, true; return end -- the tour's spec and source would judge the rest
         if InCombatLockdown and InCombatLockdown() then return C_Timer.After(2, Step) end
         for _ = 1, 4 do
             local f = ids[at] and ns.ItemFacts(ids[at])
@@ -399,9 +402,10 @@ end
 -- Your gear, level, specs or the source changed: judge everything again.
 function ns.WishStale()
     verdicts, me, retries = {}, nil, 0
-    if best or building then Build() end -- the old ranking stands until the new one is ready
+    if best or building or (ns.IsDemo and ns.IsDemo()) then Build() end -- the old ranking stands until the new one is ready
     ns.GoalsChanged()
 end
+function ns.WishAfterTour() if afterTour then afterTour = nil; ns.WishStale() end end
 ns.OnItemsLoaded(function() if best or building then Build() end end)
 
 -- Forever Leveling BiS says something changed, also on many bag changes: judge again only when

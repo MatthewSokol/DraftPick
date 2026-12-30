@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- After the demo tour, plain upgrades could show as MS BiS (and be auto rolled Need, if you turned that on) when your gear, level, spec or wishlist source changed during it. Your lists are now ranked again once the tour ends. If you saved a pick right after a tour, click Defaults for that dungeon once.
+
 ## [1.5.0] - 2026-12-30
 
 ### Added

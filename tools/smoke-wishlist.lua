@@ -129,3 +129,24 @@ local meM, bob = { relation = "self", class = CLASS, level = 20 }, { name = "Bob
 local function Bob(items) for _, m in ipairs(ns.GoalMessages("", KEY, "", items)) do FIRE("CHAT_MSG_ADDON", "DraftPick", m, "PARTY", "Bob-Realm") end return ns.Competition(meM, bob) end
 local ms, os = Bob({ [1] = 1 }), Bob({ [3] = 3 })
 EXPECT("5 an item both want most counts far more than an off spec one", ms == 1.5 and os > 0 and os < 0.3, ms .. " " .. os)
+
+-- 6 The demo tour swaps in its own dungeon (The Deadmines alone) and settings: your lists are never ranked with them.
+LOAD_FILES({ "Demo.lua" }, ns)
+I[12][7] = 7; ns.WishStale(); RUN_TIMERS()
+local want = { [1] = 2, [2] = 2, [3] = 3, [4] = 4, [12] = nil }
+Is("6.1 before the tour: the better belt is in another dungeon", Tiers(), want)
+ns.DemoStart(); ns.WishStale(); RUN_TIMERS(); ns.DemoStop()
+Is("6.2 gear changed in the tour: the same tiers right after it", Tiers(), want)
+RUN_TIMERS()
+Is("6.3 and once ranked again", Tiers(), want)
+ns.DemoStart(); ns.SetOffSpec("none"); ns.DropTier("item:3", KEY); RUN_TIMERS(); ns.DemoStop(); RUN_TIMERS()
+Is("6.4 another spec picked in the tour: yours is back", Tiers(), want)
+ns.WishStale(); ns.DemoStart(); ns.SetOffSpec("none"); RUN_TIMERS(); ns.DemoStop()
+Is("6.5 a ranking under way when the tour starts doesn't go on with the tour's spec", Tiers(), want)
+RUN_TIMERS()
+Is("6.6 and is made again after it", Tiers(), want)
+ns.DemoStart(); I[1][7] = 9; ns.WishStale(); ns.DemoStop(); RUN_TIMERS()
+Is("6.7 what changed in the tour counts after it", Tiers(), { [1] = 1, [2] = 2 })
+ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "Spec.lua", "Wishlist.lua", "Goals.lua", "GoalsComm.lua", "GoalsUse.lua", "Demo.lua" }, NewNS())
+ns.DemoStart(); ns.SetOffSpec("none"); ns.DropTier("item:6", KEY); ns.DemoStop(); Tiers(); RUN_TIMERS()
+Is("6.8 the same when nothing was ranked before the tour", Tiers(), { [1] = 1, [3] = 3, [4] = 4 })

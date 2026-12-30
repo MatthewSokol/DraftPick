@@ -310,3 +310,7 @@ Any character can play these (no items, profession or level needed). Restart the
 
 - [x] 2.43.1 [beta] [P1] With 60 or more Dungeons results (`/run print(#LFGBrowseFrame.results)`): `/laglens snap before`, pick a dungeon on the board, wait 3 s, click Join, Form, Join, Form, refresh the Group Finder 3 times, `/laglens snap after`, `/reload`. No visible freeze.
 - [x] 2.43.2 [beta] [P1] The Dungeon list still works: its counts look right, picking one shows only that dungeon's listings, and All dungeons brings everyone back.
+
+### 2.46 Fixes for 1.5.1: the tour, the Goals page, the closed board
+
+- [ ] 2.46.1 [beta] [P1] Note the tiers of a few upgrades on your Goals page. `/draft demo goals`, pick another off spec on the tour's page, `/draft demo off`, wait 10 seconds: the same tiers as before.
