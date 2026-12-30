@@ -282,10 +282,9 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
 - 35 P2 Freeze on picking a dungeon with many listings: each listing was read
   hundreds of times per refresh. Fixed for 1.5.0 (the count is kept for the
   frame), not yet played.
-- 36 P3 Rank once per frame: opening the window ranks at least twice, and zone
-  and group events rank while the board is hidden. Mark the board as needing a
-  refresh and do it once from its own OnUpdate; keep the picks that whisper
-  advice reads (`BoardProposed`) fresh.
+- 36 P3 Rank once per frame. Built for 1.5.1 as a P2 (Perf Tuning, 2026-12-29):
+  a hidden board isn't ranked, and opening it ranks once. Left: several changes
+  in one frame while the board is open still rank once each.
 - 37 P3 Other addons' group-finding channels (researched 2026-12-28 from their
   CurseForge pages; none of their code read, nothing tried in game). Not
   approved to build yet.
@@ -310,11 +309,11 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   - 38.3 Ask first: where the master copy lives (private repo or offline), one
     Auto order for both, whether choices are shared, the name.
   - 38.4 Then: the master copy with offline tests, Draft Pick, Bargain Basement.
-- 40 P3 Short hitches on the Goals page and in dungeons (Perf Tuning,
-  2026-12-29): frames of 50 to 175 ms after a gear or settings change, probably
-  because the whole loot list is judged in one frame. Its plan follows; not a
-  reason to hold 1.5.0. A half-second frame with the mouse on the Group Finder's
-  list is still open: P2 if it turns out to be Draft Pick's.
+- 40 P2 Short hitches on the Goals page and in dungeons (Perf Tuning,
+  2026-12-29). Built for 1.5.1, to be measured in game (TESTING 2.46): tooltips
+  opening on every row the mouse crosses, the closed board being ranked, and the
+  tour's start (probably the half-second frame too). Still open: four frames of
+  52 to 65 ms in Wailing Caverns, perhaps the closed board as well.
 - 41 P2 Dungeons with wings: one entry that expands (Scarlet Monastery, Dire
   Maul, Stratholme, Blackrock Spire). Asked for by the user 2026-12-29, to be
   built right after the 1.5.0 Beta ships (approved the same day). Also a
