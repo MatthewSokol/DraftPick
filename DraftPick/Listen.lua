@@ -2,19 +2,23 @@
 -- all on at first), and shows their groups on the board beside the Group Finder's. You don't need
 -- those addons. Draft Pick only listens: it never sends on their channels, never answers them, and
 -- keeps what it hears in memory only. Nothing is joined before the one-time notice (ListNotice.lua)
--- is closed, or while the board is set to Blizzard only. Their groups are sent once, when made or changed, not
--- repeated, so a ticked addon is heard all the time, not only while the board is open.
+-- is closed, or while the board is set to Blizzard only. Ultimate Grouper sends a group once, when it's made or
+-- changed, so a ticked addon is heard all the time, not only while the board is open.
 local _, ns = ...
 
-local LASTS, MOST = 900, 200 -- seconds a group is kept without news of it; groups kept per addon
+local MOST = 200 -- groups kept per addon
 local LOGIN_WAIT = 25 -- seconds after login: the game's own channels come first
 
+-- lasts: seconds a group is kept without news of it. finder: its groups are Group Finder listings, passed on.
+-- peek: what the addon itself already heard, when it's installed.
 ns.HEAR = {
     { key = "grouper", name = "Ultimate Grouper", addon = "Grouper", mark = "UG", channel = "Grouper",
-        prefixes = { "GRPR_GRP_UPD", "GRPR_GRP_RMV" }, read = "ReadGrouper" },
+        prefixes = { "GRPR_GRP_UPD", "GRPR_GRP_RMV" }, read = "ReadGrouper", lasts = 900 },
+    { key = "dicebound", name = "Dicebound Sync", addon = "DiceboundSync", mark = "DS", channel = "DiceboundSync",
+        prefixes = { "DiceboundNet" }, read = "ReadDicebound", peek = "PeekDicebound", lasts = 360, finder = true },
 }
 
-local state = {} -- by key: heard = { [full name] = listing }, joined (by us), at (when), refused
+local state = {} -- by key: heard = { [full name] = listing }, joined (by us), at (when), refused, peeked
 local byPrefix, byChannel, loginAt = {}, {}, nil
 for _, src in ipairs(ns.HEAR) do
     state[src.key] = { heard = {} }
@@ -44,6 +48,8 @@ local function Stop(src)
     state[src.key] = { heard = {} }
 end
 
+local Heard
+
 -- Joins the ticked addons' channels, once each: again only after a loading screen or a new tick.
 function ns.ListenTick()
     if ns.IsDemo and ns.IsDemo() then return end
@@ -55,6 +61,10 @@ function ns.ListenTick()
         elseif ns.Listening(src.key) and not st.refused and not st.at and not InChannel(src) then
             st.joined, st.at = true, GetTime()
             ns.JoinHidden(src.channel)
+        end
+        if src.peek and ns.Listening(src.key) and not st.peeked then
+            st.peeked = true
+            ns[src.peek](function(prefix, text, sender, age) if age < src.lasts then Heard(src, prefix, text, sender, age) end end)
         end
     end
 end
@@ -69,9 +79,9 @@ function ns.SetListening(key, on)
     if ns.RefreshBoard then ns.RefreshBoard() end
 end
 
-local function Prune(st)
-    local n = 0
-    for full, l in pairs(st.heard) do if GetTime() - l.at > LASTS then st.heard[full] = nil else n = n + 1 end end
+local function Prune(src)
+    local st, n = state[src.key], 0
+    for full, l in pairs(st.heard) do if GetTime() - l.at > src.lasts then st.heard[full] = nil else n = n + 1 end end
     return n
 end
 
@@ -83,7 +93,7 @@ function ns.ListenStatus(src)
     if not DraftPickDB.listNotice then return "Starts once you've opened the board and closed its notice." end
     if st.refused then return "|cffff8800Refused by the server. Untick and tick it to try again.|r" end
     if not InChannel(src) then return st.at and GetTime() - st.at > 10 and "|cffff8800Couldn't join its channel (you may be in too many).|r" or "Joining its channel..." end
-    local n = Prune(st)
+    local n = Prune(src)
     return "|cff66ff66Listening.|r " .. (n == 0 and "No groups heard yet." or n == 1 and "1 group heard." or n .. " groups heard.")
 end
 
@@ -94,7 +104,8 @@ local function Redraw()
     C_Timer.After(1, function() soon = false; if ns.RefreshBoard and DraftPickBoard:IsVisible() then ns.RefreshBoard() end end)
 end
 
-local function Heard(src, prefix, text, sender)
+-- age: seconds since it was sent, when it isn't new.
+function Heard(src, prefix, text, sender, age)
     local st, full = state[src.key], ns.FullName(sender)
     if not full or ns.IsMe(sender) then return end
     text = ns.JoinParts(prefix, text, sender)
@@ -103,8 +114,8 @@ local function Heard(src, prefix, text, sender)
     if what == "gone" and st.heard[full] then
         st.heard[full] = nil
         Redraw()
-    elseif what == "set" and (st.heard[full] or Prune(st) < MOST) then
-        l.at, l.name = GetTime(), ns.DisplayName(sender)
+    elseif what == "set" and (st.heard[full] or Prune(src) < MOST) then
+        l.at, l.name = GetTime() - (age or 0), ns.DisplayName(sender)
         st.heard[full] = l
         ns.Log("verbose", "heard a group from " .. src.name .. ".")
         Redraw()
@@ -118,7 +129,7 @@ local function Each(fn)
     if ns.IsDemo and ns.IsDemo() then return end
     for _, src in ipairs(ns.HEAR) do
         if ns.Listening(src.key) then
-            Prune(state[src.key])
+            Prune(src)
             for full, l in pairs(state[src.key].heard) do fn(src, full, l) end
         end
     end
@@ -128,16 +139,19 @@ local OFFERS = { TANK = "tank", HEALER = "healer", DAMAGER = "dps" }
 local function Row(src, full, l, a)
     local lead = l.members[1]
     -- dp: a listing with no Group Finder entry behind it, like Draft Pick's own (Actions.lua).
-    local e = { id = src.key .. ":" .. full, dp = "only", heard = src, at = l.at, name = l.name, class = lead.class, level = lead.level, activities = l.acts }
+    local e = { id = src.key .. ":" .. full, dp = "only", heard = src, at = l.at, name = l.name, class = lead.class, level = lead.level,
+        zone = lead.zone, activities = l.acts }
     if #l.members == 1 then
-        if lead.role then e[OFFERS[lead.role]] = true else e.tank, e.healer, e.dps = true, true, true end
+        local roles = lead.roles or lead.role and { [lead.role] = true }
+        if roles and next(roles) then for r in pairs(roles) do e[OFFERS[r]] = true end else e.tank, e.healer, e.dps = true, true, true end
         return e
     end
-    e.group, e.size, e.members, e.closed, e.rolesKnown = true, #l.members, {}, {}, true
+    e.group, e.size, e.members, e.closed, e.rolesKnown = true, #l.members, {}, l.closed or {}, true
     e.counts = { TANK = 0, HEALER = 0, DAMAGER = 0 }
     for i, m in ipairs(l.members) do
         if m.role then e.counts[m.role] = e.counts[m.role] + 1 else e.rolesKnown = false end
-        e.members[i] = { name = m.name, class = m.class, level = m.level, role = m.role, relation = "party", kinds = ns.Kinds(m.class, m.role) }
+        e.members[i] = { name = m.name, class = m.class, level = m.level, role = m.role, zone = m.zone, relation = "party",
+            kinds = ns.Kinds(m.class, m.role) }
     end
     e.minLevel, e.maxLevel = a.minLevelSuggestion, a.maxLevelSuggestion
     ns.SummarizeGroup(e)
@@ -183,7 +197,9 @@ function ns.ListingMark(e) return e.heard and "|cffffb84d" .. e.heard.mark .. "|
 function ns.ListingWords(e)
     if not e.heard then return words(e) end
     local min = math.floor((GetTime() - e.at) / 60)
-    return ("Listed with %s (%s), not in the Group Finder. Heard %s."):format(e.heard.name, e.heard.mark, min < 1 and "just now" or min .. " min ago")
+    local where = e.heard.finder and "Listed in the Group Finder and passed on by %s (%s). The game didn't show it to you. Heard %s."
+        or "Listed with %s (%s), not in the Group Finder. Heard %s."
+    return where:format(e.heard.name, e.heard.mark, min < 1 and "just now" or min .. " min ago")
 end
 
 local f = CreateFrame("Frame")

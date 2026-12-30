@@ -7,7 +7,6 @@ local _, ns = ...
 ns.HEAR_ASK = {
     { name = "ForeverForge LFG Bulletin Board", url = "https://www.curseforge.com/wow/addons/foreverforge-lfg-bulletin-board" },
     { name = "Nokkan's Group Finder", url = "https://www.curseforge.com/wow/addons/ngf" },
-    { name = "Dicebound Sync", url = "https://www.curseforge.com/wow/addons/dicebound-sync" },
 }
 
 -- Addons can't open a browser: the link is shown for you to copy.
@@ -51,7 +50,7 @@ function ns.CreateListenPage()
     title:SetText("Listen to other group addons")
     local last = Text("GameFontHighlightSmall", title, -8, "Some group addons share their players' groups on a hidden chat channel. While one is ticked, its groups "
         .. "show on your board too. Every row is marked with where it's from: Bz is Blizzard's Group Finder, DP is Draft Pick. |cffffffffYou don't need that addon installed.|r\n\nDraft Pick only listens: it sends nothing there and saves nothing. "
-        .. "Each tick uses one of your chat channels. You'll see groups made or changed from then on, not older ones.")
+        .. "Each tick uses one of your chat channels. It can take a few minutes before the first groups show.")
     for i, src in ipairs(ns.HEAR) do
         local check = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
         check:SetPoint("TOPLEFT", last, "BOTTOMLEFT", i == 1 and -4 or 0, i == 1 and -12 or -8)
