@@ -48,6 +48,7 @@ Desire.lua
 Groups.lua
 Listings.lua
 ListNotice.lua
+ListenRead.lua
 ListingHelp.lua
 Whispers.lua
 Actions.lua

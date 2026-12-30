@@ -1,0 +1,147 @@
+-- Draft Pick: reads other group addons' listings (Listen.lua hears them). Written from what the
+-- messages look like; none of those addons' code is used. Everything here comes from other
+-- players, so it's checked for shape, length and range, and dropped when it doesn't fit.
+local _, ns = ...
+
+local MAX_PARTS, PART_LIFE, MAX_OPEN = 40, 60, 40 -- long messages come in parts
+local MAX_DEPTH, MAX_VALUES = 8, 3000
+
+-- Long messages -------------------------------------------------------------------------------
+-- The common addon library Ace3 cuts a long message up: a first byte of 1 starts it, 2 goes on,
+-- 3 ends it, and 4 means the rest is the whole message.
+local open = {} -- [prefix .. sender] = { at, parts }
+function ns.JoinParts(prefix, text, sender)
+    local kind, key, now = text:byte(1), prefix .. "\n" .. sender, GetTime()
+    if not kind or kind > 4 or kind < 1 then return text end
+    text = text:sub(2)
+    if kind == 4 then return text end
+    if kind == 1 then
+        local n = 0
+        for k, o in pairs(open) do if now - o.at > PART_LIFE then open[k] = nil else n = n + 1 end end
+        open[key] = n < MAX_OPEN and { at = now, text } or nil
+        return nil
+    end
+    local o = open[key]
+    if not o then return nil end
+    if #o >= MAX_PARTS or now - o.at > PART_LIFE then open[key] = nil; return nil end
+    o[#o + 1] = text
+    if kind == 2 then return nil end
+    open[key] = nil
+    return table.concat(o)
+end
+
+-- Values --------------------------------------------------------------------------------------
+-- Ace3's text form of a value: "^1", then ^S text, ^N number, ^F ^f number in two parts, ^B ^b
+-- true and false, ^Z nil, ^T ... ^t a table (key, value, key, value), and "^^" at the end.
+local function Plain(s)
+    return (s:gsub("~(.)", function(c)
+        local b = c:byte()
+        if b == 122 then return "\030" elseif b == 123 then return "\127" elseif b == 124 then return "~" elseif b == 125 then return "^" end
+        return b >= 64 and b < 122 and string.char(b - 64) or ""
+    end))
+end
+local function Finite(n) return n and n == n and n > -math.huge and n < math.huge and n or nil end
+
+-- The first value in text, or nil when it isn't in that form.
+function ns.ReadAce(text)
+    text = text:gsub("[%c ]", "")
+    if text:sub(1, 2) ~= "^1" then return nil end
+    local nextToken, values = text:gmatch("(%^.)([^^]*)"), 0
+    nextToken()
+    local Value
+    function Value(tag, body, depth)
+        values = values + 1
+        if values > MAX_VALUES or depth > MAX_DEPTH then error("too big", 0) end
+        if tag == "^S" then return Plain(body) end
+        if tag == "^N" then return Finite(tonumber(body)) or error("number", 0) end
+        if tag == "^F" then
+            local t2, e = nextToken()
+            local m = tonumber(body)
+            e = t2 == "^f" and tonumber(e)
+            return m and e and Finite(m * 2 ^ e) or error("number", 0)
+        end
+        if tag == "^B" then return true end
+        if tag == "^b" then return false end
+        if tag == "^Z" then return nil end
+        if tag ~= "^T" then error("shape", 0) end
+        local out = {}
+        while true do
+            local kt, kb = nextToken()
+            if kt == "^t" then return out end
+            local k = Value(kt, kb, depth + 1)
+            local vt, vb = nextToken()
+            local v = Value(vt, vb, depth + 1)
+            if k == nil then error("key", 0) end
+            out[k] = v
+        end
+    end
+    local ok, v = pcall(function() local t, b = nextToken(); return Value(t, b, 1) end)
+    return ok and v or nil
+end
+
+-- Dungeon names -------------------------------------------------------------------------------
+
+local function Words(name)
+    name = " " .. name:lower():gsub("'", ""):gsub("[^%w]+", " ") .. " "
+    return (name:gsub("^ the ", " "):gsub("%s+", " "))
+end
+-- The Group Finder's activity for a dungeon's name, or nil: no guessing between two.
+function ns.ActivityNamed(name)
+    if type(name) ~= "string" or #name > 60 or not (C_LFGList and C_LFGList.GetAvailableActivities) then return nil end
+    local want, base = Words(name), Words((name:gsub("%s+%-%s+.*$", "")))
+    local ids = C_LFGList.GetAvailableActivities(2) -- dungeons
+    if type(ids) ~= "table" or not ns.Readable(ids) then return nil end
+    local holds, holdsN, whole = nil, 0, nil
+    for _, id in ipairs(ids) do
+        local info = C_LFGList.GetActivityInfoTable(id)
+        local full = type(info) == "table" and ns.Readable(info) and info.fullName
+        if type(full) == "string" and ns.Readable(full) then
+            local has = Words(full)
+            if has == want then return id end
+            if has == base then whole = id end
+            local all = true
+            for w in want:gmatch("%w+") do if not has:find(" " .. w .. " ", 1, true) then all = false; break end end
+            if all then holds, holdsN = id, holdsN + 1 end
+        end
+    end
+    return holdsN == 1 and holds or whole
+end
+
+-- Ultimate Grouper ----------------------------------------------------------------------------
+
+local ROLES = { tank = "TANK", healer = "HEALER", dps = "DAMAGER" }
+local function Member(m)
+    if type(m) ~= "table" then return nil end
+    local class, level = type(m.class) == "string" and m.class:upper():gsub("%s", "") or nil, tonumber(m.level)
+    if not class or not ns.GEAR[class] or not level or level < 1 or level > 60 or level ~= math.floor(level) then return nil end
+    return { name = type(m.name) == "string" and #m.name <= 60 and not m.name:find("|", 1, true) and m.name or nil,
+        class = class, level = level, role = type(m.role) == "string" and ROLES[m.role:lower()] or nil }
+end
+
+-- "set" and a listing, "gone", or nil. A listing: { acts = { ids }, members = { leader first } }.
+-- Only a group's own leader may list it.
+function ns.ReadGrouper(prefix, text, sender)
+    if prefix == "GRPR_GRP_RMV" then return "gone" end
+    local msg = ns.ReadAce(text)
+    local g = type(msg) == "table" and msg.type == "GROUP_UPDATE" and msg.data
+    if type(g) ~= "table" or type(g.leader) ~= "string" or ns.FullName(g.leader) ~= ns.FullName(sender) then return nil end
+    -- Listed for something else now, or full: the old listing no longer holds.
+    if g.type ~= "dungeon" or type(g.members) ~= "table" or type(g.dungeons) ~= "table" then return "gone" end
+    local acts, seen, n = {}, {}, 0
+    for name, on in pairs(g.dungeons) do
+        n = n + 1
+        if n > 30 then break end
+        local id = on and ns.ActivityNamed(name)
+        if id and not seen[id] then seen[id] = true; acts[#acts + 1] = id end
+    end
+    if #acts == 0 or #g.members < 1 or #g.members > 4 then return "gone" end
+    table.sort(acts)
+    local members, led = {}, false
+    for i = 1, #g.members do
+        local m = Member(g.members[i])
+        if not m then return "gone" end
+        if m.name and ns.FullName(m.name) == ns.FullName(sender) then led = true; table.insert(members, 1, m) else members[#members + 1] = m end
+    end
+    if not led then return "gone" end
+    return "set", { acts = acts, members = members }
+end
