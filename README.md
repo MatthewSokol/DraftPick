@@ -8,9 +8,6 @@ dungeon.
 **New here?** Type `/draft demo` for a two-minute tour of every feature, with
 made-up players and groups on the real board.
 
-> Draft Pick is in early development. Forming, joining and merging groups
-> work today; the items marked *planned* are coming.
-
 ## What makes Draft Pick different
 
 - **You choose what matters:** drag the Weights chart to say how much level,
@@ -80,7 +77,7 @@ groups listed for any of them are shown and ranked (kill XP and levels follow
 those dungeons, distance the nearest). **All dungeons** clears the ticks. Tick
 **Just this one** (**Just these** with several) to also leave out anyone
 listed for others. When someone listed only for other dungeons whispers you,
-the reply offered is "We're only doing <dungeon> right now."
+the reply offered is "We're only doing Wailing Caverns right now."
 
 ## Forming a group (you lead)
 
@@ -209,7 +206,8 @@ game: if you see a row marked NGF, DS or UG, please tell us.
 ## Wishlists and goals
 
 **Goals:** what each character still wants from a dungeon: XP, its quests and
-its loot. You choose them in **Goal Getter**, or star items on a wish list in
+its loot. You choose them in
+[**Goal Getter**](https://www.curseforge.com/wow/addons/goal-getter), or star items on a wish list in
 **Forever Leveling BiS**; Draft Pick ranks by either. Pick which in
 `/draft goals`; the board's **Goals** tab says which is in use. Without either,
 Draft Pick uses its **legacy goals**: worked out by itself, plus anything you
@@ -303,7 +301,7 @@ Listed when you log out.
 - `/draft listen` opens the Listen to page: which other group addons' players show on your board.
 - `/draft advanced` opens the Advanced settings, where the advanced features are turned on or off.
 - With favorites and block lists on: `/draft fav [name]` and `/draft block [name]` (your target without a name), `/draft unfav [name]`, `/draft unblock [name]`, `/draft favguild <guild>`, `/draft unfavguild <guild>`, `/draft blockguild <guild>`, `/draft unblockguild <guild>`, and `/draft blocks` for the Favorites and blocks page.
-- `/draft goals` (or `/draft wishlist`) opens the Wishlists and goals page, where you pick whose goals to use; `/draft wants` shows who still wants what again (inside a dungeon).
+- `/draft goals` (or `/draft wishlist`) opens the Wishlists and goals page, where you pick whose goals to use; `/draft group` shows what your whole group wants from a dungeon; `/draft wants` shows who still wants what again (inside a dungeon).
 - `/draft demo` starts a two-minute tour of every feature: made-up players, groups and whispers on the real board, marked DEMO. Back, Next and End tour step through it (or `/draft demo next`, `back`, `off`; `list` names the steps). Nothing is invited, whispered or saved during it.
 - `/draft whatsnew` shows what's new in this version.
 - `/draft test` runs Draft Pick's self-test.
@@ -324,10 +322,10 @@ WoW Forever.
 - **Board:** Draft Pick's own icon, round, over the top-left corner of the board and the Weights window (and in the addon list), and a cog on the board that opens the settings.
 - **Must-haves (Advanced):** tick what a dungeon needs under the Weights chart (water, portals, curse, poison, disease or magic cures, summons, lockpicking). Players and groups who'd leave one uncovered drop to 0% or are hidden, and the target group covers them. One you cover (your class and level, or a cure in your bags) is grayed out. Advanced: how much a missing must-have costs, and filling them from the dungeon's mechanics.
 - **Demo mode:** `/draft demo` shows made-up players and groups on the board, and made-up favorites and blocks, so you can take screenshots without anyone's real name. Their Inv and Msg do nothing; type it again to stop.
-- **Only dungeons for my level:** the board's Dungeon dropdown and the Goals tab's leave out dungeons that would be all gray for you or that you're more than 2 levels under. On by default; untick it on the settings page or the Goals tab to list them all.
+- **Only dungeons for my level:** Draft Pick's dungeon lists leave out dungeons that would be all gray for you or that you're more than 2 levels under. On by default; untick it on the settings page to list them all.
 - **Advanced settings page:** beta features each get a toggle there (`/draft advanced`), off until you turn them on.
 - **Favorites and block lists (beta):** favorites are players and guilds you'd group with again; blocked players and guilds, ones you won't (right-click a row, the board's Fav/Block tab, the settings page, or `/draft fav`, `/draft favguild`, `/draft block` and `/draft blockguild`). When entries disagree about a player, a blocked player beats a favorite player, who beats a blocked guild, which beats a favorite guild. Two dropdowns set how they show on the board: blocked players hidden, bumped down by a weight, at the bottom (the default) or only warned of in the tooltip; favorites shown alone, bumped up (the default), at the top or only marked in the tooltip. Blocked players' whispers get no Inv or Reply, and your ignore list counts too. When your group splits up after a dungeon, Draft Pick asks whether to favorite or block each player you ran with, with what Details! and NovaInstanceTracker know about their run. Kept on your computer, never sent.
-- **Instance goals (beta):** each character's goals per dungeon: XP, quests and a loot checklist, ticked by default from your gear addon, class, professions and what you have or had. Change them on the board's Goals tab or the Goals settings page, saved or for this session. Gear competition then counts only the items players still want, nobody is hidden for kill XP once your group has no XP goal, and Draft Pick users in a group share their goals (group and item tooltips, and a who-wants-what list in the dungeon). Selecting a player asks for theirs; players outside your group get an answer only if you turn that on.
+- **Goals:** Draft Pick ranks by what each character still wants from a dungeon: XP, quests and loot, chosen in Goal Getter or starred in Forever Leveling BiS, else worked out by itself. Gear competition then counts only the items players still want, nobody is hidden for kill XP once your group has no XP goal, and Draft Pick users in a group share their goals (group and item tooltips, a who-wants-what list in the dungeon, and Group's goals for any dungeon). Selecting a player asks for theirs; players outside your group get an answer only if you turn that on.
 - **/dp:** a shortcut for `/draft`, on unless you turn it off in the settings. If another addon already owns `/dp`, Draft Pick leaves it alone.
 - **Dungeon selector:** tick one dungeon or more on the board and only players and groups listed for any of them are shown and ranked for them (kill XP, levels, distance). Optionally leave out anyone also listed for other dungeons. Whispers from players listed only for other dungeons get a reply naming yours.
 - **Zones in the Group Finder:** each solo player's zone shows in the corner of their row, green when they're in your zone.
