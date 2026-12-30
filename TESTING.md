@@ -350,6 +350,6 @@ Any character can play these (no items, profession or level needed). Restart the
 ### 2.48 Your group's goals (1.6.0)
 
 - [x] 2.48.1 [release] [P1] `tools/smoke-group-goals.lua`: requests, who wants what, who hasn't shared, Goal Getter's messages ignored. `auto validated`
-- [ ] 2.48.2 [beta] [P1] `/draft demo group`: the window lists The Deadmines' items with you, Demo Rogue and Demo Priest, and names Demo Hunter as not sharing. Text fits, rows line up with their headers. Next closes it. No Lua errors.
-- [ ] 2.48.3 [beta] [P1] Solo: `/draft goals`, a dungeon, Group's goals: the window opens on that dungeon with your own goals and says you're not in a group. Its Dungeon list changes it; Escape closes it.
+- [ ] 2.48.2 [beta] [P1] `/draft demo group`: the window lists The Deadmines' items with you, Demo Rogue and Demo Priest, and the bottom line names Demo Hunter as not sharing. Names are in class colour. Setting "Items someone wants at least as" to OS upgrade adds rows; MS BiS only leaves fewer. Text fits, rows line up with their headers. Next closes it. No Lua errors.
+- [ ] 2.48.3 [beta] [P1] Solo: `/draft goals`, a dungeon, Group's goals: the window opens on that dungeon with your own goals and says you're not in a group. Its Dungeon list changes it; Escape closes it. `/draft group` opens it on Auto: the dungeon you're in or picked on the board.
 - [ ] 2.48.4 [release] [P1] In a group with another Draft Pick user (two players): their goals show within a few seconds, for the dungeon you pick, and match what their own Draft Pick is set to use.

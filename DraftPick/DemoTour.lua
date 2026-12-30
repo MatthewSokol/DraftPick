@@ -56,10 +56,10 @@ local STEPS = {
         "What you still want from a dungeon: XP, quests and a loot wishlist. Each item has a tier, from MS BiS (main spec, best in slot) to Don't care.",
         "The list fills itself in. Click an item to change its tier: Save makes the list manual, and Refresh fills it in again. It also opens beside the listing tab.",
         "Gear competition counts only what someone still wants, and Draft Pick users in a group share lists. These are made up; nothing is saved." } },
-    { key = "group", title = "Your group's goals", stage = function() ns.SetView("goals"); ns.ShowGroupGoals("The Deadmines") end, lines = {
+    { key = "group", title = "Your group's goals", stage = function() ns.SetView("goals"); ns.ShowGroupGoals() end, lines = {
         "Group's goals on the Goals tab (or /draft group) shows what everyone in your group with Draft Pick wants from a dungeon you pick.",
-        "Items several of you want come first. A line on top names who hasn't shared goals.",
-        "It's what each Draft Pick shares, from whichever goals source that player picked." } },
+        "Each row: the item, the highest tier anyone wants it at, who wants it and how much, and what drops it. The two tier lists on top show more or less.",
+        "The last line names who hasn't shared. It's what each Draft Pick shares, from whichever goals source that player picked." } },
     { key = "drops", title = "Wishlist drops", stage = function() ns.SetView("goals"); ns.DemoDropsShow() end, lines = {
         "In a dungeon, an item on your wishlist opens a window with its tier, who else wants it, and Need, Greed and Pass.",
         "One a party member wants shows a short blue banner, and when they win it you can congratulate them, one click.",

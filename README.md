@@ -230,7 +230,8 @@ double. With no XP goal in your group, nobody is hidden for kill XP. Draft Pick
 users in a group share their goals: they show under each member in a group's
 tooltip, in a "who still wants what" list inside the dungeon (`/draft wants`)
 and on item tooltips. **Group's goals** on the Goals tab (`/draft group`) shows
-everyone's for any dungeon you pick. Selecting a player's row asks them once for their goals;
+everyone's for any dungeon you pick: each item, the highest tier anyone wants it
+at, who wants it and how much, and what drops it. Selecting a player's row asks them once for their goals;
 they answer only if they ticked **Answer goal requests from players outside my
 group** (off by default).
 

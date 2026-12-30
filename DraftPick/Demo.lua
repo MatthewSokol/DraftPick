@@ -212,8 +212,9 @@ function ns.ResetGoals(key) if not on then return resetGoals(key) end goalEdits,
 
 -- The tour's group: what two made-up members want, and one who shares nothing.
 function ns.DemoGroupGoals()
-    return { ["Demo Rogue"] = { xp = true, items = { [5191] = 1, [10399] = 2, [2169] = 2, [5192] = 2 } },
-        ["Demo Priest"] = { xp = true, quests = true, items = { [5444] = 1, [1156] = 2, [5195] = 2, [5193] = 2 } } }, { "Demo Hunter" }
+    return { { name = "Demo Rogue", class = "ROGUE", goals = { xp = true, items = { [5191] = 1, [10399] = 2, [2169] = 2, [5192] = 4 } } },
+        { name = "Demo Priest", class = "PRIEST", goals = { xp = true, quests = true, items = { [5444] = 1, [1156] = 2, [5195] = 2, [5193] = 4 } } },
+        { name = "Demo Hunter", class = "HUNTER" } }
 end
 
 -- The tour's drops: an item from your made-up list, and one Demo Rogue wins.
@@ -242,6 +243,7 @@ function ns.DemoStart()
     for _, f in ipairs(ns.FEATURES) do DraftPickDB.features[f.key] = true end
     DraftPickDB.board, DraftPickCharDB.view = nil, nil
     DraftPickDB.wishDefault, DraftPickCharDB.wishModes = nil, nil
+    DraftPickDB.groupAtLeast, DraftPickDB.groupShow = nil, nil
     -- Every dungeon starts with two must-haves ticked (in the copy), so the tour shows them at
     -- work; Default must-haves puts these back.
     DraftPickDB.musts = setmetatable({}, { __index = function(t, d)
