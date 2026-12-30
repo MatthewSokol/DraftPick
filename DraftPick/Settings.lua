@@ -47,6 +47,7 @@ local function LogChoices()
     return list
 end
 
+local lootButton
 local boardCheck, dpCheck, levelCheck, templateBox, msgDropDown, xpDropDown
 
 local MSG_CHOICES = {
@@ -63,6 +64,7 @@ function ns.SetTemplate(text)
 end
 
 function ns.RefreshSettings()
+    if lootButton then lootButton:SetText(ns.LootButtonText()) end
     if boardCheck then boardCheck:SetChecked(ns.BoardEnabled()) end
     if dpCheck then dpCheck:SetChecked(ns.ShortcutOn()) end
     if levelCheck then levelCheck:SetChecked(ns.OnlyMyLevel()) end
@@ -100,6 +102,10 @@ function ns.CreateSettings()
     logDropDown = ns.ChoiceDropDown("DraftPickLogDropDown", panel, 140, LogChoices,
         ns.ChatLevel, ns.SetChatLevel, ns.RefreshSettings)
     logDropDown:SetPoint("TOPLEFT", label, "BOTTOMLEFT", -16, -4)
+    lootButton = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    lootButton:SetSize(170, 22)
+    lootButton:SetPoint("LEFT", logDropDown, "RIGHT", 40, 2)
+    lootButton:SetScript("OnClick", ns.OpenLootPage)
     boardCheck = CreateFrame("CheckButton", "DraftPickBoardCheck", panel, "UICheckButtonTemplate")
     boardCheck:SetPoint("TOPLEFT", logDropDown, "BOTTOMLEFT", 16, -16)
     local boardLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -170,7 +176,7 @@ function ns.CreateSettings()
     end
     -- The pages under Draft Pick, in this order (each file adds its own builder), then the
     -- category itself once it has them.
-    for _, key in ipairs({ "CreateGoalsPage", "CreateWishPage", "CreateBlockPage", "CreateAdvancedPage" }) do
+    for _, key in ipairs({ "CreateGoalsPage", "CreateWishPage", "CreateLootPage", "CreateBlockPage", "CreateAdvancedPage" }) do
         if ns[key] then ns[key]() end
     end
     if category then Settings.RegisterAddOnCategory(category) end

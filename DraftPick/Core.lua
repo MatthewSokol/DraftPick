@@ -91,6 +91,7 @@ local function PrintHelp()
     if ns.Feature("goals") then
         print("  /draft goals - your goals per dungeon (also the board's Goals tab)")
         print("  /draft wishlist - wishlist settings: automatic or manual, what's an upgrade, off spec")
+        print("  /draft sources - the loot addons your goals are merged from, and which were read")
         print("  /draft wants - show who still wants what again (inside a dungeon)")
     end
     if ns.Feature("blocks") then
@@ -117,6 +118,7 @@ function ns.HandleSlash(msg)
     if cmd == "advanced" then return ns.OpenAdvanced() end
     if cmd == "goals" then return ns.NeedFeature("goals") and ns.OpenGoalsPage() end
     if cmd == "wishlist" then return ns.OpenWishPage() end
+    if cmd == "sources" then return ns.OpenLootPage() end
     if cmd == "wants" then return ns.ShowWants() end
     if cmd == "demo" then return ns.DemoCommand(rest) end
     if cmd == "whatsnew" then return ns.WhatsNewCommand() end

@@ -25,6 +25,7 @@ Items.lua
 Spec.lua
 GoalData.lua
 LootSources.lua
+LootPage.lua
 Wishlist.lua
 Goals.lua
 GoalsEditor.lua

@@ -328,6 +328,7 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.44.4 [beta] [P2] With all four loot addons off: a red error stands where the loot list goes and names the addons. Drops seen before still show above it.
 - [x] 2.44.5 [release] [P1] `tools/smoke-loot-merge.lua`: AtlasLoot and AllTheThings merged in, whole instances shared out over wings. `auto validated`
 - [ ] 2.44.6 [beta] [P1] With AtlasLoot and AllTheThings on: `/draft goals`, Gnomeregan. Sort by Dropped by: some items' tooltips say "according to AtlasLoot" or "according to AllTheThings". No Lua errors, no noticeable pause when the list opens.
+- [ ] 2.44.7 [beta] [P1] `/dp settings`, the Loot sources button: DungeonJournal, DungeonMaster, AtlasLoot and AllTheThings all say Read in green, with a number of drops each. Addons that can't be read are listed in gray with the reason. The text fits the page.
 
 ### 2.45 Several dungeons on the board (1.6.0)
 
