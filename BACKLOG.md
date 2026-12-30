@@ -356,7 +356,8 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
       Dungeon Quest (6,100, all rights reserved): quests per dungeon.
     - 42.1.e None combines a list that fills itself, main and off spec tiers, XP
       and quest goals, and an answer for Draft Pick's ranking. Recommended: build
-      (extract), and not grow into another loot browser. The user decides.
+      (extract), and not grow into another loot browser. The user 2026-12-29:
+      build it, and connect it with the ones we can (42.10).
   - 42.2 Moves out: about 3,100 lines in 13 files (GoalData, Wishlist, Goals,
     GoalsEditor, GoalsPage, WishPage, GoalsComm, GoalsUse, GoalsFrame, Drops,
     DropWindow, Spec, Items). Draft Pick keeps ranking, Listings and the board.
@@ -374,6 +375,22 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     Bargain Basement gets them before starting.
   - 42.9 Still to ask, after a go: private repo or offline; name, slug and
     commands (collision check); required or optional for Draft Pick.
+  - 42.10 Connections, each as an "Integration: A + B" addon listed in
+    Integrations, over a small public API in the goals addon (read goals, add a
+    list or an upgrade source, hand the drop window over). Copy no code; call
+    only what an addon offers, and ask its author first where it offers nothing.
+    - 42.10.a AtlasLoot (installed; GPL-2.0): its favourites as picks. Its
+      functions for that are in its files; not tried in game.
+    - 42.10.b Any addon that exports a list as text or Wowhead links (Lootwise
+      says it does): paste it in. In the goals addon itself, no bridge.
+    - 42.10.c GearFinder Forever (GPL-2.0): an upgrade source, as Forever
+      Leveling BiS is. Its files not looked at yet.
+    - 42.10.d Spoots Loots, Forever Loot Planner: only one drop window at a time.
+      A setting of ours, needing nothing from them.
+    - 42.10.e Forever Loot Planner's lists and group sharing: ask the author (all
+      rights reserved, no API mentioned). Lootwise's live lists: ask too (its
+      repo is private).
+    - 42.10.f Order: a and b with the first version, then c, d; e on an answer.
 - 43 P3 Don't care because what you wear is better: say so ("MS downgrade: you
   wear better"), so it doesn't read as a mistake. From the user's litmus notes
   2026-12-29, for 1.6.0.
