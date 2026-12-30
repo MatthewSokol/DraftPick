@@ -240,8 +240,8 @@ Restart the game fully first (not /reload): the game only loads new files after 
 
 ### 2.39 Right-click menu and the need text (1.5.0)
 
-- [ ] 2.39.1 [beta] [P1] On Form, right-click a player: the menu has their name, Whisper, Invite, Send message (hover: the text) and Cancel, plus Favorite and Block when that feature is on. No Lua errors.
-- [ ] 2.39.2 [beta] [P1] Whisper opens the whisper box to that player with nothing in it, and sends nothing.
+- [x] 2.39.1 [beta] [P1] On Form, right-click a player: the menu has their name, Whisper, Invite, Send message (hover: the text) and Cancel, plus Favorite and Block when that feature is on. No Lua errors.
+- [x] 2.39.2 [beta] [P1] Whisper opens the whisper box to that player with nothing in it, and sends nothing.
 - [ ] 2.39.3 [beta] [P1] Send message whispers the text its tooltip showed, once; Invite invites that player once.
 - [ ] 2.39.4 [release] [P2] The message names a class nobody in your group has ("we need a Mage"). For a class you already have, it says the role if nobody fills it ("a healer"), else "a caster DPS" or "a melee DPS" if they'd be the only one, else "another DPS".
 - [ ] 2.39.5 [backlog] [P3] Right-click a group on Join or Merge: Whisper and Send message (to the leader), no Invite.
@@ -251,7 +251,7 @@ Restart the game fully first (not /reload): the game only loads new files after 
 
 ### 2.38 Join: my role, and groups with no seat for it (1.5.0)
 
-- [ ] 2.38.1 [beta] [P1] Solo, on Join with only Healer ticked: groups that already have a healer are at the bottom at 0%, Why starts "no healer seat", and none of them is "Best group to join". No Lua errors.
+- [x] 2.38.1 [beta] [P1] Solo, on Join with only Healer ticked: groups that already have a healer are at the bottom at 0%, Why starts "no healer seat", and none of them is "Best group to join". No Lua errors.
 - [ ] 2.38.2 [release] [P2] The same with only Tank, then only Damage: the 0% groups are those with a tank, then those with their damage seats full.
 - [ ] 2.38.3 [beta] [P1] On Join, tick and untick Tank, Healer and Damage under My role: the list re-ranks at once, and the Group Finder's listing tab shows the same boxes ticked. No Lua errors.
 - [ ] 2.38.4 [beta] [P1] Change a role on the Group Finder's listing tab, go back to Browse: My role on Join shows it.
@@ -266,23 +266,25 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.37.2 [beta] `/draft demo musts`: Join (Merge in a group) with Weights open beside it, Disease cure and Lockpicking ticked, and at least one group at 0% with "no lockpicking" in Why.
 - [ ] 2.37.3 [beta] `/draft demo settings`: Draft Pick's settings open with a red DEMO at their top right; Next goes on to Your turn, step 14/14.
   - Failed 2026-12-25 ("only outputs a list to chat"): the installed build didn't have the step yet.
-- [ ] 2.37.3.retest [beta] [P1] Re-test: `/draft demo settings` opens Draft Pick's settings with a red DEMO at their top right, instead of a list in chat.
+- [x] 2.37.3.retest [beta] [P1] Re-test: `/draft demo settings` opens Draft Pick's settings with a red DEMO at their top right, instead of a list in chat.
 - [ ] 2.37.4 [beta] `/draft test`: "self-test: N passed, 0 failed. All good."
 
 ### 2.40 Wishlists (1.5.0)
 
 - [x] 2.40.1 [beta] [P1] `/draft goals`: a dungeon for your level lists its loot with a tier per item, and the tiers make sense for your spec. No Lua errors.
 - [x] 2.40.2 [beta] [P1] Click an item, pick another tier, Save: the list says manual. Refresh with BiS + upgrades, Save: it's filled in again.
-- [ ] 2.40.3 [beta] [P1] Not in a group (or as its leader), Group Finder's listing tab, Dungeons, tick one dungeon: your wishlist for it shows right of the window, above any other addon's panel. Untick it: the panel goes.
+- [x] 2.40.3 [beta] [P1] Not in a group (or as its leader), Group Finder's listing tab, Dungeons, tick one dungeon: your wishlist for it shows right of the window, above any other addon's panel. Untick it: the panel goes.
 - [ ] 2.40.4 [backlog] [P3] `/draft wishlist`: change the upgrade source and the default list; the Goals tab follows.
 
-- [ ] 2.40.5 [beta] [P1] `/draft goals` after a full restart: Spec and Off spec show under Wishlist, every choice has an icon, and nothing overlaps or is cut off. Spec's Auto is the spec you play; Off spec's is All other specs. No Lua errors.
-- [ ] 2.40.6 [beta] [P1] Pick another spec, then Auto again: the tiers change and change back.
-- [ ] 2.40.7 [beta] [P1] A dungeon with more items than fit: the scrollbar shows, dragging it, its arrows and the mouse wheel all move the list, and the count (1-12 of 31) follows.
-- [ ] 2.40.9 [beta] [P1] `/draft goals`: Item, Tier, Dropped by and Why head the list and nothing overlaps. Until a header is clicked the list is by tier, best first, with an arrow on Tier. Click Tier: the other way round; again: best first. Change an item's tier: it stays where it is. Save: the list sorts again.
-- [ ] 2.40.10 [beta] [P1] `/draft goals`, Shadowfang Keep, on the tailor/alchemist: Recipe: Elixir of Lesser Fortitude says "for your Alchemy" (with the skill it takes when yours is too low), or Have/had it when known or owned. Recipes for other professions still say "not your profession".
-- [ ] 2.40.11 [beta] [P1] Click a Have/had it item, Want it again: it gets a normal tier at once, nothing to save, and the list mode doesn't change. Click it, Have/had it: back.
+- [x] 2.40.5 [beta] [P1] `/draft goals` after a full restart: Spec and Off spec show under Wishlist, every choice has an icon, and nothing overlaps or is cut off. Spec's Auto is the spec you play; Off spec's is All other specs. No Lua errors.
+- [x] 2.40.6 [beta] [P1] Pick another spec, then Auto again: the tiers change and change back.
+- [x] 2.40.7 [beta] [P1] A dungeon with more items than fit: the scrollbar shows, dragging it, its arrows and the mouse wheel all move the list, and the count (1-12 of 31) follows.
+- [x] 2.40.9 [beta] [P1] `/draft goals`: Item, Tier, Dropped by and Why head the list and nothing overlaps. Until a header is clicked the list is by tier, best first, with an arrow on Tier. Click Tier: the other way round; again: best first. Change an item's tier: it stays where it is. Save: the list sorts again.
+- [ ] 2.40.10 [beta] [P1] `/draft goals`, Shadowfang Keep, on the tailor/alchemist: Recipe: Elixir of Lesser Agility ("Seen here") says "for your Alchemy" (with the skill it takes when yours is too low), or Have/had it when known or owned. Recipes for other professions still say "not your profession".
+- [x] 2.40.11 [beta] [P1] Click a Have/had it item, Want it again: it gets a normal tier at once, nothing to save, and the list mode doesn't change. Click it, Have/had it: back.
 - [ ] 2.40.12 [backlog] [P2] A recipe for one of your professions that makes a bind-on-pickup item you can wear: Why says "makes <item>: ..." and the tier is that item's.
+- [ ] 2.40.13 [beta] [P1] `/draft goals`, Wailing Caverns, on a priest: Spec on Holy, then Shadow: some MS tiers change (healing items against shadow damage), and no orange line says Forever Leveling BiS isn't set up.
+- [ ] 2.40.14 [beta] [P1] Want it again on an item you wear: MS BiS when no drop beats it, else MS upgrade; never Don't care.
 - [ ] 2.40.8 [backlog] [P2] Needs dual spec: Off spec's Auto names your second talents, and swapping talents swaps the two.
 
 ### 2.41 Drop window, auto rolls, Congratulate (1.5.0)
@@ -290,7 +292,7 @@ Any character can play these (no items, profession or level needed). Restart the
 - [x] 2.41.1 [beta] [P1] `/draft demo drops`: a roll window, a blue banner that goes away by itself, and a Congratulate window. The buttons do nothing but say it's the tour. This is the first screenshot.
 - [x] 2.41.2 [beta] [P1] In a dungeon, an item on your wishlist drops: the window shows its tier, and Need, Greed or Pass rolls that once and closes it. No Lua errors.
 - [ ] 2.41.3 [release] [P2] `/draft advanced`, Minimum tier to auto roll Need on MS upgrade: an MS BiS or MS upgrade item counts down from 5 and rolls Need, an OS item waits for you; Stop leaves the roll to you.
-- [ ] 2.41.6 [beta] [P1] `/draft advanced` shows the minimum tier dropdown and the Greed toggle, nothing overlaps, and both keep their setting after /reload. No Lua errors.
+- [x] 2.41.6 [beta] [P1] `/draft advanced` shows the minimum tier dropdown and the Greed toggle, nothing overlaps, and both keep their setting after /reload. No Lua errors.
 - [ ] 2.41.7 [release] [P2] Greed toggle on: a Don't care or Can't equip item counts down from 5 and rolls Greed; Stop leaves it to you.
 - [ ] 2.41.4 [backlog] [P3] An auto roll on an item that asks to confirm the bind: the question stays open for you.
 - [ ] 2.41.5 [backlog] [P2] With another Draft Pick user in your party (planned for 2026-12-29), group loot on. They mark an item you don't want as MS upgrade in `/draft goals`. It drops: you see the banner with their tier. They win it: Congratulate asks, and Party sends one message. If they're on your friends list, first set Congratulate to "Ask for everyone" in `/draft wishlist` (friends are left out by default). Not blocking; a known issue until it passes.
@@ -305,4 +307,4 @@ Any character can play these (no items, profession or level needed). Restart the
 ### 2.43 No freeze on picking a dungeon (1.5.0)
 
 - [x] 2.43.1 [beta] [P1] With 60 or more Dungeons results (`/run print(#LFGBrowseFrame.results)`): `/laglens snap before`, pick a dungeon on the board, wait 3 s, click Join, Form, Join, Form, refresh the Group Finder 3 times, `/laglens snap after`, `/reload`. No visible freeze.
-- [ ] 2.43.2 [beta] [P1] The Dungeon list still works: its counts look right, picking one shows only that dungeon's listings, and All dungeons brings everyone back.
+- [x] 2.43.2 [beta] [P1] The Dungeon list still works: its counts look right, picking one shows only that dungeon's listings, and All dungeons brings everyone back.

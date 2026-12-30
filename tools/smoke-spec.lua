@@ -110,3 +110,30 @@ LOF = { Resolver = { Upgrade = { IsEnabled = function() return ON end, GetToolti
 EXPECT("3.5 LootOptimizer with its advisor off isn't used", (ns.WishSource()) == "ilvl", (ns.WishSource()))
 ON = true
 EXPECT("3.6 and is with it on", (ns.WishSource()) == "lof", (ns.WishSource()))
+
+-- 4 A spec Forever Leveling BiS has no line for: judged with its weights for that spec
+LOF, CLASS = nil, "PRIEST"
+local STATS = { ["item:1"] = { ITEM_MOD_SPELL_HEALING_DONE_SHORT = 45 }, ["item:2"] = { ITEM_MOD_SHADOW_DAMAGE_DONE_SHORT = 20 }, worn = { ITEM_MOD_SPIRIT_SHORT = 4 } }
+C_Item = { GetItemStats = function(l) return STATS[l] end }
+ns.WornChoices = function() return { { "worn" } } end
+local W = { holy = { splheal = 1, spi = 0.25 }, discipline = { splheal = 1, spi = 0.25 }, shadow = { shasplpwr = 1, spi = 0.5 } }
+ForeverLevelingBiS_API = { version = 9, GetSpecLines = function() return { { spec = "shadow" } } end, GetWeights = function(_, spec) return W[spec] end,
+  GetGain = function(link) return link == "item:2" and 18 or 0 end }
+local function Both(spec)
+  ns.SetMainSpec(spec); ns.WishStale()
+  local two = {}; for k, v in pairs(ITEM) do two[k] = v end
+  two.id, two.link = 2, "item:2"
+  return (ns.AutoTier(1, ITEM, {})) .. " " .. (ns.AutoTier(2, two, {}))
+end
+local holy = Both("holy")
+EXPECT("4.1 Holy: the healing item main spec, the shadow one off spec", holy == "2 4", holy)
+EXPECT("4.2 with nothing to warn about", ns.WishSpecWarning() == nil, ns.WishSpecWarning())
+local shadow = Both("shadow")
+EXPECT("4.3 Shadow: the other way round", shadow == "4 2", shadow)
+ns.WantAgain, ns.IsWorn = function() return true end, function() return true end
+ns.WornChoices = function() return { { "item:1" } } end; ns.SetMainSpec("holy"); ns.WishStale()
+local t, why = ns.AutoTier(1, ITEM, {})
+EXPECT("4.4 wanted again while you wear it: not Don't care", t == 2 and why == "you want another one", t .. " " .. why)
+RUN_TIMERS()
+t, why = ns.AutoTier(1, ITEM, {})
+EXPECT("4.5 and best in slot when no drop beats it", t == 1 and why:find("you wear it") ~= nil, t .. " " .. why)

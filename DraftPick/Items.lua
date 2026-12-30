@@ -247,6 +247,26 @@ function ns.CanEquip(class, f)
     return not (rank and mine) or rank <= mine
 end
 
+-- What an item would replace on you: a list of choices, each the links worn there together ({} for
+-- an empty slot). A two-hander replaces both hands, and a two-hander you wear gives way whole.
+function ns.WornChoices(slot, dual)
+    local function Link(s) return GetInventoryItemLink("player", s) end
+    local main, off = Link(16), Link(17)
+    local mainSlot = main and Instant and select(4, Instant(main))
+    if slot == "INVTYPE_2HWEAPON" then return { { main, off or nil } } end
+    local out = {}
+    for _, s in ipairs(SLOTS[slot or ""] or {}) do
+        if s == 17 and slot == "INVTYPE_WEAPON" and not dual then break end
+        if (s == 16 or s == 17) and mainSlot == "INVTYPE_2HWEAPON" then return { { main } } end
+        out[#out + 1] = { Link(s) }
+    end
+    return out
+end
+function ns.IsWorn(id)
+    for s = 1, 19 do if GetInventoryItemID("player", s) == id then return true end end
+    return false
+end
+
 -- The lowest item level you wear in an item's slots (0 for an empty one).
 function ns.WornLevel(slot)
     local low

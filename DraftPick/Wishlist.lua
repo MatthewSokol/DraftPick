@@ -87,15 +87,18 @@ local function Lines()
     local ok, lines = pcall(function() return a and a.GetSpecLines and a.GetSpecLines() end)
     return ok and type(lines) == "table" and lines or {}
 end
+local Weights
 -- Its lines for your specs: { [line] = "main" or "off" }, the ways to play no off line covers,
--- and whether your main spec has a line (else its own main spec, line 1, stands in).
+-- and whether it can judge your main spec: by a line, or by its weights (else its own main
+-- spec, line 1, stands in).
 local function MyLines(me)
     local use, found, left, covered = {}, false, {}, {}
     local lines = Lines()
     for i, l in ipairs(lines) do
         if not found and me.how ~= "class default" and type(l) == "table" and l.spec == me.spec.key then use[i], found = "main", true end
     end
-    if not found then use[1] = "main" end
+    local own = not found and me.how ~= "class default" and Weights(me, me.spec) ~= nil
+    if not found and not own then use[1] = "main" end
     for i, l in ipairs(lines) do
         if not use[i] and type(l) == "table" then
             for _, s in ipairs(me.offs) do if s.key == l.spec then use[i], covered[s.kind] = "off", true end end
@@ -107,7 +110,14 @@ local function MyLines(me)
         end
     end
     for _, kind in ipairs(me.off) do if not covered[kind] then left[#left + 1] = kind end end
-    return use, left, found or me.how == "class default" or #lines == 0
+    me.unlined = {} -- your specs without a line that its weights can judge: { { spec, "main" or "off" } }
+    if own then me.unlined[1] = { me.spec, "main" } end
+    for _, s in ipairs(me.offs) do
+        local has = false
+        for _, l in ipairs(lines) do has = has or type(l) == "table" and l.spec == s.key end
+        if not has and Weights(me, s) then me.unlined[#me.unlined + 1] = { s, "off" } end
+    end
+    return use, left, found or me.how == "class default" or #lines == 0 or own
 end
 
 -- Off spec without a source that knows it: fits that way of playing your class (kinds; default:
@@ -117,6 +127,58 @@ local function OffByLevel(f, me, kinds)
     for _, kind in ipairs(kinds or me.off) do
         if (ns.ClassWants(me.class, me.level, { [kind] = 1 }, f) or 0) >= 0.5 then return f.ilvl end
     end
+end
+
+-- A spec Forever Leveling BiS has no line for: its weights for that spec (GetWeights answers for
+-- any), over the item's stats as the game gives them. In points, as its own gains are.
+local STAT_KEYS = { STRENGTH = "str", AGILITY = "agi", STAMINA = "sta", INTELLECT = "int", SPIRIT = "spi", ATTACK_POWER = "atkpwr",
+    RANGED_ATTACK_POWER = "rgdatkpwr", SPELL_POWER = "splpwr", SPELL_DAMAGE_DONE = "spldmg", SPELL_HEALING_DONE = "splheal",
+    ARCANE_DAMAGE_DONE = "arcsplpwr", FIRE_DAMAGE_DONE = "firsplpwr", FROST_DAMAGE_DONE = "frosplpwr", HOLY_DAMAGE_DONE = "holsplpwr",
+    NATURE_DAMAGE_DONE = "natsplpwr", SHADOW_DAMAGE_DONE = "shasplpwr", MANA_REGENERATION = "manargn", POWER_REGEN0 = "manargn",
+    DEFENSE_SKILL_RATING = "defrtng", BLOCK_VALUE = "block", DAMAGE_PER_SECOND = "dps" }
+local statsOf = {}
+local function Worth(weights, link)
+    local s = statsOf[link]
+    if not s then
+        local Stats = (C_Item and C_Item.GetItemStats) or GetItemStats
+        local ok, t = pcall(Stats, link)
+        if not ok or type(t) ~= "table" then return nil end
+        s = { armor = t.RESISTANCE0_NAME }
+        for k, v in pairs(t) do
+            local key = STAT_KEYS[k:match("^ITEM_MOD_(.+)_SHORT$") or ""]
+            if key and type(v) == "number" then s[key] = (s[key] or 0) + v end
+        end
+        statsOf[link] = s
+    end
+    local n = 0
+    for key, v in pairs(s) do n = n + v * (weights[key] or 0) end
+    return n
+end
+function Weights(me, spec)
+    me.weights = me.weights or {}
+    if me.weights[spec.key] == nil then
+        local a = FLB()
+        local ok, w = pcall(function() return a.GetWeights(me.class, spec.key) end)
+        me.weights[spec.key] = ok and type(w) == "table" and next(w) and w or false
+    end
+    return me.weights[spec.key] or nil
+end
+-- The points an item gains a spec over what you wear, or nil and whether that's still loading.
+local function Gain(me, spec, f, link)
+    local w = Weights(me, spec)
+    if not w then return nil end
+    local mine, least = Worth(w, link), nil
+    if not mine then return nil, true end
+    for _, links in ipairs(ns.WornChoices(f.slot, spec.kind ~= "caster")) do
+        local sum = 0
+        for _, l in pairs(links) do
+            local n = Worth(w, l)
+            if not n then return nil, true end
+            sum = sum + n
+        end
+        least = math.min(least or sum, sum)
+    end
+    return mine - (least or 0)
 end
 
 local function LOF()
@@ -152,7 +214,12 @@ local SOURCES = {
                 if ok and type(gain) == "number" and gain >= (a.UPGRADE_GAIN or 0.05) then out[k] = math.max(out[k] or 0, gain) end
             end
         end
-        if not out.main and not out.off then out.off = OffByLevel(f, me, me.left) end -- an off spec it has no line for
+        for _, u in ipairs(me.unlined) do
+            local gain, loading = Gain(me, u[1], f, link)
+            if loading then return nil, "loading" end
+            if gain and gain >= (a.UPGRADE_GAIN or 0.05) then out[u[2]] = math.max(out[u[2]] or 0, gain) end
+        end
+        if not out.main and not out.off and #me.unlined == 0 then out.off = OffByLevel(f, me, me.left) end -- an off spec it has no line for
         return out
       end },
     { key = "itemtree", text = "ItemTree", folder = "ItemTree",
@@ -404,6 +471,10 @@ function ns.AutoTier(id, f, professions, link)
     if ns.Owned(id) then return 7, "you have or had it" end
     if CharDB().goalPassed and CharDB().goalPassed[id] then return 5, "you passed on it" end
     local v, why = Verdict(f, link)
+    if not v.main and not why and ns.WantAgain(id) and ns.IsWorn(id) then -- it can't beat itself: does anything else?
+        if IsBest(f, "main", 0) then return 1, "best for its slot: you wear it" end
+        return 2, "you want another one"
+    end
     local later = not Usable(f) and (" at level " .. f.minLevel) or ""
     if v.main then
         if IsBest(f, "main", v.main) then return 1, "best for its slot" end
