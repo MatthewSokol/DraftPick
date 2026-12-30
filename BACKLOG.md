@@ -291,8 +291,9 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     then the message came back). Not yet tried between two players.
   - 37.2 Built: Ultimate Grouper, the Listen to page, +1 integration buttons.
   - 37.3 Dungeon Mates: rows for players whose class isn't known.
-  - 37.4 Write to the three authors (ForeverForge, Nokkan's, Dicebound Sync)
-    before the buttons ship. The user sends or approves each message.
+  - 37.4 All three authors were asked on 2026-12-30 (ForeverForge on Discord, the other
+    two by CurseForge private message). Waiting for answers: build nothing for an addon
+    before its author says yes.
   - 37.7 Built: favorites, blocks, remembered guilds and the run prompt use full
     names. Remove blocks.before160 (the copy from before) after 1.8.0.
   - 37.8 P3 Forget remembered guilds not seen for 90 days: the list only grows
