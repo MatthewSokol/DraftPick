@@ -9,6 +9,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Voice support:** the same page lists the addons Draft Pick would need their author's OK for, each with a link to the addon's page.
 
 ### Fixed
+- **Favorites and blocks with surnames:** a player with a surname whom you added by targeting them, or after a run, wasn't recognized in the Group Finder, so a blocked player could still be proposed. Names you already saved are converted the first time you log in.
 - **You on your own board:** your own listing, your group and its members no longer show among the players and groups to pick.
 - **Group goals with surnames:** Draft Pick didn't recognize a group member who has a surname, so it ignored the goals they shared.
 - `/draft form`, `/draft join` and `/draft merge` did nothing you could see while the board was closed. They open it now.

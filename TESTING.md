@@ -348,6 +348,10 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.53.2 [release] [P2] In a group you lead and list: neither the group nor its members show on Form or Merge.
 - [ ] 2.53.3 [release] [P2] Two players with Draft Pick, both with surnames: each sees the other's goals in Group's goals. Needs a second player.
 
+- [ ] 2.53.4 [beta] [P1] After the first login with this build, the Fav/Block tab still lists everyone it did, as "First Surname", each once.
+- [ ] 2.53.5 [beta] [P1] Target a player with a surname, `/draft fav`: chat and the tab say "First Surname". `/draft unfav` with them targeted removes them.
+- [ ] 2.53.6 [release] [P2] Right-click a listed player with a surname and block them, then target them: `/draft unblock` finds them.
+
 ### 2.52 Listen to other group addons (1.7.0)
 
 - [ ] 2.52.1 [beta] [P1] After a full restart, `/draft listen`: the page shows Ultimate Grouper ticked, the text says you don't need it, and nothing overlaps. No Lua errors.
