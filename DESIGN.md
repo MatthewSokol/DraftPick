@@ -500,3 +500,48 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
 - 21.5 A hidden channel. A message on opening, on a change (10 seconds apart
   at least) and once a minute. If the server refuses: wait 15 minutes, then
   30, then stop until the next login.
+
+## 22. Listen to other group addons (1.7.0, planned)
+
+Some group addons share their users' listings with each other over a hidden
+chat channel. Draft Pick can join such a channel and show those listings on the
+board. The player doesn't need the other addon.
+
+- 22.1 Settings: a "Listen to" checklist, one tick per addon, all off at first.
+  Each line says whether that addon is installed, and what listening costs: one
+  of the player's few chat channels.
+- 22.2 Rows carry a mark of their own beside DP and Bz. A player seen in more
+  than one place shows once, Blizzard's listing first.
+- 22.3 Listen only. Draft Pick never sends on another addon's channel, never
+  answers its requests and never poses as its user.
+- 22.4 Only while the board is open, like Draft Pick's own listings. Nothing
+  heard is saved, passed on, or used outside the board.
+- 22.5 Never: channels with a password, messages made unreadable on purpose, or
+  private whispers.
+- 22.6 Everything heard is untrusted: checked for shape, length and range, and
+  dropped when it doesn't fit. A format we don't know turns that source off
+  quietly.
+- 22.7 Our own parser for each format, written from how the messages look. No
+  code copied, whatever the license.
+- 22.8 If the server refuses a channel, that source stops, as in 21.5.
+
+What each addon does, from its public page, or its published source where noted
+(2026-12-30):
+
+| Addon | Shares over | License | Can we listen? |
+|---|---|---|---|
+| Ultimate Grouper | hidden channel | MIT | Yes, first |
+| Dungeon Mates | hidden channel | MIT | Likely |
+| ReLayer | hidden messages, route not stated | MIT | Check its files |
+| BayzUI Group Finder | server channel, by its commands | GPL v3 | Check; copy nothing |
+| ForeverForge LFG Bulletin Board | hidden channel | All rights reserved | Ask the author |
+| Nokkan's Group Finder | hidden channel | All rights reserved | Ask the author |
+| Dicebound Sync | hidden channel | All rights reserved | Ask the author |
+| PartyFill | its own network, route not stated | All rights reserved | Check, then ask |
+| OpenGroup | private whispers (source read) | MIT | No: only its users get them |
+| PartyLens | guild, group and whispers (source read) | MIT on GitHub, all rights reserved on CurseForge | No, the same |
+| ZENIAL Community | a Battle.net lounge | All rights reserved | No |
+| Guild boards (Herold, Brazug, RUIN Finder, GuildHelper) | the guild | varies | No: private to the guild |
+
+Most other group addons only show Blizzard's Group Finder or public chat, so
+there's nothing of theirs to hear.

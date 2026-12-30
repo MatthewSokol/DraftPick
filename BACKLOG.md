@@ -285,21 +285,15 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
 - 36 P3 Rank once per frame. Built, ships in 1.6.0, as a P2 (Perf Tuning, 2026-12-29):
   a hidden board isn't ranked, and opening it ranks once. Left: several changes
   in one frame while the board is open still rank once each.
-- 37 P3 Other addons' group-finding channels (researched 2026-12-28 from their
-  CurseForge pages; none of their code read, nothing tried in game). Not
-  approved to build yet.
-  - 37.1 Ultimate Grouper (about 7,000 downloads, MIT): leaders' group
-    listings on a realm channel. The best first one.
-  - 37.2 ForeverForge LFG Bulletin Board (about 47,000, all rights reserved):
-    group posts read from chat, shared on a hidden realm channel. Ask first.
-  - 37.3 BetterLFG (48, all rights reserved) queues and matches its users, so a
-    listing of ours wouldn't fit. Proto LFG + Chat (about 1,600, MIT) doesn't
-    say how it shares.
-  - 37.4 Listen first, sending only with the author's agreement and a separate
-    choice by the player: our notice says only Draft Pick users see them. Rows
-    get a mark of their own, like DP and Bz.
-  - 37.5 Costs: one of the player's few chat channels each, and formats that can
-    change with any update.
+- 37 P2 Listen to other addons' group listings (1.7.0; the user, 2026-12-30).
+  Design and the list of addons: DESIGN.md 22.
+  - 37.1 First: does a hidden channel deliver at all on Forever (TESTING
+    2.51.1)? Everything below depends on it.
+  - 37.2 Read the message formats of the channel addons (needs their files).
+  - 37.3 A parser and a test per addon, then the "Listen to" checklist.
+  - 37.4 Ask the authors of the all-rights-reserved ones first. The user sends
+    or approves each message.
+  - 37.5 Not planned: sending to other addons' networks.
 - 38 P3 Shared upgrade code (sources, spec and off spec, their dropdowns) for
   Draft Pick and Bargain Basement. Approved by the user 2026-12-29, to start
   once the 1.5.0 Beta is out and 2.40.5 to 2.40.7 have passed in game.
