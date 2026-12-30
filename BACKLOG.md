@@ -287,8 +287,8 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   in one frame while the board is open still rank once each.
 - 37 P2 Listen to other addons' group listings (1.7.0; the user, 2026-12-30).
   Design and the list of addons: DESIGN.md 22.
-  - 37.1 First: does a hidden channel deliver at all on Forever (TESTING
-    2.51.1)? Everything below depends on it.
+  - 37.1 Done: a hidden channel delivers on Forever (tested in game 2026-12-30: SENT 0,
+    then the message came back). Delivery to a second player is still TESTING 2.53.3.
   - 37.2 Built: Ultimate Grouper, the Listen to page, +1 integration buttons.
   - 37.3 Dungeon Mates: rows for players whose class isn't known.
   - 37.4 Write to the three authors (ForeverForge, Nokkan's, Dicebound Sync)
