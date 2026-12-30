@@ -20,6 +20,7 @@ ns.OnGoalsChanged = function(fn) changed[#changed + 1] = fn end
 ns.GoalsChanged = function() for _, fn in ipairs(changed) do fn() end end
 ns.Feature, ns.NeedFeature, ns.Readable = function() return true end, function() return true end, function(v) return v ~= nil end
 ns.FullName = function(n) return n and (n:find("-") and n or n .. "-Realm") end
+ns.UnitFull = function(u) return ns.FullName((UnitName(u))) end; ns.ShownName = function(n) return n:match("^[^-]+") end
 ns.GoalKey, ns.GoalKeyId = function(n) return n end, function(n) return n:lower() end
 local auto = "Keep"
 ns.GoalDungeon = function() return auto end

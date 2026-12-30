@@ -117,6 +117,7 @@ function ns.ReadParty()
             if ns.Readable(guid) then m.guid = guid end
             local name = UnitName(unit)
             if ns.Readable(name) then m.name = name end
+            m.full = ns.UnitFull(unit)
             if m.relation == "self" then
                 local roles, kind = SelfSpec(class)
                 m.prefer = {}

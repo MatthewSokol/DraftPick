@@ -293,6 +293,9 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   - 37.3 Dungeon Mates: rows for players whose class isn't known.
   - 37.4 Write to the three authors (ForeverForge, Nokkan's, Dicebound Sync)
     before the buttons ship. The user sends or approves each message.
+  - 37.7 P2 Favorites, blocks, remembered guilds and the run prompt still store
+    "First-Surname" for someone met as a unit, so they don't match that player's
+    listing. Switch them to ns.UnitFull and convert the saved names.
   - 37.6 P3 A tour step for it, with made-up groups.
   - 37.5 Not planned: sending to other addons' networks.
 - 38 P3 Shared upgrade code (sources, spec and off spec, their dropdowns) for

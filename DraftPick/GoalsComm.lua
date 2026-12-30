@@ -22,15 +22,14 @@ local function SendMsg(text, channel, target)
     if send then pcall(send, PREFIX, text, channel, target) end
 end
 
-local function Me() return (ns.FullName(UnitName("player"))) end
+local function Me() return ns.UnitFull("player") end
 
 local function ReadRoster()
     roster = {}
     local raid = IsInRaid()
     for i = 1, raid and GetNumGroupMembers() or GetNumSubgroupMembers() do
         local unit = (raid and "raid" or "party") .. i
-        local name, realm = UnitName(unit)
-        local full = name and ns.Readable(name) and ns.FullName(realm and realm ~= "" and (name .. "-" .. realm) or name)
+        local full = ns.UnitFull(unit)
         if full and full ~= Me() then
             local _, class = UnitClass(unit)
             roster[full] = class and ns.Readable(class) and class or true

@@ -16,7 +16,7 @@ local function Wants(m, key)
         local g = ns.GoalsInUse(key)
         return g and g.items, g
     end
-    local k = m.name and ns.KnownGoals(m.name, key)
+    local k = (m.full or m.name) and ns.KnownGoals(m.full or m.name, key)
     return k and k.items, k
 end
 
@@ -99,7 +99,7 @@ end
 
 local function Known(m)
     local key = ns.Feature("goals") and ns.GoalDungeon()
-    return key and m.name and ns.KnownGoals(m.name, key) or nil
+    return key and (m.full or m.name) and ns.KnownGoals(m.full or m.name, key) or nil
 end
 
 -- A member's goals, under their line in a group's tooltip (once shared).

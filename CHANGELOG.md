@@ -9,6 +9,8 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Voice support:** the same page lists the addons Draft Pick would need their author's OK for, each with a link to the addon's page.
 
 ### Fixed
+- **You on your own board:** your own listing, your group and its members no longer show among the players and groups to pick.
+- **Group goals with surnames:** Draft Pick didn't recognize a group member who has a surname, so it ignored the goals they shared.
 - `/draft form`, `/draft join` and `/draft merge` did nothing you could see while the board was closed. They open it now.
 - **Draft Pick listings:** the board said "You're listed with Draft Pick" as soon as the game took the message. It now checks that the message really comes back from the channel, and says so when it doesn't.
 

@@ -193,8 +193,7 @@ function ns.PartyWantsXP()
     if g.xp then return true end
     local n = IsInRaid() and 0 or GetNumSubgroupMembers()
     for i = 1, n do
-        local name, realm = UnitName("party" .. i)
-        local full = name and ns.Readable(name) and (realm and realm ~= "" and (name .. "-" .. realm) or name)
+        local full = ns.UnitFull("party" .. i)
         local theirs = full and ns.KnownGoals and ns.KnownGoals(full, key)
         if not theirs or theirs.xp then return true end
     end

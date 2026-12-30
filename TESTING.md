@@ -342,6 +342,12 @@ Any character can play these (no items, profession or level needed). Restart the
 - [x] 2.49.1 [beta] [P1] In a dungeon, a wishlist item goes to a roll: only the game's own roll window (or another addon's) shows. No Draft Pick window, banner, countdown or Congratulate, and nothing is rolled for you. No Lua errors. (Passed 2026-12-30.)
 - [ ] 2.49.2 [beta] [P1] `/draft advanced` has no auto roll settings and what's left lines up. `/draft demo` goes from the group's goals straight to Settings.
 
+### 2.53 Your own name and group (1.7.0)
+
+- [ ] 2.53.1 [beta] [P1] Alone, listed for one dungeon: you aren't on Form's list. Chat says "Draft Pick's listing channel works: your own message came back." once per session (chat logging on basic), and after 30 seconds the footer has no "may not be reaching anyone".
+- [ ] 2.53.2 [release] [P2] In a group you lead and list: neither the group nor its members show on Form or Merge.
+- [ ] 2.53.3 [release] [P2] Two players with Draft Pick, both with surnames: each sees the other's goals in Group's goals. Needs a second player.
+
 ### 2.52 Listen to other group addons (1.7.0)
 
 - [ ] 2.52.1 [beta] [P1] After a full restart, `/draft listen`: the page shows Ultimate Grouper ticked, the text says you don't need it, and nothing overlaps. No Lua errors.

@@ -18,7 +18,7 @@ local function Others(key)
     if ns.IsDemo and ns.IsDemo() then return ns.DemoGroupGoals() end
     local out = {}
     for full, class in pairs(ns.GroupNames()) do
-        out[#out + 1] = { name = full:match("^[^-]+") or full, class = class ~= true and class or nil, goals = ns.KnownGoals(full, key) }
+        out[#out + 1] = { name = ns.ShownName(full), class = class ~= true and class or nil, goals = ns.KnownGoals(full, key) }
     end
     return out
 end

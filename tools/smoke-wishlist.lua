@@ -52,7 +52,7 @@ C_ChatInfo = { SendAddonMessage = function(_, text, channel) SENT[#SENT + 1] = t
 local function NewNS()
   return setmetatable({ Readable = function() return true end, DemoBlocks = function() return false end, Log = function() end, Print = function(m) print("  " .. m) end,
     Me = function() return { class = CLASS, level = 20, kind = "caster", roles = { "HEALER" } } end,
-    FullName = function(n) return n and (n:match("^[^-]+") .. "-Realm") end, IsBlocked = function() return false end,
+    FullName = function(n) return n and (n:match("^[^-]+") .. "-Realm") end, UnitFull = function(u) return UnitName(u) .. "-Realm" end, IsBlocked = function() return false end,
     LevelFits = function() return true end, OnFeature = function() end, SearchedDungeons = function() return {} end,
     Duplicate = function() return 0 end }, { __index = function(_, k) if k:match("^Refresh") then return function() end end end })
 end
