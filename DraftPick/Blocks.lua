@@ -29,20 +29,22 @@ function ns.DisplayName(full)
     return full
 end
 
--- "Name" or "Name-Realm" -> "Name-Realm" for display, and its lookup key (lower case).
+-- A name without spaces, with the realm where the game has one, and its lookup key (lower case).
 function ns.FullName(name)
     if type(name) ~= "string" or not ns.Readable(name) then return nil end
+    local spaced = name:find("^%s*[^%s-]+%s+[^%s-]")
     name = name:gsub("%s+", "")
     if name == "" then return nil end
     local n, r = name:match("^([^-]+)-(.+)$")
     n, r = n or name, r or MyRealm()
+    if spaced and MyRealm() == "" then r = "" end -- Forever: "First Surname-Realm" is the same player as "First Surname"
     n = n:sub(1, 1):upper() .. n:sub(2)
     local full = r ~= "" and (n .. "-" .. r) or n
     return full, full:lower()
 end
 
 -- A unit's name as chat and the Group Finder give it, for FullName's form. On Forever UnitName returns the
--- surname separately, where other clients return the realm.
+-- surname separately, where other clients return the realm. Second: the name as it's written, "First Surname".
 local firstName = {}
 function ns.UnitFull(unit)
     local first, surname, realm = UnitName(unit)
@@ -55,7 +57,44 @@ function ns.UnitFull(unit)
     end
     local full = ns.FullName(Text(realm) and (name .. "-" .. realm) or name)
     if full then firstName[full] = first end
-    return full
+    return full, name
+end
+
+-- A name to show and save: as written, without extra spaces or your own realm.
+local function Written(name)
+    name = name:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+    if MyRealm() == "" and name:find(" ") then name = name:gsub("%-[^%-]*$", "") end
+    return name:sub(1, 1):upper() .. name:sub(2)
+end
+
+-- Up to 1.6.0 someone met as a unit was saved as "First-Surname", as if the surname were a realm. Names have no
+-- realm on Forever, so there every such entry is one of those: saved again under the full name, once. The
+-- favorites and blocks as they were stay in blocks.before160.
+function ns.OldName(name)
+    if MyRealm() ~= "" or type(name) ~= "string" then return name end
+    return (name:gsub("^([^%s%-]+)%-([^%s%-]+)$", "%1 %2"))
+end
+function ns.FixSavedNames()
+    local b = Store()
+    if b.names == 2 or MyRealm() ~= "" then return end
+    local function Newer(a, c) return not c or (a.at or 0) > (c.at or 0) end
+    local guilds = {}
+    for key, g in pairs(b.guildOf) do
+        local new = key:gsub("%-", "")
+        if type(g) == "table" and Newer(g, guilds[new]) then guilds[new] = g end
+    end
+    b.before160 = { favs = b.favs, chars = b.chars }
+    local new = { favs = {}, chars = {} }
+    for _, kind in ipairs({ "favs", "chars" }) do
+        for key, c in pairs(b[kind]) do
+            local k = key:gsub("%-", "")
+            if type(c) == "table" and Newer(c, new[kind][k]) then new[kind][k] = { name = ns.OldName(c.name), at = c.at } end
+        end
+    end
+    for k, c in pairs(new.chars) do -- never on both: the later choice stands
+        if new.favs[k] then if Newer(new.favs[k], c) then new.chars[k] = nil else new.favs[k] = nil end end
+    end
+    b.guildOf, b.favs, b.chars, b.names = guilds, new.favs, new.chars, 2
 end
 -- The short name to show for a full one: the first name, for someone met as a unit.
 function ns.ShownName(full) return firstName[full] or full:match("^[^-]+") or full end
@@ -97,9 +136,9 @@ function ns.GuildOf(name)
     return nil
 end
 
-local function Learn(name, realm, guild)
+local function Learn(name, guild)
     if not ns.Feature("blocks") or not name or not ns.Readable(name) then return end
-    local _, key = ns.FullName(realm and realm ~= "" and (name .. "-" .. realm) or name)
+    local _, key = ns.FullName(name)
     if not key then return end
     if guild ~= nil and not ns.Readable(guild) then return end
     Store().guildOf[key] = { guild = (type(guild) == "string" and guild ~= "") and guild or false, at = time() }
@@ -107,16 +146,17 @@ end
 
 local function LearnUnit(unit)
     if not unit or not UnitExists(unit) or not UnitIsPlayer(unit) then return end
-    local name, realm = UnitName(unit)
+    local _, name = ns.UnitFull(unit)
     local guild = GetGuildInfo(unit)
     if guild == nil and not UnitIsVisible(unit) then return end -- not loaded yet: don't record "no guild"
-    Learn(name, realm, guild or false)
+    Learn(name, guild or false)
 end
 
-local function Ignored(full)
-    local short = full:match("^[^-]+")
+-- The game wants the name as written, with its space.
+local function Ignored(full, name)
+    local short = name:match("^[^-]+")
     local ok, ignored = pcall(function()
-        return C_FriendList and C_FriendList.IsIgnored and (C_FriendList.IsIgnored(full) or C_FriendList.IsIgnored(short))
+        return C_FriendList and C_FriendList.IsIgnored and (C_FriendList.IsIgnored(name) or C_FriendList.IsIgnored(short) or C_FriendList.IsIgnored(full))
     end)
     return ok and ignored
 end
@@ -131,7 +171,7 @@ function ns.ListStatus(name)
     if not key then return nil end
     local b = Store()
     if b.chars[key] then return "block", "blocked", "player" end
-    if Ignored(full) then return "block", "ignored", "player" end
+    if Ignored(full, name) then return "block", "ignored", "player" end
     if b.favs[key] then return "fav", "favorite", "player" end
     local g = ns.GuildOf(full)
     local gk = g and GuildKey(g)
@@ -175,9 +215,10 @@ end
 -- A player is a favorite or blocked, never both: each takes them off the other list.
 function ns.FavoriteCharacter(name)
     local full, key = ns.FullName(name)
-    if not key then return ns.Print("favorite whom? /draft fav Name or Name-Realm.") end
+    if not key then return ns.Print("favorite whom? /draft fav First Surname.") end
     local b = Store()
     local wasBlocked = b.chars[key] ~= nil
+    full = Written(name)
     b.favs[key], b.chars[key] = { name = full, at = time() }, nil
     ns.Print(full .. " is a favorite" .. (wasBlocked and "; no longer blocked" or "") .. ".")
     ns.BlocksChanged()
@@ -185,17 +226,18 @@ end
 
 function ns.UnfavoriteCharacter(name)
     local full, key = ns.FullName(name)
-    if not key or not Store().favs[key] then return ns.Print((full or "that player") .. " isn't a favorite.") end
+    if not key or not Store().favs[key] then return ns.Print((full and Written(name) or "that player") .. " isn't a favorite.") end
     Store().favs[key] = nil
-    ns.Print(full .. " is no longer a favorite.")
+    ns.Print(Written(name) .. " is no longer a favorite.")
     ns.BlocksChanged()
 end
 
 function ns.BlockCharacter(name)
     local full, key = ns.FullName(name)
-    if not key then return ns.Print("block whom? /draft block Name or Name-Realm.") end
+    if not key then return ns.Print("block whom? /draft block First Surname.") end
     local b = Store()
     local wasFavorite = b.favs[key] ~= nil
+    full = Written(name)
     b.chars[key], b.favs[key] = { name = full, at = time() }, nil
     ns.Print(full .. " is blocked" .. (ns.GuildOf(full) and (" (guild " .. ns.GuildOf(full) .. ")") or "")
         .. (wasFavorite and "; no longer a favorite" or "") .. ".")
@@ -204,9 +246,9 @@ end
 
 function ns.UnblockCharacter(name)
     local full, key = ns.FullName(name)
-    if not key or not Store().chars[key] then return ns.Print((full or "that player") .. " isn't on your block list.") end
+    if not key or not Store().chars[key] then return ns.Print((full and Written(name) or "that player") .. " isn't on your block list.") end
     Store().chars[key] = nil
-    ns.Print(full .. " is no longer blocked.")
+    ns.Print(Written(name) .. " is no longer blocked.")
     ns.BlocksChanged()
 end
 
@@ -286,21 +328,21 @@ local function CheckGroup()
     for i = 1, n do
         local unit = (IsInRaid() and "raid" or "party") .. i
         LearnUnit(unit)
-        local name, realm = UnitName(unit)
-        local full = name and ns.Readable(name) and ns.FullName(realm and realm ~= "" and (name .. "-" .. realm) or name)
-        local why = full and ns.BlockedWhy(full)
+        local full, name = ns.UnitFull(unit)
+        local why = full and ns.BlockedWhy(name)
         if why and not warned[full] and not UnitIsUnit(unit, "player") then
             warned[full] = true
-            ns.Print(("|cffff6060%s in your group is on your block list (%s).|r"):format(full, why))
+            ns.Print(("|cffff6060%s in your group is on your block list (%s).|r"):format(name, why))
         end
     end
 end
 
 local f = CreateFrame("Frame")
-for _, e in ipairs({ "UPDATE_MOUSEOVER_UNIT", "PLAYER_TARGET_CHANGED", "GROUP_ROSTER_UPDATE", "NAME_PLATE_UNIT_ADDED", "WHO_LIST_UPDATE" }) do
+for _, e in ipairs({ "UPDATE_MOUSEOVER_UNIT", "PLAYER_TARGET_CHANGED", "GROUP_ROSTER_UPDATE", "NAME_PLATE_UNIT_ADDED", "WHO_LIST_UPDATE", "PLAYER_LOGIN" }) do
     pcall(f.RegisterEvent, f, e)
 end
 f:SetScript("OnEvent", function(_, event, unit)
+    if event == "PLAYER_LOGIN" then return ns.FixSavedNames() end
     if not ns.Feature("blocks") then return end
     if event == "UPDATE_MOUSEOVER_UNIT" then LearnUnit("mouseover")
     elseif event == "PLAYER_TARGET_CHANGED" then LearnUnit("target")
@@ -309,7 +351,7 @@ f:SetScript("OnEvent", function(_, event, unit)
     elseif event == "WHO_LIST_UPDATE" and C_FriendList and C_FriendList.GetNumWhoResults then
         for i = 1, C_FriendList.GetNumWhoResults() do
             local w = C_FriendList.GetWhoInfo(i)
-            if type(w) == "table" and w.fullName then Learn(w.fullName, nil, w.fullGuildName or false) end
+            if type(w) == "table" and w.fullName then Learn(w.fullName, w.fullGuildName or false) end
         end
     end
 end)

@@ -114,7 +114,7 @@ local function Lists(parent, width, n)
     end
     local label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     label:SetPoint("TOPLEFT", first, "BOTTOMLEFT", 2, -8)
-    label:SetText("Add a player (Name or Name-Realm) or a guild:")
+    label:SetText("Add a player (First Surname) or a guild:")
     local edit = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
     edit:SetSize(160, 20)
     edit:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 6, -4)

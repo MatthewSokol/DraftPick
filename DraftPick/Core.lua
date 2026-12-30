@@ -128,8 +128,7 @@ function ns.HandleSlash(msg)
     if block[cmd] then
         if not ns.NeedFeature("blocks") then return end
         if rest == "" and UnitIsPlayer("target") and not cmd:find("guild") then
-            local name, realm = UnitName("target")
-            rest = realm and realm ~= "" and (name .. "-" .. realm) or name
+            rest = select(2, ns.UnitFull("target")) or ""
         end
         return block[cmd](rest)
     end
