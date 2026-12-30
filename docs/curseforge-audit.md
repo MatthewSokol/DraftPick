@@ -55,5 +55,6 @@ Every change made to this project's CurseForge pages through the browser: the pl
 
 - **Plan:** "Draft Pick CurseForge description" page (https://claude.ai/artifact/6Qt44jTCH4gjdgrynM3ZCy), rows 1.1-1.9, one per changed section. The new text is `docs/cf-desc-plan/new.md`, made from the README by `tools/cf-desc-plan.js`.
 - **Backup:** `docs/curseforge-backup/2026-12-30/description.html`: the live description as the site stores it, read at 20:11 UTC. It was from before 1.5.0.
-- **Approved:** not yet.
+- **Approved:** 9 of 9 rows ticked and "Proceed with UI driven update" clicked 2026-12-30 20:17 UTC (ticked content matched each row's hash).
+- **Stopped before saving (20:18 UTC):** a paste into the editor lost the backticks around commands, seen by comparing the editor with the approved text. The page was reloaded without saving; the live description read back unchanged (same SHA-256 as the backup).
 - **Done:** nothing yet.
