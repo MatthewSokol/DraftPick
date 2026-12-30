@@ -344,6 +344,28 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
 - 42 P2 Goals as an addon of their own: Goal Getter (its own repo and session).
   Asked for by the user 2026-12-29. Changed the same day, relayed by its
   session; where the lines below differ, these win:
+  - 42.0.e For 1.6.0 (the user, 2026-12-29; wins over 42.0.a, 42.0.d and 42.7):
+    goals come from another addon, and Draft Pick's own go as soon as Goal
+    Getter is ready.
+    - 42.0.e.1 Two sources, one in use at a time: Goal Getter and Forever
+      Leveling BiS (its published wish lists: `GetWishLists`,
+      `OnWishListChanged`, API version 6). More after 2.0.0.
+    - 42.0.e.2 A dropdown picks it. With both installed, Goal Getter is the
+      default.
+    - 42.0.e.3 Saved goals are never deleted here, so Goal Getter can copy them
+      over by itself once a player has both.
+    - 42.0.e.4 A notice when Goal Getter isn't there: one text to get it when
+      it isn't installed, another to turn it on when it's installed but off.
+    - 42.0.e.5 Ready (proposed) means Goal Getter has: its goals and tiers, the
+      window to edit them, the copy of Draft Pick's goals, the drop window, and
+      a read API (`GetGoals`, `OnGoalsChanged`). Its CurseForge page must be
+      listed before the notice sends anyone there.
+    - 42.0.e.6 Proposed: an item starred in Forever Leveling BiS counts as an
+      upgrade, from the open list, in the dungeon its `GetSources` names.
+    - 42.0.e.7 The TOC then says `## X-Goals: external` (Goal Getter reads it).
+    - 42.0.e.8 Merging loot addons and scoring upgrades (PRs 86, 94, 95) move
+      to Goal Getter with the goals. Before closing them, check whether
+      anything left in Draft Pick needs them. PR 87 (several dungeons) stays.
   - 42.0.a Draft Pick keeps its own goals until Goal Getter 1.0.0 is a Release
     (not from 1.6.0). Then goals are optional, with several goals addons as
     possible sources, not only Goal Getter.
