@@ -1,0 +1,266 @@
+<p>Draft Pick sorts the solo players in WoW Forever's Group Finder so your
+leveling group fills its last seats fast: players near you first, the classes
+your group wants next, then the highest level that still gets kill XP from the
+dungeon.</p>
+<p><strong>New here?</strong> Type <code>/draft demo</code> for a two-minute tour of every feature, with
+made-up players and groups on the real board.</p>
+<blockquote>
+  <p>Draft Pick is in early development. Forming, joining and merging groups
+  work today; the items marked <em>planned</em> are coming.</p>
+</blockquote>
+<h2>What makes Draft Pick different</h2>
+<ul>
+<li><strong>You choose what matters:</strong> drag the Weights chart to say how much level,
+distance, utility, loot competition and group makeup count, and every
+player's % follows. Each axis shows its share, and the board re-ranks as
+you drag.</li>
+<li><strong>Must-haves:</strong> tick what the dungeon needs (a disease cure, lockpicking,
+portals…), and anyone who'd leave it uncovered drops to 0% or is hidden.</li>
+<li><strong>Distance tiers for solo players:</strong> same zone first, then within a travel
+time you choose, then same continent, measured from you or the dungeon
+entrance.</li>
+<li><strong>No gray-mob recruits:</strong> hides players so high that the dungeon's mobs
+would give them no kill XP.</li>
+<li><strong>Class priority per character:</strong> set A &gt; B &gt; C, or let the default rank
+classes by how little they compete for your gear, your friends' and your
+guildmates'.</li>
+<li><strong>Utility on demand:</strong> switches that move mages (water, portals at 40+) and
+warlocks (summons) up the list.</li>
+<li><strong>Remembers your group:</strong> settings changed while grouped come back the next
+time the same characters group together.</li>
+<li><strong>Dungeon profiles:</strong> for example a rogue for Dire Maul's locked doors.</li>
+</ul>
+<h2>Features</h2>
+<ul>
+<li>Sorts Blizzard's own Group Finder list; it doesn't replace the window.</li>
+<li>Shows each solo player's zone so you can see who's close.</li>
+<li>Weigh loot against group makeup: least gear competition (yours first, then friends, guild and group; or put a friend you're helping first) and the best group for the dungeon (its damage type, creature types and needs), as much of each as you like.</li>
+<li>A desirability % for every player, weighted your way on a radar chart, and a Proposed section with your top pick for each open slot: whisper or invite them one click each.</li>
+<li>A target group under the list: which class to look for in each open slot, worked out around the players you already have.</li>
+<li>Per-character settings, plus built-in loot and dungeon profiles.</li>
+<li>One-click Msg and Inv buttons on every row: whisper your template or invite, one player per click.</li>
+</ul>
+<p>The board has three tabs: <strong>Form</strong> (fill your group with solo players),
+<strong>Join</strong> (you're solo: find a group) and <strong>Merge</strong> (you're in a group: find a
+group whose members fill your open seats). <code>/draft form</code>, <code>/draft join</code> and
+<code>/draft merge</code> switch too.</p>
+<p><strong>Distance</strong> is measured from the dungeon you searched for (its entrance
+zone): in that zone counts as close, a neighbouring zone partly, the same
+continent a little. With no dungeon selected it's measured from you. With a
+warlock in your group, tick <strong>Summons: ignore distance</strong> and everyone counts
+as close.</p>
+<p><strong>Dungeon:</strong> a search can cover several dungeons, and players often list for
+several at once. Pick one dungeon on the board and only the players and groups
+listed for it are shown and ranked (kill XP, levels and distance follow that
+dungeon). Tick <strong>Only listed for just this one</strong> to also leave out anyone
+listed for others. When someone listed only for other dungeons whispers you,
+the reply offered is "We're only doing &lt;dungeon&gt; right now."&lt;/dungeon&gt;</p>
+<h2>Forming a group (you lead)</h2>
+<ol>
+<li>Open the Group Finder's Browse tab and search for your dungeon as usual.
+The Draft Pick board opens beside it, on the Form tab.</li>
+<li><strong>Proposed</strong>, at the top: your best pick for each open seat (four when
+you're solo, two in a group of three). <strong>Inv next</strong> and <strong>Msg next</strong> work
+through them, one player per click; hover to see who's next.</li>
+<li><strong>Everyone else</strong> below, by desirability % (or click a header: Name, Lvl,
+Zone). Each row has its own Msg and Inv.</li>
+<li><strong>The target group</strong> under the list shows which class to look for in each
+open seat, and ticks the seats your group fills.</li>
+<li>Steer it: the damage preference for the dungeon, <strong>Gear for</strong> (put a
+friend you're helping first), the <strong>Need</strong> boxes, and <strong>Weights</strong>, a
+radar chart for how much level, distance, utility, loot (least gear
+competition) and group makeup (the best group for the dungeon) count:
+each axis shows its share, and the five always add up to 100%. With the
+Must-haves flag on, tick what the dungeon needs under the chart (water,
+a disease cure, lockpicking…): anyone who'd leave one uncovered drops
+to 0%, or is hidden.</li>
+</ol>
+<p><strong>Listing your group</strong> is up to you; the board works from your search
+whether or not you're listed. A listing brings players to you, and they can
+only whisper you (the Group Finder has no "apply" for groups).</p>
+<ol>
+<li><strong>Draft Pick comment</strong>, above the listing's comment box, suggests one from
+your target group ("LF2M Wailing Caverns: mage, warlock") in a copy box:
+Ctrl+C, Ctrl+V into the comment, then list with Blizzard's button. (Addons
+can't write the listing's comment themselves.)</li>
+<li>While you're listed, everyone outside your group, friends and guild who
+whispers you shows in the <strong>whisper panel</strong> beside the board, with why
+they fit or don't. Hover a row for their whisper and the reply.</li>
+<li><p>A fit gets <strong>Inv</strong>. Anyone else gets <strong>Reply</strong>, a line tailored to the
+reason, ending "I'll let you know if things change":</p>
+<ul>
+<li>not the class you want: "We're hoping for a mage or warlock right now."</li>
+<li>no seat for their roles: "We're looking for a damage dealer right now."</li>
+<li>too low: "We're aiming for level 17+ for Wailing Caverns."</li>
+<li>too high: "Wailing Caverns would be gray for you at 40, so no kill XP."</li>
+<li>far away (a fit, so you choose Inv or Reply): "We're gathering in the
+Barrens, a bit far from you."</li></ul>
+<p>Or <strong>x</strong> to dismiss without a reply. Someone you replied to who fits later
+(a seat opened) shows "now fits!".</p></li>
+<li>When your group fills, each player not yet told gets a <strong>Full</strong> button:
+"Sorry, we just filled up. Thanks for the whisper, I'll let you know if a
+spot opens."</li>
+<li>Optional (settings): keep whispers from players who don't fit out of your
+chat window, in the panel only. Friends, guild and your group always show.</li>
+</ol>
+<p>Every button is one invite or one whisper to one player, when you click it:
+Draft Pick never invites or replies on its own, since automatic replies and
+invites count as botting under Blizzard's terms.</p>
+<h2>Joining a group (you're solo)</h2>
+<ol>
+<li>Search for your dungeon, then pick the board's <strong>Join</strong> tab.</li>
+<li><strong>Best group to join</strong>, above the line: the one group to whisper first.
+Below it, the rest. They're ranked by how fast each group will fill and
+by desirability. A group with a tank and a healer fills fast; one still
+needing a healer while no healer is looking hardly fills at all, so it
+sinks. Scarcity comes from the solo players in your search for each
+seat still open after yours. Desirability: their members want different
+gear from you (Loot) and you round them out for the dungeon (Group
+makeup), their level is close to yours, and their members are near
+you. Hidden: groups with no open seat for a role you play (your Group
+Finder roles, else your talents), say a group of three damage dealers and
+a healer when you only deal damage, and groups whose dungeon gives you no
+kill XP.</li>
+<li>A group row sums up its members: the leader's name and how many others,
+level as the members' range (sorted and weighed by the average), class
+icons, and how many of them are in your zone (weighed by that share).</li>
+<li><strong>Msg</strong> whispers the leader your join template ("Hi! Level 30 mage here,
+I can DPS for Wailing Caverns. Room for me?"); <code>/draft jointemplate</code>
+changes it. Groups can't be invited into or applied to, only whispered.</li>
+</ol>
+<p>Listing yourself as solo with your roles lets leaders, and Draft Pick users
+forming groups, find and invite you.</p>
+<h2>Merging groups (you're in a group)</h2>
+<ol>
+<li>With seats still open (say you're a tank, a healer and a damage dealer),
+search, then pick the <strong>Merge</strong> tab.</li>
+<li>Group listings whose members would fill your open seats are ranked (the
+best one above the line, and how fast the seats still open would fill
+counts as in Join): their
+roles must fit your open seats (a second tank may take a damage seat, and
+the row says so); too many members, or no seats for their roles, and
+they're hidden. Then the same desirability: loot and group makeup for the
+whole group, level, how many are near you, and what they add.</li>
+<li><strong>Msg</strong> whispers their leader; agree between you who invites whom.</li>
+</ol>
+<p><code>/draft</code> (or <code>/dp</code>) opens the Group Finder with the board beside it; the
+board's cog, or <code>/draft settings</code>, opens the settings.</p>
+<h2>Advanced features (off until you turn them on)</h2>
+<p>Extra features for players who want more control. Turn each one on in <strong>Settings → Draft Pick →
+Advanced</strong> (<code>/draft advanced</code>); while one is off it does nothing at all.</p>
+<p><strong>Favorites and block lists:</strong> favorites are players and guilds you'd group
+with again; blocked ones, ones you won't. Right-click a row on the board (or in
+the whisper panel) to favorite or block that player or their guild, or use the
+board's <strong>Fav/Block</strong> tab or the <strong>Favorites and blocks</strong> settings page: all
+four lists side by side (favorite players and guilds, blocked players and
+guilds), an X to take one off, and a box to add one. When entries disagree
+about a player, the first that applies wins: a blocked player, a favorite
+player, a blocked guild, a favorite guild. So a favorite in a blocked guild
+stays a favorite, and a blocked player in a favorite guild stays blocked. A
+group goes by its highest-ranked member, and its tooltip names each listed
+member. Two dropdowns set how each shows on the board:</p>
+<ul>
+<li>Blocked players, and groups with one: hidden, bumped down by the Fav/Block
+weight in Weights, at the bottom of the list (the default: never proposed,
+Msg and Inv off) or only warned of in the tooltip.</li>
+<li>Favorites, and groups with one: shown alone, bumped up by the Fav/Block
+weight (the default), at the top of the list or only marked in the tooltip.</li>
+</ul>
+<p>Unless set to the tooltip only, favorites get a gold star and blocked players
+turn red, on the board and on Blizzard's Group Finder rows; hovering a row says
+so on every tab. A favorite in your group (a member of a favorite guild
+too) counts like a friend for gear.
+Blocked players' whispers get no Inv or Reply, and one joining your group
+prints a warning. Players on your ignore list count as blocked. The Group
+Finder doesn't show guilds, so a guild is known once you've seen one of its
+members (target, mouseover, your group, <code>/who</code>). The game doesn't tell addons
+which characters belong to one player, so block alts one by one.</p>
+<p>When your group splits up after a dungeon or raid, Draft Pick asks about the
+players you ran with, including any who left early and were replaced (not
+friends or guildmates): Favorite, No change (the default) or Block each, saved
+as you click. Each player's line shows what your other addons already know:
+Details! for their place among the damage dealers (by DPS), their healing or
+damage taken, deaths, and a boss they finished as the last one standing, plus
+the run's bosses, wipes and deaths; NovaInstanceTracker for the time inside.
+Draft Pick records no combat data of its own. The lists stay on your computer,
+for all your characters, and are never sent to anyone.</p>
+<p><strong>Instance goals:</strong> what each character still wants from a dungeon: XP, its
+quests and a checklist of its loot. See and change them on the board's
+<strong>Goals</strong> tab or the <strong>Goals</strong> settings page (<code>/draft goals</code>), for any dungeon.
+It opens on the dungeon you're likely to run. "Only dungeons for my level" (on
+by default, on the settings page and the Goals tab) keeps this Dungeon list and
+the board's to ones that aren't gray for you and that you're no more than 2
+levels under.
+Ticked by default: items your gear addon (Forever Leveling BiS or Pawn) rates as
+an upgrade, class items, set pieces and items with a Use: effect, and recipes
+for your professions. Unticked: items you have or had, recipes you know and
+items you passed on. XP unticks itself once every boss is 3 or more levels
+below you, and Quests once its quests are done. Change any tick, then <strong>Save</strong>,
+or <strong>Save for this session</strong> (until you log out). Loot, boss levels and quests
+come from the DungeonJournal addon (ForeverDungeonJournal) when you have it;
+without it, the list holds the drops Draft Pick has seen there.</p>
+<p>Goals narrow the competition: only items someone still wants count, so a mage
+after a mage-only item doesn't compete with a warlock, but another mage counts
+double. With no XP goal in your group, nobody is hidden for kill XP. Draft Pick
+users in a group share their goals: they show under each member in a group's
+tooltip, in a "who still wants what" list inside the dungeon (<code>/draft wants</code>)
+and on item tooltips. Selecting a player's row asks them once for their goals;
+they answer only if they ticked <strong>Answer goal requests from players outside my
+group</strong> (off by default).</p>
+<h2>Commands</h2>
+<ul>
+<li><code>/draft</code> (or <code>/dp</code>) opens the Group Finder with the board beside it.</li>
+<li><code>/draft settings</code> opens the settings (<code>/draft options</code> and <code>/draft config</code> too), as does the cog on the board.</li>
+<li><code>/draft board</code> shows or hides the board beside the Group Finder.</li>
+<li><code>/draft template &lt;text&gt;</code> sets the Msg button's message; <code>{name}</code>, <code>{class}</code>, <code>{level}</code> and <code>{dungeon}</code> are filled in.</li>
+<li><code>/draft scan</code> counts the solo players in the current search.</li>
+<li><code>/draft log off|basic|verbose</code> sets how much Draft Pick says in chat.</li>
+<li><code>/draft advanced</code> opens the Advanced settings, where the advanced features are turned on or off.</li>
+<li>With favorites and block lists on: <code>/draft fav [name]</code> and <code>/draft block [name]</code> (your target without a name), <code>/draft unfav [name]</code>, <code>/draft unblock [name]</code>, <code>/draft favguild &lt;guild&gt;</code>, <code>/draft unfavguild &lt;guild&gt;</code>, <code>/draft blockguild &lt;guild&gt;</code>, <code>/draft unblockguild &lt;guild&gt;</code>, and <code>/draft blocks</code> for the Favorites and blocks page.</li>
+<li>With instance goals on: <code>/draft goals</code> opens the Goals page; <code>/draft wants</code> shows who still wants what again (inside a dungeon).</li>
+<li><code>/draft demo</code> starts a two-minute tour of every feature: made-up players, groups and whispers on the real board, marked DEMO. Back, Next and End tour step through it (or <code>/draft demo next</code>, <code>back</code>, <code>off</code>; <code>list</code> names the steps). Nothing is invited, whispered or saved during it.</li>
+<li><code>/draft whatsnew</code> shows what's new in this version.</li>
+<li><code>/draft test</code> runs Draft Pick's self-test.</li>
+<li><code>/draft help</code> lists the commands.</li>
+<li><code>/dp</code> works like <code>/draft</code>: on by default, off in the settings. If another addon already uses <code>/dp</code>, Draft Pick leaves it alone and says so.</li>
+</ul>
+<h2>Game versions</h2>
+<p>WoW Forever.</p>
+
+<h2>Feature status</h2>
+<h3>Released</h3>
+<ul>
+<li><strong>Tour:</strong> <code>/draft demo</code> walks you through every feature in two minutes, on the real board with made-up players, groups and whispers, marked DEMO. A small panel steps through it (Back, Next, End tour). It never invites or whispers anyone and saves nothing.</li>
+<li><strong>Welcome and What's new:</strong> a short popup after you install Draft Pick or update it, with a button for the tour. <code>/draft whatsnew</code> shows it again.</li>
+<li><strong>Board:</strong> Draft Pick's own icon, round, over the top-left corner of the board and the Weights window (and in the addon list), and a cog on the board that opens the settings.</li>
+<li><strong>Must-haves (Advanced):</strong> tick what a dungeon needs under the Weights chart (water, portals, curse, poison, disease or magic cures, summons, lockpicking). Players and groups who'd leave one uncovered drop to 0% or are hidden, and the target group covers them. One you cover (your class and level, or a cure in your bags) is grayed out. Advanced: how much a missing must-have costs, and filling them from the dungeon's mechanics.</li>
+<li><strong>Demo mode:</strong> <code>/draft demo</code> shows made-up players and groups on the board, and made-up favorites and blocks, so you can take screenshots without anyone's real name. Their Inv and Msg do nothing; type it again to stop.</li>
+<li><strong>Only dungeons for my level:</strong> the board's Dungeon dropdown and the Goals tab's leave out dungeons that would be all gray for you or that you're more than 2 levels under. On by default; untick it on the settings page or the Goals tab to list them all.</li>
+<li><strong>Advanced settings page:</strong> beta features each get a toggle there (<code>/draft advanced</code>), off until you turn them on.</li>
+<li><strong>Favorites and block lists (beta):</strong> favorites are players and guilds you'd group with again; blocked players and guilds, ones you won't (right-click a row, the board's Fav/Block tab, the settings page, or <code>/draft fav</code>, <code>/draft favguild</code>, <code>/draft block</code> and <code>/draft blockguild</code>). When entries disagree about a player, a blocked player beats a favorite player, who beats a blocked guild, which beats a favorite guild. Two dropdowns set how they show on the board: blocked players hidden, bumped down by a weight, at the bottom (the default) or only warned of in the tooltip; favorites shown alone, bumped up (the default), at the top or only marked in the tooltip. Blocked players' whispers get no Inv or Reply, and your ignore list counts too. When your group splits up after a dungeon, Draft Pick asks whether to favorite or block each player you ran with, with what Details! and NovaInstanceTracker know about their run. Kept on your computer, never sent.</li>
+<li><strong>Instance goals (beta):</strong> each character's goals per dungeon: XP, quests and a loot checklist, ticked by default from your gear addon, class, professions and what you have or had. Change them on the board's Goals tab or the Goals settings page, saved or for this session. Gear competition then counts only the items players still want, nobody is hidden for kill XP once your group has no XP goal, and Draft Pick users in a group share their goals (group and item tooltips, and a who-wants-what list in the dungeon). Selecting a player asks for theirs; players outside your group get an answer only if you turn that on.</li>
+<li><strong>/dp:</strong> a shortcut for <code>/draft</code>, on unless you turn it off in the settings. If another addon already owns <code>/dp</code>, Draft Pick leaves it alone.</li>
+<li><strong>Dungeon selector:</strong> pick one dungeon on the board and only players and groups listed for it are shown and ranked for it (kill XP, levels, distance). Optionally leave out anyone also listed for other dungeons. Whispers from players listed only for other dungeons get a reply naming your dungeon.</li>
+<li><strong>Zones in the Group Finder:</strong> each solo player's zone shows in the corner of their row, green when they're in your zone.</li>
+<li><strong>The Draft Pick board:</strong> a compact list of every solo player in your Group Finder search, docked beside it: name, level, zone, roles and why they stand out (same zone, water, portals, summons), players in your zone first, then highest level. Hover a row for the listing details; click it to select that player for Group Invite. <code>/draft board</code> or the settings checkbox turns it off.</li>
+<li><strong>Board layout:</strong> role icons instead of letters, a wider Why column, and the board sits clear of other addons' buttons beside the Group Finder; drag its edge to move it (<code>/draft board reset</code> puts it back).</li>
+<li><strong>Distance from the dungeon:</strong> distance is measured from the searched dungeon's entrance (same zone, neighbouring zone, same continent), or from you when none is selected. With a warlock in your group, "Summons: ignore distance" counts everyone as close.</li>
+<li><strong>Listing and whispers:</strong> a "Draft Pick comment" button suggests your listing's comment from the target group. While you're listed, a whisper panel beside the board lists who whispered you and why they fit or don't, with one-click Inv, a Reply tailored to the reason (class, role, level, distance), Full once your group fills, and dismiss. Optionally keep non-fits out of your chat window.</li>
+<li><strong>Form, Join and Merge tabs:</strong> Join (while solo) ranks group listings by how well you'd fit them: a seat for your role, gear competition, level, how many members are near you, what you'd add. Merge (while grouped) ranks groups whose members would fill your open seats. Group rows show the members' level range, class icons and how many are in your zone. Msg whispers the leader (<code>/draft jointemplate</code> for the join whisper).</li>
+<li><strong>Desirability:</strong> every player gets a % from level, distance, utility and group comp (with a bonus for fitting both modes). Set how much each counts on a radar chart (Weights button): drag or scroll each axis, 0 to 100%.</li>
+<li><strong>Proposed section:</strong> your top pick for each open slot, pinned at the top of the board (four when you're solo, two in a group of three), with <strong>Msg next</strong> and <strong>Inv next</strong> to whisper or invite them one click each, in order.</li>
+<li><strong>Sortable columns:</strong> click %, Name, Lvl or Zone to sort the list below (again to reverse); % is the default.</li>
+<li><strong>Least competition, sharper:</strong> gear is judged by how each class plays its role (a resto and a feral druid don't compete; a feral tank and a feral damage dealer do), and in a strict order: yours, then friends' (Battle.net friends too), guildmates', the rest of the group's, then the players still to come. A <strong>Gear for</strong> dropdown puts one member first when you're helping them. A second of a class is taken only when every other class is clearly worse.</li>
+<li><strong>Smarter target group:</strong> open slots are searched together, every combination, and group members without assigned roles get the slots that suit them (the bear druid tanks, the shaman heals). The board scores each player as if they joined that group.</li>
+<li><strong>Selectable rows:</strong> click a board row to select it (blue), again to clear; it follows Blizzard's list both ways.</li>
+<li><strong>Target group strip:</strong> under the board, five slots (tank, healer, three damage) for the current mode, ticked as your group fills them. Your group's members stay as fixed points; in Best group, a slot whose member isn't the dungeon's ideal class shows that ideal faded with a red X, and the open slots are picked around who you have.</li>
+<li><strong>Two modes on the board:</strong> <em>Least competition</em> ranks players who want different gear from you, your friends and your guildmates first; <em>Best group</em> ranks for the dungeon: its needs (a rogue for Dire Maul's doors), its damage type (set per dungeon: physical or caster), its creature types (priests and paladins against undead, crowd control against humanoids), then water, portals and summons. Both put players for a role you need first, and hide players too high for kill XP (settings: gray trash, gray bosses or off).</li>
+<li><strong>Msg and Inv buttons:</strong> every board row gets one-click Msg (whispers your template, or opens the whisper box with it) and Inv (invites that player). Set the template in the settings or with <code>/draft template</code>.</li>
+<li><strong><code>/draft scan</code>:</strong> counts the solo players in the current search and how many are in your zone.</li>
+<li><strong>Settings and <code>/draft</code>:</strong> a Draft Pick page in the game's Options with a chat logging dropdown (off by default), and <code>/draft</code>, <code>/draft help</code>, <code>/draft log off|basic|verbose</code>.</li>
+</ul>
+
+<h2>Support</h2>
+<p>Report bugs and ideas in the CurseForge comments.</p>
+<h2>License</h2>
+<p>MIT. See <code>LICENSE</code>.</p>
