@@ -20,6 +20,7 @@ local function Refresh(p)
     local title, text = ns.GoalsStatus()
     p.title:SetText(title)
     p.text:SetText(text)
+    p:SetHeight(24 + (p.text:GetStringHeight() or 130) + 40) -- what's under it moves with the text
     p.open:SetShown(ns.CanOpenGoalGetter())
     p.group:ClearAllPoints()
     if p.open:IsShown() then p.group:SetPoint("LEFT", p.open, "RIGHT", 6, 0) else p.group:SetPoint("TOPLEFT", p.text, "BOTTOMLEFT", 0, -12) end

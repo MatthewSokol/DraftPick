@@ -106,9 +106,11 @@ function ns.ShowWhatsNew(kind, lines, more, onClose)
     popup.title:SetText("Draft Pick " .. (ns.RunningVersion() or ""))
     if kind == "welcome" then
         popup.heading:SetText("Welcome to Draft Pick")
+        local state, advice = ns.GoalAdvice()
         popup.body:SetText("Draft Pick ranks the solo players and groups in the Group Finder, so your leveling "
             .. "group fills fast: players near you, the classes your group needs, and kill XP for the dungeon.\n\n"
-            .. "Open it with |cffffd200/dp|r (or |cffffd200/draft|r). New here? Take the two-minute tour.")
+            .. "Open it with |cffffd200/dp|r (or |cffffd200/draft|r). New here? Take the two-minute tour."
+            .. (state and "\n\nChoosing what you want from each dungeon is a separate addon's job. " .. advice or ""))
     else
         local out, last = {}, nil
         for _, l in ipairs(lines) do
