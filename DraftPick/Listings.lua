@@ -65,18 +65,23 @@ local function Refuse(why)
     ns.Log("basic", "Draft Pick listings aren't available right now (" .. why .. "). The Group Finder's own listings still show.")
 end
 
+-- Joins a channel and keeps it out of every chat window.
+function ns.JoinHidden(name)
+    pcall(JoinTemporaryChannel, name)
+    C_Timer.After(2, function()
+        for i = 1, NUM_CHAT_WINDOWS or 10 do
+            if ChatFrame_RemoveChannel and _G["ChatFrame" .. i] then pcall(ChatFrame_RemoveChannel, _G["ChatFrame" .. i], name) end
+        end
+    end)
+end
+
 local function JoinList()
     if ns.DemoBlocks(nil, true) then return end
     if joined or GetTime() < retryAt or not JoinTemporaryChannel then return end
     -- Not in the first seconds after login: the channel would take General's number.
     if not loginAt or GetTime() - loginAt < 20 then return end
     joined, joinAt = true, GetTime()
-    pcall(JoinTemporaryChannel, CHANNEL)
-    C_Timer.After(2, function() -- hidden: in no chat window
-        for i = 1, NUM_CHAT_WINDOWS or 10 do
-            if ChatFrame_RemoveChannel and _G["ChatFrame" .. i] then pcall(ChatFrame_RemoveChannel, _G["ChatFrame" .. i], CHANNEL) end
-        end
-    end)
+    ns.JoinHidden(CHANNEL)
 end
 
 local function Leave()
@@ -303,6 +308,11 @@ function ns.ListingFooter()
 end
 
 local BAD = { "NOT_PERMITTED", "WRONG_PASSWORD", "BANNED", "INVALID_NAME", "MUTED", "RESTRICTED" }
+-- A channel notice that means the server won't have us there.
+function ns.ChannelRefused(notice)
+    for _, bad in ipairs(BAD) do if notice:find(bad, 1, true) then return true end end
+    return false
+end
 local f = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "CHAT_MSG_ADDON", "CHAT_MSG_CHANNEL_NOTICE" }) do pcall(f.RegisterEvent, f, e) end
 f:SetScript("OnEvent", function(_, event, a, b, c, d, _, _, _, _, base)
@@ -313,7 +323,7 @@ f:SetScript("OnEvent", function(_, event, a, b, c, d, _, _, _, _, base)
         if a ~= PREFIX or c ~= "CHANNEL" or not joined then return end
         if type(b) == "string" and type(d) == "string" and ns.Readable(b) and ns.Readable(d) then Heard(b, d) end
     elseif joined and type(base) == "string" and ns.Readable(base) and base:lower() == CHANNEL:lower() and type(a) == "string" and ns.Readable(a) then
-        for _, bad in ipairs(BAD) do if a:find(bad, 1, true) then return Refuse("the server said " .. a) end end
+        if ns.ChannelRefused(a) then return Refuse("the server said " .. a) end
     end
 end)
 if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(PREFIX) end
