@@ -110,6 +110,7 @@ end
 
 local function AutoTick(r)
     if not r.auto or rolls[r.id] ~= r then return end
+    if ns.IsDemo and ns.IsDemo() then return C_Timer.After(1, function() AutoTick(r) end) end -- the tour rolls nothing: the countdown goes on after it
     if r.auto > 0 then
         ns.RefreshDrop(r)
         r.auto = r.auto - 1

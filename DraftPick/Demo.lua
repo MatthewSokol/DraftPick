@@ -250,6 +250,12 @@ end
 function ns.DemoStop()
     if not on then return end
     on = false
+    if real.char then -- a real roll you passed on during the tour
+        for id in pairs(DraftPickCharDB.goalPassed or {}) do
+            real.char.goalPassed = real.char.goalPassed or {}
+            real.char.goalPassed[id] = true
+        end
+    end
     DraftPickDB, DraftPickCharDB, ns.whispers = real.db, real.char, real.whispers
     real = nil
     ns.WishAfterTour()

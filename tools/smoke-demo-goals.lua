@@ -97,3 +97,21 @@ EXPECT("7.1 the start ranks once, last", ns.IsDemo() and table.concat(ran, ", ")
 ran = {}
 ns.DemoEnd()
 EXPECT("7.2 the end too", not ns.IsDemo() and table.concat(ran, ", ") == "blocks, musthaves, goals", table.concat(ran, ", "))
+
+-- 8 What the tour leaves behind, put right as it ends.
+ns.DemoStart(); DraftPickCharDB.goalPassed = { [77] = true }; ns.DemoStop()
+EXPECT("8.1 an item passed on in a real roll during the tour stays passed", DraftPickCharDB.goalPassed ~= nil and DraftPickCharDB.goalPassed[77] == true)
+local applied, listing, closed, dp, boardOn = 0, 0, 0, true, true
+ns.ShortcutOn = function() return dp end
+ns.ApplyShortcut = function() applied = applied + 1 end
+ns.StartListing = function() listing = listing + 1 end
+ns.BoardEnabled = function() return boardOn end
+ns.UpdateBoardShown = function() closed = closed + 1; DraftPickBoard:Hide() end
+DraftPickBoard = CreateFrame("Frame"); DraftPickBoard:Show()
+local stop = ns.DemoStop
+ns.DemoGo(1); listing = 0; ns.DemoEnd()
+EXPECT("8.2 the board still open: you're listed again; /dp untouched", listing == 1 and applied == 0 and closed == 0, listing .. " " .. applied)
+ns.DemoGo(1); dp = false; ns.DemoStop = function() dp = true; stop() end; ns.DemoEnd()
+EXPECT("8.3 /dp unticked in the tour works again", applied == 1, applied)
+ns.DemoStop = stop; ns.DemoGo(1); boardOn, listing = false, 0; ns.DemoEnd()
+EXPECT("8.4 a board you keep turned off closes, and you aren't listed", closed == 1 and listing == 0, closed .. " " .. listing)

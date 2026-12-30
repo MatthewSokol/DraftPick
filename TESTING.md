@@ -317,3 +317,4 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.46.2 [beta] [P1] Goals page: sweep down the list and no tooltip opens; stop on a row and one does; turn the wheel and it changes to the item now under the mouse; click a row at once and no tooltip covers the tier menu.
 - [ ] 2.46.3 [beta] [P2] Open the Group Finder once and close it, wait 35 seconds, `/draft demo`: no half-second freeze as it starts.
 - [ ] 2.46.4 [beta] [P1] Solo, Group Finder closed: change the main spec on the Goals page. Open the Group Finder, note the first rows on Form, click Join, then Form: the same rows. No Lua errors.
+- [ ] 2.46.5 [release] [P2] Leave the board open, `/draft demo settings`, untick /dp there, `/draft demo off`: `/dp` still opens the board.

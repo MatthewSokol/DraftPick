@@ -145,3 +145,13 @@ ns.DemoDrops("[Ring]", 1, "[Cape]", 2, "Demo Rogue-Realm")
 ns.Roll(shown[1], 1); ns.Congratulate("Demo Rogue", "x", "PARTY")
 EXPECT("5.2 the tour's window rolls and says nothing", #shown == 1 and #ROLLED == 0 and #SAID == 0)
 ns.DemoDropsEnd()
+
+-- The tour starting while an auto roll counts down: nothing is rolled or said in it, and the countdown goes on after.
+DraftPickDB.features.autoneed = true
+DEMO = false; Reset(); FIRE("START_LOOT_ROLL", 1, 60000)
+local waits, after = 0, C_Timer.After
+C_Timer.After = function(s, fn) if DEMO then waits = waits + 1; if waits == 5 then DEMO = false end end after(s, fn) end
+DEMO = true; local held = shown[1] and shown[1].auto
+RUN_TIMERS()
+EXPECT("9 an auto roll waits out the tour, then rolls once", held ~= nil and waits >= 5 and table.concat(ROLLED, " ") == "1:1" and shown[1].autoRolled == true, waits .. " " .. table.concat(ROLLED, " "))
+C_Timer.After, DEMO, DraftPickDB.features.autoneed = after, false, nil

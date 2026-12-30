@@ -168,11 +168,15 @@ end
 
 function ns.DemoEnd()
     if not ns.IsDemo() then return end
+    local dp = ns.ShortcutOn()
     ns.DemoStop()
+    if ns.ShortcutOn() ~= dp then ns.ApplyShortcut() end -- /dp was changed in the tour's settings
     ns.DemoDropsEnd()
     if panel then panel:Hide() end
     ns.ShowWeights(false)
+    if DraftPickBoard and not ns.BoardEnabled() then ns.UpdateBoardShown() end -- the tour had turned it on
     Refresh()
+    if DraftPickBoard and DraftPickBoard:IsShown() then ns.StartListing() end -- it did nothing during the tour
     Say("ended: your own settings, lists and whispers are back.")
 end
 
