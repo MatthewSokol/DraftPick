@@ -57,4 +57,8 @@ Every change made to this project's CurseForge pages through the browser: the pl
 - **Backup:** `docs/curseforge-backup/2026-12-30/description.html`: the live description as the site stores it, read at 20:11 UTC. It was from before 1.5.0.
 - **Approved:** 9 of 9 rows ticked and "Proceed with UI driven update" clicked 2026-12-30 20:17 UTC (ticked content matched each row's hash).
 - **Stopped before saving (20:18 UTC):** a paste into the editor lost the backticks around commands, seen by comparing the editor with the approved text. The page was reloaded without saving; the live description read back unchanged (same SHA-256 as the backup).
-- **Done:** nothing yet.
+- **Cause, found after:** the page holds two editors; the script had pasted into a hidden rich-text one, not the visible Markdown one.
+- **Second try:** approved in chat ("Yes, try again"). The text was set in the visible editor with its own setContent command, one paragraph per line; all 173 lines matched before Save.
+- **Done (saved by 20:20:59 UTC):** rows 1.1-1.9. Read back from the server: every word matches the approved text (4,321). All nine changes also show on the public page (read at 20:21 UTC in the signed-in browser pane).
+- **Not done:** nothing.
+- **Validation:** pending: "Draft Pick CurseForge check" page (https://claude.ai/artifact/UUMU7V7skAc8KFuuXKG1wE), section 2 is the user's, in incognito.
