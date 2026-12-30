@@ -127,12 +127,11 @@ local function Place()
 end
 
 local function Refresh()
-    ns.RunFeatureHooks("goals"); ns.RunFeatureHooks("blocks"); ns.RunFeatureHooks("musthaves")
+    ns.RunFeatureHooks("blocks"); ns.RunFeatureHooks("musthaves")
     ns.RefreshDemoMarks()
     if ns.RefreshSettings then ns.RefreshSettings() end
-    if ns.RefreshBoard then ns.RefreshBoard() end
+    ns.RunFeatureHooks("goals") -- last: the tour's made-up goals in, or yours back, then the board is ranked once
     if ns.RefreshWhispers then ns.RefreshWhispers() end
-    ns.GoalsChanged(true) -- the tour's made-up goals in, or yours back
     if ns.ResetGoalEditors then ns.ResetGoalEditors() end
 end
 

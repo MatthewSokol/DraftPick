@@ -47,10 +47,8 @@ local function Level(d) return math.max(1, math.min(60, (UnitLevel("player") or 
 -- Demo listings' dungeon: the one you picked if it suits your level, else the first of the
 -- Group Finder's dungeons that does (its own list, no search needed), else none.
 local DUNGEONS_CATEGORY = 2
-function ns.DemoDungeon()
-    local get = C_LFGList.GetAvailableActivities
-    if not (on and get) then return nil end
-    local ok, ids = pcall(get, DUNGEONS_CATEGORY)
+local function FindDungeon()
+    local ok, ids = pcall(C_LFGList.GetAvailableActivities, DUNGEONS_CATEGORY)
     if not ok or type(ids) ~= "table" or not ns.Readable(ids) then return nil end
     local saved, first = DraftPickCharDB and DraftPickCharDB.dungeon, nil
     for _, id in ipairs(ids) do
@@ -62,6 +60,15 @@ function ns.DemoDungeon()
         end
     end
     return first
+end
+local kept = {} -- its answer for the rest of the frame: ranking asks for it over a thousand times
+function ns.DemoDungeon()
+    if not (on and C_LFGList.GetAvailableActivities) then return nil end
+    local at, saved, level = GetTime(), DraftPickCharDB and DraftPickCharDB.dungeon, UnitLevel("player")
+    if kept.at ~= at or kept.saved ~= saved or kept.level ~= level then
+        kept = { at = at, saved = saved, level = level, id = FindDungeon() }
+    end
+    return kept.id
 end
 function ns.DemoListings() return #PLAYERS + #GROUPS end
 local function Activities() local id = ns.DemoDungeon(); return id and { id } or {} end
@@ -157,11 +164,14 @@ local function Icon(id)
     return icon or "Interface\\Icons\\INV_Misc_QuestionMark"
 end
 local WHY = { "best for its slot", "an upgrade", "off spec: best for its slot", "off spec: an upgrade", "not an upgrade" }
+local made -- the list, kept until a pick or the mode changes it: ranking asks for it thousands of times
 local function DemoGoals()
+    local mode, own = ns.WishMode(GOAL_DUNGEON)
+    if made and made.edits == goalEdits and made.mode == mode and made.modeOwn == own then return made end
     local e = goalEdits or { items = {} }
-    local g = { key = GOAL_DUNGEON, demo = true, items = {}, list = {}, questList = GOAL_QUESTS,
+    local g = { key = GOAL_DUNGEON, demo = true, edits = goalEdits, items = {}, list = {}, questList = GOAL_QUESTS,
         xpDefault = true, xpWhy = "bosses still give you XP", questsDefault = true, questsWhy = #GOAL_QUESTS .. " to do" }
-    g.mode, g.modeOwn = ns.WishMode(GOAL_DUNGEON)
+    g.mode, g.modeOwn = mode, own
     g.xp, g.xpEdited = e.xp == nil and true or e.xp, e.xp ~= nil and e.where or nil
     g.quests, g.questsEdited = e.quests == nil and true or e.quests, e.quests ~= nil and e.where or nil
     for _, l in ipairs(GOAL_LOOT) do
@@ -175,6 +185,7 @@ local function DemoGoals()
         if item.want then g.items[l[1]] = item.tier end
         g.list[#g.list + 1] = item
     end
+    made = g
     return g
 end
 
@@ -186,6 +197,7 @@ function ns.GoalDungeon() if not on then return goalDungeon() end return GOAL_DU
 function ns.GoalJournal() if not on then return goalJournal() end return true end
 function ns.SaveGoals(key, changes, where)
     if not on then return saveGoals(key, changes, where) end
+    made = nil
     goalEdits = goalEdits or { items = {} }
     goalEdits.where = where
     if changes.xp ~= nil then goalEdits.xp = changes.xp end

@@ -56,3 +56,44 @@ ns.DemoStop()
 
 -- 5 /draft test passes, including the demo tooltip checks.
 EXPECT("5 /draft test passes", ns.RunTests() == true)
+
+-- 6 Ranking asks for the made-up list and dungeon thousands of times: both are kept, but never past a change.
+local now, level, looked = 1, 20, 0
+GetTime, UnitLevel = function() return now end, function() return level end
+ns.Readable, ns.LevelFits = function() return true end, function(min, max) return level >= min and level <= max end
+C_LFGList = { GetAvailableActivities = function() looked = looked + 1; return { 1, 2, 3 } end,
+  GetActivityInfoTable = function(id) return { minLevelSuggestion = id == 3 and 40 or 17, maxLevelSuggestion = id == 3 and 50 or 26 } end }
+ns.DemoStart()
+g = ns.MyGoals(key)
+local id = g.list[1].id
+EXPECT("6.1 the list is made once", ns.MyGoals(key) == g)
+ns.SaveGoals(key, { items = { [id] = 1 } }, "saved")
+EXPECT("6.2 a pick shows", ns.MyGoals(key).list[1].tier == 1)
+ns.SaveGoals(key, { items = { [id] = 4 } }, "saved")
+EXPECT("6.3 the next pick shows too", ns.MyGoals(key).list[1].tier == 4, ns.MyGoals(key).list[1].tier)
+ns.SetWishMode(key, "bis")
+EXPECT("6.4 so does another mode", ns.MyGoals(key).mode == "bis" and ns.MyGoals(key).list[1].tier ~= 4)
+ns.ResetGoals(key)
+EXPECT("6.5 and going back to the defaults", ns.MyGoals(key).mode == "all" and ns.MyGoals(key).list[1].want == false)
+looked = 0
+EXPECT("6.6 the dungeon is looked up once a frame", ns.DemoDungeon() == 1 and ns.DemoDungeon() == 1 and looked == 1, looked)
+DraftPickCharDB.dungeon = 2
+EXPECT("6.7 your pick counts at once", ns.DemoDungeon() == 2)
+level = 45
+EXPECT("6.8 and so does a new level", ns.DemoDungeon() == 3)
+now, looked = 2, 0
+EXPECT("6.9 looked up again in the next frame", ns.DemoDungeon() == 3 and looked == 1, looked)
+ns.DemoStop()
+EXPECT("6.10 no dungeon once the tour is over", ns.DemoDungeon() == nil)
+
+-- 7 Starting and ending the tour rank the board once each: the goals hook does it, after everything else is swapped.
+LOAD_FILES({ "DemoTour.lua" }, ns)
+local ran = {}
+ns.RunFeatureHooks = function(feature) ran[#ran + 1] = feature end
+ns.RefreshBoard = function() ran[#ran + 1] = "ranked again" end
+ns.GoalsChanged, ns.DemoMark = ns.RefreshBoard, function() end
+ns.DemoGo(1)
+EXPECT("7.1 the start ranks once, last", ns.IsDemo() and table.concat(ran, ", ") == "blocks, musthaves, goals", table.concat(ran, ", "))
+ran = {}
+ns.DemoEnd()
+EXPECT("7.2 the end too", not ns.IsDemo() and table.concat(ran, ", ") == "blocks, musthaves, goals", table.concat(ran, ", "))
