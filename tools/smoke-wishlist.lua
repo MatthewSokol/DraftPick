@@ -57,7 +57,7 @@ local function NewNS()
     Duplicate = function() return 0 end }, { __index = function(_, k) if k:match("^Refresh") or k == "OnLevelFilter" then return function() end end end })
 end
 KNOWN_EVENTS.CHAT_MSG_ADDON, KNOWN_EVENTS.PLAYER_EQUIPMENT_CHANGED = true, true
-local ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "LootSources.lua", "Spec.lua", "Wishlist.lua", "Goals.lua", "GoalsComm.lua", "GoalsUse.lua" }, NewNS())
+local ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "LootSources.lua", "Spec.lua", "Wishlist.lua", "Goals.lua", "GoalSources.lua", "GoalsComm.lua", "GoalsUse.lua" }, NewNS())
 
 local KEY = "The Deadmines"
 local function Tiers() local t = {}; for _, i in ipairs(ns.MyGoals(KEY).list) do t[i.id] = i.tier end return t end
@@ -159,6 +159,6 @@ RUN_TIMERS()
 Is("6.6 and is made again after it", Tiers(), want)
 ns.DemoStart(); I[1][7] = 9; ns.WishStale(); ns.DemoStop(); RUN_TIMERS()
 Is("6.7 what changed in the tour counts after it", Tiers(), { [1] = 1, [2] = 2 })
-ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "LootSources.lua", "Spec.lua", "Wishlist.lua", "Goals.lua", "GoalsComm.lua", "GoalsUse.lua", "Demo.lua" }, NewNS())
+ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "LootSources.lua", "Spec.lua", "Wishlist.lua", "Goals.lua", "GoalSources.lua", "GoalsComm.lua", "GoalsUse.lua", "Demo.lua" }, NewNS())
 ns.DemoStart(); ns.SetOffSpec("none"); ns.DropTier("item:6", KEY); ns.DemoStop(); Tiers(); RUN_TIMERS()
 Is("6.8 the same when nothing was ranked before the tour", Tiers(), { [1] = 1, [3] = 3, [4] = 4 })

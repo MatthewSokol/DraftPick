@@ -28,6 +28,7 @@ LootSources.lua
 LootPage.lua
 Wishlist.lua
 Goals.lua
+GoalSources.lua
 GoalsEditor.lua
 GoalsPage.lua
 WishPage.lua

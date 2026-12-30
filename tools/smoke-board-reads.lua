@@ -43,7 +43,7 @@ local ns, tab = {}, "form"
 ns.BoardView = function() return tab end
 local files = {}
 for _, f in ipairs({ "Core.lua", "Advanced.lua", "Players.lua", "Dungeons.lua", "Data.lua", "Distance.lua", "Party.lua", "Blocks.lua", "Items.lua",
-  "GoalData.lua", "LootSources.lua", "Wishlist.lua", "Goals.lua", "GoalsComm.lua", "GoalsUse.lua", "Musts.lua", "Rank.lua", "Comp.lua", "Need.lua", "Desire.lua", "Groups.lua", "Listings.lua" }) do if ADDON_SRC[f] then files[#files + 1] = f end end
+  "GoalData.lua", "LootSources.lua", "Wishlist.lua", "Goals.lua", "GoalSources.lua", "GoalsComm.lua", "GoalsUse.lua", "Musts.lua", "Rank.lua", "Comp.lua", "Need.lua", "Desire.lua", "Groups.lua", "Listings.lua" }) do if ADDON_SRC[f] then files[#files + 1] = f end end
 LOAD_FILES(files, ns)
 
 -- What Board.lua's RefreshBoard ranks for each tab, in a new frame each time.
