@@ -54,6 +54,7 @@ All from the tour (`/draft demo`): every name is made up.
 
 - Sorts Blizzard's own Group Finder list; it doesn't replace the window.
 - Shows other Draft Pick users looking for a group beside Blizzard's listings, marked DP.
+- Shows players and groups from Nokkan's Group Finder, Dicebound Sync and Ultimate Grouper too, each marked with where it's from.
 - Ranks by what you still want from each dungeon: from Goal Getter, from Forever Leveling BiS, or worked out by itself.
 - Shows each solo player's zone so you can see who's close.
 - Weigh loot against group makeup: least gear competition (yours first, then friends, guild and group; or put a friend you're helping first) and the best group for the dungeon (its damage type, creature types and needs), as much of each as you like.
@@ -190,6 +191,19 @@ button, or **Blizzard only** in the list at the board's top right, turns Draft
 Pick listings off both ways. If the game refuses Draft Pick's channel, the
 board carries on with Blizzard's listings alone.
 
+## Works with other group addons
+
+Players of these addons show on your board too, so everyone's groups fill
+faster. You don't need them installed, but they're worth a look:
+
+- [Nokkan's Group Finder](https://www.curseforge.com/wow/addons/ngf) (marked **NGF**): a finder window of its own, which gathers requests from chat and the Group Finder and lets you filter them.
+- [Dicebound Sync](https://www.curseforge.com/wow/addons/dicebound-sync) (marked **DS**): its players pass on the Group Finder listings the game doesn't show you.
+- [Ultimate Grouper](https://www.curseforge.com/wow/addons/classicgrouper) (marked **UG**): groups its players make in its own finder.
+
+Thanks to the authors of Nokkan's Group Finder and Dicebound Sync for their OK.
+Draft Pick only listens: it sends nothing on their channels and saves nothing.
+It's on by default; untick any of them in `/draft listen`.
+
 ## Wishlists and goals
 
 **Goals:** what each character still wants from a dungeon: XP, its quests and
@@ -284,6 +298,7 @@ Listed when you log out.
 - `/draft template <text>` sets the Msg button's message; `{name}`, `{need}`, `{class}`, `{level}` and `{dungeon}` are filled in. `{need}` is what they'd be the only one of in your group: their class ("a Mage"), else their role ("a healer"), else their kind of damage ("a caster DPS"); otherwise "another DPS".
 - `/draft scan` counts the solo players in the current search.
 - `/draft log off|basic|verbose` sets how much Draft Pick says in chat.
+- `/draft listen` opens the Listen to page: which other group addons' players show on your board.
 - `/draft advanced` opens the Advanced settings, where the advanced features are turned on or off.
 - With favorites and block lists on: `/draft fav [name]` and `/draft block [name]` (your target without a name), `/draft unfav [name]`, `/draft unblock [name]`, `/draft favguild <guild>`, `/draft unfavguild <guild>`, `/draft blockguild <guild>`, `/draft unblockguild <guild>`, and `/draft blocks` for the Favorites and blocks page.
 - `/draft goals` (or `/draft wishlist`) opens the Wishlists and goals page, where you pick whose goals to use; `/draft wants` shows who still wants what again (inside a dungeon).

@@ -531,6 +531,10 @@ board. The player doesn't need the other addon.
 - 22.9 Addons with all rights reserved: a license doesn't forbid listening, but
   nothing is built until the author agrees. The page names them, with a +1
   integration button that shows the addon's page link to copy.
+- 22.10 Every addon we listen to, and every one that shows our listings, is
+  named and linked on Draft Pick's page (README.md, also the CurseForge
+  description) and on the Listen to page (the user, 2026-12-30; Nokkan's author
+  asked for it). `tools/check-partners.js` checks the first part.
 
 What each addon does, from its public page, or its published files where noted
 (2026-12-30):
@@ -542,7 +546,7 @@ What each addon does, from its public page, or its published files where noted
 | ReLayer | hidden channel (files read) | MIT | No: it passes on public chat lines, not group listings |
 | BayzUI Group Finder | hidden channel (files read) | GPL v3 | No: it shares quest and item data, not groups |
 | ForeverForge LFG Bulletin Board | plain chat posts over its core addon's whispers; a hidden channel only without the core (files read) | All rights reserved | Ask the author; needs a hand-off from their side |
-| Nokkan's Group Finder | hidden channel, every 2 minutes, with class, level and roles (files read) | All rights reserved | Ask the author; fits well |
+| Nokkan's Group Finder | hidden channel, every 2 minutes, with class, level and roles (files read) | All rights reserved | Yes: its author agreed on 2026-12-30 and asked to be named in Draft Pick's listing. Built: its players' own listings, and the Group Finder listings they pass on (kept under the leader's name, never over the leader's own word). What it passes on from chat isn't read: those players use neither addon |
 | Dicebound Sync | hidden channel, every 2 minutes, with activity ids, class, level and roles; has a public API (files read) | All rights reserved on its page, MIT in its .toc | Yes: its author agreed on 2026-12-30. Built. Its rows are Group Finder listings passed on; with the addon installed, what it already heard is read through its API |
 | PartyFill | its own network, route not stated | All rights reserved | Check, then ask |
 | OpenGroup | private whispers (source read) | MIT | No: only its users get them |
