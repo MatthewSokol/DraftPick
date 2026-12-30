@@ -349,10 +349,9 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   - 42.0.b Sharing after that: Draft Pick shares goals with Draft Pick users,
     only for forming groups. Goal Getter shares with Goal Getter users, only
     for congratulating, under its own message prefix.
-  - 42.0.c Goal Getter's drop window and auto rolls stay off while Draft Pick's
-    drop window is on. It reads DraftPickDB.dropWindow: nil means "all" (the
-    default, on), "mine" is on, "off" is off. Tell its session before renaming
-    it or changing what it means.
+  - 42.0.c Decided by the user 2026-12-29: Draft Pick has no roll window from
+    1.6.0 on; rolls are Goal Getter's. The TOC says `## X-Roll-Window: none`.
+    In 1.5.x the window is on unless DraftPickDB.dropWindow is "off".
   - 42.0.d Its API is a draft: build nothing on it yet.
   - 42.1 Build, use or enhance (checked 2026-12-29 from CurseForge pages;
     nothing installed or read in code; Wago and WoWInterface not searched well):
@@ -379,7 +378,8 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     keeps its copy for a version. 41's storage by wing is built there, so the
     data moves only once.
   - 42.5 Draft Pick's sharing keeps today's messages (see 42.0.b).
-  - 42.6 The auto roll exception (CLAUDE.md) moves with its limits unchanged.
+  - 42.6 The auto roll exception moved to Goal Getter with its limits unchanged;
+    Draft Pick's was removed (42.0.c).
   - 42.7 Order: Goal Getter 1.0.0 first, then the Draft Pick version without its
     own goals (42.0.a), so nobody loses them in between.
   - 42.8 With 38: the upgrade sources and specs would live there; settle how

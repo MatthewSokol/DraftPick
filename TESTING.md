@@ -289,15 +289,11 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.40.16 [backlog] [P2] Retake the listing screenshots for 1.5.0, from `/draft demo <step>` then `/draft demo shots`: join, musts, settings, form, weights, and demo.gif with form, join and lists (no Goals). Wishlist pictures (goals.png, drop-window.png) stay out: goals are moving to their own addon.
 - [ ] 2.40.8 [backlog] [P2] Needs dual spec: Off spec's Auto names your second talents, and swapping talents swaps the two.
 
-### 2.41 Drop window, auto rolls, Congratulate (1.5.0)
+### 2.41 Drop window, auto rolls, Congratulate (1.5.0; removed in 1.6.0, open rows dropped)
 
 - [x] 2.41.1 [beta] [P1] `/draft demo drops`: a roll window, a blue banner that goes away by itself, and a Congratulate window. The buttons do nothing but say it's the tour. This is the first screenshot.
 - [x] 2.41.2 [beta] [P1] In a dungeon, an item on your wishlist drops: the window shows its tier, and Need, Greed or Pass rolls that once and closes it. No Lua errors.
-- [ ] 2.41.3 [release] [P2] `/draft advanced`, Minimum tier to auto roll Need on MS upgrade: an MS BiS or MS upgrade item counts down from 5 and rolls Need, an OS item waits for you; Stop leaves the roll to you.
 - [x] 2.41.6 [beta] [P1] `/draft advanced` shows the minimum tier dropdown and the Greed toggle, nothing overlaps, and both keep their setting after /reload. No Lua errors.
-- [ ] 2.41.7 [release] [P2] Greed toggle on: a Don't care or Can't equip item counts down from 5 and rolls Greed; Stop leaves it to you.
-- [ ] 2.41.4 [backlog] [P3] An auto roll on an item that asks to confirm the bind: the question stays open for you.
-- [ ] 2.41.5 [backlog] [P2] With another Draft Pick user in your party (planned for 2026-12-29), group loot on. They mark an item you don't want as MS upgrade in `/draft goals`. It drops: you see the banner with their tier. They win it: Congratulate asks, and Party sends one message. If they're on your friends list, first set Congratulate to "Ask for everyone" in `/draft wishlist` (friends are left out by default). Not blocking; a known issue until it passes.
 
 ### 2.42 Draft Pick listings (1.5.0)
 
@@ -329,7 +325,7 @@ Any character can play these (no items, profession or level needed). Restart the
 - [x] 2.44.5 [release] [P1] `tools/smoke-loot-merge.lua`: AtlasLoot and AllTheThings merged in, whole instances shared out over wings. `auto validated`
 - [ ] 2.44.6 [beta] [P1] With AtlasLoot and AllTheThings on: `/draft goals`, Gnomeregan. Sort by Dropped by: some items' tooltips say "according to AtlasLoot" or "according to AllTheThings". No Lua errors, no noticeable pause when the list opens.
 - [x] 2.44.7 [beta] [P1] Right after a `/reload`, `/dp settings`, the Loot sources button (it was empty on 2026-12-29; fixed, re-test): DungeonJournal, DungeonMaster, AtlasLoot and AllTheThings all say Read in green, with a number of drops each. The text fits the page. (Passed 2026-12-29.)
-- [ ] 2.44.8 [beta] [P2] Same page, Upgrade scoring: one source is green (In use), the others you have are white (Ready) or gray with the reason. Pick another on the Wishlists and drops page and come back: the green one changed.
+- [ ] 2.44.8 [beta] [P2] Same page, Upgrade scoring: one source is green (In use), the others you have are white (Ready) or gray with the reason. Pick another on the Wishlists and goals page and come back: the green one changed.
 
 ### 2.45 Several dungeons on the board (1.6.0)
 
@@ -341,7 +337,7 @@ Any character can play these (no items, profession or level needed). Restart the
 ### 2.47 Goals from another addon (1.6.0)
 
 - [x] 2.47.1 [release] [P1] `tools/smoke-goal-source.lua`: Goal Getter, Forever Leveling BiS, our own; defaults, wings, an addon that isn't ready. `auto validated`
-- [ ] 2.47.2 [beta] [P1] In Forever Leveling BiS, star an item from a dungeon near your level that isn't an upgrade on Draft Pick's own list. `/dp settings`, Wishlists and drops, Goals used to rank groups: pick Forever Leveling BiS. `/draft goals`, that dungeon: a line says groups are ranked by Forever Leveling BiS. No Lua errors.
+- [ ] 2.47.2 [beta] [P1] In Forever Leveling BiS, star an item from a dungeon near your level that isn't an upgrade on Draft Pick's own list. `/dp settings`, Wishlists and goals, Goals used to rank groups: pick Forever Leveling BiS. `/draft goals`, that dungeon: a line says groups are ranked by Forever Leveling BiS. No Lua errors.
 - [ ] 2.47.3 [beta] [P1] Search for that dungeon and hover a few groups on the board: it ranks as usual, no Lua errors. Star or unstar an item: nothing hitches.
 - [ ] 2.47.4 [beta] [P1] Inside the dungeon, `/draft wants` lists your starred items from it as "you (MS upgrade)", and none from other dungeons.
 - [ ] 2.47.5 [beta] [P2] Set it back to Auto: the line is gone and `/draft wants` shows Draft Pick's own list again.
@@ -353,3 +349,8 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.48.2 [beta] [P1] `/draft demo group`: the window lists The Deadmines' items with you, Demo Rogue and Demo Priest, and the bottom line names Demo Hunter as not sharing. Names are in class colour. Setting "Items someone wants at least as" to OS upgrade adds rows; MS BiS only leaves fewer. Text fits, rows line up with their headers. Next closes it. No Lua errors.
 - [ ] 2.48.3 [beta] [P1] Solo: `/draft goals`, a dungeon, Group's goals: the window opens on that dungeon with your own goals and says you're not in a group. Its Dungeon list changes it; Escape closes it. `/draft group` opens it on Auto: the dungeon you're in or picked on the board.
 - [ ] 2.48.4 [release] [P1] In a group with another Draft Pick user (two players): their goals show within a few seconds, for the dungeon you pick, and match what their own Draft Pick is set to use.
+
+### 2.49 No roll window in Draft Pick (1.6.0)
+
+- [ ] 2.49.1 [beta] [P1] In a dungeon, a wishlist item goes to a roll: only the game's own roll window (or another addon's) shows. No Draft Pick window, banner, countdown or Congratulate, and nothing is rolled for you. No Lua errors.
+- [ ] 2.49.2 [beta] [P1] `/draft advanced` has no auto roll settings, `/draft wishlist` has no drop settings, and what's left on both pages lines up. `/draft demo` goes from the group's goals straight to Settings.

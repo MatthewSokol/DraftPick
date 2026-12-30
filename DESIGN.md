@@ -434,15 +434,8 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
   0.15 and 0.1 in the competition (18.7). BiS is the source's best item for a
   slot among dungeon drops for your level. Each dungeon is automatic (BiS and
   upgrades, or BiS only) or manual; an edit makes it manual.
-- 18.12 Drops: your own wishlist item opens a roll window until you roll or
-  time runs out; a party member's shows a banner for a few seconds. When one
-  of them wins theirs: Party, Whisper or Dismiss, one click, one message.
-- 18.13 Auto rolls (Advanced, off by default): Need from a minimum tier you
-  pick (dropdown), never when a Draft Pick user in the group has it at a
-  higher tier; Greed on Don't care and Can't equip (toggle). Each after a
-  5-second countdown you can stop. It
-  never answers the game's bind question, so an item you couldn't trade
-  after stays your decision.
+- 18.12, 18.13 Removed in 1.6.0: the roll window, banner, Congratulate and auto
+  rolls. Rolls are Goal Getter's; the TOC says `## X-Roll-Window: none`.
 
 ## 19 Demo mode (`/draft demo`)
 

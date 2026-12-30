@@ -54,7 +54,7 @@ All from the tour (`/draft demo`): every name is made up.
 
 - Sorts Blizzard's own Group Finder list; it doesn't replace the window.
 - Shows other Draft Pick users looking for a group beside Blizzard's listings, marked DP.
-- A loot wishlist per dungeon that fills itself in, and a roll window when something on it drops.
+- A loot wishlist per dungeon that fills itself in.
 - Shows each solo player's zone so you can see who's close.
 - Weigh loot against group makeup: least gear competition (yours first, then friends, guild and group; or put a friend you're helping first) and the best group for the dungeon (its damage type, creature types and needs), as much of each as you like.
 - A desirability % for every player, weighted your way on a radar chart, and a Proposed section with your top pick for each open slot: whisper or invite them one click each.
@@ -220,7 +220,7 @@ come from the DungeonJournal addon (ForeverDungeonJournal) when you have it, and
 loot also from DungeonMaster, AtlasLoot and AllTheThings: whichever you have are
 merged, each adding what the ones before it don't list. Drops Draft Pick has
 seen there are on the list too. With none of them, the list says which to
-install. If you keep a wish list in Forever Leveling BiS, the Wishlists and drops page can
+install. If you keep a wish list in Forever Leveling BiS, the Wishlists and goals page can
 rank groups by that list instead. The **Loot sources** page in the settings (`/draft sources`) shows which
 addons were read, how many drops each adds, and what scores your upgrades.
 
@@ -235,12 +235,9 @@ at, who wants it and how much, and what drops it. Selecting a player's row asks 
 they answer only if they ticked **Answer goal requests from players outside my
 group** (off by default).
 
-Your wishlist also shows beside the Group Finder's listing tab. In the dungeon,
-an item on it opens a **roll window** with its tier, who else wants it, and
-Need, Greed and Pass. One a party member wants shows a short banner, and when
-they win it Draft Pick offers to congratulate them in party chat or a whisper,
-one click for one message. All of it can be turned down or off in
-`/draft wishlist`.
+Your wishlist also shows beside the Group Finder's listing tab. Its settings are
+in `/draft wishlist`. Draft Pick leaves rolling on loot to the game and your
+other addons.
 
 ## Advanced features (off until you turn them on)
 
@@ -284,13 +281,6 @@ damage taken, deaths, and a boss they finished as the last one standing, plus
 the run's bosses, wipes and deaths; NovaInstanceTracker for the time inside.
 Draft Pick records no combat data of its own. The lists stay on your computer,
 for all your characters, and are never sent to anyone.
-
-**Auto rolls:** pick a minimum tier, and Draft Pick rolls Need for you on
-wishlist items of that tier or better, 5 seconds after the roll window opens.
-Stop cancels it. It holds back when a Draft Pick user in your group has the
-item at a higher tier or you're not allowed to Need it. A second setting rolls
-Greed the same way on items that are Don't care, Have/had it or Can't equip. If the game
-asks you to confirm a bind, the answer is always left to you.
 
 **Look only:** adds a choice to the board's listing list: see Draft Pick
 listings without being listed, for looking ahead or testing. It goes back to

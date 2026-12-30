@@ -8,10 +8,13 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Several dungeons at once:** the board's Dungeon list now has tick boxes. Tick as many as you like: the board shows players and groups listed for any of them, and distance counts from the nearest. All dungeons clears the ticks. With more than one ticked you aren't listed with Draft Pick; the footer says so.
 - **DungeonMaster as a loot source:** goals and wishlists now also read which dungeon has which loot from the DungeonMaster addon. With DungeonJournal installed too, DungeonMaster only adds the items DungeonJournal doesn't list, and an item's tooltip says so. On its own it fills the lists without DungeonJournal.
 - **Your group's goals:** a window with what everyone in your group with Draft Pick wants from a dungeon you pick: XP, quests and each item with the highest tier anyone wants it at, who wants it and how much, and what drops it. Two lists set how wanted an item must be to show, and who gets named. Open it with Group's goals on the Goals tab, or `/draft group`.
-- **Goals from another addon:** rank groups by the wish list you keep in Forever Leveling BiS, or by Goal Getter's goals once it shares them, instead of Draft Pick's own list. Pick it on the Wishlists and drops page; your group sees the same goals. The drop window and auto rolls stay on Draft Pick's list.
+- **Goals from another addon:** rank groups by the wish list you keep in Forever Leveling BiS, or by Goal Getter's goals once it shares them, instead of Draft Pick's own list. Pick it on the Wishlists and goals page; your group sees the same goals.
 - **AtlasLoot and AllTheThings too:** goals and wishlists now merge the loot of all four addons (whichever you have): each adds only what the ones before it don't list, and the tooltip says where such an item comes from. AtlasLoot's raids that aren't in the game stay out.
 - **Loot sources page:** the settings list the loot addons goals are merged from, which were read and how many drops each adds, and which addon scores your upgrades. Open it with the Loot sources button in `/dp settings`, or `/draft sources`.
 - With none of them installed, the loot list says so and which addons to install.
+
+### Removed
+- **The roll window, auto rolls and Congratulate:** Draft Pick no longer shows its own window or banner when something drops, rolls Need or Greed for you, or offers to congratulate. The game's own roll windows work as always. This part is moving to Goal Getter.
 
 ### Fixed
 - Draft Pick's settings pages now fill in the first time you open them after logging in, not only from the second time.
