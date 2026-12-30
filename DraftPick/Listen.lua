@@ -36,7 +36,7 @@ ns.HearInstalled = Installed
 -- Joins the ticked addons' channels, once each: again only after a loading screen or a new tick.
 function ns.ListenTick()
     if ns.IsDemo and ns.IsDemo() then return end
-    if not loginAt or GetTime() - loginAt < LOGIN_WAIT or not JoinTemporaryChannel then return end
+    if not loginAt or GetTime() - loginAt < LOGIN_WAIT then return end
     if InCombatLockdown and InCombatLockdown() then return end
     for _, src in ipairs(ns.HEAR) do
         local st = state[src.key]

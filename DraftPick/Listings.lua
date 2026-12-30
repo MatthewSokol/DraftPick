@@ -67,6 +67,7 @@ end
 
 -- Joins a channel and keeps it out of every chat window.
 function ns.JoinHidden(name)
+    if ns.DemoBlocks(nil, true) or not JoinTemporaryChannel then return end
     pcall(JoinTemporaryChannel, name)
     C_Timer.After(2, function()
         for i = 1, NUM_CHAT_WINDOWS or 10 do

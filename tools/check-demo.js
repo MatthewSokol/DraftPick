@@ -12,7 +12,7 @@ const dir = process.argv[2] || "DraftPick";
 const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 const problems = [];
 
-const GUARDED = { "Actions.lua": ["ns.OpenWhisper", "ns.Invite", "ns.Message", "ns.Whisper", "ns.InviteName"], "GoalsComm.lua": ["SendMsg"], "Listings.lua": ["JoinList", "SendList"] };
+const GUARDED = { "Actions.lua": ["ns.OpenWhisper", "ns.Invite", "ns.Message", "ns.Whisper", "ns.InviteName"], "GoalsComm.lua": ["SendMsg"], "Listings.lua": ["ns.JoinHidden", "JoinList", "SendList"] };
 for (const [file, fns] of Object.entries(GUARDED)) {
   const lines = read(file).split(/\r?\n/);
   for (const fn of fns) {
