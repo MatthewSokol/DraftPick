@@ -1,6 +1,6 @@
 -- Draft Pick: which addon your goals come from when groups are ranked and goals are shared: Goal
 -- Getter, Forever Leveling BiS (its open wish list) or Draft Pick's own (Goals.lua). One at a time,
--- read in game through what each addon publishes. The goals editor, the drop window and auto rolls
+-- read in game through what each addon publishes. The goals editor
 -- stay on Draft Pick's own list.
 local _, ns = ...
 

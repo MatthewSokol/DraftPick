@@ -18,7 +18,7 @@
     "test": [
       "node tools/check-toc.js DraftPick",
       "node tools/check-demo.js DraftPick",
-      "node tools/harness.js tools/smoke-tooltip-reentry.lua tools/smoke-need.lua tools/smoke-row-menu.lua tools/smoke-join-seats.lua tools/smoke-my-role.lua tools/smoke-demo-goals.lua tools/smoke-wishlist.lua tools/smoke-wish-ui.lua tools/smoke-drops.lua tools/smoke-listings.lua tools/smoke-board-reads.lua tools/smoke-spec.lua tools/smoke-dungeon-list.lua tools/smoke-settings-combat.lua tools/smoke-hidden-board.lua tools/smoke-goal-tooltips.lua tools/smoke-loot-sources.lua tools/smoke-loot-merge.lua tools/smoke-goal-source.lua tools/smoke-group-goals.lua tools/smoke-multi-dungeon.lua tools/smoke-recipes.lua"
+      "node tools/harness.js tools/smoke-tooltip-reentry.lua tools/smoke-need.lua tools/smoke-row-menu.lua tools/smoke-join-seats.lua tools/smoke-my-role.lua tools/smoke-demo-goals.lua tools/smoke-wishlist.lua tools/smoke-wish-ui.lua tools/smoke-listings.lua tools/smoke-board-reads.lua tools/smoke-spec.lua tools/smoke-dungeon-list.lua tools/smoke-settings-combat.lua tools/smoke-hidden-board.lua tools/smoke-goal-tooltips.lua tools/smoke-loot-sources.lua tools/smoke-loot-merge.lua tools/smoke-goal-source.lua tools/smoke-group-goals.lua tools/smoke-multi-dungeon.lua tools/smoke-recipes.lua"
     ],
     "tryout": [
       "node \"{skills}/wow-mod-dev/scripts/install.js\" --flavor _forever_ DraftPick"
@@ -30,7 +30,7 @@
       "node \"{skills}/wow-mod-dev/scripts/check-brackets.js\" DraftPick",
       "node tools/check-toc.js DraftPick",
       "node tools/check-demo.js DraftPick",
-      "node tools/harness.js tools/smoke-tooltip-reentry.lua tools/smoke-need.lua tools/smoke-row-menu.lua tools/smoke-join-seats.lua tools/smoke-my-role.lua tools/smoke-demo-goals.lua tools/smoke-wishlist.lua tools/smoke-wish-ui.lua tools/smoke-drops.lua tools/smoke-listings.lua tools/smoke-board-reads.lua tools/smoke-spec.lua tools/smoke-dungeon-list.lua tools/smoke-settings-combat.lua tools/smoke-hidden-board.lua tools/smoke-goal-tooltips.lua tools/smoke-loot-sources.lua tools/smoke-loot-merge.lua tools/smoke-goal-source.lua tools/smoke-group-goals.lua tools/smoke-multi-dungeon.lua tools/smoke-recipes.lua"
+      "node tools/harness.js tools/smoke-tooltip-reentry.lua tools/smoke-need.lua tools/smoke-row-menu.lua tools/smoke-join-seats.lua tools/smoke-my-role.lua tools/smoke-demo-goals.lua tools/smoke-wishlist.lua tools/smoke-wish-ui.lua tools/smoke-listings.lua tools/smoke-board-reads.lua tools/smoke-spec.lua tools/smoke-dungeon-list.lua tools/smoke-settings-combat.lua tools/smoke-hidden-board.lua tools/smoke-goal-tooltips.lua tools/smoke-loot-sources.lua tools/smoke-loot-merge.lua tools/smoke-goal-source.lua tools/smoke-group-goals.lua tools/smoke-multi-dungeon.lua tools/smoke-recipes.lua"
     ],
     "package": [
       "powershell -ExecutionPolicy Bypass -File package.ps1 -Version {version}"

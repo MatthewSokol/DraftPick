@@ -511,16 +511,3 @@ end
 -- BiS only: upgrades drop off the list.
 function ns.BisOnly(tier) return (tier == 2 or tier == 4) and 5 or tier end
 
--- A drop's tier for you in dungeon key: from its list, else (an item the list doesn't know,
--- such as a world drop) judged on the spot. Manual lists hold only your picks. Returns the tier,
--- why, the item id and whether it's on the dungeon's list.
-function ns.DropTier(link, key)
-    local id = type(link) == "string" and tonumber(link:match("item:(%d+)"))
-    if not id then return 5, "" end
-    local g = key and ns.MyGoals(key)
-    for _, item in ipairs(g and g.list or {}) do if item.id == id then return item.tier, item.why, id, true end end
-    local mode = key and ns.WishMode(key) or ns.WishDefault()
-    if mode == "manual" then return 5, "not on your list", id end
-    local tier, why = ns.AutoTier(id, ns.ItemFacts(id), ns.MyProfessions(), link)
-    return mode == "bis" and ns.BisOnly(tier) or tier, why, id
-end

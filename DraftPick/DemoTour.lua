@@ -60,10 +60,6 @@ local STEPS = {
         "Group's goals on the Goals tab (or /draft group) shows what everyone in your group with Draft Pick wants from a dungeon you pick.",
         "Each row: the item, the highest tier anyone wants it at, who wants it and how much, and what drops it. The two tier lists on top show more or less.",
         "The last line names who hasn't shared. It's what each Draft Pick shares, from whichever goals source that player picked." } },
-    { key = "drops", title = "Wishlist drops", stage = function() ns.SetView("goals"); ns.DemoDropsShow() end, lines = {
-        "In a dungeon, an item on your wishlist opens a window with its tier, who else wants it, and Need, Greed and Pass.",
-        "One a party member wants shows a short blue banner, and when they win it you can congratulate them, one click.",
-        "What shows is in /draft wishlist. In the Advanced settings, auto rolls can Need items from a tier you pick, and Greed the rest, after 5 seconds unless you stop them." } },
     { key = "settings", title = "Settings", stage = function() ns.OpenSettings() end, lines = {
         "Draft Pick's settings (the cog on the board, or /draft settings): chat logging, the board and the /dp shortcut.",
         "The Msg template ({name}, {class}, {level} and {dungeon} are filled in), and whether Msg sends it or opens the whisper box.",
@@ -158,7 +154,6 @@ function ns.DemoGo(i)
     panel.next:SetEnabled(i < #STEPS)
     panel:SetShown(not ns.demoShots)
     if not s.weights then ns.ShowWeights(false) end
-    if s.key ~= "drops" then ns.DemoDropsEnd() end
     if s.key ~= "group" then ns.HideGroupGoals() end
     Say("|cffffffff" .. i .. "/" .. #STEPS .. " " .. s.title .. "|r")
     for _, line in ipairs(s.lines) do Say(line) end
@@ -176,7 +171,6 @@ function ns.DemoEnd()
     local dp = ns.ShortcutOn()
     ns.DemoStop()
     if ns.ShortcutOn() ~= dp then ns.ApplyShortcut() end -- /dp was changed in the tour's settings
-    ns.DemoDropsEnd()
     ns.HideGroupGoals()
     if panel then panel:Hide() end
     ns.ShowWeights(false)
@@ -201,6 +195,6 @@ function ns.DemoCommand(arg)
         for i, s in ipairs(STEPS) do
             if s.key == arg then return ns.DemoGo(i) end
         end
-        ns.Print("/draft demo, then next, back, off, list, or a step: form, target, weights, dungeon, join, musts, whispers, listing, lists, goals, group, drops, settings, start.")
+        ns.Print("/draft demo, then next, back, off, list, or a step: form, target, weights, dungeon, join, musts, whispers, listing, lists, goals, group, settings, start.")
     end
 end

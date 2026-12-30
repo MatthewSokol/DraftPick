@@ -443,7 +443,7 @@ function ns.CreateGoalsEditor(parent, width, rows)
     loot:SetText("Wishlist")
     -- How the list is made: this dungeon's mode, and what says an item is an upgrade.
     e.mode = ns.ChoiceDropDown("DraftPickWishMode" .. made, e.content, 170, function()
-        local list = { { value = "default", text = "Default: " .. ns.WishModeText(ns.WishDefault()), tip = "Follows the default for all dungeons (settings, Drops page)." } }
+        local list = { { value = "default", text = "Default: " .. ns.WishModeText(ns.WishDefault()), tip = "Follows the default for all dungeons (settings, Wishlists and goals page)." } }
         for _, m in ipairs(ns.WISH_MODES) do list[#list + 1] = m end
         return list
     end, function() local m, own = ns.WishMode(e.key); return own and m or "default" end,

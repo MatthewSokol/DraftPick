@@ -120,11 +120,10 @@ ns.GoalJournal, ns.MyGoals = journal, mine; e:GetScript("OnShow")(e)
 
 ns.CreateWishPage()
 EXPECT("2 the settings page builds", true)
-local tier = 0
-ns.AUTO_NEED_CHOICES = { { value = 0, text = "Off" }, { value = 2, text = "MS upgrade" } }
-ns.AutoNeedTier, ns.SetAutoNeedTier = function() return tier end, function(v) tier = v end
 ns.CreateAdvancedPage()
-EXPECT("2.1 Advanced: the minimum tier is a dropdown", Pick(DraftPickAdvanced2, "MS upgrade") and tier == 2 and labels[DraftPickAdvanced2] == "MS upgrade", labels[DraftPickAdvanced2])
+local keys = {}
+for _, f in ipairs(ns.FEATURES) do keys[#keys + 1] = f.key end
+EXPECT("2.1 Advanced: no auto rolls", table.concat(keys, " ") == "blocks lookonly musthaves", table.concat(keys, " "))
 CreateFrame = CF
 LFGListingFrame = CreateFrame("Frame", "LFGListingFrame"); LFGListingFrame:Show()
 rawset(LFGListingFrame, "GetFrameLevel", function() return 1 end)

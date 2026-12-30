@@ -197,8 +197,6 @@ f:SetScript("OnEvent", function(_, event, prefix, text, channel, sender)
         if answered[from] and GetTime() - answered[from] < 30 then return end
         answered[from] = GetTime()
         return AnswerOutside(sender, rest)
-    elseif kind == "R" then
-        if roster[from] and ns.RollReason then ns.RollReason(from, rest) end
     elseif kind == "G" or kind == "T" then
         local who, key, flags, part, parts, ids = rest:match("^([^;]*);([^;]+);(%a*);(%d+);(%d+);([%d,]*)$")
         local tiers
@@ -214,9 +212,6 @@ f:SetScript("OnEvent", function(_, event, prefix, text, channel, sender)
         Store(name, ns.GoalKey(key), flags, tonumber(part), tonumber(parts), ids)
     end
 end)
-
--- One line to your group's Draft Picks (Drops.lua: why you rolled Need).
-function ns.TellGroup(text) if IsInGroup() then SendMsg(text, GroupChannel()) end end
 
 -- Your group's members: { [full name] = class, or true when it isn't known }, for who wants what.
 function ns.GroupNames() return roster end

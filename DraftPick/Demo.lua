@@ -217,15 +217,6 @@ function ns.DemoGroupGoals()
         { name = "Demo Hunter", class = "HUNTER" } }
 end
 
--- The tour's drops: an item from your made-up list, and one Demo Rogue wins.
-function ns.DemoDropsShow()
-    if not on then return end
-    local function Name(i) return "|cff0070dd[" .. GOAL_LOOT[i][2] .. "]|r", Icon(GOAL_LOOT[i][1]) end
-    local mine, icon = Name(10)
-    local theirs, icon2 = Name(17)
-    ns.DemoDrops(mine, icon, theirs, icon2, "Demo Rogue")
-end
-
 -- The settings swap. Start: in-memory copies with every Advanced feature on and the board
 -- shown; Stop: the real tables back. Neither refreshes any frame (DemoTour.lua does).
 local real

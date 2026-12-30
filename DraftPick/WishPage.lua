@@ -1,4 +1,4 @@
--- Draft Pick: the settings page for wishlists and drops (dropdowns, one per option), and the
+-- Draft Pick: the settings page for wishlists and goals (dropdowns, one per option), and the
 -- wishlist beside the Group Finder's listing tab: pick a dungeon to list for, and its goals
 -- show next to it, so your list is right before anyone joins.
 local _, ns = ...
@@ -17,7 +17,7 @@ function ns.CreateWishPage()
     page = CreateFrame("Frame")
     local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
-    title:SetText("Wishlists and drops")
+    title:SetText("Wishlists and goals")
     local drops = {}
     local function Refresh()
         for _, d in ipairs(drops) do
@@ -36,7 +36,7 @@ function ns.CreateWishPage()
         drops[i] = d
     end
     page:SetScript("OnShow", Refresh)
-    handle = ns.AddSettingsPage(page, "Wishlists and drops")
+    handle = ns.AddSettingsPage(page, "Wishlists and goals")
 end
 function ns.OpenWishPage() ns.OpenSettingsPage(handle) end
 

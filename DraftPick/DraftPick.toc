@@ -10,6 +10,7 @@
 ## X-Curse-Project-ID: 1862177
 ## X-Website: https://www.curseforge.com/projects/1862177
 ## X-License: MIT
+## X-Roll-Window: none
 
 Core.lua
 Settings.lua
@@ -37,8 +38,6 @@ GoalsUse.lua
 GoalsFrame.lua
 GroupGoals.lua
 GroupWindow.lua
-Drops.lua
-DropWindow.lua
 RunTrack.lua
 RunInfo.lua
 RunPrompt.lua

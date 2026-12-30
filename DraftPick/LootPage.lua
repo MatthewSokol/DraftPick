@@ -56,7 +56,7 @@ function ns.CreateLootPage()
     note:SetJustifyH("LEFT")
     note:SetText("Dungeon loot is merged from every addon that can be read. An item several of them list shows once, "
         .. "and its tooltip names the first one here that has it (nothing for DungeonJournal). Upgrades are scored by one at a time: "
-        .. "pick it on the Wishlists and drops page.")
+        .. "pick it on the Wishlists and goals page.")
     local rows = {}
     page:SetScript("OnShow", function()
         local list = { { text = "Dungeon loot", head = true } }
