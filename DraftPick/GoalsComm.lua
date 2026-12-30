@@ -28,9 +28,13 @@ local function ReadRoster()
     roster = {}
     local raid = IsInRaid()
     for i = 1, raid and GetNumGroupMembers() or GetNumSubgroupMembers() do
-        local name, realm = UnitName((raid and "raid" or "party") .. i)
+        local unit = (raid and "raid" or "party") .. i
+        local name, realm = UnitName(unit)
         local full = name and ns.Readable(name) and ns.FullName(realm and realm ~= "" and (name .. "-" .. realm) or name)
-        if full and full ~= Me() then roster[full] = true end
+        if full and full ~= Me() then
+            local _, class = UnitClass(unit)
+            roster[full] = class and ns.Readable(class) and class or true
+        end
     end
 end
 
@@ -214,7 +218,7 @@ end)
 -- One line to your group's Draft Picks (Drops.lua: why you rolled Need).
 function ns.TellGroup(text) if IsInGroup() then SendMsg(text, GroupChannel()) end end
 
--- Your group's members (full names), for who wants what.
+-- Your group's members: { [full name] = class, or true when it isn't known }, for who wants what.
 function ns.GroupNames() return roster end
 
 if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)

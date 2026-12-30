@@ -121,7 +121,7 @@ function ns.HandleSlash(msg)
     if cmd == "wishlist" then return ns.OpenWishPage() end
     if cmd == "sources" then return ns.OpenLootPage() end
     if cmd == "wants" then return ns.ShowWants() end
-    if cmd == "group" then return ns.ShowGroupGoals() end
+    if cmd == "group" then return ns.ToggleGroupGoals() end
     if cmd == "demo" then return ns.DemoCommand(rest) end
     if cmd == "whatsnew" then return ns.WhatsNewCommand() end
     if cmd == "test" then return ns.RunTests() end

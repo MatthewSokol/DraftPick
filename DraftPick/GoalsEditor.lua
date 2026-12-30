@@ -70,13 +70,12 @@ local function DungeonText(d)
     return d.max and d.max ~= d.min and ("%s (%d-%d)"):format(d.key, d.min, d.max) or ("%s (%d)"):format(d.key, d.min)
 end
 
--- For the Group's goals window (GroupGoals.lua): the same dungeons, and the same first one.
+-- For the Group's goals window (GroupWindow.lua): the same dungeons.
 function ns.GoalDungeonChoices(keep)
     local list = {}
     for _, d in ipairs(Dungeons(keep)) do list[#list + 1] = { value = d.key, text = DungeonText(d) } end
     return list
 end
-ns.FirstGoalDungeon = FirstDungeon
 
 local function Check(parent, label)
     local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")

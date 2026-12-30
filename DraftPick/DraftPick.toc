@@ -36,6 +36,7 @@ GoalsComm.lua
 GoalsUse.lua
 GoalsFrame.lua
 GroupGoals.lua
+GroupWindow.lua
 Drops.lua
 DropWindow.lua
 RunTrack.lua

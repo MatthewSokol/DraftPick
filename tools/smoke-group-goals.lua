@@ -1,4 +1,4 @@
--- The Group's goals window (GroupGoals.lua) and its request (GoalsComm.lua): what the group's Draft Picks share for
+-- The Group's goals window (GroupGoals.lua, GroupWindow.lua) and its request (GoalsComm.lua): what the group's Draft Picks share for
 -- a dungeon you pick, whatever goals source each uses.
 local now, sent, grouped = 100, {}, true
 GetTime = function() return now end
@@ -10,6 +10,7 @@ IsInGroup, IsInRaid = function() return grouped end, function() return false end
 local party = { "Bob", "Cat", "Dan" }
 GetNumSubgroupMembers = function() return grouped and #party or 0 end
 UnitName = function(u) if u == "player" then return "Me" end return party[tonumber(u:match("%d"))] end
+UnitClass = function(u) if u == "party2" then return "Mage", "MAGE" end return "Rogue", "ROGUE" end
 C_ChatInfo = { SendAddonMessage = function(_, text, channel) sent[#sent + 1] = channel .. " " .. text end, RegisterAddonMessagePrefix = function() end }
 KNOWN_EVENTS.CHAT_MSG_ADDON, KNOWN_EVENTS.GROUP_ROSTER_UPDATE = true, true
 DraftPickDB, DraftPickCharDB = {}, {}
@@ -20,52 +21,70 @@ ns.GoalsChanged = function() for _, fn in ipairs(changed) do fn() end end
 ns.Feature, ns.NeedFeature, ns.Readable = function() return true end, function() return true end, function(v) return v ~= nil end
 ns.FullName = function(n) return n and (n:find("-") and n or n .. "-Realm") end
 ns.GoalKey, ns.GoalKeyId = function(n) return n end, function(n) return n:lower() end
-ns.GoalDungeon = function() return "Mine" end
-ns.TierOrder = function(t) return t end
+local auto = "Keep"
+ns.GoalDungeon = function() return auto end
+ns.SearchedDungeons = function() return { { name = "Nowhere" }, { name = "Crypt" } } end
+ns.GoalDungeonRange = function(k) return k == "Crypt" and 10 or nil end
+ns.GoalDungeonChoices = function() return { { value = "Keep", text = "Keep" }, { value = "Other", text = "Other" } } end
+ns.GoalWings = function(k) return k == "Whole" and { "Whole: East", "Whole: West" } or {} end
+ns.InlineIcon = function() return "" end
+ns.TierText = function(t) return "T" .. t end
 ns.Tier = function(t) return { text = "T" .. t } end
 ns.ItemFacts = function(id) return id < 90 and { name = "Item " .. id, quality = 3 } or nil end
-ns.GoalLoot = function() return { { id = 1, boss = "Al" }, { id = 2, boss = "Bo" }, { id = 95, name = "Unseen", boss = "Cy" } } end
+ns.GoalLoot = function(k)
+    if k == "Whole" then return {} end
+    if k == "Whole: East" then return { { id = 1, boss = "Al" } } end
+    if k == "Whole: West" then return {} end
+    return { { id = 1, boss = "Al" }, { id = 2, boss = "Bo" }, { id = 95, name = "Unseen", boss = "Cy" } } end
 ns.MyGoals = function(key) return { key = key, xp = false, items = { [3] = 1 }, list = {} } end -- Draft Pick's own list
 ns.GoalsInUse = function(key) return { key = key, xp = true, quests = false, items = { [1] = 2 } } end -- the source picked
 ns.ChoiceDropDown = function() return CreateFrame("Frame") end
-ns.FirstGoalDungeon = function() return "Keep" end
-LOAD_FILES({ "GoalsComm.lua", "GoalsFrame.lua", "GroupGoals.lua" }, ns)
-local function Rows(key)
-    local g, t = ns.GroupGoals(key or "Keep"), {}
-    for i, e in ipairs(g.items) do t[i] = e.name .. "/" .. e.boss .. ": " .. table.concat(e.names, ", ") end
-    return table.concat(t, " | "), g
+LOAD_FILES({ "GoalsComm.lua", "GroupGoals.lua", "GroupWindow.lua" }, ns)
+local function Rows(key, atLeast, show)
+    local rows, silent, xp, quests = ns.GroupGoals(key or "Keep", atLeast or 2, show or 4)
+    local t = {}
+    for i, r in ipairs(rows) do
+        local who = {}
+        for n, p in ipairs(r.who) do who[n] = p.name .. " T" .. p.tier end
+        t[i] = r.id .. " T" .. r.best .. " [" .. table.concat(who, ", ") .. "] " .. r.source
+    end
+    return table.concat(t, " | "), silent, xp, quests
 end
+local function Names(list) local t = {}; for i, p in ipairs(list) do t[i] = p.name .. "/" .. (p.class or "?") end return table.concat(t, ",") end
 local function Is(name, got, want) EXPECT(name, got == want, got) end
 FIRE("GROUP_ROSTER_UPDATE")
 sent = {}
 
-Is("1.1 before anyone answers: yours, from the source you picked", (Rows()), "Item 1/Al: you (T2)")
+Is("1.1 before anyone answers: yours, from the source you picked", (Rows()), "1 T2 [You T2] Al")
 ns.ShowGroupGoals()
-Is("1.2 opening it asks the group for that dungeon, once", table.concat(sent, " "), "PARTY Q;Keep")
-ns.ShowGroupGoals()
-EXPECT("1.3 not again at once", #sent == 1)
+Is("1.2 opening it asks the group for the auto dungeon, once", table.concat(sent, " "), "PARTY Q;Keep")
+ns.OnGoalsChanged(function() end); ns.GoalsChanged()
+EXPECT("1.3 redrawing doesn't ask again", #sent == 1)
 FIRE("CHAT_MSG_ADDON", "DraftPick", "G;;Keep;x;1;1;1,2", "PARTY", "Bob-Realm")
 FIRE("CHAT_MSG_ADDON", "DraftPick", "G;;Keep;q;1;1;2,95", "PARTY", "Cat-Realm")
-FIRE("CHAT_MSG_ADDON", "DraftPick", "T;;Keep;2:1", "PARTY", "Cat-Realm")
+FIRE("CHAT_MSG_ADDON", "DraftPick", "T;;Keep;2:1,95:4", "PARTY", "Cat-Realm")
 FIRE("CHAT_MSG_ADDON", "GoalGetter", "G;1;Keep;x;1;1;1:1", "PARTY", "Dan-Realm")
-local rows, g = Rows()
-Is("2.1 each item with who wants it: most wanted first, and names from the loot list", rows, "Item 2/Bo: Bob, Cat (T1) | Item 1/Al: you (T2), Bob | Unseen/Cy: Cat")
-Is("2.2 who's after XP and quests", table.concat(g.xp, ",") .. " " .. table.concat(g.quests, ","), "you,Bob Cat")
-Is("2.3 who hasn't shared: Goal Getter's messages don't count", table.concat(g.waiting, ","), "Dan")
-now = now + 4; ns.ShowGroupGoals()
-EXPECT("2.4 someone missing: a look a few seconds later asks again", #sent == 2)
+local rows, silent, xp, quests = Rows()
+Is("2.1 highest tier first, keenest person first, an old Draft Pick's plain want counts as an MS upgrade", rows,
+    "2 T1 [Cat T1, Bob T2] Bo | 1 T2 [You T2, Bob T2] Al")
+Is("2.2 a lower limit adds rows", (Rows("Keep", 4)), rows .. " | 95 T4 [Cat T4] Cy")
+Is("2.3 people below the second limit aren't named", (Rows("Keep", 4, 1)), "2 T1 [Cat T1] Bo | 1 T2 [] Al | 95 T4 [] Cy")
+Is("2.4 who's after XP and quests, with their class", Names(xp) .. " " .. Names(quests), "You/ROGUE,Bob/ROGUE Cat/MAGE")
+Is("2.5 who hasn't shared: Goal Getter's messages don't count", Names(silent), "Dan/ROGUE")
+Is("2.6 a whole dungeon names the wing", (Rows("Whole")), "1 T2 [You T2] Al (East)")
 ns.ShowGroupGoals("Other")
-Is("2.5 another dungeon has its own request", sent[3], "PARTY Q;Other")
-Is("2.6 and its own goals", select(2, Rows("Other")).waiting[3] and #select(2, Rows("Other")).items, 1)
-EXPECT("2.7 the window shows and keeps your pick", DraftPickGroupGoals:IsShown())
+Is("2.7 another dungeon has its own request", sent[#sent], "PARTY Q;Other")
+EXPECT("2.8 /draft group closes it when it's open", DraftPickGroupGoals:IsShown() and (ns.ToggleGroupGoals() or true) and not DraftPickGroupGoals:IsShown())
+auto = nil
+Is("2.9 several dungeons ticked on the board: auto is the first one known", ns.AutoGoalDungeon(), "Crypt")
 sent, grouped = {}, false
 now = now + 60; FIRE("GROUP_ROSTER_UPDATE"); ns.ShowGroupGoals("Keep")
-EXPECT("3.1 alone: nothing is sent, only your goals", #sent == 0 and (Rows()) == "Item 1/Al: you (T2)", (Rows()))
+EXPECT("3.1 alone: nothing is sent, only your goals", #sent == 0 and (Rows()) == "1 T2 [You T2] Al", (Rows()))
 ns.IsDemo = function() return true end
 ns.DemoBlocks = function() return true end
-ns.DemoGroupGoals = function() return { ["Demo Rogue"] = { xp = true, items = { [1] = 1 } } }, { "Demo Hunter" } end
-rows, g = Rows()
-Is("4.1 the tour: its made-up group", rows .. " " .. g.waiting[1], "Item 1/Al: you (T2), Demo Rogue (T1) Demo Hunter")
+ns.DemoGroupGoals = function() return { { name = "Demo Rogue", goals = { xp = true, items = { [1] = 1 } } }, { name = "Demo Hunter" } } end
+rows, silent = Rows()
+Is("4.1 the tour: its made-up group", rows .. " " .. silent[1].name, "1 T1 [Demo Rogue T1, You T2] Al Demo Hunter")
 grouped = true; now = now + 60; ns.ShowGroupGoals("Keep")
 EXPECT("4.2 and nothing sent", #sent == 0)
 ns.HideGroupGoals()
