@@ -4,6 +4,8 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-30
+
 ### Added
 - **Several dungeons at once:** the board's Dungeon list now has tick boxes. Tick as many as you like: the board shows players and groups listed for any of them, and distance counts from the nearest. All dungeons clears the ticks. With more than one ticked you aren't listed with Draft Pick; the footer says so.
 - **DungeonMaster as a loot source:** goals and wishlists now also read which dungeon has which loot from the DungeonMaster addon. With DungeonJournal installed too, DungeonMaster only adds the items DungeonJournal doesn't list, and an item's tooltip says so. On its own it fills the lists without DungeonJournal.
