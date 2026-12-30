@@ -53,7 +53,7 @@ local SOURCES = {
         end
         return { xp = own.xp, quests = own.quests, items = items }
       end },
-    { key = "own", text = "Draft Pick's own goals", ready = function() return true end, tip = "Worked out from your gear, level and quests, plus anything you saved in an older Draft Pick. They can't be changed here." },
+    { key = "own", text = "Draft Pick's legacy goals", ready = function() return true end, tip = "Worked out from your gear, level and quests, plus anything you saved in an older Draft Pick. They can't be changed." },
 }
 local function Source(key) for _, s in ipairs(SOURCES) do if s.key == key then return s end end end
 
@@ -109,13 +109,14 @@ function ns.GoalsStatus()
     if s.key == "flb" then
         return "Your goals come from Forever Leveling BiS.", "The items on its open wish list. Star or unstar items there (/bis)."
     end
-    local text = "They're worked out from your gear, level and quests, plus anything you saved in an older Draft Pick.\n\n"
-        .. (GG() and "Goal Getter is ready: pick it under Wishlists and goals in the settings to use its goals." or ADVICE[GoalGetter()])
+    local text = "They're worked out from your gear, level and quests, plus anything you saved in an older Draft Pick. "
+        .. "They can't be changed: they're a backup, and a start for Goal Getter.\n\n"
+        .. (GG() and "Goal Getter is ready: pick it in the settings (/draft goals) to use its goals." or ADVICE[GoalGetter()])
     if not ns.GoalJournal() then
         text = text .. "\n\n|cffff4d4dError: no loot source found. Install or turn on DungeonJournal, DungeonMaster, AtlasLoot or AllTheThings, then restart the game.|r"
     end
     local warn = ns.WishSpecWarning()
-    return "Your goals are automatic.", warn and text .. "\n\n|cffff9933" .. warn .. "|r" or text
+    return "Your goals are Draft Pick's legacy goals.", warn and text .. "\n\n|cffff9933" .. warn .. "|r" or text
 end
 function ns.CanOpenGoalGetter() return GoalGetter() ~= "missing" and GoalGetter() ~= "off" and type(SlashCmdList.GOALGETTER) == "function" end
 function ns.OpenGoalGetter() if ns.CanOpenGoalGetter() then SlashCmdList.GOALGETTER("") end end
@@ -124,7 +125,7 @@ function ns.GoalNotice()
     local state = GoalGetter()
     if InUse().key ~= "own" or state == "on" or DraftPickDB.goalNotice == state or (ns.IsDemo and ns.IsDemo()) then return end
     DraftPickDB.goalNotice = state
-    ns.Print("your dungeon goals are automatic. " .. ADVICE[state])
+    ns.Print("your dungeon goals are Draft Pick's legacy goals, which can't be changed. " .. ADVICE[state])
 end
 
 function ns.GoalSourceText()
@@ -132,7 +133,7 @@ function ns.GoalSourceText()
     return (DraftPickDB.goalSource and not missing and "" or "Auto: ") .. s.text
 end
 function ns.GoalSourceChoices()
-    local out = { { value = "auto", text = "Auto: " .. (GG() and Source("gg") or Source("own")).text, tip = "Goal Getter when it shares goals, else Draft Pick's own." } }
+    local out = { { value = "auto", text = "Auto: " .. (GG() and Source("gg") or Source("own")).text, tip = "Goal Getter when it shares goals, else Draft Pick's legacy goals." } }
     for _, s in ipairs(SOURCES) do
         if s.ready() then out[#out + 1] = { value = s.key, text = s.text, tip = s.tip }
         else

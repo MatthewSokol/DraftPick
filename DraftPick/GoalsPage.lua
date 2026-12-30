@@ -1,7 +1,7 @@
--- Draft Pick: where your goals come from. Draft Pick has no goals editor: goals are set in Goal Getter or
--- Forever Leveling BiS (GoalSources.lua), and without them Draft Pick's own list works in the background. The board's
--- Goals tab and the Goals settings page (/draft goals) say which it is and what to do, with a button for the
--- group's goals; the settings page also has the choice to answer goal requests from outside your group.
+-- Draft Pick: which goals are used. There is no goals editor: goals are set in Goal Getter or Forever Leveling BiS
+-- (GoalSources.lua), and without them Draft Pick's legacy goals work in the background. The settings page (/draft goals)
+-- picks one; it and the board's Goals tab say what that means, with a button for the group's goals. The page also has
+-- the choice to answer goal requests from outside your group.
 local _, ns = ...
 
 local page, handle
@@ -48,15 +48,22 @@ function ns.CreateGoalsPage()
     page = CreateFrame("Frame")
     local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
-    title:SetText("Goals")
+    title:SetText("Wishlists and goals")
     local note = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     note:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
     note:SetWidth(600)
     note:SetJustifyH("LEFT")
     note:SetText("Goals are what this character still wants from each dungeon: XP, quests and loot. Gear competition counts only what "
         .. "players still want, your group's Draft Picks see your goals (and you theirs), and with no XP goal in the group, the kill XP rule is off.")
+    local label = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    label:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -16)
+    label:SetText("Goals used to rank groups and shared with yours")
+    local source
+    local function ShowSource() UIDropDownMenu_SetText(source, ns.GoalSourceText()) end
+    source = ns.ChoiceDropDown("DraftPickGoalSource", page, 260, ns.GoalSourceChoices, function() return DraftPickDB.goalSource or "auto" end, ns.SetGoalSource, ShowSource)
+    source:SetPoint("TOPLEFT", label, "BOTTOMLEFT", -16, -4)
     local panel = Panel(page, 600)
-    panel:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -16)
+    panel:SetPoint("TOPLEFT", source, "BOTTOMLEFT", 16, -12)
     local share = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
     share:SetPoint("TOPLEFT", panel, "BOTTOMLEFT", -4, -8)
     local text = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -71,8 +78,8 @@ function ns.CreateGoalsPage()
         GameTooltip:Show()
     end)
     share:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    page:SetScript("OnShow", function() share:SetChecked(DraftPickDB.goalsShareOutside == true) end)
-    handle = ns.AddSettingsPage(page, "Goals")
+    page:SetScript("OnShow", function() ShowSource(); share:SetChecked(DraftPickDB.goalsShareOutside == true) end)
+    handle = ns.AddSettingsPage(page, "Wishlists and goals")
 end
 
 function ns.OpenGoalsPage() ns.OpenSettingsPage(handle) end

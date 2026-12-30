@@ -26,13 +26,9 @@ function ns.TierWeight(t) return ns.Tier(t).weight end
 
 -- Modes -----------------------------------------------------------------------------------
 
--- (A dungeon can also be "manual": picks saved before 1.6.0.)
-ns.WISH_MODES = {
-    { value = "all", text = "BiS + upgrades", tip = "Everything that's an upgrade for you. Follows your gear and level." },
-    { value = "bis", text = "BiS only", tip = "Only the best drop for each slot. Follows your gear and level." },
-}
+-- "all" (best in slot and upgrades), "bis" (best in slot only) or "manual" (picks). All of them are choices saved
+-- before 1.6.0: nothing here changes them any more.
 function ns.WishDefault() return DraftPickDB and DraftPickDB.wishDefault == "bis" and "bis" or "all" end
-function ns.SetWishDefault(m) DraftPickDB.wishDefault = m ~= "all" and m or nil; ns.GoalsChanged(true) end
 -- A dungeon's mode, and whether it's its own (else the default).
 function ns.WishMode(key)
     local db = CharDB()
@@ -64,12 +60,6 @@ end
 
 -- Sources: ready() says whether it can judge now; judge(f, link, me) returns what the item is
 -- worth over what you wear, { main = score, off = score } (nil: no upgrade), or nil, "loading".
-
-local function Meta(folder)
-    local get = (C_AddOns and C_AddOns.GetAddOnInfo) or GetAddOnInfo
-    local ok, name, _, _, _, reason = pcall(get, folder)
-    return ok and name and reason ~= "MISSING"
-end
 
 local function FLB()
     local a = ForeverLevelingBiS_API
@@ -196,7 +186,7 @@ local function PawnScales(me)
 end
 
 local SOURCES = {
-    { key = "flb", text = "Forever Leveling BiS", folder = "ForeverLevelingBiS", ready = function() return FLB() ~= nil end,
+    { key = "flb", text = "Forever Leveling BiS", ready = function() return FLB() ~= nil end,
       judge = function(f, link, me)
         local a, out = FLB(), {}
         if not me.lines then me.lines, me.left = MyLines(me) end
@@ -215,7 +205,7 @@ local SOURCES = {
         if not out.main and not out.off and #me.unlined == 0 then out.off = OffByLevel(f, me, me.left) end -- an off spec it has no line for
         return out
       end },
-    { key = "itemtree", text = "ItemTree", folder = "ItemTree",
+    { key = "itemtree", text = "ItemTree",
       ready = function() return type(ItemTreeAPI) == "table" and type(ItemTreeAPI.GetItemFacts) == "function" and type(ItemTreeAPI.IsReady) == "function" end,
       judge = function(f, link, me)
         if not ItemTreeAPI.IsReady() then
@@ -233,7 +223,7 @@ local SOURCES = {
         if #specs == 0 then out.main = f.ilvl end
         return out
       end },
-    { key = "pawn", text = "Pawn", folder = "Pawn", ready = function() return type(PawnGetItemData) == "function" and type(PawnIsItemAnUpgrade) == "function" end,
+    { key = "pawn", text = "Pawn", ready = function() return type(PawnGetItemData) == "function" and type(PawnIsItemAnUpgrade) == "function" end,
       judge = function(f, link, me)
         if not PawnIsInitialized then return nil, "loading" end
         local ok, item = pcall(PawnGetItemData, link)
@@ -248,7 +238,7 @@ local SOURCES = {
         if not out.main and not out.off then out.off = OffByLevel(f, me) end
         return out
       end },
-    { key = "lof", text = "LootOptimizer Forever", folder = "LOF",
+    { key = "lof", text = "LootOptimizer Forever",
       ready = function() -- not while its Upgrade Advisor is off: it answers nothing then
         local u = LOF()
         return u ~= nil and type(u.GetTooltipInfo) == "function" and (type(u.IsEnabled) ~= "function" or u.IsEnabled() == true)
@@ -279,17 +269,6 @@ function ns.WishSource()
     if s and Ready(s) then return s.key end
     for _, o in ipairs(SOURCES) do if Ready(o) then return o.key, s and s.text or nil end end
 end
--- A source's name with its addon's own icon.
-local function Labelled(s)
-    local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
-    local ok, icon = pcall(function() return s.folder and get(s.folder, "IconTexture") end)
-    return ns.InlineIcon(not s.folder and "Interface\\Icons\\INV_Misc_Spyglass_02" or ok and icon ~= "" and icon or nil) .. s.text
-end
-function ns.WishSourceText()
-    local key, missing = ns.WishSource()
-    local picked = DraftPickDB and DraftPickDB.wishSource
-    return ((picked and not missing) and "" or "Auto: ") .. Labelled(Source(key))
-end
 -- Says when the source can't judge for the spec you play, else nil.
 function ns.WishSpecWarning()
     me = me or Specs()
@@ -302,43 +281,6 @@ function ns.WishSpecWarning()
     elseif key == "lof" and me.how == "chosen" then
         return "LootOptimizer Forever judges by your talents, whatever spec you pick."
     end
-end
--- The dropdown's choices: auto, then the sources that can judge right now.
-function ns.WishSourceChoices()
-    local out = { { value = "auto", text = "Auto", tip = "The first of these you have: Forever Leveling BiS, ItemTree, Pawn, LootOptimizer Forever, else item level." } }
-    local auto
-    for _, s in ipairs(SOURCES) do auto = auto or Ready(s) and s end
-    out[1].text = "Auto: " .. Labelled(auto)
-    for _, s in ipairs(SOURCES) do
-        if Ready(s) then
-            out[#out + 1] = { value = s.key, text = Labelled(s), tip = s.key == "ilvl" and "A fit for your class with a higher item level than what you wear."
-                or (s.text .. " says what's an upgrade for you.") }
-        elseif Meta(s.folder) then
-            out[#out + 1] = { value = s.key, text = s.text .. " (not ready)", tip = "Installed, but turned off or still starting: it can't be picked now.", disabled = true }
-        end
-    end
-    return out
-end
--- Every source for the settings page: { { text, status, read = the one in use, ready } }.
-function ns.WishSourceList()
-    local out, key = {}, ns.WishSource()
-    local picked = DraftPickDB and DraftPickDB.wishSource
-    for _, s in ipairs(SOURCES) do
-        local ready, status = Ready(s), nil
-        if s.key == key then status = picked == key and "In use: your pick." or "In use: the first one that's ready."
-        elseif ready then status = "Ready, not in use."
-        elseif not Meta(s.folder) then status = "Not installed."
-        else status = (picked == s.key and "Your pick, but turned" or "Turned") .. " off or still starting." end
-        out[#out + 1] = { text = s.text, status = status, read = s.key == key, ready = ready }
-    end
-    if Meta("GearQuestForever") then out[#out + 1] = { text = "GearQuest Forever", status = "Not used: Draft Pick doesn't read its scores." } end
-    return out
-end
-function ns.SetWishSource(key)
-    local s = Source(key)
-    if key ~= "auto" and not (s and Ready(s)) then return ns.Print("that source isn't ready.") end
-    DraftPickDB.wishSource = key ~= "auto" and key or nil
-    ns.WishStale()
 end
 
 -- Verdicts and the best drop per slot ---------------------------------------------------------

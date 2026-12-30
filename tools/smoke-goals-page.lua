@@ -22,7 +22,7 @@ ns.Print = function(m) said[#said + 1] = m end
 local listeners = {}
 ns.OnGoalsChanged = function(fn) listeners[#listeners + 1] = fn end
 ns.GoalsChanged = function() for _, fn in ipairs(listeners) do fn() end end
-LOAD_FILES({ "Settings.lua", "Advanced.lua", "Spec.lua", "Wishlist.lua", "GoalSources.lua", "WishPage.lua", "GoalsPage.lua" }, ns)
+LOAD_FILES({ "Settings.lua", "Advanced.lua", "Spec.lua", "Wishlist.lua", "GoalSources.lua", "GoalsPage.lua" }, ns)
 ns.AddSettingsPage = function(f, name) return name end
 local journal, warning = true, nil
 ns.GoalJournal, ns.WishSpecWarning = function() return journal end, function() return warning end
@@ -37,7 +37,7 @@ ns.ShowBoardGoals(board, true)
 local p
 for _, f in ipairs(made) do if rawget(f, "title") and rawget(f, "group") then p = f end end
 local function Says(text) ns.GoalsChanged(); return p.title:GetText():find(text, 1, true) or p.text:GetText():find(text, 1, true) end
-EXPECT("1.1 no goals addon: automatic, and where to choose", Says("automatic") and Says("get Goal Getter") and Says("Forever Leveling BiS"), p.text:GetText())
+EXPECT("1.1 no goals addon: automatic, and where to choose", Says("legacy goals") and Says("get Goal Getter") and Says("Forever Leveling BiS"), p.text:GetText())
 EXPECT("1.2 nothing to open", not p.open:IsShown())
 state = "DISABLED"
 EXPECT("1.3 installed but off: turn it on", Says("turned off") and not Says("get Goal Getter"), p.text:GetText())
@@ -62,11 +62,17 @@ EXPECT("2.2 again only when it changes", #said == 2 and said[2]:find("turned off
 state = "MISSING"; ns.IsDemo = function() return true end; ns.GoalNotice()
 EXPECT("2.3 not during the tour", #said == 2)
 
-ns.CreateGoalsPage(); ns.CreateWishPage(); ns.CreateAdvancedPage()
-items = {}; menus[DraftPickWishOption2](DraftPickWishOption2, 1)
+ns.CreateGoalsPage(); ns.CreateAdvancedPage()
+items = {}; menus[DraftPickGoalSource](DraftPickGoalSource, 1)
 local texts = {}
 for _, i in ipairs(items) do texts[#texts + 1] = i.text end
-EXPECT("3.1 the pages build; no Manual, there's nowhere to pick by hand", table.concat(texts, ", ") == "BiS + upgrades, BiS only", table.concat(texts, ", "))
+local all = table.concat(texts, ", ")
+EXPECT("3.1 one dropdown, for whose goals", DraftPickWishOption1 == nil and all == "Auto: Draft Pick's legacy goals, Goal Getter (not installed), Forever Leveling BiS (not installed), Draft Pick's legacy goals", all)
+GoalGetterAPI = { version = 1, GetGoals = function() return { items = {} } end }
+items = {}; menus[DraftPickGoalSource](DraftPickGoalSource, 1)
+items[#items].func(nil, "own")
+EXPECT("3.1b picking one shows and saves it", DraftPickDB.goalSource == "own" and labels[DraftPickGoalSource] == "Draft Pick's legacy goals", labels[DraftPickGoalSource])
+DraftPickDB.goalSource, GoalGetterAPI = nil, nil
 local keys = {}
 for _, f in ipairs(ns.FEATURES) do keys[#keys + 1] = f.key end
 EXPECT("3.2 Advanced: no auto rolls", table.concat(keys, " ") == "blocks lookonly musthaves", table.concat(keys, " "))

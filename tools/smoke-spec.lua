@@ -18,6 +18,9 @@ GetNumSpecGroups = function() return GROUPS end
 local ns = setmetatable({ Me = function() return { class = CLASS, level = 20, kind = "caster", roles = { "HEALER" } } end,
   Readable = function() return true end, WornLevel = function() return 10 end }, { __index = function(_, k) if not k:match("^Wish") then return function() end end end })
 LOAD_FILES({ "Data.lua", "Spec.lua", "Wishlist.lua" }, ns)
+-- What an older Draft Pick's dropdowns saved.
+function ns.SetMainSpec(v) DraftPickCharDB.mainSpec = v ~= "auto" and v or nil; ns.WishStale() end
+function ns.SetOffSpec(v) DraftPickCharDB.offSpec = v ~= "auto" and v or nil; ns.WishStale() end
 local function Main() local s, how = ns.MainSpec(); return s.key .. " " .. how end
 local function Offs() local t = {}; for _, s in ipairs((ns.OffSpecs())) do t[#t + 1] = s.key end return table.concat(t, " ") end
 
@@ -28,7 +31,7 @@ EXPECT("1.3 one spec: off spec is all the others", ns.OffSpec() == "auto" and Of
 GROUPS = 2
 EXPECT("1.4 dual spec with nothing in the second: still all", Offs() == "balance feral bear", Offs())
 POINTS[22] = { 0, 11, 0 }
-EXPECT("1.5 dual spec: the second talents", Offs() == "feral" and ns.OffSpecText():find("^Auto: .*Feral") ~= nil, Offs())
+EXPECT("1.5 dual spec: the second talents", Offs() == "feral", Offs())
 ACTIVE = 2
 EXPECT("1.6 swapping talents swaps them", Main() == "feral talents" and Offs() == "restoration", Main() .. " / " .. Offs())
 ACTIVE = 1; POINTS[22] = { 0, 0, 11 }
@@ -42,17 +45,13 @@ ns.SetOffSpec("Feral"); EXPECT("1.11 a saved name that isn't a spec: auto", ns.O
 ns.SetMainSpec("auto"); ns.SetOffSpec("auto")
 for _, class in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }) do
   CLASS = class
-  local bad = nil
-  for _, c in ipairs(ns.MainSpecChoices()) do
-    if c.value ~= "auto" then
-      ns.SetMainSpec(c.value)
-      if not ns.GEAR[class][ns.MainSpec().kind] or not c.text:find("|T") then bad = c.value end
-    end
-  end
-  ns.SetMainSpec("auto")
-  EXPECT("1.12 " .. class .. ": every spec has an icon and a way to play", bad == nil and #ns.MainSpecChoices() >= 4, bad)
+  ns.SetOffSpec("all")
+  local specs, bad = ns.OffSpecs(), nil
+  specs[#specs + 1] = ns.MainSpec()
+  for _, s in ipairs(specs) do if not ns.GEAR[class][s.kind] then bad = s.key end end
+  EXPECT("1.12 " .. class .. ": every spec has a way to play", bad == nil and #specs >= 3, bad)
 end
-CLASS = "DRUID"
+CLASS = "DRUID"; ns.SetOffSpec("auto")
 
 -- 2 What the sources say: through the automatic tier of a leather item (belt 1)
 local ITEM = { id = 1, link = "item:1", slot = "INVTYPE_WAIST", ilvl = 20, minLevel = 1 }

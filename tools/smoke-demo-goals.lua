@@ -50,9 +50,9 @@ C_LFGList = { GetAvailableActivities = function() looked = looked + 1; return { 
 ns.DemoStart()
 g = ns.MyGoals(key)
 EXPECT("6.1 the list is made once", ns.MyGoals(key) == g)
-ns.SetWishDefault("bis")
+DraftPickDB.wishDefault = "bis"; ns.GoalsChanged(true)
 EXPECT("6.4 another mode counts at once", ns.MyGoals(key).mode == "bis" and ns.MyGoals(key) ~= g)
-ns.SetWishDefault("all")
+DraftPickDB.wishDefault = nil; ns.GoalsChanged(true)
 looked = 0
 EXPECT("6.6 the dungeon is looked up once a frame", ns.DemoDungeon() == 1 and ns.DemoDungeon() == 1 and looked == 1, looked)
 ns.TogglePickedDungeon(2)

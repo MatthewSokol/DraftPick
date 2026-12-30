@@ -33,6 +33,6 @@ local make = CreateFrame
 CreateFrame = function(...) local f = make(...); f:Show(); return f end
 UIDropDownMenu_SetWidth, UIDropDownMenu_Initialize, UIDropDownMenu_SetText = function() end, function() end, function() end
 ns.CreateGoalsPage = function() ns.AddSettingsPage(CreateFrame("Frame"), "Goals") end
-ns.CreateWishPage, ns.CreateLootPage, ns.CreateBlockPage, ns.CreateAdvancedPage = nil, nil, nil, nil
+ns.CreateBlockPage, ns.CreateAdvancedPage = nil, nil
 ns.CreateSettings()
 EXPECT("7 the main page and the pages under it start hidden", #seen == 2 and not seen[1]:IsShown() and not seen[2]:IsShown(), #seen)

@@ -27,12 +27,10 @@ Items.lua
 Spec.lua
 GoalData.lua
 LootSources.lua
-LootPage.lua
 Wishlist.lua
 Goals.lua
 GoalSources.lua
 GoalsPage.lua
-WishPage.lua
 GoalsComm.lua
 GoalsUse.lua
 GoalsFrame.lua

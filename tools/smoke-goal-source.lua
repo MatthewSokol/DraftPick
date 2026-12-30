@@ -30,7 +30,7 @@ local function Texts() local t = {}; for _, c in ipairs(ns.GoalSourceChoices()) 
 local function Is(name, got, want) EXPECT(name, got == want, got) end
 
 Is("1.1 no other addon: our own goals", ns.GoalSource() .. " " .. Items(), "own 1:1")
-Is("1.2 the dropdown says what's missing", Texts(), "Auto: Draft Pick's own goals, Goal Getter (not ready)-, Forever Leveling BiS (not installed)-, Draft Pick's own goals")
+Is("1.2 the dropdown says what's missing", Texts(), "Auto: Draft Pick's legacy goals, Goal Getter (not ready)-, Forever Leveling BiS (not installed)-, Draft Pick's legacy goals")
 ns.SetGoalSource("flb")
 EXPECT("1.3 one that isn't there can't be picked", DraftPickDB.goalSource == nil and #said == 1)
 
@@ -68,7 +68,7 @@ ForeverLevelingBiS_API.GetWishList = function() error("changed") end; ns.GoalsCh
 Is("2.12 it fails: ours, said once", Items() .. Items("Abbey") .. #logged, "1:11:11")
 ForeverLevelingBiS_API.version = 5
 local key, missing = ns.GoalSource()
-EXPECT("2.13 too old: back to auto, naming your pick", key == "own" and missing == "Forever Leveling BiS" and ns.GoalSourceText() == "Auto: Draft Pick's own goals")
+EXPECT("2.13 too old: back to auto, naming your pick", key == "own" and missing == "Forever Leveling BiS" and ns.GoalSourceText() == "Auto: Draft Pick's legacy goals")
 ForeverLevelingBiS_API.version = 6
 
 DraftPickDB.goalSource = nil
@@ -80,4 +80,4 @@ g = ns.GoalsInUse("Keep")
 EXPECT("3.2 with its XP and quests, and its table left alone", g.xp == false and g.quests == true and theirs.items[21] == 9)
 Is("3.3 nil: it can't say", Items("Abbey"), "nil")
 ns.SetGoalSource("own")
-Is("3.4 your pick wins", ns.GoalSource() .. " " .. Items() .. " " .. ns.GoalSourceText(), "own 1:1 Draft Pick's own goals")
+Is("3.4 your pick wins", ns.GoalSource() .. " " .. Items() .. " " .. ns.GoalSourceText(), "own 1:1 Draft Pick's legacy goals")

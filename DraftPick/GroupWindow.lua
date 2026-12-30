@@ -80,7 +80,7 @@ local function Draw()
         if d then
             local name, icon, quality = Facts(d)
             local c = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
-            row.cells[1]:SetText(ns.InlineIcon(icon) .. name)
+            row.cells[1]:SetText((icon and "|T" .. icon .. ":16:16|t " or "") .. name)
             row.cells[1]:SetTextColor(c and c.r or 1, c and c.g or 1, c and c.b or 1)
             row.cells[2]:SetText(ns.TierText(d.best))
             row.cells[3]:SetText(Wants(d.who))

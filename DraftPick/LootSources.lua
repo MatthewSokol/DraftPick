@@ -1,6 +1,6 @@
 -- Draft Pick: the loot addons goals are merged from. GoalData.lua reads DungeonJournal and
 -- DungeonMaster; this file adds AtlasLoot and AllTheThings (their tables are read in game, none of
--- their data ships). LootPage.lua lists every source, and whether it was read.
+-- their data ships). Goal Getter has the settings page that lists them.
 local _, ns = ...
 
 local ATLAS = "AtlasLootClassic_DungeonsAndRaids"
@@ -109,11 +109,10 @@ local function ReadAtt(data)
 end
 
 ns.LOOT_SOURCES = { -- the first that lists an item is the one its tooltip names
-    { text = "DungeonJournal", folder = "ForeverDungeonJournal", data = function() return ns.LootTables() end },
-    { text = "DungeonMaster", folder = "DungeonMaster", data = function() return select(2, ns.LootTables()) end },
-    { text = "AtlasLoot", folder = "AtlasLootClassic", data = AtlasData, read = ReadAtlas,
-        waiting = "On, but its dungeon lists aren't loaded. Open AtlasLoot once." },
-    { text = "AllTheThings", folder = "AllTheThings", data = AttData, read = ReadAtt, waiting = "On, but still loading its data." },
+    { text = "DungeonJournal", data = function() return ns.LootTables() end },
+    { text = "DungeonMaster", data = function() return select(2, ns.LootTables()) end },
+    { text = "AtlasLoot", data = AtlasData, read = ReadAtlas },
+    { text = "AllTheThings", data = AttData, read = ReadAtt },
 }
 
 -- Merging --------------------------------------------------------------------------------------
@@ -183,11 +182,11 @@ local function Refresh()
     builds = builds + 1
     local known = ns.LootKnown()
     for i, s in ipairs(ns.LOOT_SOURCES) do
-        s.index, s.failed = {}, nil
+        s.index = {}
         if s.read and refs[i] then
             local ok, list = pcall(s.read, refs[i])
             if ok then for _, d in ipairs(list) do Place(s, d, known, s.index) end
-            else s.failed, s.index = true, {}; ns.Log("basic", "couldn't read " .. s.text .. "'s loot: " .. tostring(list)) end
+            else s.index = {}; ns.Log("basic", "couldn't read " .. s.text .. "'s loot: " .. tostring(list)) end
             -- Without DungeonJournal and DungeonMaster, the next one is matched to this one.
             for _, e in pairs(not (refs[1] or refs[2]) and s.index or {}) do
                 if not e.wings then
@@ -221,12 +220,6 @@ function ns.ExtraDungeons()
         for id, e in pairs(s.index) do if not seen[id] then seen[id] = true; out[#out + 1] = e end end
     end
     return out
-end
--- Each source's state: true once read, false if that failed, nil when its data isn't there.
-function ns.LootSourceState(i)
-    Refresh()
-    if not refs[i] then return nil end
-    return not ns.LOOT_SOURCES[i].failed
 end
 function ns.AnyLootSource() Refresh(); return next(refs) ~= nil end
 

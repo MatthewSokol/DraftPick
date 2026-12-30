@@ -57,7 +57,12 @@ local function NewNS()
     Duplicate = function() return 0 end }, { __index = function(_, k) if k:match("^Refresh") then return function() end end end })
 end
 KNOWN_EVENTS.CHAT_MSG_ADDON, KNOWN_EVENTS.PLAYER_EQUIPMENT_CHANGED = true, true
-local ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "LootSources.lua", "Spec.lua", "Wishlist.lua", "Goals.lua", "GoalSources.lua", "GoalsComm.lua", "GoalsUse.lua" }, NewNS())
+-- What an older Draft Pick's dropdowns saved.
+local function Setters(ns)
+    function ns.SetWishDefault(m) DraftPickDB.wishDefault = m ~= "all" and m or nil; ns.GoalsChanged(true) end
+    function ns.SetOffSpec(v) DraftPickCharDB.offSpec = v ~= "auto" and v or nil; ns.WishStale() end
+end
+local ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "LootSources.lua", "Spec.lua", "Wishlist.lua", "Goals.lua", "GoalSources.lua", "GoalsComm.lua", "GoalsUse.lua" }, NewNS()); Setters(ns)
 
 local KEY = "The Deadmines"
 local function Tiers() local t = {}; for _, i in ipairs(ns.MyGoals(KEY).list) do t[i.id] = i.tier end return t end
@@ -114,20 +119,10 @@ ForeverLevelingBiS_API, FLB = nil, ForeverLevelingBiS_API
 ns.WishStale(); RUN_TIMERS()
 EXPECT("3.1 without upgrade addons, auto is item level", (ns.WishSource()) == "ilvl")
 EXPECT("3.2 item level gives tiers too", Tiers()[1] == 1 and Tiers()[5] == 6, Tiers()[1])
-EXPECT("3.3 a source that isn't there can't be picked", (function() ns.SetWishSource("pawn"); return DraftPickDB.wishSource == nil end)())
+DraftPickDB.wishSource = "pawn"
+EXPECT("3.3 a saved source that isn't there: the next one", (ns.WishSource()) == "ilvl")
+DraftPickDB.wishSource = nil
 ForeverLevelingBiS_API = FLB; ns.SetOffSpec("none"); RUN_TIMERS()
-do -- the settings page's list of what scores upgrades
-    local addons = C_AddOns
-    C_AddOns = { GetAddOnInfo = function(n) return n, n, "", false, (n == "Pawn" or n == "GearQuestForever") and "DISABLED" or "MISSING" end }
-    local function Said() local t = {}; for _, x in ipairs(ns.WishSourceList()) do t[#t + 1] = (x.read and "*" or "") .. x.text .. "=" .. x.status end return table.concat(t, " ") end
-    local rest = " ItemTree=Not installed. Pawn=Turned off or still starting. LootOptimizer Forever=Not installed. "
-    EXPECT("3.4 the list of scorers, on auto", Said() == "*Forever Leveling BiS=In use: the first one that's ready." .. rest
-        .. "Item level=Ready, not in use. GearQuest Forever=Not used: Draft Pick doesn't read its scores.", Said())
-    DraftPickDB.wishSource = "ilvl"
-    EXPECT("3.5 and with your own pick", Said() == "Forever Leveling BiS=Ready, not in use." .. rest
-        .. "*Item level=In use: your pick. GearQuest Forever=Not used: Draft Pick doesn't read its scores.", Said())
-    DraftPickDB.wishSource, C_AddOns = nil, addons
-end
 Is("3.4 no off spec", Tiers(), { [1] = 1, [3] = 5 })
 ns.SetOffSpec("all"); RUN_TIMERS()
 
@@ -168,6 +163,6 @@ RUN_TIMERS()
 Is("6.6 and is made again after it", Tiers(), want)
 ns.DemoStart(); I[1][7] = 9; ns.WishStale(); ns.DemoStop(); RUN_TIMERS()
 Is("6.7 what changed in the tour counts after it", Tiers(), { [1] = 1, [2] = 2 })
-ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "LootSources.lua", "Spec.lua", "Wishlist.lua", "Goals.lua", "GoalSources.lua", "GoalsComm.lua", "GoalsUse.lua", "Demo.lua" }, NewNS())
+ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "LootSources.lua", "Spec.lua", "Wishlist.lua", "Goals.lua", "GoalSources.lua", "GoalsComm.lua", "GoalsUse.lua", "Demo.lua" }, NewNS()); Setters(ns)
 ns.DemoStart(); ns.SetOffSpec("none"); ns.AutoTier(6, ns.ItemFacts(6), ns.MyProfessions(), "item:6"); ns.DemoStop(); Tiers(); RUN_TIMERS()
 Is("6.8 the same when nothing was ranked before the tour", Tiers(), { [1] = 1, [3] = 3, [4] = 4 })

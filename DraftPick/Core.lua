@@ -89,9 +89,7 @@ local function PrintHelp()
     print("  /draft log off||basic||verbose - how much Draft Pick says in chat")
     print("  /draft advanced - the Advanced settings: turn the advanced features on or off")
     if ns.Feature("goals") then
-        print("  /draft goals - where your dungeon goals come from (also the board's Goals tab)")
-        print("  /draft wishlist - which goals to use, what's an upgrade, your specs")
-        print("  /draft sources - the loot addons your goals are merged from, and which were read")
+        print("  /draft goals - which goals to use (also /draft wishlist; the board's Goals tab says which are in use)")
         print("  /draft group - your whole group's goals for a dungeon you pick")
         print("  /draft wants - show who still wants what again (inside a dungeon)")
     end
@@ -117,9 +115,7 @@ function ns.HandleSlash(msg)
     if cmd == "help" or cmd == "?" then return PrintHelp() end
     if cmd == "scan" then return ns.PrintScan() end
     if cmd == "advanced" then return ns.OpenAdvanced() end
-    if cmd == "goals" then return ns.NeedFeature("goals") and ns.OpenGoalsPage() end
-    if cmd == "wishlist" then return ns.OpenWishPage() end
-    if cmd == "sources" then return ns.OpenLootPage() end
+    if cmd == "goals" or cmd == "wishlist" then return ns.NeedFeature("goals") and ns.OpenGoalsPage() end
     if cmd == "wants" then return ns.ShowWants() end
     if cmd == "group" then return ns.ToggleGroupGoals() end
     if cmd == "demo" then return ns.DemoCommand(rest) end
