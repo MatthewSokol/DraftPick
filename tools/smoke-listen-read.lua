@@ -5,6 +5,7 @@ C_LFGList = { GetAvailableActivities = function() return { 1, 2, 3, 4, 5 } end, 
 local ns = setmetatable({}, { __index = function() return function() end end })
 ns.Readable = function() return true end
 ns.FullName = function(n) return n and (n:gsub("%s", ""):match("^[^-]+") .. "-Realm") end
+ns.DisplayName = function(n) return n end
 LOAD_FILES({ "Data.lua", "ListenRead.lua" }, ns)
 
 -- Ace3's text form, written the way it's documented
@@ -58,3 +59,29 @@ EXPECT("4.4 a member that can't be right", ns.ReadGrouper("GRPR_GRP_UPD", Group(
   and ns.ReadGrouper("GRPR_GRP_UPD", Group({ members = { { name = "Ann Lee", class = "Mage", level = 900 } } }), "Ann Lee") == "gone")
 EXPECT("4.5 taken off", ns.ReadGrouper("GRPR_GRP_RMV", "anything", "Ann Lee") == "gone")
 EXPECT("4.6 other messages are ignored", ns.ReadGrouper("GRPR_GRP_UPD", Ace({ type = "PRESENCE", data = {} }), "Ann Lee") == nil and ns.ReadGrouper("GRPR_GRP_UPD", "junk", "Ann Lee") == nil)
+
+-- Dicebound Sync
+C_LFGList.GetActivityInfoTable = function(id) return ACTS[id] and { fullName = ACTS[id], categoryID = 2 } or id == 50 and { categoryID = 114 } or nil end
+C_Map = { GetMapInfo = function(id) return id == 1413 and { name = "The Barrens" } or nil end }
+local function DS(text) return ns.ReadDicebound("DiceboundNet", text, "Ann Lee") end
+what, l = DS("L|0|1|5|TH|0|0|20|PALADIN@1413|0|||need | group")
+EXPECT("5.1 a player alone: every role, and the zone", what == "set" and #l.members == 1 and l.members[1].roles.TANK and l.members[1].roles.HEALER and not l.members[1].roles.DAMAGER
+  and l.members[1].zone == "The Barrens" and l.members[1].name == "Ann Lee" and l.acts[1] == 5, tostring(what))
+what, l = DS("L|1|3|5,1|THD|2|1|21|DRUID@1413|0|Bob:W22T@1413,Cat:G20D|111|hi")
+EXPECT("5.2 seats that don't add up: the leader's role isn't guessed", what == "set" and #l.members == 3 and l.members[1].role == nil, tostring(what))
+what, l = DS("L|1|3|5,1|THD|2|1|21|DRUID@1413|0|Bob:W22T@1413,Cat:G20D|002|hi")
+EXPECT("5.3 a healer leading: seats, classes, dungeons", what == "set" and l.members[1].role == "HEALER" and l.closed.TANK and l.closed.HEALER and not l.closed.DAMAGER
+  and l.members[2].class == "WARRIOR" and l.members[2].role == "TANK" and l.members[2].name == nil and l.members[3].class == "MAGE" and #l.acts == 2, tostring(what))
+EXPECT("5.4 a zone sent by name", select(2, DS("L|0|1|5|D|0|0|20|MAGE@Durotar|0|||")).members[1].zone == "Durotar")
+EXPECT("5.5 full, a raid, or a member that can't be right: no longer listed", DS("L|1|5|5|T|0|0|20|MAGE|0|A:W20T,B:W20D,C:W20D,D:W20D|000|") == "gone"
+  and DS("L|0|1|50|T|0|0|20|MAGE|0|||") == "gone" and DS("L|1|2|5|T|0|0|20|MAGE|0|A:X20T|011|") == "gone" and DS("L|1|3|5|T|0|0|20|MAGE|0|A:W20T|011|") == "gone"
+  and DS("L|0|1|5|T|0|0|99|MAGE|0|||") == "gone" and DS("L|0|1|5|T|0|0|20|WIZARD|0|||") == "gone")
+EXPECT("5.6 other messages and junk are ignored", DS("H:S1.0.6") == nil and DS("A:S1.0.6") == nil and DS("L|") == nil and DS("L|0|x|5|T|0|0|20|MAGE|0|||") == nil and DS("L|0|1|5|T" .. ("|"):rep(300)) == nil)
+EXPECT("5.7 taken off", DS("D") == "gone")
+local got = {}
+ns.PeekDicebound(function(_, text, who, age) got[#got + 1] = who .. age .. text end)
+NOW = 2000
+DiceboundSync = { API_VERSION = 1, GetListings = function() return { a = { raw = "L|x", leader = "Ann", seenAt = 1990 }, b = { raw = "L|y", leader = "T", seenAt = 1990, isTest = true },
+  c = { raw = "L|z", leader = "Dp", seenAt = 1990, source = "Draft Pick" }, d = 5 } end }
+ns.PeekDicebound(function(_, text, who, age) got[#got + 1] = who .. age .. text end)
+EXPECT("5.8 what the addon already has: not its test rows, nor ours", #got == 1 and got[1]:find("^Ann10") ~= nil, #got)

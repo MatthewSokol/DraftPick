@@ -145,3 +145,94 @@ function ns.ReadGrouper(prefix, text, sender)
     if not led then return "gone" end
     return "set", { acts = acts, members = members }
 end
+
+-- Dicebound Sync ------------------------------------------------------------------------------
+-- Its author agreed to this (2026-12-30). A Group Finder listing in one line, repeated every 2 minutes:
+-- "L|group 1/0|size|activity ids|leader's roles|playstyle|voice|level|CLASS@map|new players|members|open seats|comment"
+-- with members as "Name:<class letter><level><role letter>@map" and open seats as three digits (tank, healer,
+-- damage). "D": taken off. The comment isn't read.
+
+local CLASS_OF = { W = "WARRIOR", P = "PALADIN", H = "HUNTER", R = "ROGUE", S = "PRIEST", M = "SHAMAN", G = "MAGE", K = "WARLOCK", D = "DRUID" }
+local ROLE_OF = { T = "TANK", H = "HEALER", D = "DAMAGER" }
+
+local function Zone(map)
+    local id = tonumber(map)
+    if not id then return map and map ~= "" and #map <= 40 and map or nil end
+    local info = id > 0 and id < 100000 and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(id)
+    return type(info) == "table" and ns.Readable(info) and type(info.name) == "string" and info.name ~= "" and info.name or nil
+end
+local function Player(class, level, map)
+    level = tonumber(level)
+    if not class or not ns.GEAR[class] or not level or level < 1 or level > 60 then return nil end
+    return { class = class, level = level, zone = Zone(map) }
+end
+
+-- The leader's role isn't sent, but the open seats are counted with it: the one role that makes them add up.
+local function LeaderRole(letters, members, seats)
+    local fits, n = nil, 0
+    for letter, role in pairs(ROLE_OF) do
+        local have = { TANK = 0, HEALER = 0, DAMAGER = 0 }
+        have[role] = 1
+        for _, m in ipairs(members) do have[m.role] = have[m.role] + 1 end
+        if seats == ("%d%d%d"):format(math.max(0, 1 - have.TANK), math.max(0, 1 - have.HEALER), math.max(0, 3 - have.DAMAGER)) then fits, n = role, n + 1 end
+    end
+    return n == 1 and fits or #letters == 1 and ROLE_OF[letters] or nil
+end
+
+function ns.ReadDicebound(_, text, sender)
+    if text == "D" then return "gone" end
+    if text:sub(1, 2) ~= "L|" or #text > 255 then return nil end
+    local p = {}
+    for part in (text .. "|"):gmatch("(.-)|") do p[#p + 1] = part end
+    if #p < 11 then return nil end
+    local size, letters = tonumber(p[3]), p[5]:match("^[THD]*$")
+    if not size or not letters then return nil end
+    local acts, seen = {}, {}
+    for id in p[4]:gmatch("%d+") do
+        id = #id <= 6 and tonumber(id)
+        local a = id and not seen[id] and #acts < 6 and C_LFGList.GetActivityInfoTable(id)
+        if type(a) == "table" and ns.Readable(a) and (a.categoryID == nil or a.categoryID == 2) then seen[id] = true; acts[#acts + 1] = id end -- 2: dungeons
+    end
+    local class, map = p[9]:match("^(%u+)@?(.*)$")
+    local lead = Player(class, p[8], map)
+    -- Listed for something else now, full, or without who's in it: the old listing no longer holds.
+    if #acts == 0 or size < 1 or size > 4 or not lead then return "gone" end
+    local others = {}
+    if #p >= 13 then
+        for entry in p[11]:gmatch("[^,]+") do
+            local c, level, r, where = entry:match("^[^:]+:(%u)(%d+)([THD])@?(.*)$")
+            local m = c and Player(CLASS_OF[c], level, where)
+            if not m then return "gone" end
+            m.role = ROLE_OF[r] -- without the name: it's sent without the surname, so it could be someone else's
+            others[#others + 1] = m
+        end
+    end
+    if #others ~= size - 1 then return "gone" end
+    lead.name = ns.DisplayName(sender)
+    if size == 1 then
+        lead.roles = {}
+        for letter in letters:gmatch(".") do lead.roles[ROLE_OF[letter]] = true end
+        return "set", { acts = acts, members = { lead } }
+    end
+    local seats, closed = p[12]:match("^%d%d%d$"), nil
+    lead.role = LeaderRole(letters, others, seats)
+    if seats and seats ~= "000" then
+        closed = { TANK = seats:sub(1, 1) == "0", HEALER = seats:sub(2, 2) == "0", DAMAGER = seats:sub(3, 3) == "0" }
+    end
+    table.insert(others, 1, lead)
+    return "set", { acts = acts, members = others, closed = closed }
+end
+
+-- With Dicebound Sync installed: fn(prefix, message, sender, age in seconds) for each listing it already has.
+-- Not its test rows, nor the ones it has from Draft Pick (source).
+function ns.PeekDicebound(fn)
+    local sync = _G.DiceboundSync
+    if type(sync) ~= "table" or (tonumber(sync.API_VERSION) or 0) < 1 or type(sync.GetListings) ~= "function" then return end
+    local ok, all = pcall(sync.GetListings)
+    if not ok or type(all) ~= "table" then return end
+    for _, l in pairs(all) do
+        if type(l) == "table" and not l.isTest and l.source == nil and type(l.raw) == "string" and type(l.leader) == "string" and tonumber(l.seenAt) then
+            fn("DiceboundNet", l.raw, l.leader, math.max(0, GetTime() - l.seenAt))
+        end
+    end
+end
