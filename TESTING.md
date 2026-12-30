@@ -359,8 +359,11 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.52.3 [beta] [P1] Play about 30 minutes: a group someone lists in Ultimate Grouper shows on Join, or on Form for a player alone, marked UG. The page's count says whether any was heard.
 - [ ] 2.52.4 [beta] [P1] +1 integration shows a window with that addon's link, already selected to copy. Close and Escape both close it.
 - [ ] 2.52.7 [beta] [P1] After a /reload, Escape opens the game menu and closes windows as usual, also after opening and closing a +1 integration window. No ADDON_ACTION_FORBIDDEN error.
+- [ ] 2.52.8 [beta] [P1] `/draft listen` shows Dicebound Sync ticked, and only two addons under Waiting for the author's OK. Within a few minutes it says how many groups it heard.
+- [ ] 2.52.9 [beta] [P1] A row marked DS shows on Form, Join or Merge for a dungeon you searched, with a zone; its tooltip says it was passed on by Dicebound Sync, and nobody is on the list twice.
+- [ ] 2.52.10 [release] [P2] With Dicebound Sync installed too: no Lua errors, and its groups are on the board soon after a /reload.
 - [ ] 2.52.5 [release] [P2] Untick it: UG rows go and the channel is left. After /reload it's still unticked. With the board on Blizzard only, the page says Paused.
-- [ ] 2.52.6 [release] [P1] Before the buttons ship, each of the three authors has had a message from us.
+- [x] 2.52.6 [release] [P1] Before the buttons ship, each of the three authors has had a message from us.
 
 ### 2.51 The listing channel's echo (1.7.0)
 

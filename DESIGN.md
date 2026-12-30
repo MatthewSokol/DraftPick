@@ -543,7 +543,7 @@ What each addon does, from its public page, or its published files where noted
 | BayzUI Group Finder | hidden channel (files read) | GPL v3 | No: it shares quest and item data, not groups |
 | ForeverForge LFG Bulletin Board | plain chat posts over its core addon's whispers; a hidden channel only without the core (files read) | All rights reserved | Ask the author; needs a hand-off from their side |
 | Nokkan's Group Finder | hidden channel, every 2 minutes, with class, level and roles (files read) | All rights reserved | Ask the author; fits well |
-| Dicebound Sync | hidden channel, every 2 minutes, with activity ids, class, level and roles; has a public API (files read) | All rights reserved on its page, MIT in its .toc | Ask the author; fits best |
+| Dicebound Sync | hidden channel, every 2 minutes, with activity ids, class, level and roles; has a public API (files read) | All rights reserved on its page, MIT in its .toc | Yes: its author agreed on 2026-12-30. Built. Its rows are Group Finder listings passed on; with the addon installed, what it already heard is read through its API |
 | PartyFill | its own network, route not stated | All rights reserved | Check, then ask |
 | OpenGroup | private whispers (source read) | MIT | No: only its users get them |
 | PartyLens | guild, group and whispers (source read) | MIT on GitHub, all rights reserved on CurseForge | No, the same |
