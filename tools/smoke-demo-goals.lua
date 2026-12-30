@@ -12,7 +12,7 @@ DraftPickDB, DraftPickCharDB = { features = {} }, {}
 
 local ns = setmetatable({}, { __index = function() return function() end end })
 ns.OnItemsLoaded = function() end
-LOAD_FILES({ "Core.lua", "Advanced.lua", "Wishlist.lua", "GoalsEditor.lua", "Demo.lua", "WhatsNew.lua", "Tests.lua" }, ns)
+LOAD_FILES({ "Core.lua", "Advanced.lua", "Dungeons.lua", "Wishlist.lua", "GoalsEditor.lua", "Demo.lua", "WhatsNew.lua", "Tests.lua" }, ns)
 
 -- 1 Demo off: goals come from the real code (here a stub), not the made-up ones.
 EXPECT("1 demo off: no made-up goals", ns.MyGoals("The Deadmines") == nil)
@@ -77,7 +77,7 @@ ns.ResetGoals(key)
 EXPECT("6.5 and going back to the defaults", ns.MyGoals(key).mode == "all" and ns.MyGoals(key).list[1].want == false)
 looked = 0
 EXPECT("6.6 the dungeon is looked up once a frame", ns.DemoDungeon() == 1 and ns.DemoDungeon() == 1 and looked == 1, looked)
-DraftPickCharDB.dungeon = 2
+ns.TogglePickedDungeon(2)
 EXPECT("6.7 your pick counts at once", ns.DemoDungeon() == 2)
 level = 45
 EXPECT("6.8 and so does a new level", ns.DemoDungeon() == 3)

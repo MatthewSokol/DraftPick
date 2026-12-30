@@ -1,7 +1,7 @@
 -- Draft Pick: the board's dungeon selector. The Group Finder search can cover several
 -- dungeons (or a whole category), and players list for several at once. Picking one
--- dungeon keeps only listings that include it (optionally: only listings for just that
--- one), and ranks for it alone: kill XP, distance from its entrance, its traits.
+-- dungeon or more keeps only listings that include one of them (optionally: only listings
+-- for nothing else), and ranks for them alone: kill XP, distance from their entrances.
 local _, ns = ...
 
 local function DB() DraftPickCharDB = DraftPickCharDB or {}; return DraftPickCharDB end
@@ -41,14 +41,35 @@ local function Counts()
     return n
 end
 
--- The picked dungeon's activity id while it's in the current results, else nil (all).
+-- Your picks: { [activity id] = true }. Up to 1.5.0 there was one, in .dungeon.
+local function Picks()
+    local db = DB()
+    if db.dungeon then db.dungeons, db.dungeon = { [db.dungeon] = true }, nil end
+    return db.dungeons or {}
+end
+function ns.DungeonPicked(id) return Picks()[id] == true end
+
+-- The picked dungeons' activity ids that are in the current results, by name; none: all dungeons.
+function ns.PickedDungeons()
+    local out = {}
+    if next(Picks()) == nil then return out end
+    local counts = Counts()
+    for id in pairs(Picks()) do if counts[id] then out[#out + 1] = id end end
+    if #out > 1 then table.sort(out, function(a, b) return Name(a) < Name(b) end) end
+    return out
+end
+-- The picked dungeon when it's just one, else nil.
 function ns.PickedDungeon()
-    local id = DB().dungeon
-    if id and Counts()[id] then return id end
-    return nil
+    local ids = ns.PickedDungeons()
+    return #ids == 1 and ids[1] or nil
 end
 
-function ns.SetPickedDungeon(id) DB().dungeon = (id and id ~= 0) and id or nil end
+-- Ticks a dungeon in the list, or unticks it. 0: all dungeons (no picks).
+function ns.TogglePickedDungeon(id)
+    local picks = Picks()
+    if id == 0 then picks = {} else picks[id] = not picks[id] or nil end
+    DB().dungeons = next(picks) and picks or nil
+end
 
 -- "Only dungeons for my level" (on unless unticked; the board's Dungeon list and the Goals
 -- tab's): leave out dungeons whose last boss (else top level) is gray for you and ones you're
@@ -91,37 +112,40 @@ function ns.DungeonChoices()
     local list = { { value = 0, text = "All dungeons", tip = "Everyone in your Group Finder search." } }
     local only = ns.OnlyMyLevel()
     for id in pairs(counts) do
-        if not only or id == DB().dungeon or Fits(id) then ids[#ids + 1] = id end
+        if not only or ns.DungeonPicked(id) or Fits(id) then ids[#ids + 1] = id end
     end
     table.sort(ids, function(a, b) return Name(a) < Name(b) end)
     for _, id in ipairs(ids) do
         list[#list + 1] = { value = id, text = ("%s (%d)"):format(Name(id), counts[id]),
-            tip = "Only players and groups listed for " .. Name(id) .. ". Ranked for it: kill XP, distance from its entrance." }
+            tip = "Only players and groups listed for " .. Name(id) .. ", or another dungeon you tick. Ranked for those: kill XP, distance from the entrance." }
     end
     return list
 end
 
 function ns.PickedDungeonText()
-    local id = ns.PickedDungeon()
-    if id then return Name(id) end
+    local ids = ns.PickedDungeons()
+    if ids[1] then return Name(ids[1]) .. (#ids > 1 and " +" .. (#ids - 1) or "") end
     return (next(Counts()) or (ns.IsDemo and ns.IsDemo())) and "All dungeons" or NO_CATEGORY
 end
 
--- Whether a listing (its activity ids) is for dungeon id.
-local function ListedFor(activities, id, only)
-    if only and #activities ~= 1 then return false end
-    for _, a in ipairs(activities) do if a == id then return true end end
-    return false
+-- Whether a listing (its activity ids) is for one of the dungeons in want, and (only) for
+-- nothing else.
+local function ListedFor(activities, want, only)
+    local any = false
+    for _, a in ipairs(activities) do
+        if want[a] then any = true elseif only then return false end
+    end
+    return any
 end
 
--- Keeps the listings (each with .activities) for the picked dungeon. No pick: all of them.
+-- Keeps the listings (each with .activities) for the picked dungeons. No pick: all of them.
 -- Returns the kept list and how many were left out.
 function ns.FilterByDungeon(list)
-    local id = ns.PickedDungeon()
-    if not id then return list, 0 end
-    local only, out = ns.OnlyThisDungeon(), {}
+    local want, only, out = {}, ns.OnlyThisDungeon(), {}
+    for _, id in ipairs(ns.PickedDungeons()) do want[id] = true end
+    if next(want) == nil then return list, 0 end
     for _, e in ipairs(list) do
-        if ListedFor(e.activities or {}, id, only) then out[#out + 1] = e end
+        if ListedFor(e.activities or {}, want, only) then out[#out + 1] = e end
     end
     return out, #list - #out
 end

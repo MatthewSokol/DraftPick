@@ -45,11 +45,12 @@ function ns.JudgeWhisper(w, comp)
     if other > 0 then j.reason = "dungeon"; return j end -- listed for other dungeons only
     local dungeons = ns.SearchedDungeons()
     if level and ns.TooHigh(level, dungeons) then j.reason = "high"; return j end
-    local d = dungeons[1]
-    if level and d and type(d.min) == "number" and d.min > 0 and level < d.min - 2 then
-        j.reason, j.min = "low", d.min
-        return j
+    local min -- the lowest of them: too low for one may suit another
+    for _, d in ipairs(dungeons) do
+        local m = type(d.min) == "number" and d.min or 0
+        if not min or m < min then min = m end
     end
+    if level and min and min > 0 and level < min - 2 then j.reason, j.min = "low", min; return j end
     local function Offers(role)
         if not class or not ns.ROLE_FIT[role][class] then return false end
         if s then return s[KEY[role]] end
@@ -101,7 +102,11 @@ function ns.WhisperReply(w, j)
     local line = LINES[j.reason] or LINES.class
     return (line:gsub("{(%a+)}", function(k)
         if k == "name" then return Short(w.name) or "there" end
-        if k == "dungeon" then return ns.SearchedDungeon() or "the dungeon" end
+        if k == "dungeon" then
+            local names = {}
+            for i, d in ipairs(ns.SearchedDungeons()) do if i <= 3 then names[i] = d.name end end
+            return names[1] and Or(names) or "the dungeon"
+        end
         if k == "level" then return tostring(j.level or "") end
         if k == "min" then return tostring(j.min or "") end
         if k == "want" then return j.want or "different class" end

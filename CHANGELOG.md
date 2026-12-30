@@ -5,6 +5,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ## [Unreleased]
 
 ### Added
+- **Several dungeons at once:** the board's Dungeon list now has tick boxes. Tick as many as you like: the board shows players and groups listed for any of them, and distance counts from the nearest. All dungeons clears the ticks. With more than one ticked you aren't listed with Draft Pick; the footer says so.
 - **DungeonMaster as a loot source:** goals and wishlists now also read which dungeon has which loot from the DungeonMaster addon. With DungeonJournal installed too, DungeonMaster only adds the items DungeonJournal doesn't list, and an item's tooltip says so. On its own it fills the lists without DungeonJournal.
 - With neither addon installed, the loot list says so and which addons to install.
 
@@ -15,6 +16,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - Starting the demo tour no longer freezes the game for half a second.
 - A short hitch after a skill-up, quest turn-in, gear change or goals pick is gone while the Group Finder is closed: the board is ranked when you open it. The best group shown for a dungeon now follows the must-haves you tick.
 - Demo tour leftovers: an auto roll counting down when the tour starts now goes on after it (it was never rolled, though chat said so). With the board left open you're listed again, `/dp` works again if you unticked it in the tour, a board you keep turned off closes, and an item you passed on during the tour stays passed.
+- Msg to someone listed for several dungeons names one you picked on the board, not the first one they listed for.
 
 ## [1.5.0] - 2026-12-30
 

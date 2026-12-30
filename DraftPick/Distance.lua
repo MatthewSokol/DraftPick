@@ -89,11 +89,18 @@ local function Entrance(dungeon)
     end
 end
 
--- Where distance is measured from: { zones = {...}, label = "near Wailing Caverns" | "in your zone", dungeon }.
+-- Where distance is measured from: { zones = {...}, label = "near Wailing Caverns" | "in your zone",
+-- dungeon (the first), dungeons }. Several dungeons: the nearest one counts.
 function ns.DistanceOrigin()
+    local all, shorts = {}, {}
     for _, d in ipairs(ns.SearchedDungeons and ns.SearchedDungeons() or {}) do
         local zones, short = Entrance(d.name)
-        if zones then return { zones = zones, dungeon = short, label = "near " .. short } end
+        for _, z in ipairs(zones or {}) do all[#all + 1] = z end
+        if zones then shorts[#shorts + 1] = short end
+    end
+    if shorts[1] then
+        return { zones = all, dungeon = shorts[1], dungeons = shorts,
+            label = "near " .. (#shorts > 1 and "one of the dungeons" or shorts[1]) }
     end
     local mine = {}
     for _, z in ipairs({ GetRealZoneText and GetRealZoneText(), GetZoneText and GetZoneText(), GetSubZoneText and GetSubZoneText() }) do
@@ -131,7 +138,7 @@ function ns.Closeness(zone, origin)
     if ns.IgnoreDistance() then return 1 end
     if type(zone) ~= "string" or zone == "" then return 0.25 end
     origin = origin or ns.DistanceOrigin()
-    if origin.dungeon and zone:find(origin.dungeon, 1, true) then return 1 end -- inside the dungeon
+    for _, short in ipairs(origin.dungeons or {}) do if zone:find(short, 1, true) then return 1 end end -- inside the dungeon
     return From(zone, origin)
 end
 

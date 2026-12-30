@@ -50,12 +50,12 @@ local DUNGEONS_CATEGORY = 2
 local function FindDungeon()
     local ok, ids = pcall(C_LFGList.GetAvailableActivities, DUNGEONS_CATEGORY)
     if not ok or type(ids) ~= "table" or not ns.Readable(ids) then return nil end
-    local saved, first = DraftPickCharDB and DraftPickCharDB.dungeon, nil
+    local first
     for _, id in ipairs(ids) do
         local info = ns.Readable(id) and C_LFGList.GetActivityInfoTable and C_LFGList.GetActivityInfoTable(id)
         if type(info) == "table" and ns.Readable(info)
             and ns.LevelFits(info.minLevelSuggestion, info.maxLevelSuggestion) then
-            if id == saved then return id end
+            if ns.DungeonPicked(id) then return id end
             first = first or id
         end
     end
@@ -64,12 +64,12 @@ end
 local kept = {} -- its answer for the rest of the frame: ranking asks for it over a thousand times
 function ns.DemoDungeon()
     if not (on and C_LFGList.GetAvailableActivities) then return nil end
-    local at, saved, level = GetTime(), DraftPickCharDB and DraftPickCharDB.dungeon, UnitLevel("player")
-    if kept.at ~= at or kept.saved ~= saved or kept.level ~= level then
-        kept = { at = at, saved = saved, level = level, id = FindDungeon() }
-    end
+    local at, level = GetTime(), UnitLevel("player")
+    if kept.at ~= at or kept.level ~= level then kept = { at = at, level = level, id = FindDungeon() } end
     return kept.id
 end
+local toggle = ns.TogglePickedDungeon
+function ns.TogglePickedDungeon(id) kept = {}; return toggle(id) end -- another dungeon ticked: look again
 function ns.DemoListings() return #PLAYERS + #GROUPS end
 local function Activities() local id = ns.DemoDungeon(); return id and { id } or {} end
 

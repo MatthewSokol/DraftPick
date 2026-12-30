@@ -274,6 +274,9 @@ function ns.ListingFooter()
     if v == "blizzard" then return "" end
     if retryAt > GetTime() then return " Draft Pick listings are unavailable right now." end
     if v == "look" then return " Look only: you aren't listed." end
+    if not last.payload and ns.Visibility() == "listed" and #ns.PickedDungeons() > 1 then
+        return " Tick just one dungeon to be listed with Draft Pick."
+    end
     return last.payload and " You're listed with Draft Pick." or ""
 end
 

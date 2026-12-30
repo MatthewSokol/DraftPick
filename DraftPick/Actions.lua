@@ -28,6 +28,9 @@ local function Dungeon(info)
     local ids = type(info) == "table" and ns.Readable(info) and info.activityIDs
     local first = type(ids) == "table" and ns.Readable(ids) and ids[1]
     if not first or not ns.Readable(first) then return "a dungeon" end
+    for _, id in ipairs(ids) do -- of several, one you ticked on the board
+        if ns.Readable(id) and ns.DungeonPicked(id) then first = id; break end
+    end
     local name = C_LFGList.GetActivityFullName and C_LFGList.GetActivityFullName(first)
     return (ns.Readable(name) and type(name) == "string" and name ~= "") and name or "a dungeon"
 end

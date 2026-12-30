@@ -8,7 +8,9 @@ local HIDE_CHOICES = {
 }
 
 -- A dropdown of choices() = { { value, text, tip }, ... }, ticked at cur(); picking calls set(value).
-function ns.ChoiceDropDown(name, parent, width, choices, cur, set, refresh)
+-- multi: tick several. cur(value) says whether one is ticked, set(value) flips it, and the list
+-- stays open, except on value 0 (all), which has no tick.
+function ns.ChoiceDropDown(name, parent, width, choices, cur, set, refresh, multi)
     local dd = CreateFrame("Frame", name, parent, "UIDropDownMenuTemplate")
     UIDropDownMenu_SetWidth(dd, width)
     UIDropDownMenu_Initialize(dd, function(_, level)
@@ -16,7 +18,15 @@ function ns.ChoiceDropDown(name, parent, width, choices, cur, set, refresh)
             local info = UIDropDownMenu_CreateInfo()
             info.text, info.arg1, info.checked = c.text, c.value, cur() == c.value
             info.tooltipTitle, info.tooltipText, info.tooltipOnButton, info.disabled = c.text, c.tip, true, c.disabled
-            info.func = function(_, v) set(v); CloseDropDownMenus(); if refresh then refresh() end end
+            info.func = function(_, v)
+                set(v)
+                if not (multi and v ~= 0) then CloseDropDownMenus() end
+                if refresh then refresh() end
+            end
+            if multi then
+                info.checked = cur(c.value)
+                info.isNotRadio, info.keepShownOnClick, info.notCheckable = true, c.value ~= 0, c.value == 0
+            end
             UIDropDownMenu_AddButton(info, level)
         end
     end)

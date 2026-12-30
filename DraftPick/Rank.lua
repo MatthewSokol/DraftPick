@@ -30,12 +30,12 @@ function ns.SetDungeonPref(name, v)
 end
 
 -- The dungeons you searched for, with their names and suggested levels: only the board's
--- picked dungeon when there is one (Dungeons.lua).
+-- picked dungeons when there are any (Dungeons.lua).
 local known, knownAt = {}, nil -- this frame: [activity id] = { id, name, min, max }, or false when unreadable
 local function Searched()
     local out, ids = {}, LFGBrowseFrame and LFGBrowseFrame.ActivityDropdown and LFGBrowseFrame.ActivityDropdown.selectedValues
-    local picked = ns.PickedDungeon and ns.PickedDungeon()
-    if picked then ids = { picked } end
+    local picked = ns.PickedDungeons and ns.PickedDungeons() or {}
+    if picked[1] then ids = picked end
     if knownAt ~= GetTime() then known, knownAt = {}, GetTime() end
     for _, id in ipairs(type(ids) == "table" and ids or {}) do
         if known[id] == nil then

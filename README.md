@@ -74,9 +74,10 @@ warlock in your group, tick **Summons: ignore distance** and everyone counts
 as close.
 
 **Dungeon:** a search can cover several dungeons, and players often list for
-several at once. Pick one dungeon on the board and only the players and groups
-listed for it are shown and ranked (kill XP, levels and distance follow that
-dungeon). Tick **Just this one** to also leave out anyone
+several at once. Tick one dungeon or more on the board and only the players and
+groups listed for any of them are shown and ranked (kill XP and levels follow
+those dungeons, distance the nearest). **All dungeons** clears the ticks. Tick
+**Just this one** (**Just these** with several) to also leave out anyone
 listed for others. When someone listed only for other dungeons whispers you,
 the reply offered is "We're only doing <dungeon> right now."
 
@@ -326,7 +327,7 @@ WoW Forever.
 - **Favorites and block lists (beta):** favorites are players and guilds you'd group with again; blocked players and guilds, ones you won't (right-click a row, the board's Fav/Block tab, the settings page, or `/draft fav`, `/draft favguild`, `/draft block` and `/draft blockguild`). When entries disagree about a player, a blocked player beats a favorite player, who beats a blocked guild, which beats a favorite guild. Two dropdowns set how they show on the board: blocked players hidden, bumped down by a weight, at the bottom (the default) or only warned of in the tooltip; favorites shown alone, bumped up (the default), at the top or only marked in the tooltip. Blocked players' whispers get no Inv or Reply, and your ignore list counts too. When your group splits up after a dungeon, Draft Pick asks whether to favorite or block each player you ran with, with what Details! and NovaInstanceTracker know about their run. Kept on your computer, never sent.
 - **Instance goals (beta):** each character's goals per dungeon: XP, quests and a loot checklist, ticked by default from your gear addon, class, professions and what you have or had. Change them on the board's Goals tab or the Goals settings page, saved or for this session. Gear competition then counts only the items players still want, nobody is hidden for kill XP once your group has no XP goal, and Draft Pick users in a group share their goals (group and item tooltips, and a who-wants-what list in the dungeon). Selecting a player asks for theirs; players outside your group get an answer only if you turn that on.
 - **/dp:** a shortcut for `/draft`, on unless you turn it off in the settings. If another addon already owns `/dp`, Draft Pick leaves it alone.
-- **Dungeon selector:** pick one dungeon on the board and only players and groups listed for it are shown and ranked for it (kill XP, levels, distance). Optionally leave out anyone also listed for other dungeons. Whispers from players listed only for other dungeons get a reply naming your dungeon.
+- **Dungeon selector:** tick one dungeon or more on the board and only players and groups listed for any of them are shown and ranked for them (kill XP, levels, distance). Optionally leave out anyone also listed for other dungeons. Whispers from players listed only for other dungeons get a reply naming yours.
 - **Zones in the Group Finder:** each solo player's zone shows in the corner of their row, green when they're in your zone.
 - **The Draft Pick board:** a compact list of every solo player in your Group Finder search, docked beside it: name, level, zone, roles and why they stand out (same zone, water, portals, summons), players in your zone first, then highest level. Hover a row for the listing details; click it to select that player for Group Invite. `/draft board` or the settings checkbox turns it off.
 - **Board layout:** role icons instead of letters, a wider Why column, and the board sits clear of other addons' buttons beside the Group Finder; drag its edge to move it (`/draft board reset` puts it back).

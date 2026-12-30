@@ -23,7 +23,7 @@ local STEPS = {
         "The five always add up to 100%. Under the chart, Must-haves: tick what the dungeon needs (water, a disease cure...).",
         "Whatever you change in the tour is the tour's own: your weights come back when it ends." } },
     { key = "dungeon", title = "Dungeon and distance", stage = View("form"), lines = {
-        "The Dungeon list narrows the board to one dungeon: kill XP, levels and distance follow it.",
+        "The Dungeon list narrows the board to the dungeons you tick: kill XP, levels and distance follow them.",
         "Players near you (or near the dungeon's entrance) show green in Zone and rank higher.",
         "Players so high the dungeon gives them no kill XP are hidden; the footer counts them." } },
     { key = "join", title = "Join and Merge", stage = function() ns.SetView(IsInGroup() and "merge" or "join") end, lines = {

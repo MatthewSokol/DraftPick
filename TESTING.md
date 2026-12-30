@@ -326,3 +326,10 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.44.2 [beta] [P1] With DungeonMaster and DungeonJournal on: `/draft goals`, The Drowned City (untick Only dungeons for my level). More items than before, and hovering one of the new ones says "according to DungeonMaster". No Lua errors.
 - [ ] 2.44.3 [beta] [P2] With DungeonJournal off: the Dungeon list and each dungeon's loot come from DungeonMaster.
 - [ ] 2.44.4 [beta] [P2] With both off: a red error stands where the loot list goes and names both addons. Drops seen before still show above it.
+
+### 2.45 Several dungeons on the board (1.6.0)
+
+- [x] 2.45.1 [release] [P1] `tools/smoke-multi-dungeon.lua`: ticks, filter, Just these, distance, upgrade from one pick. `auto validated`
+- [ ] 2.45.2 [beta] [P1] After a Dungeons search, tick two dungeons in the board's Dungeon list: it stays open, the board shows listings for either, and the list's name ends in +1. No Lua errors.
+- [ ] 2.45.3 [beta] [P2] Just these leaves out anyone also listed for a third dungeon. All dungeons clears the ticks and closes the list.
+- [ ] 2.45.4 [release] [P2] Your picks are kept after `/reload`, and a dungeon picked in 1.5.0 is still ticked after the upgrade.

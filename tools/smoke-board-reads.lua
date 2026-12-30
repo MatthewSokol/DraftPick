@@ -38,7 +38,7 @@ CreateFrame("Frame", "LFGBrowseFrame")
 LFGBrowseFrame.results, LFGBrowseFrame.ActivityDropdown = {}, { selectedValues = { PICK, OTHER } }
 for id = 1, N do LFGBrowseFrame.results[id] = id end
 DraftPickDB = { features = { goals = true, musthaves = true }, mustAuto = true, musts = {} }
-DraftPickCharDB = { dungeon = PICK }
+DraftPickCharDB = { dungeon = PICK } -- as 1.5.0 saved it
 local ns, tab = {}, "form"
 ns.BoardView = function() return tab end
 local files = {}
