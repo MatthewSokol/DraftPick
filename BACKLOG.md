@@ -409,6 +409,14 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   one: include higher level, include lower level. From the user's litmus notes
   2026-12-29, for 1.6.0.
 
+- 45 P2 After 1.6.0 (uploaded and promoted to Release 2026-12-30, file
+  10748344):
+  - 45.1 P2 CurseForge description: still the 1.5.0 text; update it from the
+    README (approval page first).
+  - 45.2 P2 Play the 1.6.0 rows still open: TESTING 2.44 to 2.50.
+  - 45.3 P2 Gallery: goals.png shows the editor 1.6.0 removed (screenshot
+    sitting).
+
 ## Version 2.0 (approved by the user 2026-12-28, after 1.5.0 ships)
 
 - 23 P2 Replace the Group Finder window: Draft Pick opens in its place.
