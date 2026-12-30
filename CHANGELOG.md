@@ -23,11 +23,10 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ### Fixed
 - Draft Pick's settings pages now fill in the first time you open them after logging in, not only from the second time.
 - A Lua error when you opened Draft Pick's settings during a fight: the game doesn't allow it, so they now open when the fight ends.
-- After the demo tour, plain upgrades could show as MS BiS (and be auto rolled Need, if you turned that on) when your gear, level, spec or wishlist source changed during it. Your lists are now ranked again once the tour ends. If you saved a pick right after a tour, click Defaults for that dungeon once.
-- The Goals page no longer stutters when the mouse moves over the item list: an item's tooltip opens once the mouse rests on its row. Turning the wheel now also updates an open tooltip.
+- After the demo tour, plain upgrades could count as MS BiS when your gear, level, spec or wishlist source changed during it. Your lists are now ranked again once the tour ends.
 - Starting the demo tour no longer freezes the game for half a second.
-- A short hitch after a skill-up, quest turn-in, gear change or goals pick is gone while the Group Finder is closed: the board is ranked when you open it. The best group shown for a dungeon now follows the must-haves you tick.
-- Demo tour leftovers: an auto roll counting down when the tour starts now goes on after it (it was never rolled, though chat said so). With the board left open you're listed again, `/dp` works again if you unticked it in the tour, a board you keep turned off closes, and an item you passed on during the tour stays passed.
+- A short hitch after a skill-up, quest turn-in, gear change or change of goals is gone while the Group Finder is closed: the board is ranked when you open it. The best group shown for a dungeon now follows the must-haves you tick.
+- Demo tour leftovers: with the board left open you're listed again, `/dp` works again if you unticked it in the tour, and a board you keep turned off closes.
 - Msg to someone listed for several dungeons names one you picked on the board, not the first one they listed for.
 
 ## [1.5.0] - 2026-12-30

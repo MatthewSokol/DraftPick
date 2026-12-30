@@ -299,12 +299,10 @@ Any character can play these (no items, profession or level needed). Restart the
 - [x] 2.43.1 [beta] [P1] With 60 or more Dungeons results (`/run print(#LFGBrowseFrame.results)`): `/laglens snap before`, pick a dungeon on the board, wait 3 s, click Join, Form, Join, Form, refresh the Group Finder 3 times, `/laglens snap after`, `/reload`. No visible freeze.
 - [x] 2.43.2 [beta] [P1] The Dungeon list still works: its counts look right, picking one shows only that dungeon's listings, and All dungeons brings everyone back.
 
-### 2.46 Fixes for 1.5.1: the tour, the Goals page, the closed board
+### 2.46 Fixes in 1.6.0: the tour, the closed board, settings in a fight (no 1.5.1: folded in)
 
-- [ ] 2.46.1 [beta] [P1] (On the 1.5.1 build: 1.6.0 has no editor.) Note the tiers of a few upgrades on your Goals page. `/draft demo goals`, pick another off spec on the tour's page, `/draft demo off`, wait 10 seconds: the same tiers as before.
-- [ ] 2.46.2 [beta] [P1] (On the 1.5.1 build: 1.6.0 has no editor.) Goals page: sweep down the list and no tooltip opens; stop on a row and one does; turn the wheel and it changes to the item now under the mouse; click a row at once and no tooltip covers the tier menu.
 - [ ] 2.46.3 [beta] [P2] Open the Group Finder once and close it, wait 35 seconds, `/draft demo`: no half-second freeze as it starts.
-- [ ] 2.46.4 [beta] [P1] (On the 1.5.1 build: 1.6.0 has no spec choice.) Solo, Group Finder closed: change the main spec on the Goals page. Open the Group Finder, note the first rows on Form, click Join, then Form: the same rows. No Lua errors.
+- [ ] 2.46.4 [beta] [P1] Solo, Group Finder closed: change an item's tier in Goal Getter and save. Open the Group Finder, search, note the first rows on Form, click Join, then Form: the same rows. No Lua errors.
 - [ ] 2.46.5 [release] [P2] Leave the board open, `/draft demo settings`, untick /dp there, `/draft demo off`: `/dp` still opens the board.
 - [ ] 2.46.6 [beta] [P1] In a fight, type `/dp settings`: a chat line says they open when it ends, and they do. No Lua errors.
 

@@ -282,7 +282,7 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
 - 35 P2 Freeze on picking a dungeon with many listings: each listing was read
   hundreds of times per refresh. Fixed for 1.5.0 (the count is kept for the
   frame), not yet played.
-- 36 P3 Rank once per frame. Built for 1.5.1 as a P2 (Perf Tuning, 2026-12-29):
+- 36 P3 Rank once per frame. Built, ships in 1.6.0, as a P2 (Perf Tuning, 2026-12-29):
   a hidden board isn't ranked, and opening it ranks once. Left: several changes
   in one frame while the board is open still rank once each.
 - 37 P3 Other addons' group-finding channels (researched 2026-12-28 from their
@@ -310,7 +310,7 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     Auto order for both, whether choices are shared, the name.
   - 38.4 Then: the master copy with offline tests, Draft Pick, Bargain Basement.
 - 40 P2 Short hitches on the Goals page and in dungeons (Perf Tuning,
-  2026-12-29). Built for 1.5.1, to be measured in game (TESTING 2.46): tooltips
+  2026-12-29). Built, ships in 1.6.0, to be measured in game (TESTING 2.46): tooltips
   opening on every row the mouse crosses, the closed board being ranked, and the
   tour's start (probably the half-second frame too). Still open: four frames of
   52 to 65 ms in Wailing Caverns, perhaps the closed board as well.
