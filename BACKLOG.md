@@ -341,16 +341,16 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     wings only.
   - 41.8 Tests: a wing pick seen from the whole dungeon and back, mixed modes,
     the move of old picks, a drop inside with and without a known wing.
-- 42 P2 Goals as an addon of their own: Goal Digger (its own repo and session).
+- 42 P2 Goals as an addon of their own: Goal Getter (its own repo and session).
   Asked for by the user 2026-12-29. Changed the same day, relayed by its
   session; where the lines below differ, these win:
-  - 42.0.a Draft Pick keeps its own goals until Goal Digger 1.0.0 is a Release
+  - 42.0.a Draft Pick keeps its own goals until Goal Getter 1.0.0 is a Release
     (not from 1.6.0). Then goals are optional, with several goals addons as
-    possible sources, not only Goal Digger.
+    possible sources, not only Goal Getter.
   - 42.0.b Sharing after that: Draft Pick shares goals with Draft Pick users,
-    only for forming groups. Goal Digger shares with Goal Digger users, only
+    only for forming groups. Goal Getter shares with Goal Getter users, only
     for congratulating, under its own message prefix.
-  - 42.0.c Goal Digger's drop window and auto rolls stay off while Draft Pick's
+  - 42.0.c Goal Getter's drop window and auto rolls stay off while Draft Pick's
     drop window is on. It reads DraftPickDB.dropWindow: nil means "all" (the
     default, on), "mine" is on, "off" is off. Tell its session before renaming
     it or changing what it means.
@@ -381,7 +381,7 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     data moves only once.
   - 42.5 Draft Pick's sharing keeps today's messages (see 42.0.b).
   - 42.6 The auto roll exception (CLAUDE.md) moves with its limits unchanged.
-  - 42.7 Order: Goal Digger 1.0.0 first, then the Draft Pick version without its
+  - 42.7 Order: Goal Getter 1.0.0 first, then the Draft Pick version without its
     own goals (42.0.a), so nobody loses them in between.
   - 42.8 With 38: the upgrade sources and specs would live there; settle how
     Bargain Basement gets them before starting.
