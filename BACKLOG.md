@@ -374,6 +374,13 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     Bargain Basement gets them before starting.
   - 42.9 Still to ask, after a go: private repo or offline; name, slug and
     commands (collision check); required or optional for Draft Pick.
+- 43 P3 Don't care because what you wear is better: say so ("MS downgrade: you
+  wear better"), so it doesn't read as a mistake. From the user's litmus notes
+  2026-12-29, for 1.6.0.
+- 44 P3 "Only dungeons for my level": treat a dungeon whose bosses give you no XP
+  (3 or more levels below you) as too low, and consider two boxes instead of
+  one: include higher level, include lower level. From the user's litmus notes
+  2026-12-29, for 1.6.0.
 
 ## Version 2.0 (approved by the user 2026-12-28, after 1.5.0 ships)
 

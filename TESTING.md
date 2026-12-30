@@ -283,9 +283,9 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.40.10 [beta] [P1] `/draft goals`, Shadowfang Keep, on the tailor/alchemist: Recipe: Elixir of Lesser Agility ("Seen here") says "for your Alchemy" (with the skill it takes when yours is too low), or Have/had it when known or owned. Recipes for other professions still say "not your profession".
 - [x] 2.40.11 [beta] [P1] Click a Have/had it item, Want it again: it gets a normal tier at once, nothing to save, and the list mode doesn't change. Click it, Have/had it: back.
 - [ ] 2.40.12 [backlog] [P2] A recipe for one of your professions that makes a bind-on-pickup item you can wear: Why says "makes <item>: ..." and the tier is that item's.
-- [ ] 2.40.13 [beta] [P1] `/draft goals`, Wailing Caverns, on a priest: Spec on Holy, then Shadow: some MS tiers change (healing items against shadow damage), and no orange line says Forever Leveling BiS isn't set up.
-- [ ] 2.40.14 [beta] [P1] Want it again on an item you wear: MS BiS when no drop beats it, else MS upgrade; never Don't care.
-- [ ] 2.40.15 [beta] [P1] `/draft goals`, Only dungeons for my level ticked, at level 20: the Dungeon list ends with dungeons for your level; no Cozy Sleeping Bag, Tier 0.5, raids or Scarlet Monastery. Unticked: Scarlet Monastery (30-46) and the raids (60) are there, the quest chains still aren't.
+- [x] 2.40.13 [beta] [P1] `/draft goals`, Wailing Caverns, on a priest: Spec on Holy, then Shadow: some MS tiers change (healing items against shadow damage), and no orange line says Forever Leveling BiS isn't set up.
+- [x] 2.40.14 [beta] [P1] Want it again on an item you wear: MS BiS when no drop beats it, else MS upgrade; never Don't care.
+- [x] 2.40.15 [beta] [P1] `/draft goals`, Only dungeons for my level ticked, at level 20: the Dungeon list ends with dungeons for your level; no Cozy Sleeping Bag, Tier 0.5, raids or Scarlet Monastery. Unticked: Scarlet Monastery (30-46) and the raids (60) are there, the quest chains still aren't.
 - [ ] 2.40.8 [backlog] [P2] Needs dual spec: Off spec's Auto names your second talents, and swapping talents swaps the two.
 
 ### 2.41 Drop window, auto rolls, Congratulate (1.5.0)
