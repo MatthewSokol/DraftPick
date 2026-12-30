@@ -514,8 +514,10 @@ board. The player doesn't need the other addon.
   than one place shows once, Blizzard's listing first.
 - 22.3 Listen only. Draft Pick never sends on another addon's channel, never
   answers its requests and never poses as its user.
-- 22.4 Only while the board is open, like Draft Pick's own listings. Nothing
-  heard is saved, passed on, or used outside the board.
+- 22.4 All the time while ticked, not only while the board is open: Ultimate
+  Grouper sends a group once, when it's made or changed, and doesn't repeat it.
+  Heard groups are kept in memory for 15 minutes, never saved, passed on, or
+  used outside the board.
 - 22.5 Never: channels with a password, messages made unreadable on purpose, or
   private whispers.
 - 22.6 Everything heard is untrusted: checked for shape, length and range, and
@@ -525,15 +527,19 @@ board. The player doesn't need the other addon.
   code copied, whatever the license.
 - 22.8 If the server refuses a channel, that source stops, as in 21.5.
 
-What each addon does, from its public page, or its published source where noted
+- 22.9 Addons with all rights reserved: a license doesn't forbid listening, but
+  nothing is built until the author agrees. The page names them, with a Voice
+  support button that shows the addon's page link to copy.
+
+What each addon does, from its public page, or its published files where noted
 (2026-12-30):
 
 | Addon | Shares over | License | Can we listen? |
 |---|---|---|---|
-| Ultimate Grouper | hidden channel | MIT | Yes, first |
-| Dungeon Mates | hidden channel | MIT | Likely |
-| ReLayer | hidden messages, route not stated | MIT | Check its files |
-| BayzUI Group Finder | server channel, by its commands | GPL v3 | Check; copy nothing |
+| Ultimate Grouper | hidden channel (files read) | MIT | Yes, built first |
+| Dungeon Mates | hidden channel (files read) | MIT | Later: it never sends a player's class, which our ranking needs |
+| ReLayer | hidden channel (files read) | MIT | No: it passes on public chat lines, not group listings |
+| BayzUI Group Finder | hidden channel (files read) | GPL v3 | No: it shares quest and item data, not groups |
 | ForeverForge LFG Bulletin Board | hidden channel | All rights reserved | Ask the author |
 | Nokkan's Group Finder | hidden channel | All rights reserved | Ask the author |
 | Dicebound Sync | hidden channel | All rights reserved | Ask the author |

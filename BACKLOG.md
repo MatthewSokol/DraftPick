@@ -289,10 +289,11 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   Design and the list of addons: DESIGN.md 22.
   - 37.1 First: does a hidden channel deliver at all on Forever (TESTING
     2.51.1)? Everything below depends on it.
-  - 37.2 Read the message formats of the channel addons (needs their files).
-  - 37.3 A parser and a test per addon, then the "Listen to" checklist.
-  - 37.4 Ask the authors of the all-rights-reserved ones first. The user sends
-    or approves each message.
+  - 37.2 Built: Ultimate Grouper, the Listen to page, Voice support buttons.
+  - 37.3 Dungeon Mates: rows for players whose class isn't known.
+  - 37.4 Write to the three authors (ForeverForge, Nokkan's, Dicebound Sync)
+    before the buttons ship. The user sends or approves each message.
+  - 37.6 P3 A tour step for it, with made-up groups.
   - 37.5 Not planned: sending to other addons' networks.
 - 38 P3 Shared upgrade code (sources, spec and off spec, their dropdowns) for
   Draft Pick and Bargain Basement. Approved by the user 2026-12-29, to start

@@ -171,7 +171,7 @@ function ns.CreateSettings()
     end
     -- The pages under Draft Pick, in this order (each file adds its own builder), then the
     -- category itself once it has them.
-    for _, key in ipairs({ "CreateGoalsPage", "CreateBlockPage", "CreateAdvancedPage" }) do
+    for _, key in ipairs({ "CreateGoalsPage", "CreateBlockPage", "CreateListenPage", "CreateAdvancedPage" }) do
         if ns[key] then ns[key]() end
     end
     if category then Settings.RegisterAddOnCategory(category) end

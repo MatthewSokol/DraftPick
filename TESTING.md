@@ -342,6 +342,15 @@ Any character can play these (no items, profession or level needed). Restart the
 - [x] 2.49.1 [beta] [P1] In a dungeon, a wishlist item goes to a roll: only the game's own roll window (or another addon's) shows. No Draft Pick window, banner, countdown or Congratulate, and nothing is rolled for you. No Lua errors. (Passed 2026-12-30.)
 - [ ] 2.49.2 [beta] [P1] `/draft advanced` has no auto roll settings and what's left lines up. `/draft demo` goes from the group's goals straight to Settings.
 
+### 2.52 Listen to other group addons (1.7.0)
+
+- [ ] 2.52.1 [beta] [P1] After a full restart, `/draft listen`: the page shows Ultimate Grouper unticked, the text says you don't need it, and nothing overlaps. No Lua errors.
+- [ ] 2.52.2 [beta] [P1] Tick it: within 30 seconds of logging in (at once later on) it says "Listening." and no new channel shows in chat. General and Trade keep their numbers.
+- [ ] 2.52.3 [beta] [P1] Play about 30 minutes with it ticked: a group someone lists in Ultimate Grouper shows on Join, or on Form for a player alone, marked UG. The page's count says whether any was heard.
+- [ ] 2.52.4 [beta] [P1] Voice support shows a window with that addon's link, already selected to copy. Close and Escape both close it.
+- [ ] 2.52.5 [release] [P2] Untick it: UG rows go and the channel is left. After /reload the choice is kept.
+- [ ] 2.52.6 [release] [P1] Before the buttons ship, each of the three authors has had a message from us.
+
 ### 2.51 The listing channel's echo (1.7.0)
 
 - [ ] 2.51.1 [beta] [P1] Alone, with the board on Form and one dungeon ticked that suits your level: within 30 seconds chat says "Draft Pick's listing channel works: your own message came back." and the footer says "You're listed with Draft Pick." If the footer says "may not be reaching anyone", hidden channels don't deliver on Forever: Draft Pick listings and listening to other addons both depend on them.

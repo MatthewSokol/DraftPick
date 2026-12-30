@@ -87,6 +87,7 @@ local function PrintHelp()
     print("  /draft jointemplate [text||reset] - the whisper to a group's leader ({myclass}, {mylevel}, {role}, {dungeon})")
     print("  /draft scan - count the solo players in the current Group Finder search")
     print("  /draft log off||basic||verbose - how much Draft Pick says in chat")
+    print("  /draft listen - choose other group addons whose groups show on your board")
     print("  /draft advanced - the Advanced settings: turn the advanced features on or off")
     if ns.Feature("goals") then
         print("  /draft goals - which goals to use (also /draft wishlist; the board's Goals tab says which are in use)")
@@ -115,6 +116,7 @@ function ns.HandleSlash(msg)
     if cmd == "help" or cmd == "?" then return PrintHelp() end
     if cmd == "scan" then return ns.PrintScan() end
     if cmd == "advanced" then return ns.OpenAdvanced() end
+    if cmd == "listen" then return ns.OpenListenPage() end
     if cmd == "goals" or cmd == "wishlist" then return ns.NeedFeature("goals") and ns.OpenGoalsPage() end
     if cmd == "wants" then return ns.ShowWants() end
     if cmd == "group" then return ns.ToggleGroupGoals() end
