@@ -1,7 +1,8 @@
 -- Draft Pick: what each dungeon offers, for instance goals (the "goals" feature flag).
 -- Loot, boss levels and quests come from Dungeon Journal (ForeverDungeonJournal) when it's
 -- installed, and loot also from DungeonMaster: Draft Pick reads their tables in game and ships
--- none of their data. With both, DungeonMaster only adds the items Dungeon Journal lacks. Then
+-- none of their data. With both, DungeonMaster only adds the items Dungeon Journal lacks, and
+-- AtlasLoot and AllTheThings (LootSources.lua) what those two lack. Then
 -- come the drops Draft Pick has seen there (learned drops: bind-on-pickup items and recipes
 -- from loot windows, rolls and loot messages, kept for all your characters).
 local _, ns = ...
@@ -19,7 +20,9 @@ local function Master()
     local m = type(w) == "table" and w.ns
     if type(m) == "table" and type(m.dungeonInfo) == "table" then return m.dungeonInfo, m end
 end
-function ns.GoalJournal() return Journal() or Master() end
+-- Any addon that says what drops where, or nil.
+function ns.GoalJournal() return Journal() or Master() or (ns.AnyLootSource() and true) or nil end
+function ns.LootTables() local f = Journal(); return f and f.DB, (Master()) end
 
 local function Norm(s)
     s = tostring(s or ""):lower():gsub("^the%s+", ""):gsub("[^%w]", "")
@@ -91,7 +94,37 @@ function ns.GoalKey(name)
     local key = JournalKey(name)
     if key then return key end
     local e = MasterIndex()[Norm(name)]
-    return e and e.key or keyOf[Norm(name)] or name
+    if e or keyOf[Norm(name)] then return e and e.key or keyOf[Norm(name)] end
+    for _, x in ipairs(ns.ExtraLoot(name)) do return x.entry.key end
+    return name
+end
+
+-- For LootSources.lua: a dungeon's key by its name in Dungeon Journal or DungeonMaster, else nil;
+-- and what those two list: { [key] = { [item] = boss } }.
+function ns.LootKnownKey(name)
+    local e = MasterIndex()[Norm(name)]
+    return JournalKey(name) or e and e.key or keyOf[Norm(name)]
+end
+function ns.LootKnown()
+    local out = {}
+    local function Set(key) out[key] = out[key] or {}; return out[key] end
+    for key, d in pairs(Journal() and Journal().DB or {}) do
+        if type(d) == "table" and type(d.bosses) == "table" and not (d.questChainPage or d.lootFilterPage or d.recipeSearch) then
+            local set = Set(key)
+            for _, b in ipairs(d.bosses) do
+                for _, e in ipairs(type(b.loot) == "table" and b.loot or {}) do
+                    if type(e) == "table" and e[1] then set[e[1]] = b.trash and "Trash" or tostring(b.name or "") end
+                end
+            end
+        end
+    end
+    for _, e in pairs(MasterIndex()) do
+        local set = Set(e.key)
+        for _, b in ipairs(e.d.bosses) do
+            for _, id in ipairs(type(b.loot) == "table" and b.loot or {}) do set[id] = set[id] or tostring(b.name or "") end
+        end
+    end
+    return out
 end
 
 local function Range(text)
@@ -107,6 +140,7 @@ function ns.GoalWings(key)
     local out = JournalWings(key)
     if not Journal() then
         for _, e in pairs(MasterIndex()) do if e.key:sub(1, #key + 2) == key .. ": " then out[#out + 1] = e.key end end
+        for _, e in ipairs(ns.ExtraDungeons()) do if e.key:sub(1, #key + 2) == key .. ": " then out[#out + 1] = e.key end end
     end
     table.sort(out)
     return #out > 1 and out or {}
@@ -136,6 +170,12 @@ function ns.GoalDungeons()
             seen[e.key] = true
         end
     end
+    for _, e in ipairs(ns.ExtraDungeons()) do
+        if not seen[e.key] and not e.wings then
+            out[#out + 1] = { key = e.key, min = e.min, max = e.max, raid = e.raid }
+            seen[e.key] = true
+        end
+    end
     for key in pairs(Learned()) do
         if not seen[key] then
             local lo, hi = ns.GoalDungeonRange(key)
@@ -162,25 +202,30 @@ function ns.GoalDungeonRange(key)
     end
     if min then return min, max end
     local d2 = MasterDungeon(key)
-    return d2 and tonumber(d2.min), d2 and tonumber(d2.max)
+    if d2 then return tonumber(d2.min), tonumber(d2.max) end
+    for _, x in ipairs(ns.ExtraLoot(key)) do if x.entry.min then return x.entry.min, x.entry.max end end
 end
 
--- DungeonMaster's loot for a dungeon: Add(id, name, boss, quality) for each green or better item
--- (or one whose quality isn't known yet) and recipe, without quest items. Its trash lists are per
--- instance, so a wing's says so. skip[id]: left out.
-local function MasterLoot(key, skip, Add)
-    local d, _, m = MasterDungeon(key), Master()
-    if not d then return end
+-- Lists of item ids into Add(id, name, boss, quality): each green or better item (or one whose
+-- quality isn't known yet) and recipe, without quest items. skip[id]: left out.
+local function Lister(skip, Add)
+    local _, m = Master()
     local Quality = (C_Item and C_Item.GetItemQualityByID) or function() end
     local Instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant or function() end
     local facts = type(m) == "table" and type(m.classicItems) == "table" and m.classicItems or {}
-    local function List(ids, boss)
+    return function(ids, boss)
         for _, id in ipairs(type(ids) == "table" and ids or {}) do
             local c = facts[id]
             local quality = c and tonumber(c[2]) or tonumber((Quality(id)))
             if not skip[id] and ((quality or 2) >= 2 or ns.IsRecipe(id)) and select(6, Instant(id)) ~= 12 then Add(id, c and c[1], boss, quality) end
         end
     end
+end
+
+-- DungeonMaster's loot for a dungeon. Its trash lists are per instance, so a wing's says so.
+local function MasterLoot(key, List)
+    local d = MasterDungeon(key)
+    if not d then return end
     for _, b in ipairs(d.bosses) do List(b.loot, tostring(b.name or "")) end
     List(d.trash, d.wing and "Trash (any wing)" or "Trash")
 end
@@ -201,8 +246,8 @@ local function JournalHas(key)
 end
 
 -- Loot worth a goal in a dungeon: green or better, and recipes, in Dungeon Journal's boss
--- order, then what only DungeonMaster lists, then learned drops. { { id, name, boss, quality,
--- source } } (source: "DungeonMaster" for its items); an item several bosses drop is listed once.
+-- order, then what only DungeonMaster, AtlasLoot or AllTheThings lists, then learned drops. { { id, name, boss, quality,
+-- source } } (source: the addon that lists it, when Dungeon Journal doesn't); an item several bosses drop is listed once.
 function ns.GoalLoot(key)
     local out, at, source = {}, {}, nil
     local function Add(id, name, boss, quality)
@@ -228,7 +273,14 @@ function ns.GoalLoot(key)
         end
     end
     source = "DungeonMaster"
-    MasterLoot(key, JournalHas(key), Add)
+    local has = JournalHas(key)
+    MasterLoot(key, Lister(has, Add))
+    for _, x in ipairs(ns.ExtraLoot(key)) do
+        for id in pairs(at) do has[id] = true end
+        source = x.text
+        local List = Lister(has, Add)
+        for _, b in ipairs(x.entry.list) do List(b.ids, b.name) end
+    end
     source = nil
     local seen = {}
     for id in pairs(Learned()[key] or {}) do seen[#seen + 1] = id end

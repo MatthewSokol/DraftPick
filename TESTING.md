@@ -325,7 +325,9 @@ Any character can play these (no items, profession or level needed). Restart the
 - [x] 2.44.1 [release] [P1] `tools/smoke-loot-sources.lua`: both addons, DungeonMaster alone, neither. `auto validated`
 - [ ] 2.44.2 [beta] [P1] With DungeonMaster and DungeonJournal on: `/draft goals`, The Drowned City (untick Only dungeons for my level). More items than before, and hovering one of the new ones says "according to DungeonMaster". No Lua errors.
 - [ ] 2.44.3 [beta] [P2] With DungeonJournal off: the Dungeon list and each dungeon's loot come from DungeonMaster.
-- [ ] 2.44.4 [beta] [P2] With both off: a red error stands where the loot list goes and names both addons. Drops seen before still show above it.
+- [ ] 2.44.4 [beta] [P2] With all four loot addons off: a red error stands where the loot list goes and names the addons. Drops seen before still show above it.
+- [x] 2.44.5 [release] [P1] `tools/smoke-loot-merge.lua`: AtlasLoot and AllTheThings merged in, whole instances shared out over wings. `auto validated`
+- [ ] 2.44.6 [beta] [P1] With AtlasLoot and AllTheThings on: `/draft goals`, Gnomeregan. Sort by Dropped by: some items' tooltips say "according to AtlasLoot" or "according to AllTheThings". No Lua errors, no noticeable pause when the list opens.
 
 ### 2.45 Several dungeons on the board (1.6.0)
 

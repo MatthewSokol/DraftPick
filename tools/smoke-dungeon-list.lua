@@ -2,7 +2,7 @@
 DraftPickDB, DraftPickCharDB = {}, {}
 local ns = setmetatable({ Readable = function() return true end, Feature = function() return true end, IsRecipe = function() return false end },
   { __index = function() return function() end end })
-LOAD_FILES({ "Data.lua", "Dungeons.lua", "GoalData.lua" }, ns)
+LOAD_FILES({ "Data.lua", "Dungeons.lua", "GoalData.lua", "LootSources.lua" }, ns)
 DraftPickDB.learned = { ["Scarlet Monastery"] = { [1] = true }, ["Somewhere New"] = { [2] = true } }
 local boss = { { name = "Boss", loot = {} } }
 ForeverDungeonJournal_NS = { DB = {

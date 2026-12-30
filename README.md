@@ -217,9 +217,10 @@ automatic. Items you passed on are left out.
 XP unticks itself once every boss is 3 or more levels below you, and Quests
 once its quests are done. Then **Save**, or **Save for this session** (until you log out). Loot, boss levels and quests
 come from the DungeonJournal addon (ForeverDungeonJournal) when you have it, and
-loot also from DungeonMaster: with both, it adds what DungeonJournal doesn't
-list. Drops Draft Pick has seen there are on the list too. With neither addon,
-the list says which to install.
+loot also from DungeonMaster, AtlasLoot and AllTheThings: whichever you have are
+merged, each adding what the ones before it don't list. Drops Draft Pick has
+seen there are on the list too. With none of them, the list says which to
+install.
 
 Goals narrow the competition: only items someone still wants count, so a mage
 after a mage-only item doesn't compete with a warlock, but another mage counts

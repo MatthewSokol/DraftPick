@@ -92,7 +92,7 @@ local function Pick6(v)
     return v
 end
 
-local memo = {}
+local memo, stamp = {}, nil
 
 -- The Group Finder's top suggested level for a dungeon you're searching (without Dungeon Journal).
 local function SearchedMax(key)
@@ -107,6 +107,7 @@ end
 -- (quests to do), xpEdited, questsEdited }.
 function ns.MyGoals(key)
     if not key or not ns.Feature("goals") then return nil end
+    if ns.LootStamp and ns.LootStamp() ~= stamp then memo, stamp = {}, ns.LootStamp() end -- a loot addon's data came in
     if memo[key] then return memo[key] end
     local level, professions = UnitLevel("player") or 1, ns.MyProfessions()
     local saved, session = Edits("saved")[key] or {}, Edits("session")[key] or {}

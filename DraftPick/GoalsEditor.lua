@@ -144,7 +144,7 @@ end
 
 -- No addon to say what drops where: say so where the loot list goes, under any drops seen so
 -- far (when they leave room).
-local NO_SOURCE = "Error: no loot source found.\nInstall or turn on the DungeonJournal or DungeonMaster addon, then restart the game."
+local NO_SOURCE = "Error: no loot source found.\nInstall or turn on DungeonJournal, DungeonMaster, AtlasLoot or AllTheThings, then restart the game."
 local function ShowNoSource(e, drops)
     local room = #e.rows - drops >= 3
     e.noSource:SetShown(not ns.GoalJournal() and room)

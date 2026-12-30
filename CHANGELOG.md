@@ -7,7 +7,8 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ### Added
 - **Several dungeons at once:** the board's Dungeon list now has tick boxes. Tick as many as you like: the board shows players and groups listed for any of them, and distance counts from the nearest. All dungeons clears the ticks. With more than one ticked you aren't listed with Draft Pick; the footer says so.
 - **DungeonMaster as a loot source:** goals and wishlists now also read which dungeon has which loot from the DungeonMaster addon. With DungeonJournal installed too, DungeonMaster only adds the items DungeonJournal doesn't list, and an item's tooltip says so. On its own it fills the lists without DungeonJournal.
-- With neither addon installed, the loot list says so and which addons to install.
+- **AtlasLoot and AllTheThings too:** goals and wishlists now merge the loot of all four addons (whichever you have): each adds only what the ones before it don't list, and the tooltip says where such an item comes from. AtlasLoot's raids that aren't in the game stay out.
+- With none of them installed, the loot list says so and which addons to install.
 
 ### Fixed
 - A Lua error when you opened Draft Pick's settings during a fight: the game doesn't allow it, so they now open when the fight ends.

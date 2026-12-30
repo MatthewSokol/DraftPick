@@ -2,7 +2,7 @@
 DraftPickDB, DraftPickCharDB = {}, {}
 local ns = setmetatable({ Readable = function() return true end, Feature = function() return true end,
   IsRecipe = function(id) return id == 90 end }, { __index = function() return function() end end })
-LOAD_FILES({ "GoalData.lua" }, ns)
+LOAD_FILES({ "GoalData.lua", "LootSources.lua" }, ns)
 C_Item = { GetItemQualityByID = function(id) if id == 14 then return 1 end end,
   GetItemInfoInstant = function(id) return id, "", "", "", 1, id == 16 and 12 or 4 end } -- 16: a quest item
 local function B(name, ...) return { name = name, loot = { ... } } end
