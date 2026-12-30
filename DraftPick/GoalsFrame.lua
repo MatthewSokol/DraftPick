@@ -8,8 +8,8 @@ local LINES = 12
 local frame, closedFor
 
 -- { { id, names = { "you (MS BiS)", "Bob" }, best = tier } } for the dungeon, main spec wants
--- first, and who wants XP and quests.
-function ns.WhoWantsWhat(key)
+-- first, and who wants XP and quests. group: { [name] = goals } to use instead of what members shared.
+function ns.WhoWantsWhat(key, group)
     local items, xp, quests, order = {}, {}, {}, {}
     local function Add(name, k)
         if k.xp then xp[#xp + 1] = name end
@@ -23,8 +23,8 @@ function ns.WhoWantsWhat(key)
     end
     local mine = ns.GoalsInUse(key)
     if mine then Add("you", mine) end
-    for name in pairs(ns.GroupNames()) do
-        local k = ns.KnownGoals(name, key)
+    for name in pairs(group or ns.GroupNames()) do
+        local k = group and group[name] or not group and ns.KnownGoals(name, key)
         if k then Add(name:match("^[^-]+") or name, k) end
     end
     table.sort(order, function(a, b)

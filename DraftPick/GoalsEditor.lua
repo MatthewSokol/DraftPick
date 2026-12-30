@@ -70,6 +70,14 @@ local function DungeonText(d)
     return d.max and d.max ~= d.min and ("%s (%d-%d)"):format(d.key, d.min, d.max) or ("%s (%d)"):format(d.key, d.min)
 end
 
+-- For the Group's goals window (GroupGoals.lua): the same dungeons, and the same first one.
+function ns.GoalDungeonChoices(keep)
+    local list = {}
+    for _, d in ipairs(Dungeons(keep)) do list[#list + 1] = { value = d.key, text = DungeonText(d) } end
+    return list
+end
+ns.FirstGoalDungeon = FirstDungeon
+
 local function Check(parent, label)
     local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
     cb:SetSize(22, 22)
@@ -378,11 +386,7 @@ function ns.CreateGoalsEditor(parent, width, rows)
     label:SetPoint("TOPLEFT", 0, -8)
     label:SetText("Dungeon")
     e.dungeonLabel = label
-    e.dungeon = ns.ChoiceDropDown("DraftPickGoalsDungeon" .. made, e.body, 240, function()
-        local list = {}
-        for _, d in ipairs(Dungeons(e.key)) do list[#list + 1] = { value = d.key, text = DungeonText(d) } end
-        return list
-    end, function() return e.key end, function(v)
+    e.dungeon = ns.ChoiceDropDown("DraftPickGoalsDungeon" .. made, e.body, 240, function() return ns.GoalDungeonChoices(e.key) end, function() return e.key end, function(v)
         if v ~= e.key then e.key, e.offset, e.pending = v, 0, { items = {} } end
     end, function() Refresh(e) end)
     e.dungeon:SetPoint("LEFT", label, "RIGHT", -8, -2)
@@ -426,6 +430,15 @@ function ns.CreateGoalsEditor(parent, width, rows)
         GameTooltip:Show()
     end)
     e.quests:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    local group = Button(e.content, "Group's goals", 110)
+    group:SetPoint("TOPRIGHT", -2, -22)
+    group:SetScript("OnClick", function() ns.ShowGroupGoals(e.key) end)
+    group:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText("What everyone in your group with Draft Pick wants from this dungeon.", 1, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    group:SetScript("OnLeave", function() GameTooltip:Hide() end)
     local loot = e.content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     loot:SetPoint("TOPLEFT", 2, -54)
     loot:SetText("Wishlist")

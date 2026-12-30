@@ -135,6 +135,18 @@ function ns.RequestGoals(name)
     ns.Log("verbose", "asked " .. full .. " for their goals in " .. key .. ".")
 end
 
+-- The group's goals for any dungeon (the Group's goals window): one request to the group, not again for the same
+-- dungeon within 10 seconds, unless someone's goals for it are still missing after 3.
+local groupAsked = {}
+function ns.AskGroupGoals(key)
+    if not ns.Feature("goals") or not IsInGroup() then return end
+    local id, missing = ns.GoalKeyId(key), false
+    for name in pairs(roster) do missing = missing or not ns.KnownGoals(name, key) end
+    if groupAsked[id] and GetTime() - groupAsked[id] < (missing and 3 or 10) then return end
+    groupAsked[id] = GetTime()
+    SendMsg("Q;" .. key, GroupChannel())
+end
+
 -- A request from outside the group: yours, and as leader the members who allow it.
 local function AnswerOutside(from, key)
     local msgs = MyMessages(key)

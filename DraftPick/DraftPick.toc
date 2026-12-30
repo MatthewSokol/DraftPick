@@ -35,6 +35,7 @@ WishPage.lua
 GoalsComm.lua
 GoalsUse.lua
 GoalsFrame.lua
+GroupGoals.lua
 Drops.lua
 DropWindow.lua
 RunTrack.lua
