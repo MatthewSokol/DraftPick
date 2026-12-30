@@ -168,6 +168,7 @@ function ns.CreateSettings()
         function(v) DraftPickDB.hideWhispers = (v == "hide") or nil end, ns.RefreshSettings)
     hideDropDown:SetPoint("TOPLEFT", hLabel, "BOTTOMLEFT", -16, -4)
     panel:SetScript("OnShow", ns.RefreshSettings)
+    panel:Hide() -- a new frame starts shown: its OnShow wouldn't run the first time the settings show it
 
     if Settings and Settings.RegisterCanvasLayoutCategory then
         category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
@@ -186,6 +187,7 @@ end
 function ns.AddSettingsPage(frame, name)
     ns.DemoMark(frame, "TOPRIGHT", "TOPRIGHT", -16, -16)
     frame.name = name
+    frame:Hide() -- so its OnShow fills it in the first time too (see CreateSettings)
     if category and Settings and Settings.RegisterCanvasLayoutSubcategory then
         return Settings.RegisterCanvasLayoutSubcategory(category, frame, name)
     elseif InterfaceOptions_AddCategory then

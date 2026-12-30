@@ -23,3 +23,16 @@ fight = false; FIRE("PLAYER_REGEN_ENABLED")
 EXPECT("5 the fight ends: the last page asked for opens, once", Opened() == "1 4", Opened())
 FIRE("PLAYER_REGEN_ENABLED")
 EXPECT("6 the next fight's end opens nothing", Opened() == "1 4", Opened())
+
+-- A new frame starts shown, so its OnShow (which fills the page in) wouldn't run the first time the settings show it.
+local seen = {}
+Settings.RegisterCanvasLayoutCategory = function(f) seen[#seen + 1] = f; return Page(10) end
+Settings.RegisterCanvasLayoutSubcategory = function(_, f) seen[#seen + 1] = f; return Page(11) end
+Settings.RegisterAddOnCategory = function() end
+local make = CreateFrame
+CreateFrame = function(...) local f = make(...); f:Show(); return f end
+UIDropDownMenu_SetWidth, UIDropDownMenu_Initialize, UIDropDownMenu_SetText = function() end, function() end, function() end
+ns.CreateGoalsPage = function() ns.AddSettingsPage(CreateFrame("Frame"), "Goals") end
+ns.CreateWishPage, ns.CreateLootPage, ns.CreateBlockPage, ns.CreateAdvancedPage = nil, nil, nil, nil
+ns.CreateSettings()
+EXPECT("7 the main page and the pages under it start hidden", #seen == 2 and not seen[1]:IsShown() and not seen[2]:IsShown(), #seen)
