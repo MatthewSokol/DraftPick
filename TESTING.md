@@ -352,4 +352,4 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.50.3 [beta] [P1] Turn Goal Getter off and log in: one chat line says it's turned off, and the Goals tab says the same. The board still ranks. The next login has no chat line. Turn it back on.
 - [ ] 2.50.4 [beta] [P1] The Group Finder's listing tab, a dungeon ticked: no wishlist beside it, no Lua errors.
 - [ ] 2.50.5 [beta] [P1] `/draft wishlist`: no Manual choice, and everything lines up. `/draft demo goals` shows the new text.
-- [ ] 2.50.6 [release] [P1] Goal Getter has its goals window and its CurseForge page is listed (not Unlisted): the chat line sends players there.
+- [ ] 2.50.6 [release] [P1] Goal Getter's build with the goals window is out and its CurseForge page is listed (not Unlisted): the chat line sends players there.
