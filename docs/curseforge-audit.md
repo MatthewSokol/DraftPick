@@ -50,3 +50,10 @@ Every change made to this project's CurseForge pages through the browser: the pl
 - **Old URL:** https://www.curseforge.com/wow/addons/draft-pick-group-finder-sorter redirects to https://www.curseforge.com/wow/addons/draft-pick, which serves the project page.
 - **Not done:** nothing.
 - **Validation:** pending: the "Draft Pick CurseForge slug: check" page, checked in incognito.
+
+## 2026-12-30: description for 1.6.0 (project 1862177)
+
+- **Plan:** "Draft Pick CurseForge description" page (https://claude.ai/artifact/6Qt44jTCH4gjdgrynM3ZCy), rows 1.1-1.9, one per changed section. The new text is `docs/cf-desc-plan/new.md`, made from the README by `tools/cf-desc-plan.js`.
+- **Backup:** `docs/curseforge-backup/2026-12-30/description.html`: the live description as the site stores it, read at 20:11 UTC. It was from before 1.5.0.
+- **Approved:** not yet.
+- **Done:** nothing yet.
