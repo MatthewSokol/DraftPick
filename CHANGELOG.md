@@ -27,6 +27,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ### Fixed
 - **Recipes:** recipes for your own professions no longer say "not your profession". One that makes a bind-on-pickup item gets that item's tier, and Why says the skill it takes when yours is too low.
+- **Goals:** the Dungeon list has only dungeons and raids, no quest chains, and "Only dungeons for my level" now leaves out raids and Scarlet Monastery when they're not for your level.
 - **Board:** picking a dungeon, or switching tabs with one picked, no longer freezes the game for up to a second when there are many listings.
 
 ### Known issues

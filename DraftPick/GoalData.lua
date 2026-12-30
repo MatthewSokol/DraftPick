@@ -34,7 +34,19 @@ end
 
 local function Range(text)
     local lo, hi = tostring(text or ""):match("(%d+)%D+(%d+)")
+    if not lo then lo = tostring(text or ""):match("%d+"); hi = lo end -- raids: "60"
     return tonumber(lo), tonumber(hi)
+end
+
+-- A dungeon's wings: Dungeon Journal's entries named "<dungeon>: <wing>", when it has two or
+-- more. The game calls all of Scarlet Monastery one instance, so its learned drops have no wing.
+function ns.GoalWings(key)
+    local f, out = Journal(), {}
+    for k in pairs(f and not f.DB[key] and f.DB or {}) do
+        if k:sub(1, #key + 2) == key .. ": " then out[#out + 1] = k end
+    end
+    table.sort(out)
+    return #out > 1 and out or {}
 end
 
 local function Learned()
@@ -47,13 +59,20 @@ function ns.GoalDungeons()
     local out, seen = {}, {}
     local f = Journal()
     for key, d in pairs(f and f.DB or {}) do
-        if type(d) == "table" and type(d.bosses) == "table" then
+        -- (not its quest chain pages, like Cozy Sleeping Bag, or the pages its searches make)
+        if type(d) == "table" and type(d.bosses) == "table" and next(d.bosses)
+            and not (d.questChainPage or d.lootFilterPage or d.recipeSearch) then
             local lo, hi = Range(d.level)
-            out[#out + 1] = { key = key, min = lo, max = hi }
+            out[#out + 1] = { key = key, min = lo, max = hi, raid = d.raidPage and true or nil }
             seen[key] = true
         end
     end
-    for key in pairs(Learned()) do if not seen[key] then out[#out + 1] = { key = key } end end
+    for key in pairs(Learned()) do
+        if not seen[key] then
+            local lo, hi = ns.GoalDungeonRange(key)
+            out[#out + 1] = { key = key, min = lo, max = hi }
+        end
+    end
     table.sort(out, function(a, b)
         if (a.min or 99) ~= (b.min or 99) then return (a.min or 99) < (b.min or 99) end
         return a.key < b.key
@@ -61,11 +80,17 @@ function ns.GoalDungeons()
     return out
 end
 
--- A dungeon's level range ("15-24" in Dungeon Journal), or nil.
+-- A dungeon's level range ("15-24" in Dungeon Journal; from its lowest wing to its highest), or nil.
 function ns.GoalDungeonRange(key)
     local f = Journal()
     local d = f and f.DB[key]
     if type(d) == "table" then return Range(d.level) end
+    local min, max
+    for _, wing in ipairs(ns.GoalWings(key)) do
+        local lo, hi = Range(f.DB[wing].level)
+        if lo then min, max = math.min(min or lo, lo), math.max(max or hi, hi) end
+    end
+    return min, max
 end
 
 -- Loot worth a goal in a dungeon: green or better, and recipes, in Dungeon Journal's boss
@@ -109,6 +134,10 @@ function ns.GoalTopBossLevel(key)
     local top
     for _, v in pairs(type(levels) == "table" and levels or {}) do
         local n = tonumber(tostring(v):match("%d+"))
+        if n and (not top or n > top) then top = n end
+    end
+    for _, wing in ipairs(ns.GoalWings(key)) do
+        local n = ns.GoalTopBossLevel(wing)
         if n and (not top or n > top) then top = n end
     end
     return top

@@ -368,7 +368,7 @@ local function Build()
     building, queued = true, false
     local ids, seen, at, new = {}, {}, 1, {}
     for _, d in ipairs(ns.GoalDungeons()) do
-        if d.min and ns.LevelFits(d.min, d.max, ns.GoalTopBossLevel(d.key)) then
+        if d.min and not d.raid and ns.LevelFits(d.min, d.max, ns.GoalTopBossLevel(d.key)) then
             for _, e in ipairs(ns.GoalLoot(d.key)) do
                 if not seen[e.id] then seen[e.id] = true; ids[#ids + 1] = e.id end
             end

@@ -315,6 +315,31 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   because the whole loot list is judged in one frame. Its plan follows; not a
   reason to hold 1.5.0. A half-second frame with the mouse on the Group Finder's
   list is still open: P2 if it turns out to be Draft Pick's.
+- 41 P2 Dungeons with wings: one entry that expands (Scarlet Monastery, Dire
+  Maul, Stratholme, Blackrock Spire). Asked for by the user 2026-12-29. Also a
+  fix: inside one, the game names only the whole dungeon, so the wishlist you
+  set for a wing isn't the one the drop window reads.
+  - 41.1 Picks are only ever stored on a wing. The whole dungeon is a view of
+    its wings, so the two can't disagree.
+  - 41.2 The whole dungeon's list is its wings' lists together, each item once,
+    with its wing beside the boss. An item two wings rate differently shows the
+    better tier; changing it changes it in both.
+  - 41.3 Wishlist (automatic, best in slot only, manual), XP and Quests: set on
+    the whole dungeon, they go to every wing; "Mixed" when the wings differ.
+    Changing an item makes only the wings that drop it manual. Defaults and
+    Undo work the same way.
+  - 41.4 Drops seen so far, and any picks saved, under the whole dungeon's name
+    move to the wings that drop them. One no wing is known for stays on the
+    whole dungeon.
+  - 41.5 Inside, tell the wing by its map, then the subzone. When it can't be
+    told, use the whole dungeon, so every wing's wishlist counts.
+  - 41.6 Sharing: ask and answer by wing; a player on an older version, or
+    whose wing isn't known, is matched by the whole dungeon.
+  - 41.7 The Dungeon list: an arrow opens the wings under the dungeon. With
+    "Only dungeons for my level", it shows while any wing fits, with those
+    wings only.
+  - 41.8 Tests: a wing pick seen from the whole dungeon and back, mixed modes,
+    the move of old picks, a drop inside with and without a known wing.
 
 ## Version 2.0 (approved by the user 2026-12-28, after 1.5.0 ships)
 

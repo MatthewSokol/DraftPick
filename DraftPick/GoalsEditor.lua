@@ -64,7 +64,10 @@ local function FirstDungeon()
     return best or (list[1] and list[1].key)
 end
 
-local function DungeonText(d) return d.min and ("%s (%d-%d)"):format(d.key, d.min, d.max or d.min) or d.key end
+local function DungeonText(d)
+    if not d.min then return d.key end
+    return d.max and d.max ~= d.min and ("%s (%d-%d)"):format(d.key, d.min, d.max) or ("%s (%d)"):format(d.key, d.min)
+end
 
 local function Check(parent, label)
     local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
