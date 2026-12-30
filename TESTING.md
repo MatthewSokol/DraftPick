@@ -346,3 +346,10 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.47.4 [beta] [P1] Inside the dungeon, `/draft wants` lists your starred items from it as "you (MS upgrade)", and none from other dungeons.
 - [ ] 2.47.5 [beta] [P2] Set it back to Auto: the line is gone and `/draft wants` shows Draft Pick's own list again.
 - [ ] 2.47.6 [release] [P1] With a Goal Getter that shares its goals: Auto uses it, and `/draft wants` shows its items.
+
+### 2.48 Your group's goals (1.6.0)
+
+- [x] 2.48.1 [release] [P1] `tools/smoke-group-goals.lua`: requests, who wants what, who hasn't shared, Goal Getter's messages ignored. `auto validated`
+- [ ] 2.48.2 [beta] [P1] `/draft demo group`: the window lists The Deadmines' items with you, Demo Rogue and Demo Priest, and names Demo Hunter as not sharing. Text fits, rows line up with their headers. Next closes it. No Lua errors.
+- [ ] 2.48.3 [beta] [P1] Solo: `/draft goals`, a dungeon, Group's goals: the window opens on that dungeon with your own goals and says you're not in a group. Its Dungeon list changes it; Escape closes it.
+- [ ] 2.48.4 [release] [P1] In a group with another Draft Pick user (two players): their goals show within a few seconds, for the dungeon you pick, and match what their own Draft Pick is set to use.

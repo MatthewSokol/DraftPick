@@ -210,6 +210,12 @@ function ns.SaveGoals(key, changes, where)
 end
 function ns.ResetGoals(key) if not on then return resetGoals(key) end goalEdits, DraftPickCharDB.wishModes = nil, nil; ns.GoalsChanged(true) end
 
+-- The tour's group: what two made-up members want, and one who shares nothing.
+function ns.DemoGroupGoals()
+    return { ["Demo Rogue"] = { xp = true, items = { [5191] = 1, [10399] = 2, [2169] = 2, [5192] = 2 } },
+        ["Demo Priest"] = { xp = true, quests = true, items = { [5444] = 1, [1156] = 2, [5195] = 2, [5193] = 2 } } }, { "Demo Hunter" }
+end
+
 -- The tour's drops: an item from your made-up list, and one Demo Rogue wins.
 function ns.DemoDropsShow()
     if not on then return end
