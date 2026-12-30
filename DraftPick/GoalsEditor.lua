@@ -295,12 +295,37 @@ local function Head(e, i, at)
     return h
 end
 
+-- A row's tooltip opens once the mouse has rested on it. An item tooltip with its comparisons can
+-- take 50 ms with many addons, and a quick sweep crosses several rows in one frame.
+local REST = 0.12
+local over, moves = nil, 0 -- the row the mouse is on, and how often it went to one
+local function Enter(row)
+    if not row.item then return end
+    moves = moves + 1
+    over = row
+    local move = moves
+    C_Timer.After(REST, function()
+        if move ~= moves or over ~= row or not row.item or not row:IsVisible() then return end
+        GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+        ns.GoalItemTooltip(GameTooltip, row.item)
+        GameTooltip:Show()
+    end)
+end
+local function Leave(row)
+    if over == row then over = nil end
+    GameTooltip:Hide()
+end
+
 local function Row(e, i, width)
     local row = CreateFrame("Frame", nil, e.content)
     row:SetSize(width, ROW_H)
     row:SetPoint("TOPLEFT", e.content, "TOPLEFT", 0, LIST_Y - (i - 1) * ROW_H)
     row:EnableMouse(true)
-    row:SetScript("OnMouseUp", function(self) if self.item then OpenTierMenu(e, self.item) end end)
+    row:SetScript("OnMouseUp", function(self)
+        if not self.item then return end
+        moves = moves + 1 -- a tooltip still waiting would open over the menu
+        OpenTierMenu(e, self.item)
+    end)
     local glow = row:CreateTexture(nil, "HIGHLIGHT")
     glow:SetAllPoints()
     glow:SetColorTexture(1, 1, 1, 0.08)
@@ -320,13 +345,8 @@ local function Row(e, i, width)
     row.tier = Text(2, "GameFontHighlightSmall")
     row.boss = Text(3, "GameFontDisableSmall")
     row.why = Text(4, "GameFontDisableSmall")
-    row:SetScript("OnEnter", function(self)
-        if not self.item then return end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        ns.GoalItemTooltip(GameTooltip, self.item)
-        GameTooltip:Show()
-    end)
-    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    row:SetScript("OnEnter", Enter)
+    row:SetScript("OnLeave", Leave)
     return row
 end
 
@@ -445,7 +465,12 @@ function ns.CreateGoalsEditor(parent, width, rows)
         e.bar = bar
     end
     e:EnableMouseWheel(true)
-    e:SetScript("OnMouseWheel", function(self, delta) self.offset = self.offset - delta * 3; Refresh(self) end)
+    e:SetScript("OnMouseWheel", function(self, delta)
+        local was = self.offset
+        self.offset = was - delta * 3
+        Refresh(self) -- keeps it within the list
+        if over and self.offset ~= was then GameTooltip:Hide(); Enter(over) end -- another item under the mouse now
+    end)
     e.save = Button(e.body, "Save", 70)
     e.save:SetPoint("BOTTOMLEFT", 0, 0)
     e.save:SetScript("OnClick", function() ns.SaveGoals(e.key, e.pending, "saved"); e.pending = { items = {} }; Unsort(e); Refresh(e) end)
