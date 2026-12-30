@@ -135,7 +135,11 @@ function ns.HandleSlash(msg)
     end
     if cmd == "blocks" then return ns.NeedFeature("blocks") and ns.OpenBlockPage() end
     if cmd == "board" then return ns.ToggleBoard(rest:lower()) end
-    if cmd == "form" or cmd == "join" or cmd == "merge" then return ns.SetView(cmd) end
+    if cmd == "form" or cmd == "join" or cmd == "merge" then
+        ns.SetView(cmd)
+        if not (DraftPickBoard and DraftPickBoard:IsVisible()) then ns.OpenBoard() end
+        return
+    end
     if cmd == "jointemplate" then
         if rest == "" then return ns.Print("Join template: " .. ns.JoinTemplate() .. " (/draft jointemplate <text> changes it, reset restores it)") end
         DraftPickDB.joinTemplate = (rest:lower() ~= "reset" and rest ~= ns.DEFAULT_JOIN_TEMPLATE) and rest or nil

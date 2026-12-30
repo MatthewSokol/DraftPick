@@ -9,6 +9,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Voice support:** the same page lists the addons Draft Pick would need their author's OK for, each with a link to the addon's page.
 
 ### Fixed
+- `/draft form`, `/draft join` and `/draft merge` did nothing you could see while the board was closed. They open it now.
 - **Draft Pick listings:** the board said "You're listed with Draft Pick" as soon as the game took the message. It now checks that the message really comes back from the channel, and says so when it doesn't.
 
 ## [1.6.0] - 2026-12-30
