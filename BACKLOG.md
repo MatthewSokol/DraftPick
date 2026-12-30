@@ -341,6 +341,39 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     wings only.
   - 41.8 Tests: a wing pick seen from the whole dungeon and back, mixed modes,
     the move of old picks, a drop inside with and without a known wing.
+- 42 P2 Goals as an addon of their own ("dungeon and raid goals"), for 1.6.0
+  together with 41. Asked for by the user 2026-12-29.
+  - 42.1 Build, use or enhance (checked 2026-12-29 from CurseForge pages;
+    nothing installed or read in code; Wago and WoWInterface not searched well):
+    - 42.1.a Forever Loot Planner (24,000 downloads, all rights reserved, no API
+      mentioned): the closest. Lists per spec, wings, group sharing, a drop popup
+      with rolls. Nothing about lists that follow your gear, XP or quests.
+    - 42.1.b Lootwise (4,600, GPL-2.0): lists, alerts, who in the group needs a
+      drop. Lists are filled by hand.
+    - 42.1.c GearFinder Forever (139,000, GPL-2.0): upgrades per dungeon from your
+      gear and talents. No wishlist, sharing or drop window mentioned.
+    - 42.1.d Spoots Loots (72,000, all rights reserved): roll window and wishlist.
+      Dungeon Quest (6,100, all rights reserved): quests per dungeon.
+    - 42.1.e None combines a list that fills itself, main and off spec tiers, XP
+      and quest goals, and an answer for Draft Pick's ranking. Recommended: build
+      (extract), and not grow into another loot browser. The user decides.
+  - 42.2 Moves out: about 3,100 lines in 13 files (GoalData, Wishlist, Goals,
+    GoalsEditor, GoalsPage, WishPage, GoalsComm, GoalsUse, GoalsFrame, Drops,
+    DropWindow, Spec, Items). Draft Pick keeps ranking, Listings and the board.
+  - 42.3 Draft Pick then asks it through a small API: your goals, a player's
+    goals, competition, whether the group wants XP, "goals changed". Without it,
+    Draft Pick ranks as it did before goals.
+  - 42.4 Saved goals are copied over once, at login with both loaded; Draft Pick
+    keeps its copy for a version. 41's storage by wing is built there, so the
+    data moves only once.
+  - 42.5 Sharing keeps today's messages, so players on 1.5.0 still see goals.
+  - 42.6 The auto roll exception (CLAUDE.md) moves with its limits unchanged.
+  - 42.7 Order: the addon's Beta first, then Draft Pick 1.6.0 without its own
+    goals, so nobody loses them in between.
+  - 42.8 With 38: the upgrade sources and specs would live there; settle how
+    Bargain Basement gets them before starting.
+  - 42.9 Still to ask, after a go: private repo or offline; name, slug and
+    commands (collision check); required or optional for Draft Pick.
 
 ## Version 2.0 (approved by the user 2026-12-28, after 1.5.0 ships)
 
