@@ -20,7 +20,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 ### Removed
 - **The goals editor:** Draft Pick no longer has its own list to edit, on the Goals tab, in the settings or beside the Group Finder's listing tab. Choose goals in Goal Getter, or star items in Forever Leveling BiS. Without either, Draft Pick uses its legacy goals: worked out by itself, plus what you saved before. They can't be changed.
 - **Settings for the goals editor:** what your lists hold, what says an item is an upgrade, main spec and off spec. What you had picked still counts for the legacy goals.
-- **The roll window, auto rolls and Congratulate:** Draft Pick no longer shows its own window or banner when something drops, rolls Need or Greed for you, or offers to congratulate. The game's own roll windows work as always. This part is moving to Goal Getter.
+- **The roll window, auto rolls and Congratulate:** Draft Pick no longer shows its own window or banner when something drops, rolls Need or Greed for you, or offers to congratulate. The game's own roll windows work as always. Goal Getter has these now.
 
 ### Fixed
 - Draft Pick's settings pages now fill in the first time you open them after logging in, not only from the second time.
@@ -30,6 +30,10 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - A short hitch after a skill-up, quest turn-in, gear change or change of goals is gone while the Group Finder is closed: the board is ranked when you open it. The best group shown for a dungeon now follows the must-haves you tick.
 - Demo tour leftovers: with the board left open you're listed again, `/dp` works again if you unticked it in the tour, and a board you keep turned off closes.
 - Msg to someone listed for several dungeons names one you picked on the board, not the first one they listed for.
+
+### Known issues
+- Not yet tested between two players: seeing another Draft Pick user's goals in the Group's goals window. If you try it with a friend, tell us how it went.
+- Not yet tested in a dungeon: ranking by a Forever Leveling BiS wish list, and goals with only some of the loot addons installed.
 
 ## [1.5.0] - 2026-12-30
 
