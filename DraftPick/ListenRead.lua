@@ -236,3 +236,111 @@ function ns.PeekDicebound(fn)
         end
     end
 end
+
+-- Nokkan's Group Finder ------------------------------------------------------------------------
+-- Its author agreed to this, and asked to be named on Draft Pick's page (2026-12-30). Fields are split by "~":
+-- "S~2~CLASS~level~zone~LFG or LFM~dungeon keys~roles~talents~rest of the group~note": its player's own listing, every 2 minutes
+-- "X~2": that one is taken off
+-- "G~2~leader~CLASS~level~zone~LFG or LFM~dungeon keys~roles~size~time~members~comment": a Group Finder listing passed on
+-- "D~2~leader": that one is gone
+-- Roles are letters of t, h and d: the player's own, and for a group passed on the ones it still wants.
+-- What it passes on from chat, its thumbs, notes and comments aren't read.
+
+local NOKKAN_LASTS = 600 -- seconds for one passed on: said again every few minutes at best
+local LETTERS = { t = "TANK", h = "HEALER", d = "DAMAGER" }
+-- Its keys, with the names the Group Finder may have for each. Raids aren't here.
+local KEYS = {
+    RFC = { "Ragefire Chasm" }, HOT = { "Hall of Thanes" }, WC = { "Wailing Caverns" }, ROL = { "Ruins of Lordaeron" }, DM = { "The Deadmines" },
+    SFK = { "Shadowfang Keep" }, BFD = { "Blackfathom Deeps" }, STOCKS = { "The Stockade" }, EXCA = { "Excavation Site - Wetlands" },
+    DALA = { "City of Dalaran" }, GNOMER = { "Gnomeregan" }, RFK = { "Razorfen Kraul" }, SM = { "Scarlet Monastery" },
+    SMGY = { "Scarlet Monastery - Graveyard" }, SMLIB = { "Scarlet Monastery - Library" }, SMARM = { "Scarlet Monastery - Armory" },
+    SMCATH = { "Scarlet Monastery - Cathedral" }, DROWNED = { "The Drowned City" }, RFD = { "Razorfen Downs" }, ULDA = { "Uldaman" },
+    KROL = { "Krol'dok Stronghold" }, ZF = { "Zul'Farrak" }, MARA = { "Maraudon" }, ALCAZ = { "Alcaz Prison" },
+    ST = { "Sunken Temple", "Temple of Atal'Hakkar" }, BRD = { "Blackrock Depths" }, LBRS = { "Lower Blackrock Spire" },
+    UBRS = { "Upper Blackrock Spire" }, BLACKMAW = { "Blackmaw Hold" }, DIRE = { "Dire Maul" }, DME = { "Dire Maul - East" },
+    DMW = { "Dire Maul - West" }, DMN = { "Dire Maul - North" }, SCHOLO = { "Scholomance" }, STRAT = { "Stratholme" },
+    STRATL = { "Stratholme - Living" }, STRATU = { "Stratholme - Undead" }, SHAPER = { "Shaper's Terrace" },
+}
+local WINGS = { SM = { "SMGY", "SMLIB", "SMARM", "SMCATH" }, DIRE = { "DME", "DMW", "DMN" }, STRAT = { "STRATL", "STRATU" } }
+
+local known = {} -- [key] = activity id, once found
+local function KeyActivity(key)
+    if known[key] then return known[key] end
+    local id = tonumber(key:match("^A(%d%d?%d?%d?%d?%d?)$")) -- one its list doesn't have: the Group Finder's own number
+    if id then
+        local a = C_LFGList.GetActivityInfoTable(id)
+        if type(a) ~= "table" or not ns.Readable(a) or a.categoryID ~= 2 then return nil end
+    end
+    for _, name in ipairs(KEYS[key] or {}) do id = id or ns.ActivityNamed(name) end
+    known[key] = id
+    return id
+end
+local function KeyActivities(text)
+    local acts, seen, n = {}, {}, 0
+    local function Take(id) if id and not seen[id] then seen[id] = true; acts[#acts + 1] = id end end
+    for key in text:gmatch("[^,]+") do
+        n = n + 1
+        if n > 40 then break end
+        local id = KeyActivity(key)
+        Take(id)
+        if not id then for _, wing in ipairs(WINGS[key] or {}) do Take(KeyActivity(wing)) end end -- the whole of one listed by wing
+    end
+    return acts
+end
+
+local function RoleSet(letters)
+    local out
+    for l, role in pairs(LETTERS) do if letters:find(l, 1, true) then out = out or {}; out[role] = true end end
+    return out
+end
+-- "CLASS.level.role;..." or, passed on, "name.CLASS.level.role;...": nil when one can't be right. Roles come as a
+-- letter or a word. Names aren't kept: only who listed the group is.
+local function Others(text, named)
+    local out = {}
+    for part in text:gmatch("[^;]+") do
+        if named then part = part:match("^[^.]*%.(.*)$") or "" end
+        local class, level, role = part:match("^(%u+)%.(%d+)%.(%a*)$")
+        local m = class and #out < 5 and Player(class, level)
+        if not m then return nil end
+        m.role = LETTERS[role:sub(1, 1)]
+        out[#out + 1] = m
+    end
+    return out
+end
+
+-- As above, and a third result for a listing passed on: whose it is.
+function ns.ReadNokkan(_, text, sender)
+    if #text > 255 or text:find("[|%c]") then return nil end
+    local p = {}
+    for part in (text .. "~"):gmatch("(.-)~") do p[#p + 1] = part end
+    local kind, who = p[1], nil
+    if p[2] ~= "2" then return nil end
+    if kind == "X" then return "gone" end
+    if kind == "G" or kind == "D" then
+        who = p[3]
+        if not who or #who > 50 or not who:find("^[^%d%s][^%d]*$") then return nil end
+        if kind == "D" then return "gone", nil, who end
+        table.remove(p, 3) -- from here both have the same order, up to the roles
+    elseif kind ~= "S" then return nil end
+    if #p < (who and 11 or 10) then return nil end
+    local lead, wants, acts = Player(p[3], p[4], p[5]), RoleSet(p[8]), KeyActivities(p[7])
+    -- Listed for something else now, full, or without who's in it: the old listing no longer holds.
+    if not lead or #acts == 0 or (p[6] ~= "LFG" and p[6] ~= "LFM") then return "gone", nil, who end
+    local l = { acts = acts, members = { lead }, passed = who ~= nil, lasts = who and NOKKAN_LASTS or nil }
+    if p[6] == "LFM" then
+        local rest = Others(p[who and 11 or 10], who ~= nil)
+        if not rest then return "gone", nil, who end
+        if who then
+            local first = table.remove(rest, 1)
+            if not first or tonumber(p[9]) ~= #rest + 1 then return "gone", nil, who end
+            lead.role = first.role
+            if wants then l.closed = { TANK = not wants.TANK, HEALER = not wants.HEALER, DAMAGER = not wants.DAMAGER } end
+        elseif wants then lead.role = wants.TANK and "TANK" or wants.HEALER and "HEALER" or "DAMAGER" end
+        if #rest > 3 then return "gone", nil, who end
+        for _, m in ipairs(rest) do l.members[#l.members + 1] = m end
+    else
+        lead.roles = wants
+    end
+    lead.name = ns.DisplayName(who or sender)
+    return "set", l, who
+end

@@ -85,3 +85,28 @@ DiceboundSync = { API_VERSION = 1, GetListings = function() return { a = { raw =
   c = { raw = "L|z", leader = "Dp", seenAt = 1990, source = "Draft Pick" }, d = 5 } end }
 ns.PeekDicebound(function(_, text, who, age) got[#got + 1] = who .. age .. text end)
 EXPECT("5.8 what the addon already has: not its test rows, nor ours", #got == 1 and got[1]:find("^Ann10") ~= nil, #got)
+
+-- Nokkan's Group Finder
+C_LFGList.GetActivityInfoTable = function(id) return ACTS[id] and { fullName = ACTS[id], categoryID = 2 } or id == 50 and { fullName = "Molten Core", categoryID = 114 } or nil end
+local function NG(text) return ns.ReadNokkan("NokkansGF", text, "Ann Lee") end
+local who
+what, l, who = NG("S~2~PALADIN~20~The Barrens~LFG~WC,DM,MC~th~14-2-0~~need ~ group")
+EXPECT("6.1 a player's own listing: dungeons by key, roles, zone", what == "set" and who == nil and #l.members == 1 and #l.acts == 2 and l.acts[1] == 5 and l.acts[2] == 1 and not l.passed
+  and l.members[1].roles.TANK and l.members[1].roles.HEALER and not l.members[1].roles.DAMAGER and l.members[1].zone == "The Barrens" and l.members[1].name == "Ann Lee", tostring(what))
+what, l = NG("S~2~DRUID~21~Durotar~LFM~SMLIB~h~~WARRIOR.24.tank;MAGE.22.d;ROGUE.23.~hi")
+EXPECT("6.2 a group, its roles as words or letters, or none", what == "set" and #l.members == 4 and l.members[1].role == "HEALER" and l.members[2].role == "TANK" and l.members[3].role == "DAMAGER"
+  and l.members[4].role == nil and l.members[2].name == nil and l.acts[1] == 3, tostring(what))
+EXPECT("6.3 a dungeon listed by wing, whole; one with the Group Finder's number", #select(2, NG("S~2~MAGE~20~x~LFG~SM~d~~~")).acts == 2 and select(2, NG("S~2~MAGE~20~x~LFG~A5~d~~~")).acts[1] == 5
+  and NG("S~2~MAGE~20~x~LFG~A50~d~~~") == "gone")
+what, l, who = NG("G~2~Bob Ray~WARRIOR~22~Westfall~LFM~DM~hd~3~1700000000~Bob Ray.WARRIOR.22.t;Cat.MAGE.20.d;.ROGUE.21.d~lfm ~ dm")
+EXPECT("6.4 a Group Finder group passed on: whose, and the seats it wants", what == "set" and who == "Bob Ray" and l.passed and #l.members == 3 and l.members[1].name == "Bob Ray" and l.members[1].role == "TANK"
+  and l.closed.TANK and not l.closed.HEALER and l.lasts == 600, tostring(what))
+what, l, who = NG("G~2~Eve~PRIEST~18~~LFG~DM~h~1~1700000000~~")
+EXPECT("6.5 a player passed on", what == "set" and who == "Eve" and #l.members == 1 and l.members[1].roles.HEALER and l.members[1].zone == nil, tostring(what))
+what, l, who = NG("D~2~Eve"); EXPECT("6.6 taken off: their own, or one passed on", what == "gone" and who == "Eve" and NG("X~2") == "gone" and select(3, NG("X~2")) == nil)
+EXPECT("6.7 full, a raid, members missing or wrong: no longer listed", NG("S~2~MAGE~20~x~LFM~DM~d~~WARRIOR.20.t;WARRIOR.20.d;WARRIOR.20.d;WARRIOR.20.d~") == "gone"
+  and NG("S~2~MAGE~20~x~LFG~MC~d~~~") == "gone" and NG("S~2~MAGE~20~x~LFM~DM~d~~WIZARD.20.t~") == "gone" and NG("S~2~MAGE~99~x~LFG~DM~d~~~") == "gone"
+  and NG("G~2~Bob~WARRIOR~22~x~LFM~DM~hd~4~1~Bob.WARRIOR.22.t;Cat.MAGE.20.d~") == "gone" and NG("G~2~Bob~WARRIOR~22~x~LFM~DM~hd~3~1~~") == "gone")
+EXPECT("6.8 chat lines, thumbs, other versions and junk are ignored", NG("P~2~Bob~MAGE~20~LFG~DM~d~1~Trade~x~lfg dm") == nil and NG("V~3~Bob~1") == nil and NG("I~2~MAGE~20~x~") == nil and NG("Q~2") == nil
+  and NG("S~3~MAGE~20~x~LFG~DM~d~~~") == nil and NG("S~2") == nil and NG("") == nil and NG("G~2~|cffBob~MAGE~20~x~LFG~DM~d~1~1~~") == nil and NG("G~2~123~MAGE~20~x~LFG~DM~d~1~1~~") == nil and NG("D~2") == nil
+  and NG("S~2~MAGE~20~x~LFG~DM~d~~~" .. ("x"):rep(300)) == nil)
