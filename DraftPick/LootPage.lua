@@ -1,13 +1,6 @@
--- Draft Pick: the settings page that lists the loot addons goals are merged from, and which were
--- read (LootSources.lua reads them). Also /draft sources, and a button on the main page.
+-- Draft Pick: the settings page that lists the loot addons goals are merged from and which were read
+-- (LootSources.lua), then what scores upgrades (Wishlist.lua). Also /draft sources, and a button on the main page.
 local _, ns = ...
-
--- Addons that know drops but can't say what a dungeon has: listed only when you have them.
-local OTHERS = {
-    { "ItemTree", "ItemTree", "It answers for one item at a time, not a whole dungeon." },
-    { "Forever Leveling BiS", "ForeverLevelingBiS", "It lists best-in-slot picks, not everything that drops." },
-    { "GearQuest Forever", "GearQuestForever", "Its drops are by monster, without the dungeon." },
-}
 
 local function Folder(name) -- "on", "off" or nil (not installed)
     local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
@@ -43,9 +36,6 @@ function ns.LootSourceList(count)
         end
         out[#out + 1] = { text = s.text, status = status, read = ok and true or false }
     end
-    for _, o in ipairs(OTHERS) do
-        if Folder(o[2]) then out[#out + 1] = { text = o[1], status = "Not read. " .. o[3], read = false, other = true } end
-    end
     if items.seen then out[#out + 1] = { text = "Your own runs", status = items.seen .. " drops you've seen that no addon lists.", read = true, other = true } end
     return out, read
 end
@@ -64,22 +54,28 @@ function ns.CreateLootPage()
     note:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
     note:SetWidth(600)
     note:SetJustifyH("LEFT")
-    note:SetText("Goals and wishlists merge what these addons say each dungeon drops. An item several of them list shows once, "
-        .. "and its tooltip names the first one here that has it (nothing for DungeonJournal).")
+    note:SetText("Dungeon loot is merged from every addon that can be read. An item several of them list shows once, "
+        .. "and its tooltip names the first one here that has it (nothing for DungeonJournal). Upgrades are scored by one at a time: "
+        .. "pick it on the Wishlists and drops page.")
     local rows = {}
     page:SetScript("OnShow", function()
-        local list = ns.LootSourceList(true)
+        local list = { { text = "Dungeon loot", head = true } }
+        for _, s in ipairs((ns.LootSourceList(true))) do list[#list + 1] = s end
+        list[#list + 1] = {} -- a gap
+        list[#list + 1] = { text = "Upgrade scoring", head = true }
+        for _, s in ipairs(ns.WishSourceList()) do list[#list + 1] = s end
         for i = 1, math.max(#list, #rows) do
             local row, s = rows[i], list[i]
             if not row then
                 row = { name = page:CreateFontString(nil, "ARTWORK", "GameFontNormal"), status = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight") }
-                row.name:SetPoint("TOPLEFT", 16, -76 - (i - 1) * 24)
-                row.status:SetPoint("TOPLEFT", 176, -76 - (i - 1) * 24)
+                row.name:SetPoint("TOPLEFT", 16, -88 - (i - 1) * 24)
+                row.status:SetPoint("TOPLEFT", 176, -88 - (i - 1) * 24)
                 rows[i] = row
             end
             row.name:SetText(s and s.text or "")
+            row.name:SetFontObject(s and s.head and "GameFontNormalLarge" or "GameFontNormal")
             row.status:SetText(s and s.status or "")
-            if s and s.read then row.status:SetTextColor(0.4, 1, 0.4) else row.status:SetTextColor(0.7, 0.7, 0.7) end
+            if s and s.read then row.status:SetTextColor(0.4, 1, 0.4) elseif s and s.ready then row.status:SetTextColor(1, 1, 1) else row.status:SetTextColor(0.7, 0.7, 0.7) end
         end
     end)
     handle = ns.AddSettingsPage(page, "Loot sources")

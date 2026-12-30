@@ -326,6 +326,21 @@ function ns.WishSourceChoices()
     end
     return out
 end
+-- Every source for the settings page: { { text, status, read = the one in use, ready } }.
+function ns.WishSourceList()
+    local out, key = {}, ns.WishSource()
+    local picked = DraftPickDB and DraftPickDB.wishSource
+    for _, s in ipairs(SOURCES) do
+        local ready, status = Ready(s), nil
+        if s.key == key then status = picked == key and "In use: your pick." or "In use: the first one that's ready."
+        elseif ready then status = "Ready, not in use."
+        elseif not Meta(s.folder) then status = "Not installed."
+        else status = (picked == s.key and "Your pick, but turned" or "Turned") .. " off or still starting." end
+        out[#out + 1] = { text = s.text, status = status, read = s.key == key, ready = ready }
+    end
+    if Meta("GearQuestForever") then out[#out + 1] = { text = "GearQuest Forever", status = "Not used: Draft Pick doesn't read its scores." } end
+    return out
+end
 function ns.SetWishSource(key)
     local s = Source(key)
     if key ~= "auto" and not (s and Ready(s)) then return ns.Print("that source isn't ready.") end

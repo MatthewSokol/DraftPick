@@ -107,6 +107,18 @@ EXPECT("3.1 without upgrade addons, auto is item level", (ns.WishSource()) == "i
 EXPECT("3.2 item level gives tiers too", Tiers()[1] == 1 and Tiers()[5] == 6, Tiers()[1])
 EXPECT("3.3 a source that isn't there can't be picked", (function() ns.SetWishSource("pawn"); return DraftPickDB.wishSource == nil end)())
 ForeverLevelingBiS_API = FLB; ns.SetOffSpec("none"); RUN_TIMERS()
+do -- the settings page's list of what scores upgrades
+    local addons = C_AddOns
+    C_AddOns = { GetAddOnInfo = function(n) return n, n, "", false, (n == "Pawn" or n == "GearQuestForever") and "DISABLED" or "MISSING" end }
+    local function Said() local t = {}; for _, x in ipairs(ns.WishSourceList()) do t[#t + 1] = (x.read and "*" or "") .. x.text .. "=" .. x.status end return table.concat(t, " ") end
+    local rest = " ItemTree=Not installed. Pawn=Turned off or still starting. LootOptimizer Forever=Not installed. "
+    EXPECT("3.4 the list of scorers, on auto", Said() == "*Forever Leveling BiS=In use: the first one that's ready." .. rest
+        .. "Item level=Ready, not in use. GearQuest Forever=Not used: Draft Pick doesn't read its scores.", Said())
+    DraftPickDB.wishSource = "ilvl"
+    EXPECT("3.5 and with your own pick", Said() == "Forever Leveling BiS=Ready, not in use." .. rest
+        .. "*Item level=In use: your pick. GearQuest Forever=Not used: Draft Pick doesn't read its scores.", Said())
+    DraftPickDB.wishSource, C_AddOns = nil, addons
+end
 Is("3.4 no off spec", Tiers(), { [1] = 1, [3] = 5 })
 ns.SetOffSpec("all"); RUN_TIMERS()
 

@@ -58,7 +58,27 @@ local list, read = ns.LootSourceList(true)
 local out = {}; for _, s in ipairs(list) do out[#out + 1] = s.text .. "=" .. s.status end
 EXPECT("2.1 the list: read, not there, and others you have", read == 3 and out[1] == "DungeonJournal=Read. 9 drops." and out[2]:find("On, but")
   and out[3] == "AtlasLoot=Read. Adds 3 drops the ones above don't list." and out[4] == "AllTheThings=Read. Adds 5 drops the ones above don't list."
-  and out[5]:find("^ItemTree=Not read") and #out == 5, table.concat(out, " | "))
+  and #out == 4, table.concat(out, " | "))
+do -- the page itself: both sections, each with its rows
+    local made, make, page = {}, CreateFrame, nil
+    CreateFrame = function(...)
+        local f = make(...)
+        f.CreateFontString = function()
+            local t = setmetatable({}, { __index = function() return function() end end })
+            t.SetText = function(_, x) t.text = x end
+            made[#made + 1] = t
+            return t
+        end
+        return f
+    end
+    ns.AddSettingsPage = function(f) page = f end
+    ns.WishSourceList = function() return { { text = "Pawn", status = "In use", read = true } } end
+    ns.CreateLootPage(); CreateFrame = make
+    page:GetScript("OnShow")(page)
+    local said = {}; for i = 3, #made do said[#said + 1] = made[i].text ~= "" and made[i].text or nil end
+    said = table.concat(said, "|")
+    EXPECT("2.1b the page shows both sections", said:find("^Dungeon loot|DungeonJournal|Read") and said:find("Upgrade scoring|Pawn|In use$"), said)
+end
 AllTheThings.GetDatabaseRoot = nil
 AtlasLoot = nil
 list = ns.LootSourceList()
