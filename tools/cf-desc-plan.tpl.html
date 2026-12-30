@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draft Pick CurseForge description</title>
+<meta name="claude:search" content="An approval checklist for a WoW addon's CurseForge description update: each changed section shown as live text against new text with a tick, and a Proceed button that records the approval. Like a change request or sign-off sheet.">
+<link rel="preconnect" href="https://fonts.gstatic.com"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1d2e;--panel:#12304a;--line:#24506b;--ink:#eef6fa;--mute:#a7c2d1;--accent:#e0a43a;--ok:#7ed6a2;--bad:#ff8b9b}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:0 auto;padding:28px 16px 40px}
+h1{font-weight:300;font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px}
+.lead{color:var(--mute);max-width:72ch;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;background:var(--panel);margin-top:18px}
+td{vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}
+tr.head td{background:#0e2a40;padding:14px 12px 8px}
+h2{margin:0;font-size:20px;font-weight:600;color:var(--accent)}
+td.tick{width:48px}td.id{width:190px;font-weight:600;color:var(--accent)}td.id span{display:block;color:var(--ink)}td.id i{display:block;font-weight:400;font-style:normal;font-size:14px;color:var(--mute)}
+input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent);cursor:pointer}
+code{background:#071624;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#071624;padding:10px 12px;border-radius:6px;margin:2px 0 6px;font:14px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+.full{max-height:460px;overflow:auto}
+.pair+.pair{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.ol{font-size:13px;color:var(--mute)}
+pre.old{color:#c9d9e2}del{background:#5a2130;color:#ffd9de;text-decoration:none;border-radius:3px}ins{background:#1b5539;color:#d8ffe8;text-decoration:none;border-radius:3px}
+details summary{cursor:pointer;color:var(--accent);margin-top:6px;min-height:32px}
+.err{display:block;color:var(--bad);font-weight:600}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:14px 0;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+button{font:600 16px "Hanken Grotesk",sans-serif;background:var(--accent);color:#0b1d2e;border:0;border-radius:8px;padding:12px 20px;min-height:44px;cursor:pointer}
+button#all{background:var(--line);color:var(--ink)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+#state.bad{color:var(--bad);font-weight:600}
+@media(max-width:700px){td.id{width:auto}tr:not(.head){display:grid;grid-template-columns:48px 1fr;border-bottom:1px solid var(--line)}td{border:0}td.what{grid-column:1/3;padding-top:0}}
+</style></head><body><main>
+<h1>Draft Pick CurseForge description</h1>
+<p class="lead">1.6.0 is released, but the live description is from before 1.5.0. Tick each section you approve, then click <b>Proceed with UI driven update</b>. Only ticked sections change; the rest keep their live wording. If a section's text changes after you tick it, it comes back unticked.</p>
+<p class="lead"><b>Tick 1.6 and 1.7 together:</b> the goals text moves from 1.7 to its own section, 1.6. With only one ticked, it would show twice or not at all.</p>
+<table><tbody>
+<tr><td class="tick"></td><td class="id">0<span>Access and backup</span><i>Nothing to approve</i></td><td class="what">Checked {{READ}}: the browser pane is signed in and on project 1862177. The live description is saved, byte for byte, in <code>docs/curseforge-backup/2026-12-30/description.html</code>.</td></tr>
+<tr class="head"><td colspan="3"><h2>1 Description of Draft Pick (project 1862177)</h2></td></tr>
+{{ROWS}}
+<tr class="head"><td colspan="3"><h2>2 How it's done</h2></td></tr>
+<tr><td class="tick"></td><td class="id">2.1<span>Method</span><i>Nothing to approve</i></td><td class="what">The whole description is replaced and saved, then read back from the server and compared word for word. The gallery, summary, name and files aren't touched.<details><summary>Read the full new text</summary><pre class="full">{{FULL}}</pre></details></td></tr>
+</tbody></table>
+<div class="bar"><button id="all" type="button">Tick every section</button><button id="go" type="button">Proceed with UI driven update</button><span id="state" role="status"></span></div>
+</main>
+<script>
+{
+const IDS="{{IDS}}".split(","),PLAN="{{PLAN}}";
+const $=s=>document.querySelector(s),row=id=>document.querySelector(`tr[data-id="${id}"]`),box=id=>row(id).querySelector('input');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let db=null,ready=false,sent=null,busy=false;const pend={},turn={};
+const say=(t,bad)=>{$('#state').textContent=t;$('#state').classList.toggle('bad',!!bad)};
+const ticked=()=>IDS.filter(id=>box(id).checked);
+const draw=()=>{
+  if(!ready)return;
+  const t=ticked(),same=sent&&sent.rows.length===t.length&&t.every(id=>sent.rows.includes(id)&&sent.v[id]===row(id).dataset.v);
+  $('#go').disabled=busy||!db||!!same||!t.length;
+  if(!db)say("This page can't reach its storage, so ticks aren't saved. Reload, or tell Claude in chat which rows you approve.",true);
+  else if(same)say(`Proceed saved at ${new Date(sent.at).toLocaleTimeString()} for ${t.length} of ${IDS.length} sections. Tell Claude in chat.`);
+  else say(`${t.length} of ${IDS.length} sections ticked`+(sent?'. Changed since you clicked Proceed: click it again.':''),!!sent);
+};
+const write=async id=>{
+  const n=turn[id]=(turn[id]||0)+1,err=row(id).querySelector('.err');
+  for(let i=0;turn[id]===n;i++){
+    try{if(!db)throw 0;await db.doc('ticks/r'+id.replace(/\./g,'_')).set({row:id,v:row(id).dataset.v,on:box(id).checked,at:new Date().toISOString()});if(turn[id]===n)err.hidden=true;return true}
+    catch(e){if(turn[id]!==n)return false;err.hidden=false;if(i>=5)return false;await wait(1500*(i+1))}
+  }
+  return false;
+};
+const save=id=>{clearTimeout(pend[id]);pend[id]=setTimeout(()=>write(id),300)};
+document.addEventListener('change',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;save(tr.dataset.id);draw()});
+$('#all').onclick=()=>{for(const id of IDS)if(!box(id).checked){box(id).checked=true;save(id)}draw()};
+$('#go').onclick=async()=>{
+  const rows=ticked(),v={};if(!rows.length||!db)return;
+  for(const id of rows)v[id]=row(id).dataset.v;
+  const rec={rows,v,at:new Date().toISOString()};busy=true;$('#go').disabled=true;say('Saving…');
+  for(let i=0;i<5;i++){
+    try{const d=db.doc('proceed/'+PLAN);await d.set(rec);const s=await d.get();if(s.exists&&s.data().at===rec.at){sent=rec;busy=false;draw();return}}catch(e){}
+    say('Not saved yet: retrying',true);await wait(1500*(i+1));
+  }
+  busy=false;draw();say('Proceed was not saved. Click it again, or tell Claude in chat.',true);
+};
+say('Loading your ticks…');$('#go').disabled=true;
+(async()=>{
+  try{db=window.claude&&claude.use?await Promise.race([claude.use('db'),wait(15000).then(()=>null)]):null}catch(e){db=null}
+  if(db)try{
+    const touched=new Set(ticked());
+    const p=await db.doc('proceed/'+PLAN).get();
+    if(p.exists){const x=p.data();if(x.rows.every(id=>row(id)&&x.v[id]===row(id).dataset.v)){sent=x;for(const id of x.rows)box(id).checked=true}}
+    const s=await db.collection('ticks').get();
+    for(const d of s.docs){const x=d.data();if(row(x.row)&&x.v===row(x.row).dataset.v&&!touched.has(x.row))box(x.row).checked=x.on}
+    for(const id of touched)save(id);
+  }catch(e){}
+  ready=true;draw();
+})();
+}
+</script></body></html>
