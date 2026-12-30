@@ -17,6 +17,7 @@ C_LFGList = { GetActivityInfoTable = function(id) return { fullName = "D" .. id,
 local DEMO, SEARCHED, BLIZZ = false, {}, {}
 local ns = setmetatable({}, { __index = function() return function() end end })
 ns.Readable = function() return true end
+ns.IsMe = function(n) return n ~= nil and n:match("^[^-]+") == "Me" end; ns.WithoutMyGroup = function(l) return l end
 ns.IsDemo = function() return DEMO end
 ns.Visibility = function() return VIS end
 ns.FullName = function(n) return n and (n:gsub("%s", ""):match("^[^-]+") .. "-Realm") end

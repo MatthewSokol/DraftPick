@@ -96,7 +96,7 @@ end
 
 local function Heard(src, prefix, text, sender)
     local st, full = state[src.key], ns.FullName(sender)
-    if not full or full == ns.FullName(UnitName("player")) then return end
+    if not full or ns.IsMe(sender) then return end
     text = ns.JoinParts(prefix, text, sender)
     local what, l
     if text then what, l = ns[src.read](prefix, text, sender) end
@@ -169,9 +169,9 @@ end
 local readSolo, readGroups, counts = ns.ReadAllSolo, ns.ReadAllGroups, ns.DraftCounts
 function ns.ReadAllSolo()
     local list, skipped = readSolo()
-    return Add(list, false), skipped
+    return ns.WithoutMyGroup(Add(list, false)), skipped
 end
-function ns.ReadAllGroups() return Add(readGroups(), true) end
+function ns.ReadAllGroups() return ns.WithoutMyGroup(Add(readGroups(), true)) end
 function ns.DraftCounts()
     local n = counts()
     Each(function(_, _, l) for _, id in ipairs(l.acts) do n[id] = (n[id] or 0) + 1 end end)

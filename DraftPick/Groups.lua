@@ -139,12 +139,11 @@ end
 local SOLO_KEY = { TANK = "tank", HEALER = "healer", DAMAGER = "dps" }
 function ns.RoleSupply()
     local dungeons = ns.SearchedDungeons and ns.SearchedDungeons() or {}
-    local d, me = dungeons[1], UnitName and UnitName("player")
+    local d = dungeons[1]
     local n = { TANK = 0, HEALER = 0, DAMAGER = 0 }
     for _, s in ipairs((ns.FilterByDungeon(ns.ReadAllSolo()))) do
         local ok = not ns.TooHigh(s.level, dungeons)
             and not (d and type(d.min) == "number" and d.min > 0 and s.level < d.min - 2)
-            and (s.name or ""):match("^[^-]+") ~= me
         if ok then for r, k in pairs(SOLO_KEY) do if s[k] then n[r] = n[r] + 1 end end end
     end
     return n

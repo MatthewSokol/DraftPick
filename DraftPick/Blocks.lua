@@ -41,6 +41,48 @@ function ns.FullName(name)
     return full, full:lower()
 end
 
+-- A unit's name as chat and the Group Finder give it, for FullName's form. On Forever UnitName returns the
+-- surname separately, where other clients return the realm.
+local firstName = {}
+function ns.UnitFull(unit)
+    local first, surname, realm = UnitName(unit)
+    local function Text(v) return type(v) == "string" and ns.Readable(v) and v ~= "" end
+    if not Text(first) then return nil end
+    local name = first
+    if Text(surname) then
+        local c = Constants and Constants.CharacterNameSeparatorConsts
+        name = first .. (c and c.CHARACTERNAME_SURNAME_SEPARATOR or " ") .. surname
+    end
+    local full = ns.FullName(Text(realm) and (name .. "-" .. realm) or name)
+    if full then firstName[full] = first end
+    return full
+end
+-- The short name to show for a full one: the first name, for someone met as a unit.
+function ns.ShownName(full) return firstName[full] or full:match("^[^-]+") or full end
+
+-- Names are compared without the realm here: it isn't always given for someone in your group.
+local function Bare(full) return full and full:lower():match("^[^-]+") end
+function ns.IsMe(name)
+    local a = Bare(ns.FullName(name))
+    return a ~= nil and a == Bare(ns.UnitFull("player"))
+end
+
+-- A list of players or groups without you, your group's members, and your own group.
+function ns.WithoutMyGroup(list)
+    local mine, raid = {}, IsInRaid()
+    local function Mine(unit) local n = Bare(ns.UnitFull(unit)); if n then mine[n] = true end end
+    Mine("player")
+    if IsInGroup() then for i = 1, raid and GetNumGroupMembers() or GetNumSubgroupMembers() do Mine((raid and "raid" or "party") .. i) end end
+    local function Is(name) local n = Bare(ns.FullName(name)); return n ~= nil and mine[n] == true end
+    local out = {}
+    for _, e in ipairs(list) do
+        local own = Is(e.name)
+        for _, m in ipairs(e.members or {}) do own = own or Is(m.name) end
+        if not own then out[#out + 1] = e end
+    end
+    return out
+end
+
 local function GuildKey(g)
     if type(g) ~= "string" or not ns.Readable(g) then return nil end
     g = g:gsub("^%s+", ""):gsub("%s+$", "")

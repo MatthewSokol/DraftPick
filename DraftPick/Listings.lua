@@ -113,6 +113,7 @@ local function CheckEcho()
     if echo.told or ns.ListingEcho() ~= "no" then return end
     echo.told = true
     ns.Log("basic", "Your Draft Pick listing was sent, but it didn't come back from the channel, so others may not see it. The Group Finder's own listings still work.")
+    if ns.RefreshBoard and DraftPickBoard and DraftPickBoard:IsVisible() then ns.RefreshBoard() end -- the footer says so too
 end
 
 -- Your listing --------------------------------------------------------------------------------
@@ -201,9 +202,13 @@ end
 local function Heard(text, sender)
     local full = ns.FullName(sender)
     if not full then return end
-    if full == ns.FullName(UnitName("player")) then
-        if not echo.at then ns.Log("basic", "Draft Pick's listing channel works: your own message came back.") end
+    if ns.IsMe(sender) then
+        local first = not echo.at
         echo.at = GetTime()
+        if first then
+            ns.Log("basic", "Draft Pick's listing channel works: your own message came back.")
+            if echo.told then Redraw() end -- the footer said it might not
+        end
         return
     end
     if text == "X" then

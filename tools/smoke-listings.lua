@@ -21,6 +21,7 @@ C_LFGList = { GetActivityInfoTable = function(id) return (id == 7 or id == 8) an
 local SEARCHED, BLIZZ, DEMO, NOTICES = { { id = 7, name = "Deadmines", min = 17, max = 24 } }, {}, false, 0
 local ns = setmetatable({}, { __index = function() return function() end end })
 ns.Readable = function() return true end
+ns.IsMe = function(n) return n ~= nil and n:match("^[^-]+") == "Me" end; ns.WithoutMyGroup = function(l) return l end
 ns.FullName = function(n) return n and (n:gsub("%s", ""):match("^[^-]+") .. "-Realm") end
 ns.DisplayName = function(n) return n end
 ns.Feature = function(k) return DraftPickDB.features[k] == true end
