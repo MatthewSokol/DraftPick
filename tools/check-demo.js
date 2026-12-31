@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Offline checks for the demo tour and What's new (the in-game /draft test checks the same):
 // 1. Every action that reaches another player starts with the demo guard (ns.DemoBlocks), and
-//    nothing else calls the game's invite, whisper or addon-message functions.
+//    nothing else calls the game's invite, whisper, addon-message, search or listing functions.
 // 2. WhatsNew.lua: versions X.Y.Z, newest first, lines of 90 characters at most, and the newest
 //    not newer than CHANGELOG.md's newest version (or its Unreleased section).
 // 3. The screenshot mode (DemoShots.lua) loads only from the TOC's #@do-not-package@ block.
@@ -12,7 +12,7 @@ const dir = process.argv[2] || "DraftPick";
 const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 const problems = [];
 
-const GUARDED = { "Actions.lua": ["ns.OpenWhisper", "ns.Invite", "ns.Message", "ns.Whisper", "ns.InviteName"], "GoalsComm.lua": ["SendMsg"], "Listings.lua": ["ns.JoinHidden", "JoinList", "SendList"] };
+const GUARDED = { "Actions.lua": ["ns.OpenWhisper", "ns.Invite", "ns.Message", "ns.Whisper", "ns.InviteName"], "GoalsComm.lua": ["SendMsg"], "Listings.lua": ["ns.JoinHidden", "JoinList", "SendList"], "Finder.lua": ["ns.FinderSearch", "ns.FinderList", "ns.FinderUnlist"] };
 for (const [file, fns] of Object.entries(GUARDED)) {
   const lines = read(file).split(/\r?\n/);
   for (const fn of fns) {
@@ -21,7 +21,7 @@ for (const [file, fns] of Object.entries(GUARDED)) {
     else if (!/ns\.DemoBlocks\(/.test(lines[i + 1] || "")) problems.push(`${file}: ${fn} doesn't start with ns.DemoBlocks`);
   }
 }
-const CALLS = /\b(SendChatMessage|SendAddonMessage|InviteUnit|LFGBrowseUtil_GetInviteActionForResult|ApplyToGroup|SendTell|ChatFrame_SendTell|RollOnLoot|ConfirmLootRoll|JoinTemporaryChannel)\b/;
+const CALLS = /\b(SendChatMessage|SendAddonMessage|InviteUnit|LFGBrowseUtil_GetInviteActionForResult|ApplyToGroup|SendTell|ChatFrame_SendTell|RollOnLoot|ConfirmLootRoll|JoinTemporaryChannel)\b|C_LFGList\.(Search|CreateListing|UpdateListing|RemoveListing)\b/;
 for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".lua"))) {
   if (GUARDED[f]) continue;
   read(f).split(/\r?\n/).forEach((l, i) => {
