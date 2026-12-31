@@ -350,6 +350,18 @@ Any character can play these (no items, profession or level needed). Restart the
 
 - [ ] 2.56.1 [backlog] [P2] `/run print(PawnIsInitialized, PawnIsReady())` prints `nil true`. With Pawn chosen as the upgrade addon, an item Pawn marks as an upgrade counts as one in Draft Pick, and nothing stays on "loading".
 
+### 2.57 Goals, board and guilds without needless work
+
+- [ ] 2.57.1 [release] [P1] With Goal Getter on: `/draft group`, pick a dungeon for your level: items, bosses and who wants what show as before. No Lua errors.
+- [ ] 2.57.2 [release] [P1] With AtlasLoot on, and Goal Getter off or in a version with the same fix: a few minutes after login LagLens shows Draft Pick near 0 ms a frame while nothing changes, also in a group.
+- [ ] 2.57.3 [release] [P2] Outside a dungeon, `/draft group` open on Auto: pick another dungeon on the board, or change your group's listing. The window shows it within a second.
+- [ ] 2.57.4 [backlog] [P2] In a dungeon with `/draft wants` open: loot an item from the list while a fight goes on. It leaves the list right after the fight.
+- [ ] 2.57.5 [backlog] [P2] Two players with Draft Pick in a group: one opens `/draft group` while the other fights. The other's goals are there within a few seconds. Needs a second player.
+- [ ] 2.57.6 [backlog] [P3] With the legacy goals: a bind on pickup drop that's an upgrade and that no loot addon lists is in `/draft wants` as soon as it drops.
+- [ ] 2.57.7 [release] [P1] Solo, `/draft form`, one dungeon ticked: the proposed classes are the same as before the update. Tick another dungeon, change the Loot weight: no Lua errors, no noticeable hitch.
+- [ ] 2.57.8 [release] [P1] After the first login (snapshot the saved data before it), the Fav/Block tab lists everyone it did before, with the same guilds.
+- [ ] 2.57.9 [backlog] [P2] Target a player in a guild, then right-click them on the board: the menu offers their guild.
+
 ### 2.53 Your own name and group (1.7.0)
 
 - [ ] 2.53.1 [backlog] [P1] Alone, listed for one dungeon: you aren't on Form's list. Chat says "Draft Pick's listing channel works: your own message came back." once per session (chat logging on basic), and after 30 seconds the footer has no "may not be reaching anyone".
