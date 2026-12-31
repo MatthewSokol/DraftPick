@@ -346,6 +346,10 @@ Any character can play these (no items, profession or level needed). Restart the
 
 - [ ] 2.55.1 [backlog] [P2] On a class that uses axes (warrior, hunter, shaman, paladin): rogues on the Form tab still rank as before, with no Lua error. The weapon rule itself is proven by `tools/smoke-wield.lua`.
 
+### 2.56 Pawn as the upgrade addon
+
+- [ ] 2.56.1 [backlog] [P2] `/run print(PawnIsInitialized, PawnIsReady())` prints `nil true`. With Pawn chosen as the upgrade addon, an item Pawn marks as an upgrade counts as one in Draft Pick, and nothing stays on "loading".
+
 ### 2.53 Your own name and group (1.7.0)
 
 - [ ] 2.53.1 [backlog] [P1] Alone, listed for one dungeon: you aren't on Form's list. Chat says "Draft Pick's listing channel works: your own message came back." once per session (chat logging on basic), and after 30 seconds the footer has no "may not be reaching anyone".

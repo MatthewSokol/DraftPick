@@ -69,10 +69,14 @@ EXPECT("2.3 a line for neither: don't care", Tier() == 5, Tier())
 LINES = { { spec = "balance" } }
 EXPECT("2.4 no line for your spec: its own main spec stands in, and says so", Tier() == 2 and ns.WishSpecWarning():find("Restoration") ~= nil)
 ForeverLevelingBiS_API = nil
-PawnIsInitialized, PawnCommon = true, { Scales = { R = { ClassID = 11, SpecID = 4 }, F = { ClassID = 11, SpecID = 2 }, B = { ClassID = 11, SpecID = 1 } } }
+local PAWN_READY = false -- Pawn's own flag is a local of its file: other addons only have PawnIsReady
+PawnIsReady, PawnCommon = function() return PAWN_READY end, { Scales = { R = { ClassID = 11, SpecID = 4 }, F = { ClassID = 11, SpecID = 2 }, B = { ClassID = 11, SpecID = 1 } } }
 local UP = {}
 PawnGetItemData, PawnIsItemAnUpgrade = function() return { Link = "x" } end, function() return UP end
 UP = { { ScaleName = "R", PercentUpgrade = 0.1 } }
+local early = Tier()
+EXPECT("2.4b Pawn still loading: no verdict yet", early ~= 2, early)
+PAWN_READY = true
 EXPECT("2.5 Pawn: your spec's scale is main spec", Tier() == 2 and ns.WishSpecWarning() == nil, Tier())
 UP = { { ScaleName = "F", PercentUpgrade = 0.1 } }
 EXPECT("2.6 the off spec's scale is off spec", Tier() == 4, Tier())

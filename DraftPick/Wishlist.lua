@@ -225,7 +225,7 @@ local SOURCES = {
       end },
     { key = "pawn", text = "Pawn", ready = function() return type(PawnGetItemData) == "function" and type(PawnIsItemAnUpgrade) == "function" end,
       judge = function(f, link, me)
-        if not PawnIsInitialized then return nil, "loading" end
+        if type(PawnIsReady) == "function" and not PawnIsReady() then return nil, "loading" end
         local ok, item = pcall(PawnGetItemData, link)
         if not ok or not item or not item.Link then return nil, "loading" end
         local ok2, info = pcall(PawnIsItemAnUpgrade, item)

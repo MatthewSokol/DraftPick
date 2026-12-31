@@ -98,7 +98,7 @@ for _, name in ipairs({ "DraftPickScanTip", "PawnPrivateTooltip1" }) do
 end
 
 -- 4 Pawn installed: it scans items on its own hidden tooltip while Draft Pick judges upgrades.
-PawnIsInitialized = true
+PawnIsReady = function() return true end
 PawnShouldItemLinkHaveUpgradeArrow = function(link) PawnPrivateTooltip1:SetHyperlink(link); return false end
 FIRE("GROUP_ROSTER_UPDATE"); ns.GoalsChanged(true); RUN_TIMERS()
 Reset(); GameTooltip:SetHyperlink("item:6460")
@@ -118,7 +118,7 @@ C_TooltipInfo = { GetHyperlink = function(link)
   lines[#lines + 1] = { leftText = SECRET }
   return { lines = lines }
 end }
-PawnIsInitialized, PawnShouldItemLinkHaveUpgradeArrow = nil, nil
+PawnIsReady, PawnShouldItemLinkHaveUpgradeArrow = nil, nil
 local ns2 = NewNS()
 Reset()
 FIRE("PLAYER_ENTERING_WORLD"); RUN_TIMERS()
