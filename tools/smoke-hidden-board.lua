@@ -1,5 +1,5 @@
 -- The Group Finder board (Board.lua) while it's hidden: goals, zone and group changes all call RefreshBoard, and
--- ranking takes 30 to 45 ms while you're solo (the class search), listings or not. Hidden, it only remembers that
+-- ranking is costly while you're solo (the class search), listings or not. Hidden, it only remembers that
 -- it's behind; showing it ranks, and so does whisper advice that asks for the Proposed picks (BoardProposed).
 DraftPickDB, DraftPickCharDB = { features = {} }, {}
 PanelTemplates_SelectTab, PanelTemplates_DeselectTab, PanelTemplates_TabResize = function() end, function() end, function() end

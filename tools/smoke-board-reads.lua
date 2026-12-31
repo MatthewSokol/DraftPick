@@ -77,3 +77,49 @@ ns.SetMustHave("poison", true)
 EXPECT("4.1 a must-have ticked: someone in the best group has it", not Cures(before) and Cures(Best()), before .. " / " .. Best())
 ns.SetMustHave("poison", false)
 EXPECT("4.2 and unticked: the group before", Best() == before, Best())
+-- 5 The class search compares each two players once, however many sets they are in, and picks what it always did: the
+-- picks here are from the version that compared them again in every set. A member: class:role:level:relation, then *
+-- for the one Gear for names and + for one who shares goals.
+local GROUPS = { -- Loot's weight, Group makeup's, a goal dungeon or not, your group, the picks for its open seats
+  { 100, 20, true, "WARRIOR:TANK:25:self", "PRIEST WARRIOR ROGUE PALADIN" },
+  { 100, 0, false, "MAGE:DAMAGER:36:self", "WARRIOR DRUID ROGUE PALADIN" },
+  { 100, 0, true, "PALADIN::19:self", "PALADIN WARRIOR ROGUE PALADIN" },
+  { 40, 100, false, "PALADIN:HEALER:50:self PALADIN:DAMAGER:48:party*", "DRUID MAGE WARLOCK" },
+  { 100, 20, true, "MAGE:DAMAGER:30:self WARRIOR:TANK:31:party+", "SHAMAN WARRIOR ROGUE" },
+  { 100, 20, false, "DRUID:HEALER:39:self SHAMAN:HEALER:37:favorite+", "WARRIOR WARRIOR ROGUE" },
+  { 60, 60, true, "WARRIOR:DAMAGER:34:self WARLOCK:DAMAGER:33:guild WARLOCK:DAMAGER:35:friend*+", "WARRIOR PALADIN" },
+  { 80, 30, true, "ROGUE:DAMAGER:58:self MAGE:DAMAGER:60:guild+ PALADIN:HEALER:57:party WARRIOR::60:friend", "SHAMAN" },
+}
+local FACTS = { { slot = "INVTYPE_ROBE", armor = "cloth", stats = { INT = 9 } }, { slot = "INVTYPE_CHEST", armor = "leather", stats = { AGI = 8, STR = 3 } },
+  { slot = "INVTYPE_LEGS", armor = "mail", stats = { STR = 7, INT = 2 } }, { slot = "INVTYPE_WEAPON", weapon = "sword", stats = { AGI = 5 } },
+  { slot = "INVTYPE_2HWEAPON", weapon = "staff", stats = { INT = 11 } }, { slot = "INVTYPE_FINGER", stats = { SPI = 4 } }, { slot = "INVTYPE_HEAD", classes = { MAGE = true, DRUID = true } } }
+local MINE, THEIRS = { items = { [1] = 1, [2] = 2, [3] = 4, [6] = 1, [7] = 2 } }, { items = { [2] = 1, [4] = 2, [5] = 1, [7] = 3 } }
+local party, level, goals, seen, again, made = {}, 21, nil, {}, 0, 0
+UnitLevel, ns.ReadParty, ns.ItemFacts = function() return level end, function() return party end, function(id) return FACTS[id] end
+ns.GoalDungeon, ns.GoalsInUse = function() return goals end, function() return MINE end
+ns.KnownGoals = function(name) return name:find("+", 1, true) and THEIRS or nil end
+for _, f in ipairs({ "Competition", "LootDuplicate" }) do
+  local real = ns[f]
+  ns[f] = function(a, b)
+    local pair = f .. a.role .. a.class .. (b.name or b.role .. b.class)
+    again, seen[pair] = again + (seen[pair] and 1 or 0), true
+    return real(a, b)
+  end
+end
+local kinds = ns.Kinds
+ns.Kinds = function(...) made = made + 1; return kinds(...) end
+for i, g in ipairs(GROUPS) do
+  party, seen, goals = {}, {}, g[3] and "Ruins of Lordaeron" or nil
+  for class, role, lvl, relation, marks in g[4]:gmatch("(%u+):(%u*):(%d+):(%l+)([*+]*)") do
+    party[#party + 1] = { class = class, role = role ~= "" and role or nil, level = tonumber(lvl), relation = relation, focus = marks:find("*", 1, true) ~= nil, name = "P" .. #party .. marks }
+  end
+  level, ns.Lean = party[1].level, function() return g[1], g[2] end
+  local picks = {}
+  Reads(function() for _, sl in ipairs(ns.BuildComp().slots) do if not sl.member then picks[#picks + 1] = sl.pick end end end)
+  EXPECT("5.1." .. i .. " the same picks for " .. g[4], next(seen) and table.concat(picks, " ") == g[5], table.concat(picks, " "))
+end
+EXPECT("5.2 no two players are compared twice in one search", again == 0, again .. " times again")
+EXPECT("5.3 a class is set up once per role, not for every set", made <= 25 * #GROUPS, made .. " times")
+local x = { class = "MAGE", role = "DAMAGER", level = 58, relation = "other", kinds = ns.Kinds("MAGE", "DAMAGER"), name = "Listed" }
+Reads(function() ns.SlotCost(true, x, party) end)
+EXPECT("5.4 outside the search nothing is kept", #party > 0 and x.met == nil)

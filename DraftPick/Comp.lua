@@ -33,15 +33,19 @@ local DUP = 1.5
 
 local function Fit(x) return ns.ROLE_FIT[x.role] and ns.ROLE_FIT[x.role][x.class] or 0 end
 
--- What adding x { class, level, role, kinds } to group costs (lower is better).
+-- What adding x { class, level, role, kinds } to group costs (lower is better). x.met (only the class
+-- search sets it) keeps what x costs beside each player, so no two are compared twice.
 function ns.SlotCost(least, x, group, ctx)
     local cost = 0
     if least then
         local top = ns.TIER.self
         for _, m in ipairs(group) do if m.focus then top = ns.TIER.focus end end
+        local met = x.met
         for _, m in ipairs(group) do
-            cost = cost + ns.Competition(x, m) * ns.TIER[m.focus and "focus" or m.relation]
-                + ns.LootDuplicate(x, m) * DUP * top
+            local p = met and met[m]
+            local gear, dup = p and p[1] or ns.Competition(x, m), p and p[2] or ns.LootDuplicate(x, m)
+            if met and not p then met[m] = { gear, dup } end
+            cost = cost + gear * ns.TIER[m.focus and "focus" or m.relation] + dup * DUP * top
         end
         return cost + 0.01 * Fit(x) -- how well the class plays the role: only to break ties
     end
@@ -69,9 +73,19 @@ end
 -- The best classes for roles (in SLOTS order) around group, weighing Loot (wl) and Group
 -- makeup (wm). Damage slots are searched as combinations, so even a solo player's search is
 -- a few hundred sets. The two costs don't share a scale (loot tiers are 25 times apart), so
--- each set is ranked on each, and the weighted ranks decide.
+-- each set is ranked on each, and the weighted ranks decide. Every set is made of the same
+-- few players, one per role and class, so what two of them cost beside each other is kept (met).
 local function Search(roles, group, level, ctx, wl, wm)
-    local combos, chosen, base = {}, {}, #group
+    local combos, chosen, base, players = {}, {}, #group, {}
+    for _, role in ipairs(roles) do
+        if not players[role] then
+            players[role] = {}
+            for j, class in ipairs(CAN[role]) do
+                local x = Future(class, role, level)
+                x.met, players[role][j] = {}, x
+            end
+        end
+    end
     local function Walk(i, l, m, from)
         if i > #roles then
             local c = { l = l, m = m }
@@ -79,12 +93,12 @@ local function Search(roles, group, level, ctx, wl, wm)
             combos[#combos + 1] = c
             return
         end
-        local list = CAN[roles[i]]
+        local list = players[roles[i]]
         for j = (roles[i] == roles[i - 1]) and from or 1, #list do
-            local x = Future(list[j], roles[i], level)
+            local x = list[j]
             local cl = wl > 0 and ns.SlotCost(true, x, group, ctx) or 0
             local cm = wm > 0 and ns.SlotCost(false, x, group, ctx) or 0
-            chosen[i], group[base + i] = list[j], x
+            chosen[i], group[base + i] = x.class, x
             Walk(i + 1, l + cl, m + cm, j)
             group[base + i] = nil
         end

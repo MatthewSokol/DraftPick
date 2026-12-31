@@ -409,8 +409,8 @@ local function Refill()
     ns.RefreshWhispers()
 end
 
--- Hidden, it only notes that it's behind: showing it ranks (OnShow), and so does BoardProposed. Ranking takes
--- about 30 to 45 ms while you're solo (the class search), and goals, zone and group changes all come through here.
+-- Hidden, it only notes that it's behind: showing it ranks (OnShow), and so does BoardProposed. Ranking is its
+-- costliest step (the class search, most while you're solo), and goals, zone and group changes all come through here.
 function ns.RefreshBoard()
     if not board then return end
     if ns.ForgetGoalDungeon then ns.ForgetGoalDungeon() end -- the dungeon may have just been picked
