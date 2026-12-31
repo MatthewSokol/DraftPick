@@ -314,13 +314,9 @@ end
 
 local function Usable(f) return (f.minLevel or 0) <= (UnitLevel("player") or 1) end
 
--- Ranks the drops of every dungeon for your level, a few items at a time so it never hitches.
-local afterTour -- the tour swaps in its own dungeon, spec and source: your lists are ranked once it ends
-local function Build()
-    if ns.IsDemo and ns.IsDemo() then afterTour = true; return end
-    if building then queued = true; return end
-    building, queued = true, false
-    local ids, seen, at, new = {}, {}, 1, {}
+-- The drops of every dungeon for your level, each once.
+local function Drops()
+    local ids, seen = {}, {}
     for _, d in ipairs(ns.GoalDungeons()) do
         if d.min and not d.raid and ns.LevelFits(d.min, d.max, ns.GoalTopBossLevel(d.key)) then
             for _, e in ipairs(ns.GoalLoot(d.key)) do
@@ -328,9 +324,19 @@ local function Build()
             end
         end
     end
+    return ids
+end
+-- Ranks them, a few items at a time so it never hitches, and not in a fight.
+local afterTour -- the tour swaps in its own dungeon, spec and source: your lists are ranked once it ends
+local function Build()
+    if ns.IsDemo and ns.IsDemo() then afterTour = true; return end
+    if building then queued = true; return end
+    building, queued = true, false
+    local ids, at, new = nil, 1, {}
     local function Step()
         if ns.IsDemo and ns.IsDemo() then building, afterTour = false, true; return end -- the tour's spec and source would judge the rest
         if InCombatLockdown and InCombatLockdown() then return C_Timer.After(2, Step) end
+        if not ids then ids, queued = Drops(), false; return C_Timer.After(0.05, Step) end -- with all that changed until now
         for _ = 1, 4 do
             local f = ids[at] and ns.ItemFacts(ids[at])
             at = at + 1

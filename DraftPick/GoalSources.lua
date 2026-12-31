@@ -70,6 +70,7 @@ function ns.GoalSource() local s, missing = InUse(); return s.key, missing end
 local memo, broken = {}, {}
 -- What a source says; Draft Pick's own when it breaks.
 local function Read(s, key)
+    if s.key == "own" then return ns.MyGoals(key) end
     local ok, g = pcall(s.read, key)
     if not ok then
         if not broken[s.key] then broken[s.key] = true; ns.Log("basic", "couldn't read goals from " .. s.text .. ": " .. tostring(g)) end
@@ -80,17 +81,31 @@ local function Read(s, key)
 end
 -- Your goals in a dungeon as the ranking and the group get them. Nil: none, or not known yet.
 function ns.GoalsInUse(key)
-    local s = InUse()
-    if s.key == "own" or (ns.IsDemo and ns.IsDemo()) then return ns.MyGoals(key) end
+    if ns.IsDemo and ns.IsDemo() then return ns.MyGoals(key) end
     if not key or not ns.Feature("goals") then return nil end
-    local m, stamp = memo[key], ns.LootStamp and ns.LootStamp()
+    local s, m, stamp = InUse(), memo[key], ns.LootStamp and ns.LootStamp()
     if not m or m.source ~= s.key or m.stamp ~= stamp then -- (stamp: a loot addon's data came in)
         m = { source = s.key, stamp = stamp, goals = Read(s, key) }
         memo[key] = m
     end
     return m.goals
 end
-ns.OnGoalsChanged(function() memo = {} end)
+
+-- In a fight your goals stay as they were, for the lists, the ranking and the group's questions: what changes then counts
+-- once it's over. Only goals that weren't known yet, or had items or upgrades still loading, are worked out again at once.
+local late = false -- something changed in this fight
+local function Unfinished(g)
+    for _, item in ipairs(g and g.list or {}) do if item.why == "loading" then return true end end
+    return not g
+end
+ns.OnGoalsChanged(function()
+    late = InCombatLockdown and InCombatLockdown()
+    if not late then memo = {}; return end
+    for key, m in pairs(memo) do if Unfinished(m.goals) then memo[key] = nil end end
+end)
+local after = CreateFrame("Frame")
+pcall(after.RegisterEvent, after, "PLAYER_REGEN_ENABLED")
+after:SetScript("OnEvent", function() if late then ns.GoalsChanged() end end)
 
 local function Installed(folder)
     local get = (C_AddOns and C_AddOns.GetAddOnInfo) or GetAddOnInfo

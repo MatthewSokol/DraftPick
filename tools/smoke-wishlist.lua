@@ -236,3 +236,26 @@ Drop(19); RUN_TIMERS(); local back = Tiers()[19]
 I[19] = { "Dropped Ring", "INVTYPE_FINGER", 4, 0, 25, 18, 30 }; FIRE("GET_ITEM_INFO_RECEIVED", 19, true); RUN_TIMERS()
 EXPECT("7.5 one that drops is in this game: on the list again, with its tier once its data is here", not t[19] and back == 5 and Tiers()[19] == 1,
   table.concat({ tostring(t[19]), tostring(back), tostring(Tiers()[19]) }, " "))
+
+-- 8 In a fight your goals stay as they were (GoalSources.lua), except where an item was still loading.
+local fight = true
+InCombatLockdown = function() return fight end
+C_Item.RequestLoadItemDataByID = function() end
+AtlasLoot.ItemDB.Storage.AtlasLootClassic_DungeonsAndRaids = { DM = { name = "The Deadmines", items = { { name = "Ghost", { { 1, 24 } } } } } }
+local function Mine(id) return ns.GoalsInUse(KEY).items[id] end
+local before = Mine(24)
+I[24] = { "Slow Cape", "INVTYPE_CLOAK", 4, 1, 25, 18, 9 }; FIRE("GET_ITEM_INFO_RECEIVED", 24, true); RUN_TIMERS()
+local came = Mine(24)
+DraftPickCharDB.goalPassed = { [24] = true }; ns.GoalsChanged(true)
+local during = Mine(24); fight = false; ns.GoalsChanged(true)
+EXPECT("8.1 one that comes in the fight counts at once, one you pass on after that stays until its end", not before and came == 1 and during == 1 and not Mine(24),
+  table.concat({ tostring(before), tostring(came), tostring(during), tostring(Mine(24)) }, " "))
+RUN_TIMERS()
+local made, after, at, together, List = 0, 0, nil, false, ns.GoalLoot -- (the other dungeon's list: only the ranking makes it)
+ns.GoalLoot = function(key) if fight then made = made + 1 elseif key ~= KEY then after, at = after + 1, NOW end return List(key) end
+ForeverLevelingBiS_API.GetGain = function(...) together = together or NOW == at; return Gain(...) end
+fight, I[12][7] = true, 10; for _ = 1, 3 do FIRE("PLAYER_EQUIPMENT_CHANGED", 1) end RUN_TIMERS()
+local kept = Mine(1); fight = false; RUN_TIMERS()
+EXPECT("8.2 new gear in the fight: ranked again after it, once, and no lists made in it", made == 0 and after == 1 and kept == 1 and Mine(1) == 2,
+  table.concat({ made, after, tostring(kept), tostring(Mine(1)) }, " "))
+EXPECT("8.3 the lists are made first, the items are judged from the next moment on", after == 1 and not together)
