@@ -345,6 +345,20 @@ Any character can play these (no items, profession or level needed). Restart the
 ### 2.55 Rogues and one-handed axes
 
 - [ ] 2.55.1 [backlog] [P2] On a class that uses axes (warrior, hunter, shaman, paladin): rogues on the Form tab still rank as before, with no Lua error. The weapon rule itself is proven by `tools/smoke-wield.lua`.
+### 2.54 2.0's window (dev only)
+
+What the game answers is also saved, so after a `/reload` Claude reads it from disk. New files: needs a full restart first. List only for something you'd really run: the listing is real.
+
+- [ ] 2.54.1 [backlog] [P1] The Group Finder key opens Draft Pick's board in place of Blizzard's window; pressing it again, Escape and the X close it. The minimap button too.
+- [ ] 2.54.2 [backlog] [P1] Other addons' tabs sit on the board's right edge and work. The Weights panel opens clear of them.
+- [ ] 2.54.3 [backlog] [P1] Tick a dungeon in the Dungeon list before searching, then Search (bottom left): the bar says how many it found and the board fills.
+- [ ] 2.54.4 [backlog] [P1] List...: the List tab opens with that dungeon ticked and Blizzard's comment box. Type a comment, List: the bar shows "Listed: ..." and the Form tab comes back.
+- [ ] 2.54.5 [backlog] [P1] Edit..., change the comment, Update; then Unlist: the bar follows both.
+- [ ] 2.54.6 [backlog] [P1] Blizzard's (bottom right): its own window, with your listing, comment box and tabs as always. Back to Draft Pick returns. No Lua errors while clicking through its pages.
+- [ ] 2.54.7 [backlog] [P1] In a fight: the key opens and closes the window.
+- [ ] 2.54.8 [backlog] [P2] Blizzard's side tabs: Create Listing opens List, the browser opens Form, Who shows its own page.
+- [ ] 2.54.9 [backlog] [P2] Category Raids: Search answers.
+- [ ] 2.54.10 [backlog] [P2] `/draft replace`: Blizzard's window is back with the board beside it; again: Draft Pick. `/draft blizzard` opens Blizzard's.
 
 ### 2.53 Your own name and group (1.7.0)
 

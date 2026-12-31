@@ -70,4 +70,5 @@ Rows.lua
 #@do-not-package@
 DemoShots.lua
 Finder.lua
+FinderWindow.lua
 #@end-do-not-package@

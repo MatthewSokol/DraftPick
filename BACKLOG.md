@@ -445,7 +445,7 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     when 2.0.0 ships (was: off at first, other categories and Who left in
     Blizzard's window).
   - 23.3 P1 (it blocks the rest) In-game trial, dev builds only
-    (`/draft trial`, TESTING 2.54): search, list, update and unlist from our
+    (TESTING 2.54): the board fills Blizzard's window; search, list, update and unlist from our
     own buttons (one click each); Blizzard's comment box shown in our window
     (addons can't write in it); taking over the key and minimap button, also
     in combat. If listing fails, stop there.

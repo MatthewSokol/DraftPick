@@ -165,7 +165,7 @@ function ns.ShowWeights(show)
     if not board then return end
     if not popup then Create(board); ns.DemoMark(popup, "BOTTOMLEFT", "TOPLEFT", 12, 2) end
     popup:ClearAllPoints()
-    popup:SetPoint("TOPLEFT", board, "TOPRIGHT", 4, 0)
+    popup:SetPoint("TOPLEFT", board, "TOPRIGHT", ns.SideGap and ns.SideGap() or 4, 0)
     popup:Show()
     ns.RefreshRadar()
 end
@@ -175,6 +175,7 @@ function ns.CreateRadar(board)
     b:SetSize(70, 20)
     b:SetPoint("TOPRIGHT", board, "TOPRIGHT", -10, -8)
     b:SetText("Weights")
+    board.weights = b
     b:SetScript("OnClick", function() ns.ShowWeights(not (popup and popup:IsShown())) end)
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")

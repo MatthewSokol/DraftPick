@@ -569,15 +569,22 @@ without Draft Pick see your listing as before, and you see theirs. (The user,
   beside it as in 1.x.
 - 23.2 Escape hatch, whatever the settings: a button that opens Blizzard's own
   window, one there that comes back, and a slash command in case ours breaks.
-- 23.3 One window: the board grows a List tab and a Who tab on the same strip
-  as Form, Join or Merge, Fav/Block and Goals.
+- 23.3 One window, and it is Blizzard's: the board fills the game's own Group
+  Finder window instead of opening another (the user, 2026-12-31: Draft Pick's
+  own look, and other addons' tabs must attach to it). Blizzard's pages stay
+  shown underneath, see-through. So tabs and panels other addons attach to that
+  window sit on ours, the key, Escape and the minimap button work as the game
+  made them, in a fight too, and nothing needs intercepting. Blizzard's side
+  tabs open our List tab, the ranking and, until ours is built, its Who list.
+  The board grows a List tab on its strip and a bar along the bottom, on every
+  tab: category, Search, your listing, List or Update, Unlist, Blizzard's.
 - 23.4 One click, one action, as everywhere: a click searches, or lists, or
   updates, or unlists. The game itself allows these calls only from a click or
   a key press. (After you list, Blizzard's own hidden window searches again by
   itself, as it always has.)
-- 23.5 Never written over: Blizzard's functions, frames' fields and key
-  bindings. The key is taken with an override binding, which the game drops
-  when Draft Pick is off and which can't change during a fight.
+- 23.5 Never written over: Blizzard's functions, its frames' fields and key
+  bindings. The takeover only sets sizes, places and see-through, and reads
+  clicks; writing its fields would taint how it reads the listings.
 - 23.6 The comment box is Blizzard's, shown inside our window: the game doesn't
   let an addon write in it. It goes back whenever Blizzard's window opens.
 - 23.7 Only the group's leader can list; others see the listing, not the
@@ -603,7 +610,7 @@ Better than the game's (to settle with the user as each is built):
 - 23.9 Pressing the key opens the window on your last search and dungeon.
 - 23.10 Your listing, its age and Unlist stay in view while you browse.
 
-Order of work: BACKLOG 23. First a trial in the game (dev builds only:
-`/draft trial`), because the documentation marks search, list and update as
-restricted without saying to what. If the game refuses them from our buttons,
-the plan stops there.
+Order of work: BACKLOG 23. Dev builds only until it's complete. It is also the
+trial: the documentation marks search, list and update as restricted without
+saying to what, so the bar's answers show whether the game takes them from our
+buttons. If it refuses them, the plan stops there.
