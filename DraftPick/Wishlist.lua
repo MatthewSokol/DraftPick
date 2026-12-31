@@ -419,7 +419,7 @@ function ns.AutoTier(id, f, professions, link)
         -- What it makes binds to you: the recipe is worth what that item is.
         local made = ns.RecipeProduct(id)
         local m = made and ns.ItemFacts(made)
-        if made and not m then return 5, "loading" end
+        if made and not m and not ns.ItemMissing(made) then return 5, "loading" end
         if m and not m.recipe and m.bop and ns.WearableSlot(m.slot) then
             local tier, why = ns.AutoTier(made, m, professions)
             return tier, "makes " .. m.name .. ": " .. why .. at

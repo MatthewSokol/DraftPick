@@ -10,6 +10,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **New drops:** a drop that none of your loot addons list wasn't on your goals until something else changed, so your group didn't hear that you want it. It's there now as soon as it drops.
 - **Slow upgrade addons:** when the addon that tells what's an upgrade was still loading for more than a few seconds, tiers could stay wrong until your gear or level changed. Draft Pick now asks it again for a minute and a half.
 - **Group's goals on Auto:** with the window open, it didn't always follow when your group was listed for another dungeon or you picked one on the board. It does now, within a second.
+- **Items that aren't in WoW Forever:** AtlasLoot lists some items the game doesn't have. Once your goals were in use, Draft Pick kept asking the server for them, and worked your goals out again after every answer, also in fights, for as long as you played. It now stops after a few tries and leaves them off the lists.
 
 ## [1.7.0] - 2026-12-31
 

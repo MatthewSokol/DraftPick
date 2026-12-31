@@ -33,11 +33,12 @@ ITEM_LINES[10], ITEM_LINES[11] = { "Classes: Mage" }, { "Use: Do a thing." }
 C_Item = {
   GetItemInfo = function(id)
     id = tonumber(id) or tonumber(tostring(id):match("item:(%d+)"))
-    local i = I[id]; if not i then return end
+    local i = I[id]; if not i then C_Item.RequestLoadItemDataByID(id) return end -- the game's own look asks the server too
     return i[1], "item:" .. id, 3, i[5], i[6], nil, nil, nil, i[2], 1, nil, i[3], i[4]
   end,
   GetItemInfoInstant = function(id) local i = I[id]; if i then return id, "x", i[3] == 9 and (i[4] == 1 and "Leatherworking" or "Tailoring") or "Armor", i[2], nil, i[3] end end,
-  GetItemStats = function() return {} end,
+  GetItemStats = function() return {} end, RequestLoadItemDataByID = function() end,
+  IsItemDataCachedByID = function(id) return I[id] ~= nil end,
 }
 local function Loot(...) local out = {}; for _, id in ipairs({ ... }) do out[#out + 1] = { id, I[id][1], nil, 3 } end return out end
 ForeverDungeonJournal_NS = { DB = {
@@ -202,3 +203,36 @@ Is("6.7 what changed in the tour counts after it", Tiers(), { [1] = 1, [2] = 2 }
 ns = LOAD_FILES({ "Data.lua", "Advanced.lua", "Items.lua", "GoalData.lua", "LootSources.lua", "Spec.lua", "Wishlist.lua", "Goals.lua", "GoalSources.lua", "GoalsComm.lua", "GoalsUse.lua", "Demo.lua" }, NewNS()); Setters(ns)
 ns.DemoStart(); ns.SetOffSpec("none"); ns.AutoTier(6, ns.ItemFacts(6), ns.MyProfessions(), "item:6"); ns.DemoStop(); Tiers(); RUN_TIMERS()
 Is("6.8 the same when nothing was ranked before the tour", Tiers(), { [1] = 1, [3] = 3, [4] = 4 })
+
+-- 7 AtlasLoot lists items this game doesn't have. It answers no (20), nothing (21) or yes without the item (22); 23's answer takes long.
+-- Dungeon Journal lists one too (19: no).
+local SAYS, asked, way, work, listed = { [19] = false, [20] = false, [22] = true }, {}, {}, 0, ns.GoalLoot
+C_Timer.After = function(secs, fn) After(secs, function() NOW = NOW + secs; fn() end) end
+C_Item.RequestLoadItemDataByID = function(id)
+  if way[id] then return end -- one question at a time goes out for an item
+  way[id], asked[id] = true, (asked[id] or 0) + 1
+  if id ~= 23 then C_Timer.After(0.1, function() way[id] = nil; FIRE("GET_ITEM_INFO_RECEIVED", id, SAYS[id]) end) end
+end
+C_Item.GetItemQualityByID = function(id) work = work + 1; if not I[id] then C_Item.RequestLoadItemDataByID(id) end return I[id] and 3 end
+ns.GoalLoot = function(key) work = work + 1; return listed(key) end
+AtlasLoot = { ItemDB = { Storage = { AtlasLootClassic_DungeonsAndRaids = {
+  DM = { name = "The Deadmines", LevelRange = { 10, 17, 26 }, items = { { name = "Ghost", { { 1, 20 }, { 2, 21 }, { 3, 22 }, { 4, 23 } } } } } } } } }
+table.insert(ForeverDungeonJournal_NS.DB[KEY].bosses[1].loot, { 19, "Ghost", nil, 3 })
+ns.GoalsChanged(true); RUN_TIMERS()
+local most = math.max(asked[19], asked[20], asked[21], asked[22])
+EXPECT("7.1 the game is asked for each a few times at most, whatever it answers", most <= 4, most)
+work = 0; RUN_TIMERS()
+EXPECT("7.2 then nothing is worked out again", work == 0, work)
+listed(KEY); local t = Tiers()
+local gone = not (t[19] or t[20] or t[21] or t[22])
+EXPECT("7.3 they leave the lists and aren't asked about again; one still on its way stays", gone and work == 1 and t[23] == 5 and t[1] == 1, work)
+for id = 20, 23 do I[id] = { "Late " .. id, "INVTYPE_FINGER", 4, 0, 25, 18, id } end
+for id = 20, 23 do FIRE("GET_ITEM_INFO_RECEIVED", id, true) end
+RUN_TIMERS(); work = 0; RUN_TIMERS(); t = Tiers()
+EXPECT("7.4 the ones that come after all are back, with their tiers", gone and work == 0 and t[23] == 1 and t[22] == 1 and t[21] == 2 and t[20] == 2,
+  table.concat({ work, tostring(t[20]), tostring(t[21]), tostring(t[22]), tostring(t[23]) }, " "))
+way[19] = true -- no answer this time
+Drop(19); RUN_TIMERS(); local back = Tiers()[19]
+I[19] = { "Dropped Ring", "INVTYPE_FINGER", 4, 0, 25, 18, 30 }; FIRE("GET_ITEM_INFO_RECEIVED", 19, true); RUN_TIMERS()
+EXPECT("7.5 one that drops is in this game: on the list again, with its tier once its data is here", not t[19] and back == 5 and Tiers()[19] == 1,
+  table.concat({ tostring(t[19]), tostring(back), tostring(Tiers()[19]) }, " "))

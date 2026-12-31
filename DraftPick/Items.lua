@@ -8,6 +8,7 @@ local _, ns = ...
 local Info = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local Instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
 local Stats = (C_Item and C_Item.GetItemStats) or GetItemStats
+local Here = (C_Item and C_Item.IsItemDataCachedByID) or function() return false end -- told without asking the server
 
 local WEAPON = { [0] = "axe", [1] = "axe", [2] = "bow", [3] = "gun", [4] = "mace", [5] = "mace", [6] = "polearm",
     [7] = "sword", [8] = "sword", [10] = "staff", [13] = "fist", [15] = "dagger", [16] = "thrown", [18] = "crossbow", [19] = "wand" }
@@ -79,20 +80,51 @@ local function TipLines(id)
 end
 
 local cache, pending, loaded = {}, {}, {}
+-- Loot lists name items this game doesn't have. One the server says no to, or that two questions bring nothing for, isn't
+-- asked for again until you log in or /reload: each answer refreshes everything, which would ask again, without end.
+-- One that comes after all, or drops, counts again at once.
+local asks, missing, vain = {}, {}, {} -- questions, false in missing once it dropped, and late answers that brought nothing
+function ns.ItemMissing(id) return missing[id] == true end
+local function GaveUp(id) return missing[id] or (asks[id] or 0) > 2 end
+-- It dropped, so this game has it, whatever the server says. True when it counted as missing until now.
+function ns.ItemDropped(id)
+    local was = ns.ItemMissing(id)
+    if was then asks[id], vain[id] = nil, nil end
+    missing[id] = false
+    return was
+end
+
+local waiting = false
+local function Loaded()
+    if waiting then return end
+    waiting = true -- one refresh for a burst of items
+    C_Timer.After(0.5, function()
+        waiting = false
+        for _, fn in ipairs(loaded) do fn() end
+    end)
+end
 
 -- { id, name, link, quality, ilvl, minLevel, slot (equip location), icon, weapon ("sword"...),
 -- armor ("cloth"... "shield", "libram"...), stats { STR, AGI, INT, SPI, STA }, recipe (its
 -- profession), skill (the rank it takes), classes ({ MAGE = true } for a class item), use, set, bop }. nil until the game
--- has the item: it's asked for then, and ns.OnItemsLoaded's functions run when it comes.
+-- has the item: it's asked for then, and ns.OnItemsLoaded's functions run when it comes or turns out missing.
 function ns.ItemFacts(id)
     if type(id) ~= "number" or not Info then return nil end
     if cache[id] then return cache[id] end
+    if missing[id] and not Here(id) then return nil end
     local name, link, quality, ilvl, minLevel, _, _, _, slot, icon, _, classID, subclassID = Info(id)
     if not name then
+        if GaveUp(id) then return nil end
+        if not pending[id] then asks[id] = (asks[id] or 0) + 1 end
+        if GaveUp(id) then
+            if missing[id] == nil then missing[id] = true; Loaded() end
+            return nil
+        end
         pending[id] = true
         if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
         return nil
     end
+    if GaveUp(id) then missing[id], asks[id] = nil, nil; Loaded() end -- it came after all: back on the lists
     local f = { id = id, name = name, link = link, quality = quality, ilvl = ilvl, minLevel = minLevel, slot = slot,
         icon = icon, stats = {} }
     if classID == 2 then f.weapon = WEAPON[subclassID] or "other"
@@ -114,18 +146,16 @@ end
 
 function ns.OnItemsLoaded(fn) loaded[#loaded + 1] = fn end
 
-local waiting = false
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-ev:SetScript("OnEvent", function(_, _, id)
-    if not pending[id] then return end
+ev:SetScript("OnEvent", function(_, _, id, success)
+    if not pending[id] then -- late: is it here after all? Not without end: looking can ask the server again
+        if GaveUp(id) and success ~= false and (vain[id] or 0) < 9 and not ns.ItemFacts(id) then vain[id] = (vain[id] or 0) + 1 end
+        return
+    end
     pending[id] = nil
-    if waiting then return end
-    waiting = true -- one refresh for a burst of items
-    C_Timer.After(0.5, function()
-        waiting = false
-        for _, fn in ipairs(loaded) do fn() end
-    end)
+    if success == false and missing[id] == nil then missing[id] = true end
+    Loaded()
 end)
 
 function ns.RecipeKnown(id)
