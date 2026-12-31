@@ -207,7 +207,7 @@ function ns.GoalDungeonRange(key)
 end
 
 -- Lists of item ids into Add(id, name, boss, quality): each green or better item (or one whose
--- quality isn't known yet) and recipe, without quest items. skip[id]: left out.
+-- quality isn't known yet) and recipe, without quest items and what this game doesn't have. skip[id]: left out.
 local function Lister(skip, Add)
     local _, m = Master()
     local Quality = (C_Item and C_Item.GetItemQualityByID) or function() end
@@ -215,9 +215,11 @@ local function Lister(skip, Add)
     local facts = type(m) == "table" and type(m.classicItems) == "table" and m.classicItems or {}
     return function(ids, boss)
         for _, id in ipairs(type(ids) == "table" and ids or {}) do
-            local c = facts[id]
-            local quality = c and tonumber(c[2]) or tonumber((Quality(id)))
-            if not skip[id] and ((quality or 2) >= 2 or ns.IsRecipe(id)) and select(6, Instant(id)) ~= 12 then Add(id, c and c[1], boss, quality) end
+            if not (skip[id] or ns.ItemMissing(id)) then -- before Quality: that asks the server too
+                local c = facts[id]
+                local quality = c and tonumber(c[2]) or tonumber((Quality(id)))
+                if ((quality or 2) >= 2 or ns.IsRecipe(id)) and select(6, Instant(id)) ~= 12 then Add(id, c and c[1], boss, quality) end
+            end
         end
     end
 end
@@ -251,7 +253,7 @@ end
 function ns.GoalLoot(key)
     local out, at, source = {}, {}, nil
     local function Add(id, name, boss, quality)
-        if type(id) ~= "number" then return end
+        if type(id) ~= "number" or ns.ItemMissing(id) then return end
         local i = at[id]
         if i then
             if boss ~= "" and not (", " .. out[i].boss .. ","):find(", " .. boss .. ",", 1, true) then
@@ -346,6 +348,7 @@ local function Learn(link)
     local key = ns.CurrentDungeonKey()
     local id = key and tonumber(link:match("item:(%d+)"))
     if not id then return end
+    if ns.ItemDropped(id) then ns.WishAskAgain() end -- your lists lacked it because it counted as missing
     local facts = ns.ItemFacts(id)
     if not (ns.IsRecipe(id) or (facts and facts.bop and (facts.quality or 0) >= 2)) then return end
     local l = Learned()
