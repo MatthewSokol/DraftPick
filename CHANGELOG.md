@@ -8,6 +8,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Rogues and axes:** Draft Pick treated one-handed axes as something a rogue can't use. WoW Forever's rogues can, so rogues now count as wanting them.
 - **Pawn:** with Pawn as the upgrade addon, Draft Pick waited for it for ever and never marked an item as an upgrade. It now uses Pawn's answers.
 - **New drops:** a drop that none of your loot addons list wasn't on your goals until something else changed, so your group didn't hear that you want it. It's there now as soon as it drops.
+- **Slow upgrade addons:** when the addon that tells what's an upgrade was still loading for more than a few seconds, tiers could stay wrong until your gear or level changed. Draft Pick now asks it again for a minute and a half.
 
 ## [1.7.0] - 2026-12-31
 

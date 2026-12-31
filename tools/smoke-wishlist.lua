@@ -150,6 +150,17 @@ DraftPickDB.wishSource = nil
 ForeverLevelingBiS_API = FLB; ns.SetOffSpec("none"); RUN_TIMERS()
 Is("3.4 no off spec", Tiers(), { [1] = 1, [3] = 5 })
 ns.SetOffSpec("all"); RUN_TIMERS()
+-- An upgrade addon that's still loading.
+local Gain, asks, busy = ForeverLevelingBiS_API.GetGain, 0, 0 -- busy: until when it is
+ForeverLevelingBiS_API.GetGain = function(...) asks = asks + 1; if NOW < busy then return nil, true end return Gain(...) end
+local function Gear(secs) busy = NOW + secs; ns.WishStale() end
+local right = { [1] = 1, [2] = 2, [3] = 3, [4] = 4, [7] = 2 }
+Timed(true)
+Gear(60); WAIT(120); Is("3.5 busy for a minute after new gear: asked again until it answers, then ranked", Tiers(), right)
+Gear(1000); WAIT(200); asks = 0; WAIT(600); EXPECT("3.6 one that never answers isn't asked without end", asks == 0, asks)
+Gear(1000); WAIT(55); Gear(5); WAIT(25); Is("3.7 a new change starts from the beginning", Tiers(), right)
+told = 0; WAIT(60); EXPECT("3.8 and what was still planned before it is off", told == 0, told)
+Timed(false); ForeverLevelingBiS_API.GetGain = Gain
 
 -- 4 Sharing: off spec items only in T, which older versions skip
 FIRE("GROUP_ROSTER_UPDATE")
