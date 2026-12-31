@@ -29,6 +29,7 @@ local function Counts()
     local n = {}
     local demo = ns.IsDemo and ns.IsDemo() and ns.DemoDungeon()
     if demo then n[demo] = ns.DemoListings(); return n end
+    for _, id in ipairs(ns.WindowActivities and ns.WindowActivities() or {}) do n[id] = 0 end -- 2.0's window: pick before you search
     local results = LFGBrowseFrame and LFGBrowseFrame.results
     if type(results) ~= "table" or not ns.Readable(results) then return n end
     if counted and countedOf == results and countedAt == GetTime() then return counted end
@@ -48,6 +49,8 @@ local function Picks()
     return db.dungeons or {}
 end
 function ns.DungeonPicked(id) return Picks()[id] == true end
+
+local function AllText() return ns.WindowAllText and ns.WindowAllText() or "All dungeons" end
 
 -- The picked dungeons' activity ids that are in the current results, by name; none: all dungeons.
 function ns.PickedDungeons()
@@ -119,7 +122,7 @@ function ns.DungeonChoices()
     if not next(counts) and not (ns.IsDemo and ns.IsDemo()) then -- nothing listed for a dungeon: usually no category yet
         return { { value = 0, text = NO_CATEGORY, tip = NO_CATEGORY_TIP } }
     end
-    local list = { { value = 0, text = "All dungeons", tip = "Everyone in your Group Finder search." } }
+    local list = { { value = 0, text = AllText(), tip = "Everyone in your Group Finder search." } }
     local only = ns.OnlyMyLevel()
     for id in pairs(counts) do
         if not only or ns.DungeonPicked(id) or Fits(id) then ids[#ids + 1] = id end
@@ -135,7 +138,7 @@ end
 function ns.PickedDungeonText()
     local ids = ns.PickedDungeons()
     if ids[1] then return Name(ids[1]) .. (#ids > 1 and " +" .. (#ids - 1) or "") end
-    return (next(Counts()) or (ns.IsDemo and ns.IsDemo())) and "All dungeons" or NO_CATEGORY
+    return (next(Counts()) or (ns.IsDemo and ns.IsDemo())) and AllText() or NO_CATEGORY
 end
 
 -- Whether a listing (its activity ids) is for one of the dungeons in want, and (only) for

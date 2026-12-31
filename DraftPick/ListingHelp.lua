@@ -52,6 +52,12 @@ local function ShowCopy(text)
     copy.box:HighlightText()
 end
 
+function ns.CopyListingComment()
+    local text = ns.ListingComment()
+    if not text then return ns.Print("your group is full: nothing to look for.") end
+    ShowCopy(text)
+end
+
 local function AddButton()
     local view = LFGListingFrame and LFGListingFrame.ActivityView
     local comment = view and view.Comment
@@ -60,11 +66,7 @@ local function AddButton()
     b:SetSize(140, 20)
     b:SetPoint("BOTTOMRIGHT", comment, "TOPRIGHT", 0, 2)
     b:SetText("Draft Pick comment")
-    b:SetScript("OnClick", function()
-        local text = ns.ListingComment()
-        if not text then return ns.Print("your group is full: nothing to look for.") end
-        ShowCopy(text)
-    end)
+    b:SetScript("OnClick", ns.CopyListingComment)
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText("Suggests a comment from your target group, ready to copy:\n" .. (ns.ListingComment() or "(group full)"), 1, 1, 1, 1, true)

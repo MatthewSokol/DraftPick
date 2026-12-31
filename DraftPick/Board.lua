@@ -44,15 +44,17 @@ local STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t " -- a
 -- "form", "join" (only while you're not in a group), "merge" (only while you are), "goals"
 -- (instance goals) or "lists" (favorites and block lists), each of the last two only while its
 -- feature is on.
+local function InWindow() return ns.Embedded and ns.Embedded() or false end -- 2.0: the board fills the Group Finder's window (FinderWindow.lua)
 function ns.BoardView()
     local v = DraftPickCharDB and DraftPickCharDB.view
     if v == "goals" and ns.Feature("goals") then return "goals" end
+    if v == "list" and InWindow() then return "list" end
     if v == "lists" and ns.Feature("blocks") then return "lists" end
     if v == "join" and not IsInGroup() then return "join" end
     if v == "merge" and IsInGroup() then return "merge" end
     return "form"
 end
-local TABS = { { "form", "Form" }, { "join", "Join" }, { "merge", "Merge" }, { "goals", "Goals" }, { "lists", "Fav/Block" } }
+local TABS = { { "form", "Form" }, { "join", "Join" }, { "merge", "Merge" }, { "list", "List" }, { "goals", "Goals" }, { "lists", "Fav/Block" } }
 local FLAG = { goals = "goals", lists = "blocks" } -- tabs shown only while their feature is on
 local selectedID -- the selected listing; kept in step with Blizzard's own list
 local controls = {}
@@ -362,7 +364,8 @@ local function Refill()
     local x = board.tabsOnTop and 48 or 6 -- tabs on top start clear of the round icon
     for _, t in ipairs(board.tabs or {}) do
         local usable = t.view == "form" or FLAG[t.view] ~= nil or (t.view == "join") ~= IsInGroup()
-        t:SetShown(not FLAG[t.view] or ns.Feature(FLAG[t.view]))
+        if t.view == "list" then usable = true; t:SetShown(InWindow())
+        else t:SetShown(not FLAG[t.view] or ns.Feature(FLAG[t.view])) end
         if t:IsShown() then -- side by side, with no gap where a feature's tab is hidden
             t:ClearAllPoints()
             if board.tabsOnTop then t:SetPoint("BOTTOMLEFT", board, "TOPLEFT", x, -2)
@@ -381,7 +384,8 @@ local function Refill()
     end
     ns.ShowBoardGoals(board, view == "goals")
     ns.ShowBoardLists(board, view == "lists")
-    if FLAG[view] then return end
+    if ns.ShowBoardList then ns.ShowBoardList(board, view == "list"); ns.RefreshBar() end
+    if FLAG[view] or view == "list" then return end
     if view ~= "form" then
         local groups
         groups, elsewhere = ns.FilterByDungeon(ns.ReadAllGroups())
@@ -422,20 +426,24 @@ end
 
 function ns.SetView(view)
     if FLAG[view] and not ns.NeedFeature(FLAG[view]) then return end
+    if view == "list" and not InWindow() then return end
     if view == "join" and IsInGroup() then return ns.Print("you're in a group: Join is for finding a group while you're solo (try Merge).") end
     if view == "merge" and not IsInGroup() then return ns.Print("you're solo: Merge is for groups (try Join).") end
     DraftPickCharDB = DraftPickCharDB or {}
     DraftPickCharDB.view = view
+    if view == "form" or view == "join" or view == "merge" then DraftPickCharDB.lastRanking = view end
     offset = 0
     ns.RefreshBoard()
 end
 
 -- A page over the board's rows for a tab that isn't a ranking (Goals, Fav/Block): opaque, above
 -- the rows, with a title (cover.title). Each tab makes its own, once.
+local covers, lift = {}, 0 -- lift: the bar along the bottom of 2.0's window
 function ns.BoardCover(parent, title)
     local cover = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     cover:SetPoint("TOPLEFT", parent, "TOPLEFT", 4, -4)
-    cover:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -4, 4)
+    cover:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -4, 4 + lift)
+    covers[#covers + 1] = cover
     cover:SetFrameLevel(parent:GetFrameLevel() + 30)
     local fill = cover:CreateTexture(nil, "BACKGROUND") -- solid: the tooltip background lets the board show through
     fill:SetAllPoints()
@@ -455,12 +463,14 @@ end
 
 function ns.BoardEnabled() return not DraftPickDB or DraftPickDB.board ~= false end
 
+local drawnAt -- when showing it last ranked it
 local function ShowIfWanted()
     if not board then return end
-    local was = board:IsShown()
-    board:SetShown(ns.BoardEnabled() and LFGBrowseFrame and LFGBrowseFrame:IsVisible())
+    local was, wants = board:IsShown(), ns.WindowWants and ns.WindowWants()
+    if wants == nil then wants = ns.BoardEnabled() and LFGBrowseFrame and LFGBrowseFrame:IsVisible() end
+    board:SetShown(wants)
     if not board:IsShown() then return end
-    if was or behind then ns.RefreshBoard() end -- else OnShow has just ranked it
+    if (was or behind) and not (InWindow() and drawnAt == GetTime()) then ns.RefreshBoard() end -- else OnShow has just ranked it
     ns.StartListing()
 end
 ns.UpdateBoardShown = ShowIfWanted
@@ -518,6 +528,7 @@ function ns.SetupBoard()
     local cog = CreateFrame("Button", nil, board)
     cog:SetSize(20, 20)
     cog:SetPoint("TOPRIGHT", board, "TOPRIGHT", -86, -8)
+    board.cog = cog
     cog:SetNormalTexture(ns.COG)
     cog:SetHighlightTexture(ns.COG, "ADD")
     cog:SetScript("OnClick", function() ns.OpenSettings() end)
@@ -535,6 +546,7 @@ function ns.SetupBoard()
     local TIPS = { form = "Rank solo players to fill your group's open seats.",
         join = "Rank groups you could join. Only while you're not in a group.",
         merge = "Rank groups whose members would fill your group's open seats. Only while you're in a group: greyed while you're solo.",
+        list = "List yourself or your group in the Group Finder, or change your listing.",
         goals = "Where your dungeon goals come from, and your group's goals.",
         lists = "Your favorites and block lists (from the Advanced settings). Right-click a row on Form, Join or Merge to favorite or block that player." }
     for i, t in ipairs(TABS) do
@@ -574,7 +586,7 @@ function ns.SetupBoard()
     board:RegisterEvent("ZONE_CHANGED_NEW_AREA")
     board:RegisterEvent("GROUP_ROSTER_UPDATE") -- someone joined or left: re-rank
     board:SetScript("OnEvent", function() ns.RefreshBoard() end)
-    board:SetScript("OnShow", function() ns.RefreshBoard() end)
+    board:SetScript("OnShow", function() drawnAt = GetTime(); ns.RefreshBoard() end)
     LFGBrowseFrame:HookScript("OnShow", ShowIfWanted)
     LFGBrowseFrame:HookScript("OnHide", ShowIfWanted)
     if type(LFGBrowseFrame.UpdateResults) == "function" then
@@ -584,6 +596,23 @@ function ns.SetupBoard()
         hooksecurefunc(LFGBrowseFrame, "UpdateButtonState", FollowBrowser)
     end
     ShowIfWanted()
+    if ns.EmbedBoard then ns.EmbedBoard(board, parent) end
+end
+
+-- In 2.0's window: room for its bar and close button, and it can't be dragged off. Docked: as in 1.x.
+function ns.LayoutBoard(inWindow)
+    lift = inWindow and ns.BAR_HEIGHT or 0 -- FinderBar.lua
+    board:SetHeight(TOP + ROWS * ROW_H + ns.COMP_HEIGHT + 28 + lift)
+    board.footer:SetPoint("BOTTOMLEFT", 12, 10 + lift)
+    for _, cover in ipairs(covers) do cover:SetPoint("BOTTOMRIGHT", board, "BOTTOMRIGHT", -4, 4 + lift) end
+    board.weights:SetPoint("TOPRIGHT", board, "TOPRIGHT", inWindow and -30 or -10, -8)
+    board.cog:SetPoint("TOPRIGHT", board, "TOPRIGHT", inWindow and -104 or -86, -8)
+    if inWindow then board:RegisterForDrag() else board:RegisterForDrag("LeftButton") end
+end
+function ns.DockBoard()
+    local pos = DraftPickDB.boardPos
+    board:ClearAllPoints()
+    board:SetPoint("TOPLEFT", LFGParentFrame or LFGBrowseFrame, "TOPRIGHT", pos and pos[1] or GAP, pos and pos[2] or 0)
 end
 
 -- /dp with nothing after it: open the Group Finder's Browse tab with the board beside it
@@ -611,6 +640,7 @@ end
 
 -- /draft board: show or hide the board (also a checkbox in the settings).
 function ns.ToggleBoard(arg)
+    if ns.WindowWants and ns.WindowWants() ~= nil then return ns.Print("the board is the Group Finder's window now. /draft replace puts Blizzard's back, with the board beside it.") end
     if arg == "reset" then
         DraftPickDB.boardPos = nil
         if board then

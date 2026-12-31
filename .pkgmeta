@@ -15,8 +15,9 @@ ignore:
   - TESTING.md
   - DraftPick/DemoShots.lua
   - DraftPick/Finder.lua
-  - DraftPick/FinderKey.lua
-  - DraftPick/FinderTrial.lua
+  - DraftPick/FinderWindow.lua
+  - DraftPick/FinderBar.lua
+  - DraftPick/FinderList.lua
 
 manual-changelog:
   filename: CHANGELOG.md

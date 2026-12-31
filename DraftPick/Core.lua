@@ -123,6 +123,8 @@ function ns.HandleSlash(msg)
     if cmd == "demo" then return ns.DemoCommand(rest) end
     if cmd == "whatsnew" then return ns.WhatsNewCommand() end
     if cmd == "test" then return ns.RunTests() end
+    if cmd == "blizzard" and ns.BlizzardCommand then return ns.BlizzardCommand() end -- dev builds: 2.0's window (FinderWindow.lua)
+    if cmd == "replace" and ns.ReplaceCommand then return ns.ReplaceCommand() end
     local block = { block = ns.BlockCharacter, unblock = ns.UnblockCharacter, blockguild = ns.BlockGuild, unblockguild = ns.UnblockGuild,
         fav = ns.FavoriteCharacter, unfav = ns.UnfavoriteCharacter, favguild = ns.FavoriteGuild, unfavguild = ns.UnfavoriteGuild }
     if block[cmd] then
