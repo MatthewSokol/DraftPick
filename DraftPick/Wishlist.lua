@@ -286,7 +286,8 @@ end
 -- Verdicts and the best drop per slot ---------------------------------------------------------
 
 local verdicts, best = {}, nil
-local building, queued, retries = false, false, 0
+local building, queued = false, false
+local retries, retry = 0, nil -- how often a source that was still loading was asked again, and the next time
 
 local SLOT_KEY = { INVTYPE_ROBE = "INVTYPE_CHEST", INVTYPE_WEAPONMAINHAND = "INVTYPE_WEAPON", INVTYPE_SHIELD = "INVTYPE_WEAPONOFFHAND",
     INVTYPE_HOLDABLE = "INVTYPE_WEAPONOFFHAND", INVTYPE_RANGEDRIGHT = "INVTYPE_RANGED", INVTYPE_THROWN = "INVTYPE_RANGED" }
@@ -300,9 +301,10 @@ local function Verdict(f, link)
     local why
     v, why = Source(ns.WishSource()).judge(f, link or f.link, me)
     if not v then
-        if retries < 5 then -- the source is still loading: ask again shortly
-            retries = retries + 1
-            C_Timer.After(3, function() ns.GoalsChanged() end)
+        if retries < 5 and not retry then -- the source is still loading: ask again in 3 seconds, then in 6, 12, 24 and 48
+            local this = {}
+            retries, retry = retries + 1, this
+            C_Timer.After(1.5 * 2 ^ retries, function() if retry == this then retry = nil; ns.WishAskAgain() end end)
         end
         return {}, why
     end
@@ -351,12 +353,17 @@ end
 
 -- Your gear, level, specs or the source changed: judge everything again.
 function ns.WishStale()
-    verdicts, me, retries = {}, nil, 0
+    verdicts, me, retries, retry = {}, nil, 0, nil
     if best or building or (ns.IsDemo and ns.IsDemo()) then Build() end -- the old ranking stands until the new one is ready
     ns.GoalsChanged()
 end
 function ns.WishAfterTour() if afterTour then afterTour = nil; ns.WishStale() end end
-ns.OnItemsLoaded(function() if best or building then Build() end end)
+-- Item data, an answer or a new drop came in: rank again, if anything has asked for a ranking yet.
+function ns.WishAskAgain()
+    if best or building then Build() end
+    ns.GoalsChanged()
+end
+ns.OnItemsLoaded(ns.WishAskAgain)
 
 -- Forever Leveling BiS says something changed, also on many bag changes: judge again only when
 -- its specs or stat weights did (your gear, level and talents are watched in Goals.lua).

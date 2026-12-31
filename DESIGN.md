@@ -396,7 +396,8 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
 - 18.2 Data, read at run time and never copied: loot, boss levels and quests
   from DungeonJournal (ForeverDungeonJournal). Without it: the drops Draft
   Pick has seen there (bind on pickup, green or better, and recipes) and the
-  Group Finder's level range.
+  Group Finder's level range. A drop seen there for the first time counts at
+  once, for your group too.
 - 18.3 Default loot ticks, the first match wins: still loading; you have or
   had it (gear and recipes seen in your bags, on you or in your bank, kept
   for good); you passed on it; a recipe (your profession, not yet known); a
@@ -408,6 +409,7 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
   Quests once none of its quests for your faction, class and level is left.
 - 18.5 Which dungeon: the one you're in; else, in a group, your group's
   listing when it's for one dungeon; else the one dungeon picked or searched.
+  The Group's goals window on Auto follows it while it's open.
   "Only dungeons for my level" (on by default) leaves
   out of the Group goals window's list dungeons whose last boss (else top level) is gray for you
   and ones you're more than 2 levels under; one with no known range stays.
