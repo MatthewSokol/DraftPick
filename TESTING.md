@@ -365,6 +365,7 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.52.11 [backlog] [P1] `/draft listen` shows Nokkan's Group Finder ticked and "Listening."; within about 5 minutes it counts messages from other players. Each addon you don't have shows Get it, which opens a window with its link. Nothing overlaps.
 - [ ] 2.52.12 [backlog] [P1] A row marked NGF shows on Form, Join or Merge for a dungeon you searched, with the right dungeon, level and class; its tooltip names Nokkan's Group Finder, and nobody is on the list twice.
 - [x] 2.52.13 [release] [P1] The live CurseForge description names and links Nokkan's Group Finder (its author's condition), Dicebound Sync and Ultimate Grouper.
+- [ ] 2.52.14 [backlog] [P2] Screenshot listen.png, a still, not from the tour: `/draft demo off`, the board's one-time notice closed, `/reload`, wait about 10 minutes, `/draft listen`, Print Screen. Shows the three ticks, each with "Listening.", its count and Get it, and +1 integration for ForeverForge. Dicebound Sync and Nokkan's Group Finder are swapped out for the shot, or Get it is hidden; afterwards the same copies go back (Nokkan's in the game is a test copy, not the published one). Crop out chat, unit frames and nameplates.
 - [ ] 2.52.5 [backlog] [P2] Untick it: UG rows go and the channel is left. After /reload it's still unticked. With the board on Blizzard only, the page says Paused.
 - [x] 2.52.6 [release] [P1] Before the buttons ship, each of the three authors has had a message from us.
 
