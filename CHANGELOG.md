@@ -18,6 +18,10 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - `/draft form`, `/draft join` and `/draft merge` did nothing you could see while the board was closed. They open it now.
 - **Draft Pick listings:** the board said "You're listed with Draft Pick" as soon as the game took the message. It now checks that the message really comes back from the channel, and says so when it doesn't.
 
+### Known issues
+- New, and not yet seen working from start to finish: messages from Nokkan's Group Finder arrive, but we haven't yet seen another player's group from Nokkan's Group Finder, Dicebound Sync or Ultimate Grouper show on the board. If you see one marked NGF, DS or UG, or `/draft listen` keeps saying nothing was heard, tell us.
+- Not yet tested between two players: seeing the goals of a group member who has a surname.
+
 ## [1.6.0] - 2026-12-30
 
 ### Added

@@ -6,6 +6,10 @@
 local ADDON, ns = ...
 
 ns.WhatsNew = {
+    { v = "1.7.0",
+        "New: also shows groups from Nokkan's Group Finder, Dicebound Sync and Ultimate Grouper.",
+        "It's on by default and only listens. Untick any of them in /draft listen.",
+        "Fixed: favorites, blocks and shared goals now work for players with surnames." },
     { v = "1.6.0",
         "Goals and loot rolls have moved to Goal Getter, an addon of its own.",
         "New: Group's goals (/draft group) shows what your whole group wants.",
