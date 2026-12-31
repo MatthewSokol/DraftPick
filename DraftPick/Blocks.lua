@@ -8,6 +8,10 @@
 -- of each player it meets as a unit (target, mouseover, your group, nameplates) or in /who.
 local _, ns = ...
 
+-- How many days a guild is remembered after you last met the player (ForgetGuilds).
+ns.GUILD_DAYS = 14
+local DAY = 86400
+
 local function Store()
     DraftPickDB.blocks = DraftPickDB.blocks or {}
     local b = DraftPickDB.blocks
@@ -128,7 +132,7 @@ local function GuildKey(g)
     return g ~= "" and g:lower() or nil, g
 end
 
--- The guild Draft Pick last saw a player in: the name, false (no guild), or nil (never seen).
+-- The guild Draft Pick last saw a player in, or nil: in none, never met, or forgotten.
 function ns.GuildOf(name)
     local _, key = ns.FullName(name)
     local g = key and Store().guildOf[key]
@@ -141,7 +145,25 @@ local function Learn(name, guild)
     local _, key = ns.FullName(name)
     if not key then return end
     if guild ~= nil and not ns.Readable(guild) then return end
-    Store().guildOf[key] = { guild = (type(guild) == "string" and guild ~= "") and guild or false, at = time() }
+    local list = Store().guildOf
+    local e = list[key]
+    if type(guild) ~= "string" or guild == "" then -- in no guild: nothing to remember
+        if e then list[key] = nil end
+        return
+    end
+    if e and e.guild == guild and time() - (e.at or 0) < DAY then return end -- noted within a day
+    list[key] = { guild = guild, at = time() }
+end
+
+-- Once at login, or the list grows without end: forget players in no guild (older versions saved them) and players
+-- not met for ns.GUILD_DAYS days. Those on your favorites or block lists stay, by name or by guild.
+local function ForgetGuilds()
+    local b, oldest = Store(), time() - (ns.GUILD_DAYS + 1) * DAY -- one more: noted once a day
+    local function Listed(key, guild) return b.favs[key] or b.chars[key] or b.favGuilds[guild] or b.guilds[guild] end
+    for key, e in pairs(b.guildOf) do
+        local guild = type(e) == "table" and e.guild
+        if not guild or ((e.at or 0) < oldest and not Listed(key, GuildKey(guild))) then b.guildOf[key] = nil end
+    end
 end
 
 local function LearnUnit(unit)
@@ -342,7 +364,7 @@ for _, e in ipairs({ "UPDATE_MOUSEOVER_UNIT", "PLAYER_TARGET_CHANGED", "GROUP_RO
     pcall(f.RegisterEvent, f, e)
 end
 f:SetScript("OnEvent", function(_, event, unit)
-    if event == "PLAYER_LOGIN" then return ns.FixSavedNames() end
+    if event == "PLAYER_LOGIN" then ns.FixSavedNames(); return ForgetGuilds() end
     if not ns.Feature("blocks") then return end
     if event == "UPDATE_MOUSEOVER_UNIT" then LearnUnit("mouseover")
     elseif event == "PLAYER_TARGET_CHANGED" then LearnUnit("target")

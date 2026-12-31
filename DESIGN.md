@@ -317,7 +317,9 @@ Each rule only breaks ties left by the rule above it.
     listed member, the deciding one first.
 - 17.2 Guilds: Group Finder results give no guild, so Draft Pick remembers
   each player's guild when it sees them as a unit (target, mouseover, group,
-  nameplates) or in `/who`; a guild entry catches a player once seen.
+  nameplates) or in `/who`; a guild entry catches a player once seen. Players
+  in no guild aren't kept, and a guild is forgotten at login when its player
+  wasn't met for 14 days (`ns.GUILD_DAYS`), unless either is on your lists.
 - 17.3 The player behind several characters can't be blocked: addons get a
   character's Battle.net account only for your own Battle.net friends.
 - 17.4 How each shows on the board (Form, Join, Merge): a dropdown each,

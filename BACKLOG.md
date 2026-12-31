@@ -307,7 +307,7 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     before its author says yes.
   - 37.7 Built: favorites, blocks, remembered guilds and the run prompt use full
     names. Remove blocks.before160 (the copy from before) after 1.8.0.
-  - 37.8 P3 Forget remembered guilds not seen for 90 days: the list only grows
+  - 37.8 P3 Built, not tested in game (TESTING 2.57.8): forget remembered guilds after 14 days (`ns.GUILD_DAYS`), and save none for players in no guild. Was: the list only grows
     (over 20,000 entries on one account).
   - 37.6 P3 A tour step for it, with made-up groups.
   - 37.5 Not planned: sending to other addons' networks.

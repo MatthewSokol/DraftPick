@@ -4,16 +4,20 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- **Smaller saved file:** with favorites and block lists on (Advanced), Draft Pick remembers the guild of players you meet, so it can recognize favorite and blocked guilds in the Group Finder. That list only grew. Players in no guild aren't saved any more, and the guild of a player you haven't met for 14 days is forgotten when you log in. Your favorite and blocked players and guilds, and what Draft Pick knows about them, are kept.
+
 ### Fixed
 - **Rogues and axes:** Draft Pick treated one-handed axes as something a rogue can't use. WoW Forever's rogues can, so rogues now count as wanting them.
 - **Pawn:** with Pawn as the upgrade addon, Draft Pick waited for it for ever and never marked an item as an upgrade. It now uses Pawn's answers.
-- **New drops:** a drop that none of your loot addons list wasn't on your goals until something else changed, so your group didn't hear that you want it. It's there now as soon as it drops.
+- **New drops:** a drop that none of your loot addons list wasn't on your goals until something else changed, so your group didn't hear that you want it. It's there now as soon as it drops, or right after the fight.
 - **Slow upgrade addons:** when the addon that tells what's an upgrade was still loading for more than a few seconds, tiers could stay wrong until your gear or level changed. Draft Pick now asks it again for a minute and a half.
 - **Group's goals on Auto:** with the window open, it didn't always follow when your group was listed for another dungeon or you picked one on the board. It does now, within a second.
 - **Items that aren't in WoW Forever:** AtlasLoot lists some items the game doesn't have. Once your goals were in use, Draft Pick kept asking the server for them, and worked your goals out again after every answer, also in fights, for as long as you played. It now stops after a few tries and leaves them off the lists.
 - **Goals from Goal Getter:** while your goals come from Goal Getter, Draft Pick no longer works out its own legacy goals in the background too. That was wasted work at every change, above all in a group.
 - **Goals in a fight:** Draft Pick no longer works your goals out again while you fight. They stay as they were when the fight began, and your group gets what changed right after it. If someone asks for your goals during the fight, they still get an answer at once.
 - **Recipes:** Draft Pick read the tooltip of every recipe for your professions again each time it worked out its legacy goals, to see whether you know it. It now keeps the answer until you learn a recipe or a skill goes up.
+- **Shorter hitch on the open board:** when you pick a dungeon, change a weight or your group changes, Draft Pick looks for the best classes for your open seats. That usually takes less than half the work now when you're alone. The picks are the same.
 
 ## [1.7.0] - 2026-12-31
 
