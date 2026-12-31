@@ -1,8 +1,8 @@
 # Draft Pick: design
 
 Draft Pick ranks the solo players in WoW Forever's Group Finder so a leveling
-group can fill its last seats fast. It extends Blizzard's Group Finder window:
-it never replaces it. Its Msg and Inv buttons act only on the player's click, one action each.
+group can fill its last seats fast. Up to 1.x it extends Blizzard's Group
+Finder window; from 2.0.0 it opens in its place (section 23). Its Msg and Inv buttons act only on the player's click, one action each.
 
 ## 1 Sort order
 
@@ -556,3 +556,54 @@ What each addon does, from its public page, or its published files where noted
 
 Most other group addons only show Blizzard's Group Finder or public chat, so
 there's nothing of theirs to hear.
+
+## 23 The Group Finder window (2.0.0, in progress)
+
+Draft Pick opens in place of Blizzard's Group Finder and does everything it
+does. Blizzard's search and listing service stays underneath, so players
+without Draft Pick see your listing as before, and you see theirs. (The user,
+2026-12-30: on by default, feature-complete at launch, better than the game's.)
+
+- 23.1 An option, on by default: your Group Finder key (I) and the minimap
+  button open Draft Pick. Off: both open Blizzard's window, with the board
+  beside it as in 1.x.
+- 23.2 Escape hatch, whatever the settings: a button that opens Blizzard's own
+  window, one there that comes back, and a slash command in case ours breaks.
+- 23.3 One window: the board grows a List tab and a Who tab on the same strip
+  as Form, Join or Merge, Fav/Block and Goals.
+- 23.4 One click, one action, as everywhere: a click searches, or lists, or
+  updates, or unlists. The game itself allows these calls only from a click or
+  a key press. (After you list, Blizzard's own hidden window searches again by
+  itself, as it always has.)
+- 23.5 Never written over: Blizzard's functions, frames' fields and key
+  bindings. The key is taken with an override binding, which the game drops
+  when Draft Pick is off and which can't change during a fight.
+- 23.6 The comment box is Blizzard's, shown inside our window: the game doesn't
+  let an addon write in it. It goes back whenever Blizzard's window opens.
+- 23.7 Only the group's leader can list; others see the listing, not the
+  controls. The game's own popups (too many players, listing timed out) stay.
+
+What the game's window does, and where it goes:
+
+| Blizzard's window | Draft Pick 2.0 |
+|---|---|
+| Browse: category, activities, all level ranges | one search row on top, every category; your last search is kept |
+| Browse: solo players and groups in one list | Form and Join or Merge, ranked; other categories get the same rows without dungeon scoring |
+| Row tooltip, invite, message, report a group or an advertisement, delist | the row's buttons and right-click menu |
+| List: categories, activities, comment, new player friendly, voice chat, playstyle where the game has it | List tab, starting from the dungeons you searched |
+| List: your roles, your group role, role check | List tab; your roles are the ones the board already shows |
+| List: post, update, unlist, edit | one List or Update button and one Unlist button, on every tab |
+| Who list: search, filters (class, race, zone), sort, invite | Who tab |
+| Minimap button: open, your listing's tooltip, edit and unlist menu | the same, opening Draft Pick |
+
+Better than the game's (to settle with the user as each is built):
+
+- 23.8 Listing what you searched for takes one click: no second pick of the
+  same dungeons.
+- 23.9 Pressing the key opens the window on your last search and dungeon.
+- 23.10 Your listing, its age and Unlist stay in view while you browse.
+
+Order of work: BACKLOG 23. First a trial in the game (dev builds only:
+`/draft trial`), because the documentation marks search, list and update as
+restricted without saying to what. If the game refuses them from our buttons,
+the plan stops there.
