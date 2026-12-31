@@ -8,6 +8,7 @@ local ROWS, ROW_H, WIDTH, TOP, REST = 16, 18, 760, -112, 0.12
 local COLS = { { "Item", 8, 210 }, { "Highest", 224, 74 }, { "Who wants it", 304, 246 }, { "Source", 556, 176 } }
 local win, drop, over, moves = nil, {}, nil, 0
 local picked, asked, offset, rows = nil, nil, 0, {} -- picked: from the dropdown, until the window closes; nil: auto
+local shown, watching = nil, false -- the dungeon it was last filled for, and whether Watch runs
 
 local function Threshold(field, default)
     local v = DraftPickDB[field]
@@ -101,6 +102,7 @@ end
 local function Refresh()
     if not win or not win:IsShown() then return end
     local key = picked or ns.AutoGoalDungeon()
+    shown = key
     Label(drop.dungeon, picked or "auto")
     Label(drop.atLeast, AtLeast())
     Label(drop.show, ShowTier())
@@ -121,6 +123,14 @@ local function Refresh()
     elseif #silent > 0 then foot = foot .. " No goals from " .. Names(silent) .. ": no Draft Pick, Instance goals turned off, or no answer yet." end
     win.foot:SetText(foot)
     Draw()
+end
+
+-- On Auto, once a second while it's open: your group may be listed for another dungeon by now, or you picked one on the board.
+local function Watch()
+    watching = win:IsShown()
+    if not watching then return end
+    if (picked or ns.AutoGoalDungeon()) ~= shown then Refresh() end
+    C_Timer.After(1, Watch)
 end
 
 local function Text(parent, font, x, y, w)
@@ -214,6 +224,7 @@ function ns.ShowGroupGoals(key)
     picked, asked, offset = key, nil, 0
     win:Show()
     Refresh()
+    if not watching then Watch() end
 end
 function ns.HideGroupGoals() if win then win:Hide() end end
 -- /draft group: opens it, or closes it when it's open.

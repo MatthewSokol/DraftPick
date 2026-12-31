@@ -409,6 +409,7 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
   Quests once none of its quests for your faction, class and level is left.
 - 18.5 Which dungeon: the one you're in; else, in a group, your group's
   listing when it's for one dungeon; else the one dungeon picked or searched.
+  The Group's goals window on Auto follows it while it's open.
   "Only dungeons for my level" (on by default) leaves
   out of the Group goals window's list dungeons whose last boss (else top level) is gray for you
   and ones you're more than 2 levels under; one with no known range stays.

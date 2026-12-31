@@ -2,7 +2,9 @@
 -- a dungeon you pick, whatever goals source each uses.
 local now, sent, grouped = 100, {}, true
 GetTime = function() return now end
-C_Timer = { After = function(_, fn) fn() end }
+local ticks = {}
+C_Timer = { After = function(_, fn) ticks[#ticks + 1] = fn end }
+local function TICK() local run = ticks; ticks = {}; for _, fn in ipairs(run) do fn() end end
 local texts = {}
 UIDropDownMenu_SetWidth, UIDropDownMenu_Initialize = function() end, function() end
 UIDropDownMenu_SetText = function(dd, t) texts[dd] = t end
@@ -78,6 +80,16 @@ Is("2.7 another dungeon has its own request", sent[#sent], "PARTY Q;Other")
 EXPECT("2.8 /draft group closes it when it's open", DraftPickGroupGoals:IsShown() and (ns.ToggleGroupGoals() or true) and not DraftPickGroupGoals:IsShown())
 auto = nil
 Is("2.9 several dungeons ticked on the board: auto is the first one known", ns.AutoGoalDungeon(), "Crypt")
+local fills, Fill = 0, ns.GroupGoals
+ns.GroupGoals = function(...) fills = fills + 1; return Fill(...) end
+local function Auto() for _, t in pairs(texts) do if t:find("^Auto: ") then return t end end end
+TICK(); auto = "Keep"; now = now + 60; ns.ShowGroupGoals(); sent, auto = {}, "Crypt"; TICK()
+Is("2.10 open on Auto, it follows a new listing or pick on the board and asks for that dungeon", table.concat(sent, " ") .. ", " .. tostring(Auto()), "PARTY Q;Crypt, Auto: Crypt")
+fills = 0; TICK(); TICK(); EXPECT("2.11 and is left alone while that stays the same", fills == 0 and #ticks == 1, fills .. " " .. #ticks)
+ns.ShowGroupGoals("Other"); auto, fills = "Keep", 0; TICK(); EXPECT("2.12 a dungeon you picked in it stays", fills == 0, fills)
+ns.ToggleGroupGoals(); ns.ToggleGroupGoals(); TICK(); EXPECT("2.13 closed and opened again: still one look a second", #ticks == 1, #ticks)
+ns.ToggleGroupGoals(); TICK(); EXPECT("2.14 closed: none", #ticks == 0, #ticks)
+auto, ns.GroupGoals = nil, Fill
 sent, grouped = {}, false
 now = now + 60; FIRE("GROUP_ROSTER_UPDATE"); ns.ShowGroupGoals("Keep")
 EXPECT("3.1 alone: nothing is sent, only your goals", #sent == 0 and (Rows()) == "1 T2 [You T2] Al", (Rows()))
