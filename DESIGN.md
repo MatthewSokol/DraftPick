@@ -416,6 +416,8 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
   and ones you're more than 2 levels under; one with no known range stays.
 - 18.6 Sharing: in a group, over the addon channel (party or raid), when
   goals change, someone joins or a member asks; at most once per 2 seconds.
+  In a fight your own goals stay as they were, on your lists too: what
+  changed counts, and is shared, once it's over.
   Outside the group: selecting a row sends that one player one request (at
   most once per player and dungeon in 5 minutes). Their Draft Pick answers
   only with "Answer goal requests from players outside my group" on (off by

@@ -39,7 +39,8 @@ ns.GoalLoot = function(k)
     if k == "Whole: East" then return { { id = 1, boss = "Al" } } end
     if k == "Whole: West" then return {} end
     return { { id = 1, boss = "Al" }, { id = 2, boss = "Bo" }, { id = 95, name = "Unseen", boss = "Cy" } } end
-ns.MyGoals = function(key) return { key = key, xp = false, items = { [3] = 1 }, list = {} } end -- Draft Pick's own list
+local mine = 0
+ns.MyGoals = function(key) mine = mine + 1; return { key = key, xp = false, items = { [3] = 1 }, list = {} } end -- Draft Pick's own list
 ns.GoalsInUse = function(key) return { key = key, xp = true, quests = false, items = { [1] = 2 } } end -- the source picked
 ns.ChoiceDropDown = function() return CreateFrame("Frame") end
 LOAD_FILES({ "GoalsComm.lua", "GroupGoals.lua", "GroupWindow.lua" }, ns)
@@ -93,11 +94,13 @@ auto, ns.GroupGoals = nil, Fill
 sent, grouped = {}, false
 now = now + 60; FIRE("GROUP_ROSTER_UPDATE"); ns.ShowGroupGoals("Keep")
 EXPECT("3.1 alone: nothing is sent, only your goals", #sent == 0 and (Rows()) == "1 T2 [You T2] Al", (Rows()))
+EXPECT("3.2 Draft Pick's own list is never worked out for it: the loot lists say who drops what", mine == 0, mine)
 ns.IsDemo = function() return true end
+ns.MyGoals = function() return { list = { { id = 1, boss = "Tour Boss" } } } end
 ns.DemoBlocks = function() return true end
 ns.DemoGroupGoals = function() return { { name = "Demo Rogue", goals = { xp = true, items = { [1] = 1 } } }, { name = "Demo Hunter" } } end
 rows, silent = Rows()
-Is("4.1 the tour: its made-up group", rows .. " " .. silent[1].name, "1 T1 [Demo Rogue T1, You T2] Al Demo Hunter")
+Is("4.1 the tour: its made-up group and loot", rows .. " " .. silent[1].name, "1 T1 [Demo Rogue T1, You T2] Tour Boss Demo Hunter")
 grouped = true; now = now + 60; ns.ShowGroupGoals("Keep")
 EXPECT("4.2 and nothing sent", #sent == 0)
 ns.HideGroupGoals()

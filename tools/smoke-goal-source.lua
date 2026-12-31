@@ -1,9 +1,11 @@
 -- Where goals come from for ranking and sharing (GoalSources.lua): Goal Getter, Forever Leveling BiS or our own.
 DraftPickDB, DraftPickCharDB = {}, {}
+KNOWN_EVENTS.PLAYER_REGEN_ENABLED, KNOWN_EVENTS.CHAT_MSG_ADDON = true, true
 local logged, listeners, said, changes, demo = {}, {}, {}, 0, false
 local ns = setmetatable({}, { __index = function() return function() end end })
 local own = { key = "Keep", xp = true, quests = false, items = { [1] = 1 } }
-ns.MyGoals = function(key) return key and own or nil end
+local mine = 0 -- how often our own are worked out
+ns.MyGoals = function(key) mine = mine + 1; return key and own or nil end
 ns.GoalKey = function(n) return n == "Keep Alias" and "Keep" or n end
 ns.GoalKeyId = function(n) return n:lower() end
 ns.IsDemo = function() return demo end
@@ -81,3 +83,55 @@ EXPECT("3.2 with its XP and quests, and its table left alone", g.xp == false and
 Is("3.3 nil: it can't say", Items("Abbey"), "nil")
 ns.SetGoalSource("own")
 Is("3.4 your pick wins", ns.GoalSource() .. " " .. Items() .. " " .. ns.GoalSourceText(), "own 1:1 Draft Pick's legacy goals")
+local asks, stamp = 0, 1
+GoalGetterAPI.GetGoals = function(k) asks = asks + 1; return k == "Keep" and theirs or nil end
+ns.LootStamp = function() return stamp end
+ns.SetGoalSource("auto"); mine = 0
+Is("3.5 with Goal Getter in use ours aren't worked out, also when it can't say", Items() .. " " .. Items("Abbey") .. " " .. mine, "20:3 nil 0")
+ns.GoalsInUse("Keep"); stamp = 2; ns.GoalsInUse("Keep"); ns.GoalsInUse("Keep")
+Is("3.6 it's asked again when a loot addon's data comes in, once", asks, 3)
+GoalGetterAPI.GetGoals = function() error("changed") end; ns.GoalsChanged(); logged, mine = {}, 0
+local broke = Items() .. " " .. Items("Abbey") .. " " .. #logged
+GoalGetterAPI.GetGoals = function() return theirs end; ns.GoalsChanged()
+Is("3.7 it breaks: ours, said once; when it works again, only its own", broke .. " " .. Items() .. " " .. mine, "1:1 1:1 1 20:3 2")
+local had, GG = Items(), GoalGetterAPI; GoalGetterAPI = nil
+Is("3.8 it goes away without a word: ours at once", had .. " " .. Items(), "20:3 1:1"); GoalGetterAPI = GG
+
+-- 4 In a fight goals stay as they were, for the list on screen and for the group; what changed counts after it.
+local fight, sent = false, {}
+NOW = 100
+InCombatLockdown = function() return fight end
+IsInGroup, IsInRaid, GetNumSubgroupMembers = function() return true end, function() return false end, function() return 1 end
+UnitClass = function() return "Mage", "MAGE" end
+C_ChatInfo = { SendAddonMessage = function(_, text) sent[#sent + 1] = text end }
+ns.UnitFull = function(unit) return unit == "player" and "Me" or "Bob" end
+ns.FullName, ns.Readable = function(n) return n end, function() return true end
+ns.CurrentDungeonKey = function() return "Keep" end
+ns.Tier = function(t) return { text = "T" .. t } end
+LOAD_FILES({ "GoalsComm.lua", "GoalsFrame.lua" }, ns)
+local function Goals(items, list) own = { key = "Keep", xp = true, items = items, list = list }; ns.GoalsChanged() end
+local function Ask(key) FIRE("CHAT_MSG_ADDON", "DraftPick", "Q;" .. key, "PARTY", "Bob") end
+local function Sent() local t = table.concat(sent, " "); sent, NOW = {}, NOW + 10; return t end
+local function Shown() local t = {}; for i = 2, 4 do t[i - 1] = DraftPickWants.lines[i]:GetText() end return table.concat(t, " ") end
+ns.SetGoalSource("own"); Goals({ [1] = 1 }); FIRE("GROUP_ROSTER_UPDATE"); Sent(); RUN_TIMERS(); Sent()
+fight, mine = true, 0
+Goals({ [1] = 1, [2] = 2 }); Goals({ [1] = 1, [2] = 2 })
+Is("4.1 what changes in a fight isn't worked out in it, whoever shows it, nor sent", mine .. Sent() .. " " .. Shown(), "0 item 1 - you (T1)  ")
+Ask("Keep")
+Is("4.2 a question in it is answered with the goals as they were", mine .. " " .. Sent(), "0 G;;Keep;x;1;1;1 T;;Keep;1:1")
+fight, changes = false, 0; FIRE("PLAYER_REGEN_ENABLED"); FIRE("PLAYER_REGEN_ENABLED")
+Is("4.3 after it the group and the list get what changed, once", changes .. " " .. Sent() .. " " .. Shown(), "1 G;;Keep;x;1;1;1,2 T;;Keep;1:1 item 1 - you (T1) item 2 - you (T2) ")
+fight, mine = true, 0; Ask("Abbey"); Ask("Abbey")
+Is("4.4 a first question about a dungeon in a fight is still answered, then kept", mine .. " " .. #sent, "1 4"); Sent()
+fight = false; Goals({}, { { id = 3, why = "loading" } }); Sent(); fight, mine = true, 0
+Goals({ [3] = 2 }, { { id = 3, why = "an upgrade" } }); Goals({ [3] = 2, [4] = 2 })
+Is("4.5 an item that was still loading counts as soon as it's there, later changes don't", mine .. " " .. Sent(), "1 G;;Keep;x;1;1;3")
+fight = false; ns.SetGoalSource("auto"); Sent(); fight, theirs = true, { xp = true, items = { [7] = 2 } }
+GoalGetterAPI.GetGoals = function() asks = asks + 1; return theirs end
+asks = 0; ns.GoalsChanged(); ns.GoalsChanged(); local during = asks
+fight = false; FIRE("PLAYER_REGEN_ENABLED")
+Is("4.6 Goal Getter isn't asked in the fight either, but once after it", during .. " " .. asks .. " " .. Sent(), "0 1 G;;Keep;x;1;1;7")
+fight, theirs = true, nil; local unknown = Items("Abbey")
+theirs = { items = { [8] = 2 } }; ns.GoalsChanged(); local known = Items("Abbey")
+theirs = { items = { [9] = 2 } }; ns.GoalsChanged()
+Is("4.7 goals that weren't known yet count as soon as they are, what changes after that waits", unknown .. " " .. known .. " " .. Items("Abbey"), "nil 8:2 8:2")

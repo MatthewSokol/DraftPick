@@ -1,6 +1,7 @@
 -- Recipes on a wishlist (Items.lua, Wishlist.lua): your professions as Forever gives them, recipes you know or
 -- can't learn yet, ones that make a bind-on-pickup item; Have/had it with its reset (Goals.lua); and items this game doesn't have.
 
+KNOWN_EVENTS.NEW_RECIPE_LEARNED, KNOWN_EVENTS.SKILL_LINES_CHANGED = true, true
 ITEM_MIN_SKILL, ITEM_SPELL_KNOWN, ITEM_BIND_ON_PICKUP = "Requires %s (%d)", "Already known", "Binds when picked up"
 UnitClass = function() return "Priest", "PRIEST" end
 UnitLevel = function() return 20 end
@@ -99,3 +100,20 @@ Answered(83, true); Same("3.9 one the game says is here, without a name, isn't a
 for id = 84, 87 do ns.ItemFacts(id) end
 loads = 0; for id = 84, 87 do FIRE("GET_ITEM_INFO_RECEIVED", id, true) end RUN_TIMERS()
 Same("3.10 a burst of answers refreshes once", loads, 1)
+
+-- 4 Whether you know a recipe, and that it makes nothing, is kept (Items.lua): the game makes its whole tooltip to tell.
+local reads, Tip, spell = 0, C_TooltipInfo.GetHyperlink, nil
+C_TooltipInfo.GetHyperlink = function(l) reads = reads + 1; return Tip(l) end
+C_Item.GetItemSpell = function() reads = reads + 1; return "Learn", spell end
+local function Five(fn, id) reads = 0; for _ = 1, 4 do fn(id) end return tostring((fn(id))) .. " " .. reads end
+ITEMS[6] = { "Retrieving item information", 9, "Tailoring", "", { "Retrieving item information" } } -- the game doesn't have it yet
+for i, e in ipairs({ "NEW_RECIPE_LEARNED", "SKILL_LINES_CHANGED" }) do
+  ITEMS[4][5] = { "Pattern: Robe", "Requires Tailoring (120)" }; FIRE(e)
+  local got = Five(ns.RecipeKnown, 4)
+  ITEMS[4][5][3] = "Already known"; FIRE(e)
+  got = table.concat({ got, Five(ns.RecipeKnown, 4), Five(ns.RecipeKnown, 6) }, ", ")
+  EXPECT("4." .. i .. " whether you know it is read once, and again after " .. e .. "; not kept before the game has the recipe", got == "false 1, true 1, false 5", got)
+end
+local got = Five(ns.RecipeProduct, 6); spell = 600
+got = got .. ", " .. Five(ns.RecipeProduct, 6)
+EXPECT("4.3 one that makes no item is asked for once, but not kept before its spell is known", got == "nil 5, nil 1", got)
