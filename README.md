@@ -201,8 +201,10 @@ faster. You don't need them installed, but they're worth a look:
 - [Ultimate Grouper](https://www.curseforge.com/wow/addons/classicgrouper) (marked **UG**): groups its players make in its own finder.
 
 Thanks to the authors of Nokkan's Group Finder and Dicebound Sync for their OK.
-Draft Pick only listens: it sends nothing on their channels and saves nothing.
-It's on by default; untick any of them in `/draft listen`.
+Draft Pick only listens: it sends nothing on their channels and saves only how
+many messages it heard. It's on by default; untick any of them in
+`/draft listen`. This is new in 1.7.0 and we're still confirming it in the
+game: if you see a row marked NGF, DS or UG, please tell us.
 
 ## Wishlists and goals
 
