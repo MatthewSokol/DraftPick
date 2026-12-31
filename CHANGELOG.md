@@ -13,6 +13,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Items that aren't in WoW Forever:** AtlasLoot lists some items the game doesn't have. Once your goals were in use, Draft Pick kept asking the server for them, and worked your goals out again after every answer, also in fights, for as long as you played. It now stops after a few tries and leaves them off the lists.
 - **Goals from Goal Getter:** while your goals come from Goal Getter, Draft Pick no longer works out its own legacy goals in the background too. That was wasted work at every change, above all in a group.
 - **Goals in a fight:** Draft Pick no longer works your goals out again while you fight. They stay as they were when the fight began, and your group gets what changed right after it. If someone asks for your goals during the fight, they still get an answer at once.
+- **Recipes:** Draft Pick read the tooltip of every recipe for your professions again each time it worked out its legacy goals, to see whether you know it. It now keeps the answer until you learn a recipe or a skill goes up.
 
 ## [1.7.0] - 2026-12-31
 

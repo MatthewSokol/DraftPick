@@ -146,9 +146,12 @@ end
 
 function ns.OnItemsLoaded(fn) loaded[#loaded + 1] = fn end
 
+local knows = {} -- which recipes you know (RecipeKnown)
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-ev:SetScript("OnEvent", function(_, _, id, success)
+for _, e in ipairs({ "NEW_RECIPE_LEARNED", "SKILL_LINES_CHANGED" }) do pcall(ev.RegisterEvent, ev, e) end
+ev:SetScript("OnEvent", function(_, event, id, success)
+    if event ~= "GET_ITEM_INFO_RECEIVED" then knows = {}; return end
     if not pending[id] then -- late: is it here after all? Not without end: looking can ask the server again
         if GaveUp(id) and success ~= false and (vain[id] or 0) < 9 and not ns.ItemFacts(id) then vain[id] = (vain[id] or 0) + 1 end
         return
@@ -158,17 +161,21 @@ ev:SetScript("OnEvent", function(_, _, id, success)
     Loaded()
 end)
 
+-- Whether you know a recipe: kept until you learn one or a skill changes, as the game makes its whole tooltip to tell.
 function ns.RecipeKnown(id)
     if not KNOWN then return false end
-    for _, line in ipairs(TipLines(id)) do if line == KNOWN then return true end end
-    return false
+    if knows[id] ~= nil then return knows[id] end
+    local lines, known = TipLines(id), false
+    for _, line in ipairs(lines) do known = known or line == KNOWN end
+    if #lines > 1 then knows[id] = known end -- a line or none: the game doesn't have the item yet
+    return known
 end
 
 -- The item a recipe teaches you to make, or nil when nothing says. The game's own data first, by
 -- the spell the recipe teaches; AtlasLoot, when you have it, for what the game leaves out.
-local makes = {}
+local makes = {} -- false: its spell makes no item
 function ns.RecipeProduct(id)
-    if makes[id] then return makes[id] end
+    if makes[id] ~= nil then return makes[id] or nil end
     local GetSpell = (C_Item and C_Item.GetItemSpell) or GetItemSpell
     local Schematic = C_TradeSkillUI and C_TradeSkillUI.GetRecipeSchematic
     local data = type(AtlasLoot) == "table" and type(AtlasLoot.Data) == "table" and AtlasLoot.Data or {}
@@ -181,6 +188,7 @@ function ns.RecipeProduct(id)
         if type(item) ~= "number" or item <= 0 then item = nil; pcall(function() item = data.Profession.GetCreatedItemID(spell) end) end
         if type(item) == "number" and item > 0 and item ~= id then makes[id] = item; return item end
     end
+    if #spells > 0 then makes[id] = false end -- no spell: the game doesn't have the recipe yet
 end
 
 -- Your professions and secondary skills by name, as recipes name them ("Leatherworking"), with
