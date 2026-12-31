@@ -33,8 +33,8 @@ local function About(key)
             if wing then table.insert(a.wings, wing) end
         end
     end
-    local mine = ns.MyGoals(key) -- for names and bosses only: what you want comes from the source in use
-    Add(mine and mine.list)
+    local tour = ns.IsDemo and ns.IsDemo() and ns.MyGoals(key)
+    Add(tour and tour.list) -- its made-up loot; without it the loot lists have every name and boss
     Add(ns.GoalLoot(key))
     for _, wing in ipairs(ns.GoalWings(key)) do Add(ns.GoalLoot(wing), wing:sub(#key + 3)) end
     return at

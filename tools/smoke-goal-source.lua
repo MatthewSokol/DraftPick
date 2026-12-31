@@ -3,7 +3,8 @@ DraftPickDB, DraftPickCharDB = {}, {}
 local logged, listeners, said, changes, demo = {}, {}, {}, 0, false
 local ns = setmetatable({}, { __index = function() return function() end end })
 local own = { key = "Keep", xp = true, quests = false, items = { [1] = 1 } }
-ns.MyGoals = function(key) return key and own or nil end
+local mine = 0 -- how often our own are worked out
+ns.MyGoals = function(key) mine = mine + 1; return key and own or nil end
 ns.GoalKey = function(n) return n == "Keep Alias" and "Keep" or n end
 ns.GoalKeyId = function(n) return n:lower() end
 ns.IsDemo = function() return demo end
@@ -81,3 +82,16 @@ EXPECT("3.2 with its XP and quests, and its table left alone", g.xp == false and
 Is("3.3 nil: it can't say", Items("Abbey"), "nil")
 ns.SetGoalSource("own")
 Is("3.4 your pick wins", ns.GoalSource() .. " " .. Items() .. " " .. ns.GoalSourceText(), "own 1:1 Draft Pick's legacy goals")
+local asks, stamp = 0, 1
+GoalGetterAPI.GetGoals = function(k) asks = asks + 1; return k == "Keep" and theirs or nil end
+ns.LootStamp = function() return stamp end
+ns.SetGoalSource("auto"); mine = 0
+Is("3.5 with Goal Getter in use ours aren't worked out, also when it can't say", Items() .. " " .. Items("Abbey") .. " " .. mine, "20:3 nil 0")
+ns.GoalsInUse("Keep"); stamp = 2; ns.GoalsInUse("Keep"); ns.GoalsInUse("Keep")
+Is("3.6 it's asked again when a loot addon's data comes in, once", asks, 3)
+GoalGetterAPI.GetGoals = function() error("changed") end; ns.GoalsChanged(); logged, mine = {}, 0
+local broke = Items() .. " " .. Items("Abbey") .. " " .. #logged
+GoalGetterAPI.GetGoals = function() return theirs end; ns.GoalsChanged()
+Is("3.7 it breaks: ours, said once; when it works again, only its own", broke .. " " .. Items() .. " " .. mine, "1:1 1:1 1 20:3 2")
+local had, GG = Items(), GoalGetterAPI; GoalGetterAPI = nil
+Is("3.8 it goes away without a word: ours at once", had .. " " .. Items(), "20:3 1:1"); GoalGetterAPI = GG
