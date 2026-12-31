@@ -435,20 +435,29 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
 
 ## Version 2.0 (approved by the user 2026-12-28, after 1.5.0 ships)
 
-- 23 P2 Replace the Group Finder window: Draft Pick opens in its place.
-  Blizzard's search and listing service stays underneath. (Replaces PR #38's
-  exploration notes.)
+- 23 P2 Replace the Group Finder window: Draft Pick opens in its place, with
+  everything Blizzard's does (DESIGN 23). Blizzard's search and listing service
+  stays underneath. (Replaces PR #38's exploration notes.)
   - 23.1 Decided: an escape hatch, as profession windows have: a button that
     opens Blizzard's own Group Finder, always there, whatever the settings,
     and one back to Draft Pick. A slash command too, in case our window breaks.
-  - 23.2 In-game trial first: search, list, update and unlist from our own
-    buttons (one click each); Blizzard's comment box shown in our window
+  - 23.2 Decided 2026-12-30: an option, on by default, and feature-complete
+    when 2.0.0 ships (was: off at first, other categories and Who left in
+    Blizzard's window).
+  - 23.3 P1 (it blocks the rest) In-game trial, dev builds only
+    (`/draft trial`, TESTING 2.54): search, list, update and unlist from our
+    own buttons (one click each); Blizzard's comment box shown in our window
     (addons can't write in it); taking over the key and minimap button, also
     in combat. If listing fails, stop there.
-  - 23.3 Then search and results in our own window, no longer read from
-    Blizzard's.
-  - 23.4 Then a List tab: dungeons, roles, comment and the wishlist.
-  - 23.5 Then the key and minimap button: an option, off at first, the default
-    once it has held up.
-  - 23.6 Raids, other categories and the Who tab stay in Blizzard's window at
-    first. Every call stays one click, one action.
+  - 23.4 Search and results in our own window: the board stands alone, no
+    longer read from Blizzard's frame; the search row; every category; report
+    and delist.
+  - 23.5 List tab: activities, roles, comment, new player friendly, voice,
+    playstyle, group role and role check; the leader-only view.
+  - 23.6 Who tab: search, filters, sort, invite.
+  - 23.7 The key, minimap and micro menu buttons, the option (on by default)
+    and the escape hatch both ways.
+  - 23.8 Launch: tour steps, What's new, screenshots, README and the
+    CurseForge page (they say Draft Pick doesn't replace the window), and the
+    Beta (more than 3 features).
+  - Every call stays one click, one action.
