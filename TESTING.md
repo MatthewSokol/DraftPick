@@ -344,33 +344,33 @@ Any character can play these (no items, profession or level needed). Restart the
 
 ### 2.53 Your own name and group (1.7.0)
 
-- [ ] 2.53.1 [beta] [P1] Alone, listed for one dungeon: you aren't on Form's list. Chat says "Draft Pick's listing channel works: your own message came back." once per session (chat logging on basic), and after 30 seconds the footer has no "may not be reaching anyone".
-- [ ] 2.53.2 [release] [P2] In a group you lead and list: neither the group nor its members show on Form or Merge.
-- [ ] 2.53.3 [release] [P2] Two players with Draft Pick, both with surnames: each sees the other's goals in Group's goals. Needs a second player.
+- [ ] 2.53.1 [backlog] [P1] Alone, listed for one dungeon: you aren't on Form's list. Chat says "Draft Pick's listing channel works: your own message came back." once per session (chat logging on basic), and after 30 seconds the footer has no "may not be reaching anyone".
+- [ ] 2.53.2 [backlog] [P2] In a group you lead and list: neither the group nor its members show on Form or Merge.
+- [ ] 2.53.3 [backlog] [P2] Two players with Draft Pick, both with surnames: each sees the other's goals in Group's goals. Needs a second player.
 
-- [ ] 2.53.4 [beta] [P1] After the first login with this build, the Fav/Block tab still lists everyone it did, as "First Surname", each once.
-- [ ] 2.53.5 [beta] [P1] Target a player with a surname, `/draft fav`: chat and the tab say "First Surname". `/draft unfav` with them targeted removes them.
-- [ ] 2.53.6 [release] [P2] Right-click a listed player with a surname and block them, then target them: `/draft unblock` finds them.
+- [ ] 2.53.4 [backlog] [P1] After the first login with this build, the Fav/Block tab still lists everyone it did, as "First Surname", each once.
+- [ ] 2.53.5 [backlog] [P1] Target a player with a surname, `/draft fav`: chat and the tab say "First Surname". `/draft unfav` with them targeted removes them.
+- [ ] 2.53.6 [backlog] [P2] Right-click a listed player with a surname and block them, then target them: `/draft unblock` finds them.
 
 ### 2.52 Listen to other group addons (1.7.0)
 
-- [ ] 2.52.1 [beta] [P1] After a full restart, `/draft listen`: the page shows Ultimate Grouper ticked, the text says you don't need it, and nothing overlaps. No Lua errors.
-- [ ] 2.52.2 [beta] [P1] Within 40 seconds of logging in (with the board's notice closed before) it says "Listening." and no new channel shows in chat. General and Trade keep their numbers.
-- [ ] 2.52.3 [beta] [P1] Play about 30 minutes: a group someone lists in Ultimate Grouper shows on Join, or on Form for a player alone, marked UG. The page's count says whether any was heard.
-- [ ] 2.52.4 [beta] [P1] +1 integration shows a window with that addon's link, already selected to copy. Close and Escape both close it.
-- [ ] 2.52.7 [beta] [P1] After a /reload, Escape opens the game menu and closes windows as usual, also after opening and closing a +1 integration window. No ADDON_ACTION_FORBIDDEN error.
-- [ ] 2.52.8 [beta] [P1] `/draft listen` shows Dicebound Sync ticked, and only ForeverForge under Waiting for the author's OK. Within a few minutes it says how many groups it heard.
-- [ ] 2.52.9 [beta] [P1] A row marked DS shows on Form, Join or Merge for a dungeon you searched, with a zone; its tooltip says it was passed on by Dicebound Sync, and nobody is on the list twice.
-- [ ] 2.52.10 [release] [P2] With Dicebound Sync installed too: no Lua errors, and its groups are on the board soon after a /reload.
-- [ ] 2.52.11 [beta] [P1] `/draft listen` shows Nokkan's Group Finder ticked and "Listening."; within about 5 minutes it counts messages from other players. Each addon you don't have shows Get it, which opens a window with its link. Nothing overlaps.
-- [ ] 2.52.12 [beta] [P1] A row marked NGF shows on Form, Join or Merge for a dungeon you searched, with the right dungeon, level and class; its tooltip names Nokkan's Group Finder, and nobody is on the list twice.
-- [ ] 2.52.13 [release] [P1] The live CurseForge description names and links Nokkan's Group Finder (its author's condition), Dicebound Sync and Ultimate Grouper.
-- [ ] 2.52.5 [release] [P2] Untick it: UG rows go and the channel is left. After /reload it's still unticked. With the board on Blizzard only, the page says Paused.
+- [ ] 2.52.1 [backlog] [P1] After a full restart, `/draft listen`: the page shows Ultimate Grouper ticked, the text says you don't need it, and nothing overlaps. No Lua errors.
+- [ ] 2.52.2 [backlog] [P1] Within 40 seconds of logging in (with the board's notice closed before) it says "Listening." and no new channel shows in chat. General and Trade keep their numbers.
+- [ ] 2.52.3 [backlog] [P1] Play about 30 minutes: a group someone lists in Ultimate Grouper shows on Join, or on Form for a player alone, marked UG. The page's count says whether any was heard.
+- [ ] 2.52.4 [backlog] [P1] +1 integration shows a window with that addon's link, already selected to copy. Close and Escape both close it.
+- [ ] 2.52.7 [backlog] [P1] After a /reload, Escape opens the game menu and closes windows as usual, also after opening and closing a +1 integration window. No ADDON_ACTION_FORBIDDEN error.
+- [ ] 2.52.8 [backlog] [P1] `/draft listen` shows Dicebound Sync ticked, and only ForeverForge under Waiting for the author's OK. Within a few minutes it says how many groups it heard.
+- [ ] 2.52.9 [backlog] [P1] A row marked DS shows on Form, Join or Merge for a dungeon you searched, with a zone; its tooltip says it was passed on by Dicebound Sync, and nobody is on the list twice.
+- [ ] 2.52.10 [backlog] [P2] With Dicebound Sync installed too: no Lua errors, and its groups are on the board soon after a /reload.
+- [ ] 2.52.11 [backlog] [P1] `/draft listen` shows Nokkan's Group Finder ticked and "Listening."; within about 5 minutes it counts messages from other players. Each addon you don't have shows Get it, which opens a window with its link. Nothing overlaps.
+- [ ] 2.52.12 [backlog] [P1] A row marked NGF shows on Form, Join or Merge for a dungeon you searched, with the right dungeon, level and class; its tooltip names Nokkan's Group Finder, and nobody is on the list twice.
+- [x] 2.52.13 [release] [P1] The live CurseForge description names and links Nokkan's Group Finder (its author's condition), Dicebound Sync and Ultimate Grouper.
+- [ ] 2.52.5 [backlog] [P2] Untick it: UG rows go and the channel is left. After /reload it's still unticked. With the board on Blizzard only, the page says Paused.
 - [x] 2.52.6 [release] [P1] Before the buttons ship, each of the three authors has had a message from us.
 
 ### 2.51 The listing channel's echo (1.7.0)
 
-- [ ] 2.51.1 [beta] [P1] Alone, with the board on Form and one dungeon ticked that suits your level: within 30 seconds chat says "Draft Pick's listing channel works: your own message came back." and the footer says "You're listed with Draft Pick." If the footer says "may not be reaching anyone", hidden channels don't deliver on Forever: Draft Pick listings and listening to other addons both depend on them.
+- [ ] 2.51.1 [backlog] [P1] Alone, with the board on Form and one dungeon ticked that suits your level: within 30 seconds chat says "Draft Pick's listing channel works: your own message came back." and the footer says "You're listed with Draft Pick." If the footer says "may not be reaching anyone", hidden channels don't deliver on Forever: Draft Pick listings and listening to other addons both depend on them.
 
 ### 2.50 No goals editor in Draft Pick (1.6.0)
 

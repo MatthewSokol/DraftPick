@@ -67,4 +67,7 @@ Every change made to this project's CurseForge pages through the browser: the pl
 
 - **Plan:** "Draft Pick 1.7.0 CurseForge description" page (https://claude.ai/artifact/VRrjan9ua2n61zdJTyUBTK), rows 1.1-1.3, one per changed section. The new text is `docs/cf-desc-plan/new.md`. Row 1.2 names Nokkan's Group Finder, its author's condition, so it goes live before the release.
 - **Backup:** `docs/curseforge-backup/2026-12-31/description.html`: the live description as the site stores it, read at 04:50 UTC.
-- **Approved:** pending.
+- **Approved:** 3 of 3 rows ticked and "Proceed with UI driven update" clicked 2026-12-31 04:52:35 UTC (each tick matched its row's hash).
+- **Done (saved by 04:53:38 UTC):** rows 1.1-1.3. All 185 lines matched in the editor before Save; read back from the server, all 4,661 words and the four links match. The three changes also show on the public page (read at 04:53:49 UTC in the signed-in browser pane).
+- **Not done:** nothing.
+- **Validation:** pending: the user's, in incognito.

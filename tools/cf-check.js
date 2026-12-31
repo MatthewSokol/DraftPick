@@ -4,19 +4,13 @@ const fs = require("fs"), path = require("path");
 const URL_ = "https://www.curseforge.com/wow/addons/draft-pick";
 const rows = [
     ["1 Your approved changes (already checked on the public page)"],
-    ["1.1", 1, "<b>Opening:</b> the early development note is gone."],
-    ["1.2", 1, "<b>Features:</b> DP listings, ranking by goals, several dungeons. The reply example says \"We're only doing Wailing Caverns right now.\""],
-    ["1.3", 1, "<b>Forming a group:</b> right-click a row to whisper, invite or message."],
-    ["1.4", 1, "<b>Joining a group:</b> My role, and groups with no seat for you at the bottom."],
-    ["1.5", 1, "<b>Draft Pick listings:</b> the new section shows."],
-    ["1.6", 1, "<b>Wishlists and goals:</b> the new section shows, and Goal Getter is a link."],
-    ["1.7", 1, "<b>Advanced features:</b> Look only is there; the old goals editor's text is gone."],
-    ["1.8", 1, "<b>Commands:</b> <code>/draft group</code>, <code>/draft wishlist</code> and <code>{need}</code>."],
-    ["1.9", 1, "<b>Feature status:</b> goals and dungeon lists."],
+    ["1.1", 1, "<b>Features:</b> the line on Nokkan's Group Finder, Dicebound Sync and Ultimate Grouper."],
+    ["1.2", 1, "<b>Works with other group addons:</b> the new section shows, with a link to each of the three."],
+    ["1.3", 1, "<b>Commands:</b> <code>/draft listen</code>."],
     ["2 For you, in an incognito window"],
-    ["2.1", 0, `Open <a href="${URL_}" target="_blank" rel="noopener">${URL_}</a>. The description reads well from top to bottom: headings, bold text, lists and commands, with no stray symbols such as ** or ##.`],
-    ["2.2", 0, "In Wishlists and goals, the <b>Goal Getter</b> link opens Goal Getter's page."],
-    ["2.3", 0, "The Files tab lists <b>Draft Pick 1.6.0</b> as a Release."],
+    ["2.1", 0, `Open <a href="${URL_}" target="_blank" rel="noopener">${URL_}</a>. The section "Works with other group addons" reads well, with no stray symbols such as ** or ##.`],
+    ["2.2", 0, "Each of its three links opens that addon's own page."],
+    ["2.3", 0, "The Files tab lists <b>Draft Pick 1.7.0</b> as a Release (R). CurseForge can take a while to process a new file."],
 ];
 const body = rows.map(r => r.length === 1 ? `<tr class="head"><td colspan="3"><h2>${r[0]}</h2></td></tr>` : `<tr data-id="${r[0]}"><td class="tick"><input type="checkbox" id="c${r[0]}" aria-label="Checked ${r[0]}"${r[1] ? " checked" : ""}></td><td class="id">${r[0]}${r[1] ? "<span>Checked by Claude</span>" : ""}</td><td class="what">${r[2]}
 <div class="fb">${[["", "No problem"], ["fixed", "Manually fixed"], ["again", "Try again"]].map(([v, t]) => `<label><input type="radio" name="r${r[0]}" value="${v}"${v ? "" : " checked"}> ${t}</label>`).join("")}</div>

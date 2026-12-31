@@ -296,8 +296,10 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     2026-12-30. Not tried between two players.
   - 37.10 Built: Nokkan's Group Finder; its author said yes on 2026-12-30, if we name it in our
     listing. Their side (showing our listings) is a patch for them to review, not yet run in game.
-  - 37.11 P1 At the 1.7.0 release: the CurseForge description names and links every partner
-    (README.md does). Nokkan's condition, so 1.7.0 doesn't ship without it.
+  - 37.11 Done: the CurseForge description names and links all three (2026-12-31), before 1.7.0 went out.
+  - 37.13 P1 Prove it works: nobody has yet seen another player's group from any of the three on the
+    board. Read DraftPickDB.heardCounts after a longer session. Nokkan's channel delivers (24 messages
+    from 3 players, none a listing); nothing was heard from the other two.
   - 37.12 P2 When Dicebound Sync or Nokkan's Group Finder ships our listings, say so in README.md
     and on the Listen to page.
   - 37.4 All three authors were asked on 2026-12-30 (ForeverForge on Discord, the other
@@ -425,6 +427,11 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   - 45.2 P2 Play the 1.6.0 rows still open: TESTING 2.44 to 2.50.
   - 45.3 P2 Gallery: goals.png shows the editor 1.6.0 removed (screenshot
     sitting).
+- 46 P2 After 1.7.0 (a full Release 2026-12-31, CurseForge file 10759336, no Beta:
+  a focused release, the user's rule):
+  - 46.1 P2 Play the 1.7.0 rows still open: TESTING 2.51 to 2.53.
+  - 46.2 P2 #screenshot-retake listen.png, the Listen to page (`/draft listen`): added to the
+    pending screenshot sitting.
 
 ## Version 2.0 (approved by the user 2026-12-28, after 1.5.0 ships)
 
