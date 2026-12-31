@@ -1,7 +1,7 @@
 -- Draft Pick: listens to other group addons' hidden channels, for the ones ticked (ListenPage.lua;
 -- all on at first), and shows their groups on the board beside the Group Finder's. You don't need
 -- those addons. Draft Pick only listens: it never sends on their channels, never answers them, and
--- keeps what it hears in memory only. Nothing is joined before the one-time notice (ListNotice.lua)
+-- keeps what it hears in memory only (saved: how many messages of each kind, no names). Nothing is joined before the one-time notice (ListNotice.lua)
 -- is closed, or while the board is set to Blizzard only. Ultimate Grouper sends a group once, when it's made or
 -- changed, so a ticked addon is heard all the time, not only while the board is open.
 local _, ns = ...
@@ -90,6 +90,22 @@ local function Prune(src)
     return n
 end
 
+-- How much came in this session, so a quiet channel can be told from one that doesn't work. Saved without
+-- names (DraftPickDB.heardCounts), by kind of message: n heard, groups read from them.
+local function Count(src, prefix, text, full, what)
+    local st = state[src.key]
+    st.from = st.from or {}
+    DraftPickDB.heardCounts = DraftPickDB.heardCounts or {}
+    local c = DraftPickDB.heardCounts[src.key]
+    if not c or c.login ~= loginAt then c = { login = loginAt, messages = 0, players = 0, kinds = {} }; DraftPickDB.heardCounts[src.key] = c end
+    c.messages, c.last = c.messages + 1, time()
+    if not st.from[full] and c.players < 500 then st.from[full] = true; c.players = c.players + 1 end
+    local kind = #src.prefixes > 1 and prefix or text and text:match("^%u") or "?"
+    local k = c.kinds[kind] or { n = 0, groups = 0 }
+    c.kinds[kind], k.n = k, k.n + 1
+    if what == "set" then k.groups = k.groups + 1 end
+end
+
 -- For the settings page: how it's going with one addon, in a few words.
 function ns.ListenStatus(src)
     local st = state[src.key]
@@ -98,8 +114,10 @@ function ns.ListenStatus(src)
     if not DraftPickDB.listNotice then return "Starts once you've opened the board and closed its notice." end
     if st.refused then return "|cffff8800Refused by the server. Untick and tick it to try again.|r" end
     if not InChannel(src) then return st.at and GetTime() - st.at > 10 and "|cffff8800Couldn't join its channel (you may be in too many).|r" or "Joining its channel..." end
-    local n = Prune(src)
-    return "|cff66ff66Listening.|r " .. (n == 0 and "No groups heard yet." or n == 1 and "1 group heard." or n .. " groups heard.")
+    local n, c = Prune(src), DraftPickDB.heardCounts and DraftPickDB.heardCounts[src.key]
+    if not c or c.login ~= loginAt then return "|cff66ff66Listening.|r Nothing heard from its players yet." end
+    return ("|cff66ff66Listening.|r %d %s from %d %s. %s"):format(c.messages, c.messages == 1 and "message" or "messages", c.players,
+        c.players == 1 and "player" or "players", n == 0 and "No groups listed now." or n == 1 and "1 group listed now." or n .. " groups listed now.")
 end
 
 local soon = false
@@ -116,6 +134,7 @@ function Heard(src, prefix, text, sender, age)
     text = ns.JoinParts(prefix, text, sender)
     local what, l, who
     if text then what, l, who = ns[src.read](prefix, text, sender) end
+    if not age then Count(src, prefix, text, full, what) end
     if who then -- someone else's Group Finder listing, passed on: never over, or instead of, their own word
         full = ns.FullName(who)
         if not full or ns.IsMe(who) or (st.heard[full] and not st.heard[full].passed) then return end

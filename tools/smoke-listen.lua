@@ -1,6 +1,7 @@
 -- Listening to other group addons (Listen.lua, ListenPage.lua): off until ticked, never sends, its groups on the
 -- board once each, forgotten in time, refused channels left alone.
 StaticPopupDialogs = {}
+time = time or function() return 1 end
 UnitName = function() return "Me" end
 UnitLevel = function() return 20 end
 InCombatLockdown = function() return false end
@@ -119,6 +120,9 @@ EXPECT("7.5 nobody else changes a player's own listing, or lists you", Find("Ivy
 Nok("X~2", "Joe"); EXPECT("7.6 a Group Finder listing isn't taken off by the addon's own X", Find("Joe") ~= nil)
 NOW = NOW + 400; EXPECT("7.7 their own goes after 6 minutes, one passed on after 10", not Find("Ivy") and Find("Joe"))
 Nok("D~2~Joe", "Ivy"); EXPECT("7.8 gone when it's said to be", not Find("Joe"))
+Nok("V~2~Joe~x", "Joe"); local c = DraftPickDB.heardCounts.nokkan
+EXPECT("7.8b what came in is counted by kind, without names", c.players == 2 and c.kinds.S.groups == 1 and c.kinds.V.n == 1 and c.kinds.V.groups == 0 and c.kinds.G.n == 3, c.players)
+EXPECT("7.8c the page says so, also with no group listed", ns.ListenStatus(ns.HEAR[3]):find(c.messages .. " messages from 2 players. No groups listed now.", 1, true) ~= nil, ns.ListenStatus(ns.HEAR[3]))
 EXPECT("7.9 the page can be made, with a link for each addon", pcall(ns.CreateListenPage) and SENT == 0)
 SHOWN = nil; for _, src in ipairs(ns.HEAR) do ns.ShowLink(src) if not SHOWN:find(src.url, 1, true) then SHOWN = "" break end end
 EXPECT("7.10 every link opens that addon's page", SHOWN ~= nil and SHOWN ~= "")

@@ -362,7 +362,7 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.52.8 [beta] [P1] `/draft listen` shows Dicebound Sync ticked, and only ForeverForge under Waiting for the author's OK. Within a few minutes it says how many groups it heard.
 - [ ] 2.52.9 [beta] [P1] A row marked DS shows on Form, Join or Merge for a dungeon you searched, with a zone; its tooltip says it was passed on by Dicebound Sync, and nobody is on the list twice.
 - [ ] 2.52.10 [release] [P2] With Dicebound Sync installed too: no Lua errors, and its groups are on the board soon after a /reload.
-- [ ] 2.52.11 [beta] [P1] `/draft listen` shows Nokkan's Group Finder ticked and "Listening."; within about 5 minutes it says how many groups it heard. Each addon you don't have shows Get it, which opens a window with its link. Nothing overlaps.
+- [ ] 2.52.11 [beta] [P1] `/draft listen` shows Nokkan's Group Finder ticked and "Listening."; within about 5 minutes it counts messages from other players. Each addon you don't have shows Get it, which opens a window with its link. Nothing overlaps.
 - [ ] 2.52.12 [beta] [P1] A row marked NGF shows on Form, Join or Merge for a dungeon you searched, with the right dungeon, level and class; its tooltip names Nokkan's Group Finder, and nobody is on the list twice.
 - [ ] 2.52.13 [release] [P1] The live CurseForge description names and links Nokkan's Group Finder (its author's condition), Dicebound Sync and Ultimate Grouper.
 - [ ] 2.52.5 [release] [P2] Untick it: UG rows go and the channel is left. After /reload it's still unticked. With the board on Blizzard only, the page says Paused.

@@ -50,8 +50,8 @@ function ns.CreateListenPage()
     title:SetPoint("TOPLEFT", 16, -16)
     title:SetText("Listen to other group addons")
     local last = Text("GameFontHighlightSmall", title, -8, "Some group addons share their players' groups on a hidden chat channel. While one is ticked, its groups "
-        .. "show on your board too. Every row is marked with where it's from: Bz is Blizzard's Group Finder, DP is Draft Pick. |cffffffffYou don't need that addon installed|r, but they're worth a look: Get it shows an addon's page.\n\nDraft Pick only listens: it sends nothing there and saves nothing. "
-        .. "Each tick uses one of your chat channels. It can take a few minutes before the first groups show.")
+        .. "show on your board too. Every row is marked with where it's from: Bz is Blizzard's Group Finder, DP is Draft Pick. |cffffffffYou don't need that addon installed|r, but they're worth a look: Get it shows an addon's page.\n\nDraft Pick only listens: it sends nothing there, and saves only how many messages it heard. "
+        .. "Each tick uses one of your chat channels. It can take a few minutes before the first messages come in. Groups show on your board when they're for your dungeons.")
     for i, src in ipairs(ns.HEAR) do
         local check = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
         check:SetPoint("TOPLEFT", last, "BOTTOMLEFT", i == 1 and -4 or 0, i == 1 and -12 or -14)
