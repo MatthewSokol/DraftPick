@@ -4,6 +4,8 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-31
+
 ### Added
 - **What it hears:** the Listen to page counts the messages and players heard from each addon, so you can tell a quiet channel from one that isn't working.
 - **Listen to other group addons:** groups that Ultimate Grouper's players list can show on your board too, marked UG. You don't need that addon. It's on by default: untick it on the new Listen to page (`/draft listen`). Every row is marked with where it's from (Bz for Blizzard's Group Finder). Draft Pick only listens: it sends nothing there and saves nothing.
