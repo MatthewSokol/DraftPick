@@ -48,8 +48,8 @@ if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
 $stamp = [DateTimeOffset]::new([DateTime]::UtcNow.Date, [TimeSpan]::Zero)
 # Dev-only files sit in the TOC's #@do-not-package@ block (the BigWigs packager drops it the same way):
-# the block leaves the TOC and its files (the demo's screenshot mode) stay out of the zip.
-$devOnly = @("DemoShots.lua")
+# the block leaves the TOC and its files (the demo's screenshot mode, 2.0's window until it's complete) stay out of the zip.
+$devOnly = @("DemoShots.lua", "Finder.lua", "FinderKey.lua", "FinderTrial.lua")
 $devBlock = '(?s)#@do-not-package@.*?#@end-do-not-package@\r?\n?'
 $files = @(Get-ChildItem $src -Recurse -File | Where-Object { $devOnly -notcontains $_.Name })
 $zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)

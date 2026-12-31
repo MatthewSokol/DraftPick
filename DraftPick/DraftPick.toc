@@ -69,4 +69,5 @@ BoardWhispers.lua
 Rows.lua
 #@do-not-package@
 DemoShots.lua
+Finder.lua
 #@end-do-not-package@
