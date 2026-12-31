@@ -340,6 +340,7 @@ function ns.CurrentDungeonKey()
     return ns.GoalKey((GetInstanceInfo()))
 end
 
+-- Remembers a drop. One that's new here goes on your goals at once: your group hears of it, and your drops are ranked with it.
 local function Learn(link)
     if not ns.Feature("goals") or type(link) ~= "string" or not ns.Readable(link) then return end
     local key = ns.CurrentDungeonKey()
@@ -349,7 +350,9 @@ local function Learn(link)
     if not (ns.IsRecipe(id) or (facts and facts.bop and (facts.quality or 0) >= 2)) then return end
     local l = Learned()
     l[key] = l[key] or {}
+    if l[key][id] then return end
     l[key][id] = true
+    ns.WishAskAgain()
 end
 
 local f = CreateFrame("Frame")

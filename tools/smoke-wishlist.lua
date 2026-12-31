@@ -18,6 +18,7 @@ GetSkillLineInfo = function() return "Leatherworking", false end
 GetInventoryItemID, GetInventoryItemLink = function() end, function() end
 C_Container = { GetContainerNumSlots = function() return 0 end, GetContainerItemID = function() end }
 DraftPickDB, DraftPickCharDB = {}, {}
+NOW, ITEM_BIND_ON_PICKUP = 100, "Binds when picked up"
 
 -- id = name, slot, class id, subclass id, item level, needs level, gain for main, gain for off
 local I = {
@@ -56,7 +57,7 @@ local function NewNS()
     LevelFits = function() return true end, OnFeature = function() end, SearchedDungeons = function() return {} end,
     Duplicate = function() return 0 end }, { __index = function(_, k) if k:match("^Refresh") then return function() end end end })
 end
-KNOWN_EVENTS.CHAT_MSG_ADDON, KNOWN_EVENTS.PLAYER_EQUIPMENT_CHANGED = true, true
+KNOWN_EVENTS.CHAT_MSG_ADDON, KNOWN_EVENTS.PLAYER_EQUIPMENT_CHANGED, KNOWN_EVENTS.CHAT_MSG_LOOT = true, true, true
 -- What an older Draft Pick's dropdowns saved.
 local function Setters(ns)
     function ns.SetWishDefault(m) DraftPickDB.wishDefault = m ~= "all" and m or nil; ns.GoalsChanged(true) end
@@ -79,6 +80,30 @@ Is("1.3 the automatic tiers", Tiers(), { [1] = 1, [2] = 2, [3] = 3, [4] = 4, [5]
 I[12][7] = 7; ns.WishStale(); RUN_TIMERS()
 Is("1.4 a better belt in another dungeon: this one is only an upgrade", Tiers(), { [1] = 2 })
 I[12][7] = 4; ns.WishStale(); RUN_TIMERS()
+
+-- Timers at their time, between Timed(true) and Timed(false): WAIT(secs).
+local After, queue = C_Timer.After, {}
+local function Timed(on) C_Timer.After = on and function(secs, fn) queue[#queue + 1] = { NOW + secs, fn } end or After end
+local function WAIT(secs)
+  local to = NOW + secs
+  while true do
+    local n
+    for i, t in ipairs(queue) do if t[1] <= to and (not n or t[1] < queue[n][1]) then n = i end end
+    if not n then break end
+    local t = table.remove(queue, n); NOW = t[1]; t[2]()
+  end
+  NOW = to
+end
+NOW = NOW + 10; RUN_TIMERS(); Timed(true)
+local told = 0; ns.OnGoalsChanged(function() told = told + 1 end)
+local function Drop(id) FIRE("CHAT_MSG_LOOT", "You receive loot: |Hitem:" .. id .. "::|h[x]|h") end
+I[13] = { "New Belt", "INVTYPE_WAIST", 4, 2, 26, 18, 9 }; ITEM_LINES[13], SENT = { ITEM_BIND_ON_PICKUP }, {}
+Drop(13); WAIT(0.5); local soon = Tiers()[13]; WAIT(20)
+EXPECT("1.5 a drop none of your loot addons list is on your goals at once", soon == 1, soon)
+Is("1.6 your drops are ranked with it", Tiers(), { [13] = 1, [1] = 2 })
+EXPECT("1.7 and your group hears of it", table.concat(SENT, " "):find("13:1", 1, true) ~= nil, table.concat(SENT, " "))
+told = 0; Drop(13); WAIT(20); EXPECT("1.8 once it's known here, it changes nothing", told == 0, told)
+I[13], DraftPickDB.learned = nil, nil; ns.WishStale(); WAIT(20); Timed(false)
 
 -- Choices saved by versions with a goals editor (up to 1.5.x), as they are on disk.
 local function Saved(key, items, mode)

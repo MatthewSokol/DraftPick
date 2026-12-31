@@ -356,7 +356,12 @@ function ns.WishStale()
     ns.GoalsChanged()
 end
 function ns.WishAfterTour() if afterTour then afterTour = nil; ns.WishStale() end end
-ns.OnItemsLoaded(function() if best or building then Build() end end)
+-- Item data, an answer or a new drop came in: rank again, if anything has asked for a ranking yet.
+function ns.WishAskAgain()
+    if best or building then Build() end
+    ns.GoalsChanged()
+end
+ns.OnItemsLoaded(ns.WishAskAgain)
 
 -- Forever Leveling BiS says something changed, also on many bag changes: judge again only when
 -- its specs or stat weights did (your gear, level and talents are watched in Goals.lua).

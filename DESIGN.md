@@ -396,7 +396,8 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
 - 18.2 Data, read at run time and never copied: loot, boss levels and quests
   from DungeonJournal (ForeverDungeonJournal). Without it: the drops Draft
   Pick has seen there (bind on pickup, green or better, and recipes) and the
-  Group Finder's level range.
+  Group Finder's level range. A drop seen there for the first time counts at
+  once, for your group too.
 - 18.3 Default loot ticks, the first match wins: still loading; you have or
   had it (gear and recipes seen in your bags, on you or in your bank, kept
   for good); you passed on it; a recipe (your profession, not yet known); a
