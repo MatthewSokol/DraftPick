@@ -48,6 +48,11 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
 
 - 10 P3 Seen history: a selected row shows where and when you've seen that
   player, and the dungeons you ran with them (recorded locally, never logged).
+- 47 P2 Built, not tested in game (TESTING 2.59): favorites and blocks from Memberries (the user, 2026-12-31:
+  use it instead of our own lists, encourage it, our own stay as a choice).
+  - 47.1 P3 Guild notes: Memberries has them, but its API can't open a guild's card or say how one stands.
+    Until it can, guilds stay on our lists.
+  - 47.2 P3 First screenshot of the Fav/Block tab with Memberries #screenshot-retake
 - 11 P5 No-fly list: mark players you won't group with; the mark shows on their
   row without selecting it (Blizzard's ignore list counts too). Built as
   Favorites and block lists (characters and guilds, four ways each to show

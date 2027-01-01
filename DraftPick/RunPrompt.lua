@@ -129,6 +129,7 @@ end
 
 function ns.ShowRunPrompt(run)
     if not ns.Feature("blocks") or not run or (ns.IsDemo and ns.IsDemo()) then return end -- paused in the demo
+    if ns.UsingNotes() then return ns.RunAsked() end -- Memberries asks about them itself
     if not frame then Create() end
     if frame.run ~= run then -- a new question
         frame.run, offset, players = run, 0, {}

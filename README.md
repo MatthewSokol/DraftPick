@@ -248,6 +248,17 @@ other addons.
 Extra features for players who want more control. Turn each one on in **Settings → Draft Pick →
 Advanced** (`/draft advanced`); while one is off it does nothing at all.
 
+**With Memberries (recommended):** [Memberries](https://www.curseforge.com/wow/addons/memberries)
+keeps notes on the players you meet: why you liked them or didn't, one-click
+tags, and a reminder when you meet them again. With it installed, Draft Pick
+uses those notes instead of two bare lists: Friendly or better is a favorite;
+Hostile, worse or kill on sight is blocked, and the board says which. Favorite
+and Block open its note card with a tag ticked, and nothing is saved until you
+click Save there. Players already on Draft Pick's own lists still count; click
+one on the **Fav/Block** tab to move them over. Guilds stay on Draft Pick's
+lists. Memberries asks about the players you ran with itself, so Draft Pick
+doesn't. To keep everything in Draft Pick, pick its own lists on that tab.
+
 **Favorites and block lists:** favorites are players and guilds you'd group
 with again; blocked ones, ones you won't. Right-click a row on the board (or in
 the whisper panel) to favorite or block that player or their guild, or use the

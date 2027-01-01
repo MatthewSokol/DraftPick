@@ -15,14 +15,15 @@ end
 -- Favorite or Unfavorite, Block or Unblock each of names (a player, or a group's members),
 -- and the same for their guild when it's known. One click changes one name.
 local function ListItems(names, level)
+    local more = ns.UsingNotes() and "..." or "" -- opens Memberries' card (Notes.lua)
     for _, name in ipairs(names) do
         local full = ns.FullName(name)
         if full then
             local short = name:match("^[^-]+") or name
             if ns.IsFavoriteCharacter(full) then Item("Unfavorite " .. short, function() ns.UnfavoriteCharacter(name) end, level)
-            else Item("Favorite " .. short, function() ns.FavoriteCharacter(name) end, level) end
+            else Item("Favorite " .. short .. more, function() ns.FavoriteCharacter(name) end, level) end
             if ns.IsBlockedCharacter(full) then Item("Unblock " .. short, function() ns.UnblockCharacter(name) end, level)
-            else Item("Block " .. short, function() ns.BlockCharacter(name) end, level) end
+            else Item("Block " .. short .. more, function() ns.BlockCharacter(name) end, level) end
             local g = ns.GuildOf(full)
             if g then
                 if ns.IsFavoriteGuild(g) then Item("Unfavorite guild <" .. g .. ">", function() ns.UnfavoriteGuild(g) end, level)
