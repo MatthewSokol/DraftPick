@@ -17,6 +17,7 @@ ignore:
   - DraftPick/Finder.lua
   - DraftPick/FinderWindow.lua
   - DraftPick/FinderBar.lua
+  - DraftPick/FinderWho.lua
   - DraftPick/FinderList.lua
 
 manual-changelog:

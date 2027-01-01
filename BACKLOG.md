@@ -454,7 +454,7 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
     and delist.
   - 23.5 List tab: activities, roles, comment, new player friendly, voice,
     playstyle, group role and role check; the leader-only view.
-  - 23.6 Who tab: search, filters, sort, invite.
+  - 23.6 Built, not tested in game (TESTING 2.58): Who tab: search, filters, sort, invite.
   - 23.7 The key, minimap and micro menu buttons, the option (on by default)
     and the escape hatch both ways.
   - 23.8 Launch: tour steps, What's new, screenshots, README and the

@@ -57,6 +57,8 @@ end
 function ns.RefreshBar()
     if not bar then return end
     UIDropDownMenu_SetText(category, CategoryName(ns.FinderCategory()))
+    local who = ns.BoardView() == "who" -- its page has its own Search
+    category:SetShown(not who); search:SetShown(not who)
     local listed, onPage = ns.FinderListed(), ns.BoardView() == "list"
     list:SetText(listed and (onPage and "Update" or "Edit...") or (onPage and "List" or "List..."))
     unlist:SetEnabled(listed)
@@ -84,7 +86,7 @@ end
 -- Says why when Draft Pick itself didn't make the call.
 local function Try(what, ok, why)
     if not ok and why then Note("|cffff9020" .. why:sub(1, 1):upper() .. why:sub(2) .. ".|r"); Save(what .. " not sent: " .. why) end
-    if ok then Note(what == "search" and "Searching..." or "Asking the game...") end
+    if ok then Note((what == "search" or what == "who") and "Searching..." or "Asking the game...") end
     ns.RefreshBar()
 end
 ns.FinderTry = Try
@@ -92,9 +94,9 @@ ns.FinderTry = Try
 ns.OnFinder(function(what, result, detail)
     note = nil
     if ANSWER[result] then Note(ANSWER[result]:format(what)) end
-    if result == "ok" and what == "search" then Note(detail) end
+    if result == "ok" and (what == "search" or what == "who") then Note(detail) end
     Save(what .. ": " .. result .. (detail and " (" .. detail .. ")" or "") .. (result == "ok" and (what == "list" or what == "update") and CommentWord() or ""))
-    if result == "ok" and what ~= "search" then
+    if result == "ok" and what ~= "search" and what ~= "who" then
         if ns.ForgetListTicks then ns.ForgetListTicks() end
         if what == "list" and ns.BoardView() == "list" then return ns.ShowRanking() end -- listed: on to who's there
     end

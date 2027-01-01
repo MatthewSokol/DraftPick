@@ -11,7 +11,7 @@ local ABOVE = 600 -- Blizzard's window frames go up to level 510
 local SIDE = 52 -- room for the tabs on the window's right edge, Blizzard's and other addons'
 
 local board, window, close, back
-local mode, reason = "ours", nil -- "theirs": Blizzard's own pages, until the window closes (reason "who": only for its Who list)
+local mode = "ours" -- "theirs": Blizzard's own pages, until the window closes
 local native -- Blizzard's own measures, put back in "theirs"
 local openedAt, asked, waiting
 
@@ -80,14 +80,14 @@ local function Apply()
 end
 
 -- The escape hatch (23.2): Blizzard's own pages in the same window, and back. It opens on Draft Pick again next time.
-function ns.ShowBlizzard(why)
+function ns.ShowBlizzard()
     if not board then return false end
-    mode, reason = "theirs", why
+    mode = "theirs"
     Apply()
     return true
 end
 function ns.ShowOurs()
-    mode, reason = "ours", nil
+    mode = "ours"
     Apply()
 end
 
@@ -107,10 +107,8 @@ function ns.ShowRanking() ns.SetView(Ranking()) end
 
 -- What Blizzard's tabs on the right edge open. Read from clicks, never by touching its tab code.
 local function Go(tab)
-    if not ns.ReplaceOn() or (mode == "theirs" and reason ~= "who") then return end
-    if tab == 3 then return ns.ShowBlizzard("who") end -- 23.3: its own page until ours is built
-    if mode == "theirs" then ns.ShowOurs() end
-    if tab == 1 then ns.SetView("list") else ns.ShowRanking() end
+    if not ns.ReplaceOn() or mode == "theirs" then return end
+    if tab == 1 then ns.SetView("list") elseif tab == 3 then ns.SetView("who") else ns.ShowRanking() end
 end
 
 local function CloseWindow()
@@ -131,7 +129,10 @@ function ns.EmbedBoard(made, parent)
     board:SetFrameLevel(window:GetFrameLevel() + ABOVE)
 
     window:HookScript("OnShow", function() openedAt = GetTime(); ns.UpdateBoardShown() end)
-    window:HookScript("OnHide", function() if mode == "theirs" then ns.ShowOurs() end end)
+    window:HookScript("OnHide", function()
+        if mode == "theirs" then ns.ShowOurs() end
+        if ns.BoardView() == "who" then DraftPickCharDB.view = Ranking() end -- a /who may have opened it: the key starts with the ranking
+    end)
     for i, key in ipairs({ "ListingTab", "BrowsingTab", "WhoListingTab" }) do
         local tab = window[key]
         if tab then

@@ -66,7 +66,26 @@ C_LFGList = { Search = function(...) CALLS[#CALLS + 1] = { "search", ... } end, 
   GetLfgCategoryInfo = function(c) return { name = c == 2 and "Dungeons" or "Raids" } end, GetActivityFullName = function(id) return "D" .. id end,
   GetActivityInfoTable = function() return { maxNumPlayers = 5 } end, GetFilteredSearchResults = function() return 0, {} end }
 
-local ns = setmetatable({ COMP_HEIGHT = 40, COG = "cog", SORTS = {} }, { __index = function() return function() end end })
+-- The game's player search: six online, two classes, a continent with two zones and one without.
+local TOUI, MENU = nil, {}
+local WHO = { { "Al One", "MAGE", 18, "Gnome", "Elwynn", "Mates" }, { "Bo Two", "PRIEST", 22, "Human", "Westfall", "" }, { "Cy Three", "MAGE", 9, "Human", "Elwynn", "Aces" } }
+Enum = { SocialWhoOrigin = { Social = 1 }, UIMapType = { World = 1 } }
+C_FriendList = { SetWhoToUi = function(on) TOUI = on end, SendWho = function(...) CALLS[#CALLS + 1] = { "who", ... } end, GetNumWhoResults = function() return #WHO, 60 end,
+  GetWhoInfo = function(i) local w = WHO[i]; return { fullName = w[1], filename = w[2], classStr = w[2], level = w[3], raceStr = w[4], area = w[5], fullGuildName = w[6] } end,
+  GetWhoRaceFilters = function() return { { ID = 1, name = "Human" }, { ID = 7, name = "Gnome" } } end }
+C_SpecializationInfo = { GetAllClassIDs = function() return { 5, 8 } end }
+GetClassInfo = function(id) return id == 5 and "Priest" or "Mage" end
+local MAPS = { [1] = { { mapID = 10, name = "East" }, { mapID = 20, name = "Isle" } }, [10] = { { mapID = 12, name = "Westfall" }, { mapID = 11, name = "Elwynn" } } }
+C_Map = { GetMapChildrenInfo = function(id) return MAPS[id] end, IsMapValidForNavBarDropdown = function() return true end, GetBestMapForUnit = function() return 11 end }
+MapUtil = { GetMapParentInfo = function() return { mapID = 1 } end }
+UIDropDownMenu_SetWidth, CloseDropDownMenus = function() end, function() end
+UIDropDownMenu_Initialize = function(dd, fn) dd.menu = fn end
+UIDropDownMenu_CreateInfo = function() return {} end
+UIDropDownMenu_AddButton = function(info) MENU[#MENU + 1] = info end
+local function Menu(dd, level, list) MENU = {}; dd.menu(dd, level, list); return MENU end
+
+local ns = setmetatable({ STAR = "*", COMP_HEIGHT = 40, COG = "cog", SORTS = {} }, { __index = function() return function() end end })
+ns.DisplayName = function(n) return n end
 ns.Readable, ns.Feature = function() return true end, function() return true end
 ns.DemoBlocks, ns.IsDemo = function() return false end, function() return false end
 ns.ListedRoles = function() return { tank = true } end
@@ -80,7 +99,7 @@ ns.ChoiceDropDown = function(name, parent) return CreateFrame("Frame", name, par
 ns.CreateRadar = function(board) board.weights = CreateFrame("Button", nil, board) end
 -- by name: what the files define replaces these, and nil fields must read nil here
 for _, k in ipairs({ "EmbedBoard", "WindowWants", "Embedded" }) do rawset(ns, k, false) end
-LOAD_FILES({ "Dungeons.lua", "Board.lua", "Finder.lua", "FinderWindow.lua", "FinderBar.lua", "FinderList.lua" }, ns)
+LOAD_FILES({ "Dungeons.lua", "Board.lua", "Finder.lua", "FinderWindow.lua", "FinderBar.lua", "FinderList.lua", "FinderWho.lua" }, ns)
 ns.SetupBoard()
 local board = DraftPickBoard
 local function Key() CLOCK = CLOCK + 1; LFGVanilla_ToggleFrame(1); RUN_TIMERS() end
@@ -98,8 +117,8 @@ Key(); tab = 2; Key(); EXPECT("1.8 also when the game had moved to its other tab
 Key(); Click(win.ListingTab)
 EXPECT("2.1 Blizzard's listing tab opens our List tab, with its comment box", ns.BoardView() == "list" and view.Comment:GetParent() ~= view)
 Click(win.BrowsingTab); EXPECT("2.2 its browse tab opens the ranking; the box goes home", ns.BoardView() == "form" and view.Comment:GetParent() == view and view.Comment.pts[1][1] == "BOTTOM")
-Click(win.WhoListingTab); EXPECT("2.3 its Who tab shows Blizzard's own page", not board:IsVisible() and LFGWhoListFrame.alpha == 1 and win.w == 353)
-Click(win.BrowsingTab); EXPECT("2.4 and back", board:IsVisible() and LFGWhoListFrame.alpha == 0 and win.w == board.w)
+Click(win.WhoListingTab); EXPECT("2.3 its Who tab opens ours, in the same look", ns.BoardView() == "who" and board:IsVisible() and LFGWhoListFrame.alpha == 0 and win.w == board.w and TOUI == true)
+Click(win.BrowsingTab); EXPECT("2.4 and back: answers go to chat again", ns.BoardView() == "form" and board:IsVisible() and TOUI == false)
 CLOCK = CLOCK + 1; LFGVanilla_ShowFrame(1); RUN_TIMERS(); EXPECT("2.5 asked for the listing page (the minimap menu): our List tab", ns.BoardView() == "list")
 
 ns.ShowBlizzard()
@@ -122,3 +141,22 @@ ns.SetFinderCategory(114); EXPECT("4.6 another category offers its own", #ns.Win
 FIGHT = true; tab = 2; Key(); EXPECT("5.1 in a fight the key still closes it", not win:IsShown())
 Key(); EXPECT("5.2 and opens it", board:IsVisible())
 EXPECT("6 no call to the game but the clicked ones", #CALLS == 2, #CALLS)
+FIGHT = false
+ns.SetView("who")
+EXPECT("7.1 nothing picked: the game gets only the text", #ns.WhoFilters().classIDs == 0 and #ns.WhoFilters().raceIDs == 0 and #ns.WhoFilters().uiMapIDs == 0)
+local m = Menu(DraftPickWhoClassDropDown, 1); m[3].func()
+m = Menu(DraftPickWhoRaceDropDown, 1); m[2].func()
+m = Menu(DraftPickWhoZoneDropDown, 1)
+EXPECT("7.2 zones sit under their continent", #m == 3 and m[2].text == "East" and m[2].hasArrow and #Menu(DraftPickWhoZoneDropDown, 2, "East") == 2 and MENU[1].text == "Elwynn")
+MENU[1].func()
+local w = ns.WhoFilters()
+EXPECT("7.3 picked: the other classes and races are left out, the zone is looked in", w.classIDs[1] == 5 and #w.classIDs == 1 and w.raceIDs[1] == 7 and #w.raceIDs == 1 and w.uiMapIDs[1] == 11 and #w.uiMapIDs == 1)
+EXPECT("7.4 and the dropdowns say so", DraftPickWhoClassDropDown.said == "Mage" and DraftPickWhoZoneDropDown.said == "Elwynn", tostring(DraftPickWhoZoneDropDown.said))
+ns.FinderTry("who", ns.FinderWho("15-20", w)); FIRE("WHO_LIST_UPDATE"); RUN_TIMERS()
+EXPECT("7.5 one click, one search", #CALLS == 3 and CALLS[3][1] == "who" and CALLS[3][2] == "15-20" and CALLS[3][4] == w)
+EXPECT("7.6 highest level first", ns.WhoPlayers()[1].name == "Bo Two" and ns.WhoPlayers()[3].name == "Cy Three")
+EXPECT("7.7 the bar says what came back", DraftPickDB.finderTrial[#DraftPickDB.finderTrial]:find("who: ok (3 found)", 1, true), DraftPickDB.finderTrial[#DraftPickDB.finderTrial])
+m = Menu(DraftPickWhoClassDropDown, 1); m[1].func(); EXPECT("7.8 All classes takes the picks off", #ns.WhoFilters().classIDs == 0)
+win:Hide(); Key(); EXPECT("7.9 opened again: the ranking, not Who", ns.BoardView() == "form" and TOUI == false)
+FIRE("WHO_LIST_UPDATE"); RUN_TIMERS(); EXPECT("7.10 a /who with many answers opens Who", ns.BoardView() == "who" and #CALLS == 3)
+ns.ShowBlizzard(); FIRE("WHO_LIST_UPDATE"); RUN_TIMERS(); EXPECT("7.11 on Blizzard's pages it stays there", not board:IsVisible())

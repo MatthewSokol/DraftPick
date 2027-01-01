@@ -356,9 +356,17 @@ What the game answers is also saved, so after a `/reload` Claude reads it from d
 - [ ] 2.54.5 [backlog] [P1] Edit..., change the comment, Update; then Unlist: the bar follows both.
 - [ ] 2.54.6 [backlog] [P1] Blizzard's (bottom right): its own window, with your listing, comment box and tabs as always. Back to Draft Pick returns. No Lua errors while clicking through its pages.
 - [ ] 2.54.7 [backlog] [P1] In a fight: the key opens and closes the window.
-- [ ] 2.54.8 [backlog] [P2] Blizzard's side tabs: Create Listing opens List, the browser opens Form, Who shows its own page.
+- [ ] 2.54.8 [backlog] [P2] Blizzard's side tabs: Create Listing opens List, the browser opens Form, Who opens Who (2.58).
 - [ ] 2.54.9 [backlog] [P2] Category Raids: Search answers.
 - [ ] 2.54.10 [backlog] [P2] `/draft replace`: Blizzard's window is back with the board beside it; again: Draft Pick. `/draft blizzard` opens Blizzard's.
+
+### 2.58 2.0's Who tab (dev only)
+
+- [ ] 2.58.1 [backlog] [P1] The Who tab (top strip, or Blizzard's Who tab on the right edge): same look as Form. Pick a class, Search: rows with class icon, level, race, zone and guild; the bar says how many were found. No "blocked" message.
+- [ ] 2.58.2 [backlog] [P1] Type `15-20`, pick a zone (Zone, a continent, a zone), Search: only players of those levels in that zone. The game's own filter leaves out what isn't picked; if the rows are the opposite, the filters are the wrong way round.
+- [ ] 2.58.3 [backlog] [P2] Click Lvl, Zone and Guild: the rows sort, again reverses.
+- [ ] 2.58.4 [backlog] [P2] Msg opens the whisper box with nothing sent; Inv invites that one player; right-click shows the menu.
+- [ ] 2.58.5 [backlog] [P2] Close the window, type `/who 20`: many answers open the window on Who. Close it and press the key: it opens on the ranking.
 
 ### 2.53 Your own name and group (1.7.0)
 
