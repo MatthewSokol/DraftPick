@@ -129,8 +129,8 @@ end
 local function Watch()
     watching = win:IsShown()
     if not watching then return end
-    if (picked or ns.AutoGoalDungeon()) ~= shown then Refresh() end
     C_Timer.After(1, Watch)
+    if (picked or ns.AutoGoalDungeon()) ~= shown then Refresh() end
 end
 
 local function Text(parent, font, x, y, w)

@@ -220,4 +220,5 @@ function ns.GroupNames() return roster end
 
 if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)
 elseif RegisterAddonMessagePrefix then RegisterAddonMessagePrefix(PREFIX) end
-ns.OnGoalsChanged(function() ShareWithGroup(false) end)
+function ns.ShareGoals() ShareWithGroup(false) end
+ns.OnGoalsChanged(ns.ShareGoals)

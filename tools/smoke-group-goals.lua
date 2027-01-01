@@ -89,6 +89,8 @@ Is("2.10 open on Auto, it follows a new listing or pick on the board and asks fo
 fills = 0; TICK(); TICK(); EXPECT("2.11 and is left alone while that stays the same", fills == 0 and #ticks == 1, fills .. " " .. #ticks)
 ns.ShowGroupGoals("Other"); auto, fills = "Keep", 0; TICK(); EXPECT("2.12 a dungeon you picked in it stays", fills == 0, fills)
 ns.ToggleGroupGoals(); ns.ToggleGroupGoals(); TICK(); EXPECT("2.13 closed and opened again: still one look a second", #ticks == 1, #ticks)
+ns.GroupGoals = function() error("broken") end; auto = "Other"; for _, fn in ipairs(ticks) do ticks = {}; pcall(fn) end
+EXPECT("2.19 a drawing that breaks doesn't end it", #ticks == 1, #ticks); ns.GroupGoals = Fill
 ns.ToggleGroupGoals(); TICK(); EXPECT("2.14 closed: none", #ticks == 0, #ticks)
 ns.GroupGoals = Fill
 local kept, Dungeon = "Keep", ns.GoalDungeon -- the real one keeps its answer for the rest of the frame
@@ -103,6 +105,8 @@ now = now + 60; ns.ForgetGoalDungeon(); ns.GoalsChanged() -- this group has them
 grouped, auto = false, nil; FIRE("GROUP_ROSTER_UPDATE"); kept, sent, now = nil, {}, now + 60
 grouped = true; FIRE("GROUP_ROSTER_UPDATE"); auto = "Crypt"; ns.ForgetGoalDungeon(); ns.GoalsChanged()
 Is("2.17 a second group for the same dungeon gets them too, once you're in it", table.concat(sent, " "), "PARTY G;;Crypt;x;1;1;1")
+sent, now = {}, now + 60; auto = "Keep"; ns.ForgetGoalDungeon(); for _ = 1, 2 do (ns.ShareGoals or type)(1) end
+Is("2.18 a dungeon picked on your board: it gets your goals for that one, once", table.concat(sent, " "), "PARTY G;;Keep;x;1;1;1")
 ns.GoalDungeon, auto = Dungeon, nil
 sent, grouped = {}, false
 now = now + 60; FIRE("GROUP_ROSTER_UPDATE"); ns.ShowGroupGoals("Keep")

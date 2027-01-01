@@ -361,6 +361,9 @@ Any character can play these (no items, profession or level needed). Restart the
 - [ ] 2.57.7 [release] [P1] Solo, `/draft form`, one dungeon ticked: the proposed classes are the same as before the update. Tick another dungeon, change the Loot weight: no Lua errors, no noticeable hitch.
 - [ ] 2.57.8 [release] [P1] After the first login (snapshot the saved data before it), the Fav/Block tab lists everyone it did before, with the same guilds.
 - [ ] 2.57.9 [backlog] [P2] Target a player in a guild, then right-click them on the board: the menu offers their guild.
+- [ ] 2.57.10 [backlog] [P3] Two players with Draft Pick in a group: list the group for one dungeon, then change the listing to another. The other player's `/draft group` has your goals for the new one within a few seconds. Needs a second player.
+- [ ] 2.57.11 [backlog] [P3] The same two: leave, form a new group and list it for the same dungeon. Your goals are there again. Needs a second player.
+- [ ] 2.57.12 [release] [P2] In a group, without a second Draft Pick user: pick another dungeon on the board, edit the listing, and turn "Answer goal requests from players outside my group" on and off. No Lua errors.
 
 ### 2.53 Your own name and group (1.7.0)
 
