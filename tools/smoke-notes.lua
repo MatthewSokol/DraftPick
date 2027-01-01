@@ -17,6 +17,7 @@ local M = { API = 1,
   RegisterTag = function(_, key, text, w) TAG = { key, text, w }; return true end,
   RegisterCallback = function(fn) ONCHANGE = fn end }
 DraftPickDB = {}
+local CLOCK = 1; GetTime = function() return CLOCK end
 local ns = setmetatable({}, { __index = function() return function() end end })
 ns.Readable = function() return true end
 ns.IsDemo = function() return DEMO end
@@ -53,6 +54,8 @@ ns.BlockCharacter("Bob Stone"); ONCHANGE(); ONCHANGE(); RUN_TIMERS()
 EXPECT("3.2 something else was saved: the own entry stays", ns.IsBlockedCharacter("Bob Stone"))
 NOTED.Bob = { surname = "Stone", standing = "Hostile", items = {} }; ONCHANGE(); RUN_TIMERS()
 EXPECT("3.3 saved there: it comes off our list, still blocked", not ns.IsBlockedCharacter("Bob Stone") and ns.BlockedWhy("Bob Stone") == "Hostile (Memberries)")
+local tour = M.GetPerson; M.GetPerson = function() end; ns.SetPlayerLists("notes"); ns.ListStatus("Dee Moor"); M.GetPerson = tour
+CLOCK = CLOCK + 60; EXPECT("3.5 asked during Memberries' tour: right again after it", ns.IsBlocked("Dee Moor"))
 DEMO = true; EXPECT("3.4 never in the tour", not ns.UsingNotes()); DEMO = nil
 
 ns.SetPlayerLists("own"); EXPECT("4.1 your choice: only our lists, still on", ns.Feature("blocks") and not ns.IsBlocked("Dee Moor") and ns.IsBlocked("Cat Hill"))

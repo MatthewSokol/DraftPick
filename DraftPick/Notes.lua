@@ -34,7 +34,8 @@ ns.LIST_SOURCES = {
 }
 function ns.PlayerLists() return ns.UsingNotes() and "notes" or "own" end
 
-local seen = {} -- by name: { kind, why }, or false; their API reads every note for some names, and the board asks a lot
+local EMPTY = 30 -- seconds "nothing noted" is kept: Memberries also says that during its tour, and tells nobody when it ends
+local seen = {} -- by name: { kind, why }, or when it said nothing; their API reads every note for some names, and the board asks a lot
 function ns.SetPlayerLists(v)
     if v == "notes" and ns.NotesState() ~= "on" then return end
     DraftPickDB.playerLists = v == "own" and "own" or nil
@@ -68,9 +69,12 @@ end
 -- "block" or "fav" and why, from your notes; nil without any that count.
 function ns.NoteStatus(name)
     if not ns.UsingNotes() or type(name) ~= "string" or not ns.Readable(name) then return nil end
-    if seen[name] == nil then seen[name] = Judge(name) end
     local s = seen[name]
-    if s then return s[1], s[2] end
+    if s == nil or (type(s) == "number" and GetTime() - s > EMPTY) then
+        s = Judge(name) or GetTime()
+        seen[name] = s
+    end
+    if type(s) == "table" then return s[1], s[2] end
 end
 
 -- Favorite or Block with Memberries: its card for this player, with our tag ticked. Nothing is saved until you do.
