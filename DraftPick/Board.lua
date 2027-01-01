@@ -39,7 +39,7 @@ local why -- Join: hidden groups by reason ({ xp, seat })
 local proposed, rest, heads = {}, {}, {}
 local done = { msg = {}, inv = {} }
 local CLASS_ICONS = "Interface\\TargetingFrame\\UI-Classes-Circles"
-local STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t " -- a favorite (Blocks.lua)
+local STAR = ns.STAR -- a favorite (Blocks.lua)
 
 -- "form", "join" (only while you're not in a group), "merge" (only while you are), "goals"
 -- (instance goals) or "lists" (favorites and block lists), each of the last two only while its
@@ -48,13 +48,13 @@ local function InWindow() return ns.Embedded and ns.Embedded() or false end -- 2
 function ns.BoardView()
     local v = DraftPickCharDB and DraftPickCharDB.view
     if v == "goals" and ns.Feature("goals") then return "goals" end
-    if v == "list" and InWindow() then return "list" end
+    if (v == "list" or v == "who") and InWindow() then return v end
     if v == "lists" and ns.Feature("blocks") then return "lists" end
     if v == "join" and not IsInGroup() then return "join" end
     if v == "merge" and IsInGroup() then return "merge" end
     return "form"
 end
-local TABS = { { "form", "Form" }, { "join", "Join" }, { "merge", "Merge" }, { "list", "List" }, { "goals", "Goals" }, { "lists", "Fav/Block" } }
+local TABS = { { "form", "Form" }, { "join", "Join" }, { "merge", "Merge" }, { "list", "List" }, { "who", "Who" }, { "goals", "Goals" }, { "lists", "Fav/Block" } }
 local FLAG = { goals = "goals", lists = "blocks" } -- tabs shown only while their feature is on
 local selectedID -- the selected listing; kept in step with Blizzard's own list
 local controls = {}
@@ -364,7 +364,7 @@ local function Refill()
     local x = board.tabsOnTop and 48 or 6 -- tabs on top start clear of the round icon
     for _, t in ipairs(board.tabs or {}) do
         local usable = t.view == "form" or FLAG[t.view] ~= nil or (t.view == "join") ~= IsInGroup()
-        if t.view == "list" then usable = true; t:SetShown(InWindow())
+        if t.view == "list" or t.view == "who" then usable = true; t:SetShown(InWindow())
         else t:SetShown(not FLAG[t.view] or ns.Feature(FLAG[t.view])) end
         if t:IsShown() then -- side by side, with no gap where a feature's tab is hidden
             t:ClearAllPoints()
@@ -384,8 +384,8 @@ local function Refill()
     end
     ns.ShowBoardGoals(board, view == "goals")
     ns.ShowBoardLists(board, view == "lists")
-    if ns.ShowBoardList then ns.ShowBoardList(board, view == "list"); ns.RefreshBar() end
-    if FLAG[view] or view == "list" then return end
+    if ns.ShowBoardList then ns.ShowBoardList(board, view == "list"); ns.ShowBoardWho(board, view == "who"); ns.RefreshBar() end
+    if FLAG[view] or view == "list" or view == "who" then return end
     if view ~= "form" then
         local groups
         groups, elsewhere = ns.FilterByDungeon(ns.ReadAllGroups())
@@ -426,7 +426,7 @@ end
 
 function ns.SetView(view)
     if FLAG[view] and not ns.NeedFeature(FLAG[view]) then return end
-    if view == "list" and not InWindow() then return end
+    if (view == "list" or view == "who") and not InWindow() then return end
     if view == "join" and IsInGroup() then return ns.Print("you're in a group: Join is for finding a group while you're solo (try Merge).") end
     if view == "merge" and not IsInGroup() then return ns.Print("you're solo: Merge is for groups (try Join).") end
     DraftPickCharDB = DraftPickCharDB or {}
@@ -547,6 +547,7 @@ function ns.SetupBoard()
         join = "Rank groups you could join. Only while you're not in a group.",
         merge = "Rank groups whose members would fill your group's open seats. Only while you're in a group: greyed while you're solo.",
         list = "List yourself or your group in the Group Finder, or change your listing.",
+        who = "Find players who are online, by name, level, class or zone, and invite them.",
         goals = "Where your dungeon goals come from, and your group's goals.",
         lists = "Your favorites and block lists (from the Advanced settings). Right-click a row on Form, Join or Merge to favorite or block that player." }
     for i, t in ipairs(TABS) do

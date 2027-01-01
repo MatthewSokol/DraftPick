@@ -575,7 +575,7 @@ without Draft Pick see your listing as before, and you see theirs. (The user,
   shown underneath, see-through. So tabs and panels other addons attach to that
   window sit on ours, the key, Escape and the minimap button work as the game
   made them, in a fight too, and nothing needs intercepting. Blizzard's side
-  tabs open our List tab, the ranking and, until ours is built, its Who list.
+  tabs open our List tab, the ranking and our Who tab.
   The board grows a List tab on its strip and a bar along the bottom, on every
   tab: category, Search, your listing, List or Update, Unlist, Blizzard's.
 - 23.4 One click, one action, as everywhere: a click searches, or lists, or
@@ -600,7 +600,7 @@ What the game's window does, and where it goes:
 | List: categories, activities, comment, new player friendly, voice chat, playstyle where the game has it | List tab, starting from the dungeons you searched |
 | List: your roles, your group role, role check | List tab; your roles are the ones the board already shows |
 | List: post, update, unlist, edit | one List or Update button and one Unlist button, on every tab |
-| Who list: search, filters (class, race, zone), sort, invite | Who tab |
+| Who list: search, filters (class, race, zone), sort, invite | Who tab: the board's rows, class, race and zone dropdowns, sorted by clicking a header; your favorites and blocks are marked; Msg only opens the whisper box |
 | Minimap button: open, your listing's tooltip, edit and unlist menu | the same, opening Draft Pick |
 
 Better than the game's (to settle with the user as each is built):

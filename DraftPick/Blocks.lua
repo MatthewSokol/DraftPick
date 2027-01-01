@@ -480,6 +480,7 @@ function ns.ListsOf(names, group)
 end
 
 local STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t "
+ns.STAR = STAR
 -- A tooltip's lines about your lists, in every mode (MarkLists' listLines, or ns.ListsOf's).
 function ns.ListTooltipLines(tip, lines)
     for _, l in ipairs(lines or {}) do

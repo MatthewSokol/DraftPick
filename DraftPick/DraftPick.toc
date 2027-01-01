@@ -73,4 +73,5 @@ Finder.lua
 FinderWindow.lua
 FinderBar.lua
 FinderList.lua
+FinderWho.lua
 #@end-do-not-package@

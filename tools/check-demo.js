@@ -12,7 +12,7 @@ const dir = process.argv[2] || "DraftPick";
 const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 const problems = [];
 
-const GUARDED = { "Actions.lua": ["ns.OpenWhisper", "ns.Invite", "ns.Message", "ns.Whisper", "ns.InviteName"], "GoalsComm.lua": ["SendMsg"], "Listings.lua": ["ns.JoinHidden", "JoinList", "SendList"], "Finder.lua": ["ns.FinderSearch", "ns.FinderList", "ns.FinderUnlist"] };
+const GUARDED = { "Actions.lua": ["ns.OpenWhisper", "ns.Invite", "ns.Message", "ns.Whisper", "ns.InviteName"], "GoalsComm.lua": ["SendMsg"], "Listings.lua": ["ns.JoinHidden", "JoinList", "SendList"], "Finder.lua": ["ns.FinderSearch", "ns.FinderList", "ns.FinderUnlist", "ns.FinderWho"] };
 for (const [file, fns] of Object.entries(GUARDED)) {
   const lines = read(file).split(/\r?\n/);
   for (const fn of fns) {
@@ -21,7 +21,7 @@ for (const [file, fns] of Object.entries(GUARDED)) {
     else if (!/ns\.DemoBlocks\(/.test(lines[i + 1] || "")) problems.push(`${file}: ${fn} doesn't start with ns.DemoBlocks`);
   }
 }
-const CALLS = /\b(SendChatMessage|SendAddonMessage|InviteUnit|LFGBrowseUtil_GetInviteActionForResult|ApplyToGroup|SendTell|ChatFrame_SendTell|RollOnLoot|ConfirmLootRoll|JoinTemporaryChannel)\b|C_LFGList\.(Search|CreateListing|UpdateListing|RemoveListing)\b/;
+const CALLS = /\b(SendChatMessage|SendAddonMessage|InviteUnit|LFGBrowseUtil_GetInviteActionForResult|ApplyToGroup|SendTell|ChatFrame_SendTell|RollOnLoot|ConfirmLootRoll|SendWho|JoinTemporaryChannel)\b|C_LFGList\.(Search|CreateListing|UpdateListing|RemoveListing)\b/;
 for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".lua"))) {
   if (GUARDED[f]) continue;
   read(f).split(/\r?\n/).forEach((l, i) => {

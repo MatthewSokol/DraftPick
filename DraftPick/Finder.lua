@@ -8,7 +8,7 @@ local WAIT = 10 -- seconds without an answer before it's called "no answer"
 local finder = { total = 0, results = {} } -- what the last search found
 ns.finder = finder
 
-local pending -- the call waiting for the game's answer: { what = "search"/"list"/"update"/"unlist" }
+local pending -- the call waiting for the game's answer: { what = "search"/"who"/"list"/"update"/"unlist" }
 local listeners = {}
 function ns.OnFinder(fn) listeners[#listeners + 1] = fn end
 
@@ -58,6 +58,13 @@ function ns.FinderSearch(category, ids)
     if not ready then return false, why end
     if #ids == 0 then ids = ns.FinderActivities(category) end -- as Blizzard's: none picked means all of them
     return Call("search", C_LFGList.Search, category, 0, 0, nil, false, nil, ids)
+end
+
+-- The game's player search: text as for /who, filters as its own Who page sends them.
+function ns.FinderWho(text, filters)
+    if ns.DemoBlocks("no search") then return false, "not during the tour" end
+    C_FriendList.SetWhoToUi(true)
+    return Call("who", C_FriendList.SendWho, text, Enum and Enum.SocialWhoOrigin and Enum.SocialWhoOrigin.Social, filters)
 end
 
 local function MaxActivities()
@@ -133,7 +140,7 @@ end
 
 local watch = CreateFrame("Frame")
 for _, event in ipairs({ "LFG_LIST_SEARCH_RESULTS_RECEIVED", "LFG_LIST_SEARCH_FAILED", "LFG_LIST_ACTIVE_ENTRY_UPDATE",
-    "LFG_LIST_ENTRY_CREATION_FAILED", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN" }) do
+    "LFG_LIST_ENTRY_CREATION_FAILED", "WHO_LIST_UPDATE", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN" }) do
     pcall(watch.RegisterEvent, watch, event) -- a client without one still gets the rest
 end
 watch:SetScript("OnEvent", function(_, event, a, b)
@@ -143,6 +150,8 @@ watch:SetScript("OnEvent", function(_, event, a, b)
     elseif event == "LFG_LIST_SEARCH_RESULTS_RECEIVED" then -- ours or Blizzard's own search
         finder.total, finder.results = C_LFGList.GetFilteredSearchResults()
         if what == "search" then Finish("ok", #(finder.results or {}) .. " found") end
+    elseif event == "WHO_LIST_UPDATE" then
+        if what == "who" then Finish("ok", (C_FriendList.GetNumWhoResults() or 0) .. " found") end
     elseif event == "LFG_LIST_SEARCH_FAILED" then
         if what == "search" then Finish("failed", ns.Readable(a) and a and tostring(a) or nil) end
     elseif event == "LFG_LIST_ENTRY_CREATION_FAILED" then
