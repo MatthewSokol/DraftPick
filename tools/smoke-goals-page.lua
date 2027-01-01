@@ -96,3 +96,9 @@ DraftPickDB.goalSource, GoalGetterAPI = nil, nil
 local keys = {}
 for _, f in ipairs(ns.FEATURES) do keys[#keys + 1] = f.key end
 EXPECT("3.2 Advanced: no auto rolls", table.concat(keys, " ") == "blocks lookonly musthaves", table.concat(keys, " "))
+made = {}; ns.CreateGoalsPage()
+local tick, told = nil, 0
+for _, f in ipairs(made) do if f:GetScript("OnEnter") then tick = f end end -- the last with a tooltip: the tick box
+rawset(tick, "GetChecked", function() return true end)
+ns.GoalsChanged = function() told = told + 1 end; tick:GetScript("OnClick")(tick)
+EXPECT("3.3 answering players outside your group: saved, and your group is told at once", DraftPickDB.goalsShareOutside == true and told == 1, told)

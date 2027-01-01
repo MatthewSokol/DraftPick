@@ -77,14 +77,15 @@ local function MyMessages(key)
     return ns.GoalMessages("", g.key, Flags(g, DraftPickDB.goalsShareOutside == true), g.items)
 end
 
--- Your goals for the dungeon, to your group: when they change, someone joins or asks.
+-- Your goals for the dungeon, to your group: when they change, someone joins or asks, or it's listed for another dungeon.
 -- At most once every 2 seconds; only when they differ from the last sent, unless force.
 local function ShareWithGroup(force)
     if not ns.Feature("goals") or not IsInGroup() then return end
+    if force then lastSent = nil end -- someone hasn't got them: if they aren't known yet, they go out once they are
     local msgs = MyMessages(ns.GoalDungeon())
     if not msgs then return end
     local sig = table.concat(msgs, "\n")
-    if sig == lastSent and not force then return end
+    if sig == lastSent then return end
     local wait = nextSend - GetTime()
     if wait > 0 then
         if not waiting then
@@ -166,9 +167,11 @@ local function AnswerOutside(from, key)
 end
 
 local f = CreateFrame("Frame")
-for _, e in ipairs({ "CHAT_MSG_ADDON", "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD" }) do pcall(f.RegisterEvent, f, e) end
+for _, e in ipairs({ "CHAT_MSG_ADDON", "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "LFG_LIST_ACTIVE_ENTRY_UPDATE" }) do pcall(f.RegisterEvent, f, e) end
 f:SetScript("OnEvent", function(_, event, prefix, text, channel, sender)
     if event ~= "CHAT_MSG_ADDON" then
+        ns.ForgetGoalDungeon() -- you may be in another group now, or yours may be listed for another dungeon
+        if event == "LFG_LIST_ACTIVE_ENTRY_UPDATE" then return ShareWithGroup(false) end
         local before = roster
         ReadRoster()
         local joined = false
@@ -217,4 +220,5 @@ function ns.GroupNames() return roster end
 
 if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)
 elseif RegisterAddonMessagePrefix then RegisterAddonMessagePrefix(PREFIX) end
-ns.OnGoalsChanged(function() ShareWithGroup(false) end)
+function ns.ShareGoals() ShareWithGroup(false) end
+ns.OnGoalsChanged(ns.ShareGoals)

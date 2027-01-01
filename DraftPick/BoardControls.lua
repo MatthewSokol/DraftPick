@@ -141,7 +141,7 @@ function ns.CreateBoardControls(board, controls)
     dungeonLabel:SetPoint("TOPLEFT", board, "TOPLEFT", 14, -66)
     dungeonLabel:SetText("Dungeon:")
     local dungeon = ns.ChoiceDropDown("DraftPickDungeonDropDown", board, 180, ns.DungeonChoices,
-        ns.DungeonPicked, ns.TogglePickedDungeon, ns.RefreshBoard, true)
+        ns.DungeonPicked, ns.TogglePickedDungeon, function() ns.RefreshBoard(); ns.ShareGoals() end, true)
     dungeon:SetPoint("LEFT", dungeonLabel, "RIGHT", -12, -2)
     local only = CreateFrame("CheckButton", nil, board, "UICheckButtonTemplate")
     only:SetSize(20, 20)
