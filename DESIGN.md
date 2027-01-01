@@ -417,7 +417,8 @@ Blizzard's own Group Browser rows keep Blizzard's menu.
   out of the Group goals window's list dungeons whose last boss (else top level) is gray for you
   and ones you're more than 2 levels under; one with no known range stays.
 - 18.6 Sharing: in a group, over the addon channel (party or raid), when
-  goals change, someone joins or a member asks; at most once per 2 seconds.
+  goals change, someone joins, a member asks or your group is listed for
+  another dungeon; at most once per 2 seconds.
   In a fight your own goals stay as they were, on your lists too: what
   changed counts, and is shared, once it's over.
   Outside the group: selecting a row sends that one player one request (at

@@ -14,7 +14,7 @@ GetNumSubgroupMembers = function() return grouped and #party or 0 end
 UnitName = function(u) if u == "player" then return "Me" end return party[tonumber(u:match("%d"))] end
 UnitClass = function(u) if u == "party2" then return "Mage", "MAGE" end return "Rogue", "ROGUE" end
 C_ChatInfo = { SendAddonMessage = function(_, text, channel) sent[#sent + 1] = channel .. " " .. text end, RegisterAddonMessagePrefix = function() end }
-KNOWN_EVENTS.CHAT_MSG_ADDON, KNOWN_EVENTS.GROUP_ROSTER_UPDATE = true, true
+KNOWN_EVENTS.CHAT_MSG_ADDON, KNOWN_EVENTS.GROUP_ROSTER_UPDATE, KNOWN_EVENTS.LFG_LIST_ACTIVE_ENTRY_UPDATE = true, true, true
 DraftPickDB, DraftPickCharDB = {}, {}
 local ns = setmetatable({}, { __index = function() return function() end end })
 local changed = {}
@@ -90,7 +90,20 @@ fills = 0; TICK(); TICK(); EXPECT("2.11 and is left alone while that stays the s
 ns.ShowGroupGoals("Other"); auto, fills = "Keep", 0; TICK(); EXPECT("2.12 a dungeon you picked in it stays", fills == 0, fills)
 ns.ToggleGroupGoals(); ns.ToggleGroupGoals(); TICK(); EXPECT("2.13 closed and opened again: still one look a second", #ticks == 1, #ticks)
 ns.ToggleGroupGoals(); TICK(); EXPECT("2.14 closed: none", #ticks == 0, #ticks)
-auto, ns.GroupGoals = nil, Fill
+ns.GroupGoals = Fill
+local kept, Dungeon = "Keep", ns.GoalDungeon -- the real one keeps its answer for the rest of the frame
+ns.GoalDungeon, ns.ForgetGoalDungeon = function() return kept end, function() kept = auto end
+sent, auto, now = {}, "Crypt", now + 60
+for _ = 1, 3 do FIRE("LFG_LIST_ACTIVE_ENTRY_UPDATE"); now = now + 5 end
+Is("2.15 your group is listed for another dungeon: it gets your goals for it, once", table.concat(sent, " "), "PARTY G;;Crypt;x;1;1;1")
+grouped = false; FIRE("GROUP_ROSTER_UPDATE"); kept, sent = nil, {} -- alone, your group's listing doesn't count
+grouped = true; FIRE("GROUP_ROSTER_UPDATE")
+Is("2.16 you join one: it gets them, also when the dungeon was looked up just before", table.concat(sent, " "), "PARTY G;;Crypt;x;1;1;1 PARTY Q;Crypt")
+now = now + 60; ns.ForgetGoalDungeon(); ns.GoalsChanged() -- this group has them
+grouped, auto = false, nil; FIRE("GROUP_ROSTER_UPDATE"); kept, sent, now = nil, {}, now + 60
+grouped = true; FIRE("GROUP_ROSTER_UPDATE"); auto = "Crypt"; ns.ForgetGoalDungeon(); ns.GoalsChanged()
+Is("2.17 a second group for the same dungeon gets them too, once you're in it", table.concat(sent, " "), "PARTY G;;Crypt;x;1;1;1")
+ns.GoalDungeon, auto = Dungeon, nil
 sent, grouped = {}, false
 now = now + 60; FIRE("GROUP_ROSTER_UPDATE"); ns.ShowGroupGoals("Keep")
 EXPECT("3.1 alone: nothing is sent, only your goals", #sent == 0 and (Rows()) == "1 T2 [You T2] Al", (Rows()))

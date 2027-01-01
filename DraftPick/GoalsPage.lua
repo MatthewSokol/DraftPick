@@ -70,7 +70,10 @@ function ns.CreateGoalsPage()
     local text = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     text:SetPoint("LEFT", share, "RIGHT", 2, 0)
     text:SetText("Answer goal requests from players outside my group")
-    share:SetScript("OnClick", function(self) DraftPickDB.goalsShareOutside = self:GetChecked() and true or nil end)
+    share:SetScript("OnClick", function(self)
+        DraftPickDB.goalsShareOutside = self:GetChecked() and true or nil
+        ns.GoalsChanged() -- your group knows at once: its leader passes your goals on only with this on
+    end)
     share:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText("When a player outside your group selects your listing on their Draft Pick board, it asks "

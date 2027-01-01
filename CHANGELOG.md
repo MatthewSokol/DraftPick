@@ -18,6 +18,7 @@ All notable changes to Draft Pick. Versions follow SemVer.
 - **Goals in a fight:** Draft Pick no longer works your goals out again while you fight. They stay as they were when the fight began, and your group gets what changed right after it. If someone asks for your goals during the fight, they still get an answer at once.
 - **Recipes:** Draft Pick read the tooltip of every recipe for your professions again each time it worked out its legacy goals, to see whether you know it. It now keeps the answer until you learn a recipe or a skill goes up.
 - **Shorter hitch on the open board:** when you pick a dungeon, change a weight or your group changes, Draft Pick looks for the best classes for your open seats. That usually takes less than half the work now when you're alone. The picks are the same.
+- **Your goals in your group:** your group's Draft Picks now get them at once when your group is listed for another dungeon. A new group always gets them, also when you did the same dungeon with another group before. And your group knows at once when you turn "Answer goal requests from players outside my group" on or off.
 
 ## [1.7.0] - 2026-12-31
 
