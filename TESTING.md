@@ -360,6 +360,17 @@ What the game answers is also saved, so after a `/reload` Claude reads it from d
 - [ ] 2.54.9 [backlog] [P2] Category Raids: Search answers.
 - [ ] 2.54.10 [backlog] [P2] `/draft replace`: Blizzard's window is back with the board beside it; again: Draft Pick. `/draft blizzard` opens Blizzard's.
 
+### 2.59 Favorites and blocks from Memberries
+
+New file: needs a full restart first.
+
+- [ ] 2.59.1 [release] [P1] With Memberries on, the board's Fav/Block tab shows "Memberries (recommended)" and Open Memberries opens its notebook. Your old entries are still listed. No Lua errors.
+- [ ] 2.59.2 [release] [P1] Right-click a player on Form, Block...: Memberries' card opens with "won't group again" ticked. Close it: nothing changed. Again, and Save: the row turns red and says Hostile (Memberries).
+- [ ] 2.59.3 [release] [P1] Click a player on the Fav/Block tab's lists, Save on the card: they leave that list and still count.
+- [ ] 2.59.4 [release] [P2] Pick Draft Pick's own lists: only those count, and Block saves at once as before. Pick Memberries again.
+- [ ] 2.59.5 [release] [P2] Memberries turned off (AddOns list, reload): the tab says so, your own lists work.
+- [ ] 2.59.6 [backlog] [P2] After a dungeon, Memberries asks about the players and Draft Pick doesn't.
+
 ### 2.58 2.0's Who tab (dev only)
 
 - [ ] 2.58.1 [backlog] [P1] The Who tab (top strip, or Blizzard's Who tab on the right edge): same look as Form. Pick a class, Search: rows with class icon, level, race, zone and guild; the bar says how many were found. No "blocked" message.

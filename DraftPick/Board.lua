@@ -549,7 +549,7 @@ function ns.SetupBoard()
         list = "List yourself or your group in the Group Finder, or change your listing.",
         who = "Find players who are online, by name, level, class or zone, and invite them.",
         goals = "Where your dungeon goals come from, and your group's goals.",
-        lists = "Your favorites and block lists (from the Advanced settings). Right-click a row on Form, Join or Merge to favorite or block that player." }
+        lists = "Your favorites and block lists, from Memberries or Draft Pick's own. Right-click a row on Form, Join or Merge to favorite or block that player." }
     for i, t in ipairs(TABS) do
         -- Blizzard's top-edge tab where the client has one; else its bottom tab, on the
         -- board's bottom edge (where that tab belongs).

@@ -5,7 +5,7 @@ local _, ns = ...
 
 ns.FEATURES = {
     { key = "blocks", text = "Favorites and block lists",
-      tip = "Favorites (players you'd group with again) get a star and rank higher. Blocked characters and guilds are marked on the board and in the Group Finder, never proposed, and their whispers are flagged." },
+      tip = "Favorites (players you'd group with again) get a star and rank higher. Blocked characters and guilds are marked on the board and in the Group Finder, never proposed, and their whispers are flagged. On by itself with Memberries, whose notes it uses." },
     { key = "lookonly", text = "Look only",
       tip = "Adds Look only to the board's listing choices: see Draft Pick listings without being listed yourself, for looking ahead or testing. It goes back to Listed when you log out." },
     { key = "musthaves", text = "Must-haves",
@@ -18,6 +18,7 @@ local hooks = {} -- functions called when a flag changes: fn(key, on)
 function ns.Feature(key)
     if key == "goals" then return true end
     local f = DraftPickDB and DraftPickDB.features
+    if key == "blocks" and (type(f) ~= "table" or f.blocks == nil) then return ns.UsingNotes() == true end -- on with Memberries, until you turn it off
     return type(f) == "table" and f[key] == true
 end
 
@@ -29,6 +30,7 @@ end
 function ns.SetFeature(key, on)
     DraftPickDB.features = DraftPickDB.features or {}
     DraftPickDB.features[key] = on and true or nil
+    if key == "blocks" and not on then DraftPickDB.features.blocks = false end -- off by your choice: Memberries doesn't turn it on
     ns.RunFeatureHooks(key)
     if ns.RefreshBoard then ns.RefreshBoard() end
 end

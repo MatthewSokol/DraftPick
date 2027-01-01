@@ -22,6 +22,8 @@ local function MyRealm()
     return ((GetRealmName and GetRealmName()) or ""):gsub("[%s%-]", "")
 end
 
+ns.MyRealm = MyRealm
+
 -- "Name" for a player of your realm, else "Name-Realm" (the lists).
 function ns.DisplayName(full)
     local n, r = (full or ""):match("^([^-]+)-(.+)$")
@@ -164,7 +166,8 @@ end
 -- Where a player stands on your lists: "block" or "fav"; why ("blocked", "ignored", "favorite"
 -- or "guild <name>"); and by which entry ("player" or "guild"). nil when on none, and always
 -- while the feature is off. The first that applies wins: a blocked player (your ignore list
--- counts) > a favorite player > a blocked guild > a favorite guild.
+-- counts) > a favorite player > a blocked guild > a favorite guild. Your notes in Memberries count as the
+-- player's own entry (Notes.lua).
 function ns.ListStatus(name)
     if not ns.Feature("blocks") then return nil end
     local full, key = ns.FullName(name)
@@ -172,7 +175,10 @@ function ns.ListStatus(name)
     local b = Store()
     if b.chars[key] then return "block", "blocked", "player" end
     if Ignored(full, name) then return "block", "ignored", "player" end
+    local noted, why = ns.NoteStatus(name)
+    if noted == "block" then return "block", why, "player" end
     if b.favs[key] then return "fav", "favorite", "player" end
+    if noted == "fav" then return "fav", why, "player" end
     local g = ns.GuildOf(full)
     local gk = g and GuildKey(g)
     if gk and b.guilds[gk] then return "block", "guild " .. g, "guild" end
@@ -216,11 +222,13 @@ end
 function ns.FavoriteCharacter(name)
     local full, key = ns.FullName(name)
     if not key then return ns.Print("favorite whom? /draft fav First Surname.") end
+    if ns.UsingNotes() then return ns.NotePlayer(Written(name), "fav") end
     local b = Store()
     local wasBlocked = b.chars[key] ~= nil
     full = Written(name)
     b.favs[key], b.chars[key] = { name = full, at = time() }, nil
     ns.Print(full .. " is a favorite" .. (wasBlocked and "; no longer blocked" or "") .. ".")
+    ns.NotesTip()
     ns.BlocksChanged()
 end
 
@@ -235,13 +243,24 @@ end
 function ns.BlockCharacter(name)
     local full, key = ns.FullName(name)
     if not key then return ns.Print("block whom? /draft block First Surname.") end
+    if ns.UsingNotes() then return ns.NotePlayer(Written(name), "block") end
     local b = Store()
     local wasFavorite = b.favs[key] ~= nil
     full = Written(name)
     b.chars[key], b.favs[key] = { name = full, at = time() }, nil
     ns.Print(full .. " is blocked" .. (ns.GuildOf(full) and (" (guild " .. ns.GuildOf(full) .. ")") or "")
         .. (wasFavorite and "; no longer a favorite" or "") .. ".")
+    ns.NotesTip()
     ns.BlocksChanged()
+end
+
+-- Off Draft Pick's own lists: the player is noted in Memberries now.
+function ns.DropOwnEntry(name)
+    local _, key = ns.FullName(name)
+    local b = Store()
+    if not key or not (b.favs[key] or b.chars[key]) then return end
+    b.favs[key], b.chars[key] = nil, nil
+    ns.Print(name .. " moved from Draft Pick's own lists to Memberries.")
 end
 
 function ns.UnblockCharacter(name)
@@ -329,8 +348,8 @@ local function CheckGroup()
         local unit = (IsInRaid() and "raid" or "party") .. i
         LearnUnit(unit)
         local full, name = ns.UnitFull(unit)
-        local why = full and ns.BlockedWhy(name)
-        if why and not warned[full] and not UnitIsUnit(unit, "player") then
+        local why = full and ns.BlockedWhy(name) -- Memberries reminds you of its own
+        if why and not why:find("(Memberries)", 1, true) and not warned[full] and not UnitIsUnit(unit, "player") then
             warned[full] = true
             ns.Print(("|cffff6060%s in your group is on your block list (%s).|r"):format(name, why))
         end

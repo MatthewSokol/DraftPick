@@ -4,9 +4,9 @@
 -- while the flag is off (Advanced.lua).
 local _, ns = ...
 
-local ROWS, ROW_H, TOP = 12, 18, 50 -- TOP: room above the lists for the two dropdowns
+local ROWS, ROW_H, SOURCE, TOP = 9, 18, 50, 100 -- SOURCE: where players come from; TOP: also the two dropdowns
 local page, handle, body, offNote, cover
-local lists, modes, made = {}, {}, 0
+local lists, modes, sources, made = {}, {}, {}, 0
 
 local function ModeText(kind)
     for _, c in ipairs(ns.LIST_MODES[kind]) do if c.value == ns.ListMode(kind) then return c.text end end
@@ -34,6 +34,13 @@ local function Refresh()
     if not on then return end
     for _, box in ipairs(lists) do RefreshList(box) end
     for _, m in ipairs(modes) do UIDropDownMenu_SetText(m.dd, ModeText(m.kind)) end
+    for _, s in ipairs(sources) do
+        UIDropDownMenu_SetText(s.dd, ns.LIST_SOURCES[ns.UsingNotes() and 1 or 2].text)
+        s.text:SetText(ns.NotesText())
+        local state = ns.NotesState()
+        s.go:SetShown(state ~= "off")
+        s.go:SetText(state == "on" and "Open Memberries" or "Get Memberries")
+    end
 end
 
 -- One list (kind: favs, favGuilds, chars or guilds) at x in parent, w wide with n rows, each row with a
@@ -67,9 +74,13 @@ local function List(parent, x, w, n, kind, label, remove)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(self.entry.name, 1, 1, 1)
             if self.entry.guild then GameTooltip:AddLine("<" .. self.entry.guild .. ">", 0.6, 0.6, 0.6) end
+            if (kind == "favs" or kind == "chars") and ns.UsingNotes() then GameTooltip:AddLine("Click to move them to Memberries.", 0.4, 1, 0.4) end
             GameTooltip:Show()
         end)
         row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        row:SetScript("OnMouseUp", function(self)
+            if self.entry and (kind == "favs" or kind == "chars") and ns.UsingNotes() then ns.NotePlayer(self.entry.name, kind == "favs" and "fav" or "block") end
+        end)
         row:EnableMouseWheel(true) -- scrolls the list, as the rest of the box does
         row:SetScript("OnMouseWheel", Wheel)
         local b = CreateFrame("Button", nil, row, "UIPanelCloseButton")
@@ -95,9 +106,31 @@ end
 -- to add a player or a guild.
 local function Lists(parent, width, n)
     local w = math.floor((width - 30) / 4)
+    made = made + 1
+    local from = parent:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    from:SetPoint("TOPLEFT", 0, 0)
+    from:SetText("Players come from:")
+    local source = ns.ChoiceDropDown("DraftPickListSource" .. made, parent, 170, function()
+        for _, c in ipairs(ns.LIST_SOURCES) do c.disabled = c.value == "notes" and ns.NotesState() ~= "on" or nil end
+        return ns.LIST_SOURCES
+    end, ns.PlayerLists, ns.SetPlayerLists)
+    source:SetPoint("TOPLEFT", from, "BOTTOMLEFT", -16, -2)
+    local go = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    go:SetSize(120, 20)
+    go:SetPoint("TOPRIGHT", 0, -14)
+    go:SetNormalFontObject("GameFontNormalSmall")
+    go:SetScript("OnClick", function()
+        if ns.NotesState() ~= "on" then return ns.ShowLink({ name = "Memberries", url = ns.NOTES_URL }) end
+        if SlashCmdList.MEMBERRIES then SlashCmdList.MEMBERRIES("") end
+    end)
+    local about = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    about:SetPoint("TOPLEFT", 206, 0)
+    about:SetWidth(width - 206 - 126)
+    about:SetJustifyH("LEFT")
+    sources[#sources + 1] = { dd = source, text = about, go = go }
     for i, kind in ipairs({ "favs", "blocks" }) do
         local label = parent:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-        label:SetPoint("TOPLEFT", parent, "TOPLEFT", (i - 1) * 2 * (w + 10), 0)
+        label:SetPoint("TOPLEFT", parent, "TOPLEFT", (i - 1) * 2 * (w + 10), -SOURCE)
         label:SetText(kind == "favs" and "Favorites on the board:" or "Blocked on the board:")
         made = made + 1
         local dd = ns.ChoiceDropDown("DraftPickListMode" .. made, parent, math.min(170, 2 * w - 20),

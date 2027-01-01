@@ -51,7 +51,7 @@ local STEPS = {
     { key = "lists", title = "Favorites and block lists", stage = View("lists"), lines = {
         "An Advanced feature, on for the tour: favorites get a gold star and rank higher; blocked players turn red.",
         "Right-click a row on the board to favorite or block that player or their guild. This tab lists all four lists.",
-        "Turn it on for real in /draft advanced." } },
+        "Best with Memberries, which keeps the reasons too: Draft Pick uses your notes there. Or turn its own lists on in /draft advanced." } },
     { key = "goals", title = "Instance goals", stage = View("goals"), lines = {
         "What you still want from a dungeon: XP, quests and loot, each item with a tier from MS BiS (main spec, best in slot) to OS upgrade.",
         "You choose them in Goal Getter, or as a wish list in Forever Leveling BiS. Without either, Draft Pick works them out from your gear.",

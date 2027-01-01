@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- **Favorites and blocks from Memberries:** with [Memberries](https://www.curseforge.com/wow/addons/memberries) installed, your notes on players decide who is a favorite (Friendly or better) and who is blocked (Hostile, worse or kill on sight), and the board says why. Favorite and Block open its note card with a tag ticked; nothing is saved until you click Save. It's on by default when Memberries is there. Your own lists still count, one click moves a player over, and you can keep to Draft Pick's own lists on the Fav/Block tab. Guilds stay on Draft Pick's lists.
+
 ### Fixed
 - **Rogues and axes:** Draft Pick treated one-handed axes as something a rogue can't use. WoW Forever's rogues can, so rogues now count as wanting them.
 
