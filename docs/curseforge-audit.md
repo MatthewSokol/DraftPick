@@ -71,3 +71,17 @@ Every change made to this project's CurseForge pages through the browser: the pl
 - **Done (saved by 04:53:38 UTC):** rows 1.1-1.3. All 185 lines matched in the editor before Save; read back from the server, all 4,661 words and the four links match. The three changes also show on the public page (read at 04:53:49 UTC in the signed-in browser pane).
 - **Not done:** nothing.
 - **Validation:** pending: the user's, in incognito.
+
+## 2027-01-02: gallery (project 1862177)
+
+- **Plan:** https://claude.ai/artifact/7HSTQCUjorZvWipuGTATEA, rows 8.1, 8.2:
+  - 8.1 delete the "Goals" picture (2438669)
+  - 8.2 replace the tour GIF (2438675) with `02 - demo.gif`, which has no Goals tab open
+- **Approved:** every row ticked and "Proceed with UI driven update" clicked 2027-01-02 02:16:32 UTC; what was ticked matched each row.
+- **Backup:** `docs/curseforge-backup/2027-01-02/`: description, summary, relations and newest files, the gallery list and both removed pictures, read 02:35:51 UTC, before any change.
+- **Done (project id and sign-in checked first):**
+  - 8.1 deleted 02:43:22 UTC.
+  - 8.2 the new GIF (2586691, sha256 0f6c7dbf0494) was uploaded first with its title and caption; the old one was deleted 02:43:54 UTC; the new one was moved to position 2 at 02:45:04 UTC. 7 pictures, "Form" still featured.
+- **Not done:** nothing in the plan. The "Goals" tab label can still be seen in the new GIF's frames; it was approved that way. The Reorder window first showed another project's pictures, so it was cancelled and the page reloaded; the other project was not changed.
+- **Public pages:** at 02:54 UTC, signed out, the gallery showed the 7 pictures in order, with the new GIF second and without Goals.
+- **Validation:** https://claude.ai/artifact/PixM95DRUgK2aeUt25GbRp, section 9, pending the user's check.
