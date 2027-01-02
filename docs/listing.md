@@ -30,7 +30,7 @@ README.md
 Uploaded in this order (★ featured: CurseForge has one featured image). Demo mode (`/draft demo`) only: every name is made up.
 
 1. ★ docs/screenshots/form-board.png: Build your group: the best player for each open slot, with why.
-2. docs/screenshots/demo.gif: The board's tabs in turn: Form, Join, Fav/Block and Goals, with made-up players.
+2. docs/screenshots/demo.gif: The board's tabs in turn: Form, Join and Fav/Block, with made-up players.
 3. docs/screenshots/weights.png: Weights: drag each factor; the shares add up to 100%. Must-haves below.
 4. docs/screenshots/musts-board.png: Must-haves: a group with no lockpicker drops to 0%.
 5. docs/screenshots/join-board.png: Join: the group where you fit best, with your seat.
