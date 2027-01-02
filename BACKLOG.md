@@ -425,8 +425,8 @@ built; their P5 is for what is left (11.1, the player behind a character; 20.2.f
   10748344):
   - 45.1 Done: the CurseForge description is the 1.6.0 README (2026-12-30).
   - 45.2 P2 Play the 1.6.0 rows still open: TESTING 2.44 to 2.50.
-  - 45.3 P2 Gallery: goals.png shows the editor 1.6.0 removed (screenshot
-    sitting).
+  - 45.3 Done: goals.png is off the gallery, and demo.gif no longer ends on the
+    editor 1.6.0 removed (docs/curseforge-audit.md).
 - 46 P2 After 1.7.0 (a full Release 2026-12-31, CurseForge file 10759336, no Beta:
   a focused release, the user's rule):
   - 46.1 P2 Play the 1.7.0 rows still open: TESTING 2.51 to 2.53.
