@@ -1,0 +1,119 @@
+{
+  "project": 1862177,
+  "readAt": "2027-01-02T02:35:51.323Z",
+  "name": "Draft Pick (Group Finder Sorter)",
+  "slug": "draft-pick",
+  "summary": "Sorts solo players in the Group Finder by distance, class preference and level, so your leveling party fills fast. (Forever)",
+  "defaultRelations": [],
+  "files": [
+    {
+      "displayName": "Draft Pick 1.7.0",
+      "fileName": "DraftPick-1.7.0.zip",
+      "gameVersions": [
+        "1.60.1"
+      ],
+      "id": 10759336,
+      "releaseType": 1
+    },
+    {
+      "displayName": "Draft Pick 1.6.0",
+      "fileName": "DraftPick-1.6.0.zip",
+      "gameVersions": [
+        "1.60.1"
+      ],
+      "id": 10748344,
+      "releaseType": 1
+    },
+    {
+      "displayName": "Draft Pick 1.5.0",
+      "fileName": "DraftPick-1.5.0.zip",
+      "gameVersions": [
+        "1.60.1"
+      ],
+      "id": 10724473,
+      "releaseType": 1
+    }
+  ],
+  "gallery": [
+    {
+      "dateCreated": "2026-12-19T19:34:47.43Z",
+      "description": "Draft Pick sorts solo players in the Group Finder and proposes the best one for each open slot, with the reasons in the Why column. Msg next and Inv next contact one player per click.",
+      "displayIndex": 1,
+      "id": 2438663,
+      "isFeatured": true,
+      "title": "Form: the best player for each slot",
+      "type": 1,
+      "url": "https://media.forgecdn.net/attachments/2438/663/01-form-board-png.png"
+    },
+    {
+      "dateCreated": "2026-12-19T19:36:05.773Z",
+      "description": "The board's tabs in turn: Form, Join, Fav/Block and Goals, from the built-in tour (/draft demo) with made-up players.",
+      "displayIndex": 2,
+      "id": 2438675,
+      "isFeatured": false,
+      "title": "The tour: the board's tabs",
+      "type": 1,
+      "url": "https://media.forgecdn.net/attachments/2438/675/02-demo-gif.gif"
+    },
+    {
+      "dateCreated": "2026-12-19T19:34:55.737Z",
+      "description": "Drag each factor on the chart (level, distance, utility, loot, group makeup, favorites) to set how players are ranked. The shares add up to 100%. Default weights resets them.",
+      "displayIndex": 3,
+      "id": 2438665,
+      "isFeatured": false,
+      "title": "Weights: you choose what matters",
+      "type": 1,
+      "url": "https://media.forgecdn.net/attachments/2438/665/03-weights-png.png"
+    },
+    {
+      "dateCreated": "2026-12-19T19:35:01.593Z",
+      "description": "Tick what the dungeon needs (lockpicking, cures, portals, summons, water). Groups that would leave a need uncovered drop to 0%, or are hidden if you choose. You can't tick a need you already cover.",
+      "displayIndex": 4,
+      "id": 2438666,
+      "isFeatured": false,
+      "title": "Must-haves: lockpicking, cures, water",
+      "type": 1,
+      "url": "https://media.forgecdn.net/attachments/2438/666/04-musts-board-png.png"
+    },
+    {
+      "dateCreated": "2026-12-19T19:35:05.637Z",
+      "description": "Join ranks listed groups by how well you'd fit: the seat you'd take, how fast they'll fill, and how close they are. Msg whispers the leader.",
+      "displayIndex": 5,
+      "id": 2438667,
+      "isFeatured": false,
+      "title": "Join: the group where you fit best",
+      "type": 1,
+      "url": "https://media.forgecdn.net/attachments/2438/667/05-join-board-png.png"
+    },
+    {
+      "dateCreated": "2026-12-19T19:35:09.967Z",
+      "description": "Tick the dungeon loot you want and whether you're after XP or quests. Players and groups heading the same way rank higher. Loot lists come from the Dungeon Journal addon when it's installed.",
+      "displayIndex": 6,
+      "id": 2438669,
+      "isFeatured": false,
+      "title": "Goals: the loot you want",
+      "type": 1,
+      "url": "https://media.forgecdn.net/attachments/2438/669/06-goals-png.png"
+    },
+    {
+      "dateCreated": "2026-12-19T19:35:15.027Z",
+      "description": "Favorite or block players and guilds across all your characters. Favorites move up the list and blocked players are never proposed. Right-click any row to add one.",
+      "displayIndex": 7,
+      "id": 2438670,
+      "isFeatured": false,
+      "title": "Favorites and blocks",
+      "type": 1,
+      "url": "https://media.forgecdn.net/attachments/2438/670/07-fav-block-png.png"
+    },
+    {
+      "dateCreated": "2026-12-19T19:35:18.307Z",
+      "description": "Write your whisper template with {name}, {class}, {level} and {dungeon}, turn on the /dp shortcut, and choose how whispers from players who don't fit are shown.",
+      "displayIndex": 8,
+      "id": 2438671,
+      "isFeatured": false,
+      "title": "Settings: Msg template and /dp",
+      "type": 1,
+      "url": "https://media.forgecdn.net/attachments/2438/671/08-msg-template-png.png"
+    }
+  ]
+}
