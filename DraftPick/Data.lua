@@ -16,7 +16,7 @@ ns.Armor = Armor
 -- melee: strength and agility; ranged: hunters; caster: intellect (damage or healing).
 local GEAR = {
     WARRIOR = { melee = { stats = { STR = 1, AGI = 0.5 }, weapons = { sword = 1, axe = 1, mace = 1, polearm = 1, dagger = 1, fist = 1 } } },
-    ROGUE = { melee = { stats = { AGI = 1, STR = 0.5 }, weapons = { dagger = 1, sword = 1, fist = 1, mace = 1 } } },
+    ROGUE = { melee = { stats = { AGI = 1, STR = 0.5 }, weapons = { dagger = 1, sword = 1, axe = 1, fist = 1, mace = 1 } } },
     HUNTER = { ranged = { stats = { AGI = 1, INT = 0.25 }, weapons = { bow = 1, gun = 1, crossbow = 1, polearm = 1, axe = 1, sword = 1, staff = 1 } } },
     PALADIN = {
         melee = { stats = { STR = 1 }, weapons = { mace = 1, sword = 1, axe = 1, polearm = 1 } },

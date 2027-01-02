@@ -227,11 +227,11 @@ local SLOTS = { INVTYPE_HEAD = { 1 }, INVTYPE_NECK = { 2 }, INVTYPE_SHOULDER = {
 function ns.WearableSlot(slot) return not NOT_GEAR[slot or ""] end
 
 -- Whether a class can ever wear an item: its armor type (heavier armor comes at 40) and weapon
--- skills, whatever its stats.
+-- skills, whatever its stats. Rogues use one-handed axes in WoW Forever, unlike in Classic.
 local RANK = { cloth = 1, leather = 2, mail = 3, plate = 4 }
 local WIELDS = {
     WARRIOR = "axe bow gun mace polearm sword staff fist dagger thrown crossbow", PALADIN = "axe mace polearm sword",
-    HUNTER = "axe bow gun polearm sword staff fist dagger thrown crossbow", ROGUE = "bow gun mace sword fist dagger thrown crossbow",
+    HUNTER = "axe bow gun polearm sword staff fist dagger thrown crossbow", ROGUE = "axe bow gun mace sword fist dagger thrown crossbow",
     PRIEST = "mace staff dagger wand", SHAMAN = "axe mace staff fist dagger", MAGE = "sword staff dagger wand",
     WARLOCK = "sword staff dagger wand", DRUID = "mace staff fist dagger",
 }

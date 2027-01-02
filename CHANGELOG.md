@@ -4,6 +4,9 @@ All notable changes to Draft Pick. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- **Rogues and axes:** Draft Pick treated one-handed axes as something a rogue can't use. WoW Forever's rogues can, so rogues now count as wanting them.
+
 ## [1.7.0] - 2026-12-31
 
 ### Added
